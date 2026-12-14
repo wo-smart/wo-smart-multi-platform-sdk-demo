@@ -1,0 +1,20 @@
+name: ws_ble_sdk
+description: Wo-Smart Multi-Platform Unified BLE SDK (Flutter / Dart 3-layer pure-protocol package)
+version: 0.1.0-dev
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+  flutter: '>=3.24.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_blue_plus: ^2.3.13
+  sqlite3: ^3.5.0
+  sqlite3_flutter_libs: ^0.6.0
+  path: ^1.9.1
+  path_provider: ^2.1.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

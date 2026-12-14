@@ -1,0 +1,9 @@
+.DS_Store
+*.swp
+.idea/
+.vscode/
+.gradle/
+build/
+DerivedData/
+.build/
+node_modules/

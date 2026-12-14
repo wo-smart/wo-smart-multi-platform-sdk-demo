@@ -1,0 +1,3172 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Apple Swift version 6.0.3 effective-5.10 (swiftlang-6.0.3.1.10 clang-1600.0.30.1)
+// swift-module-flags: -target arm64-apple-ios15.0-simulator -enable-objc-interop -enable-library-evolution -O -module-name WSBleSDK
+import CoreBluetooth
+import Foundation
+import SQLite3
+import Swift
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+import os
+final public class CommandChannel {
+  final public let connection: any WSBleSDK.TransportConnection
+  final public let allowConcurrentRequests: Swift.Bool
+  final public var unsolicitedFrames: _Concurrency.AsyncStream<WSBleSDK.ProtocolFrame> {
+    get
+  }
+  final public var traces: _Concurrency.AsyncStream<WSBleSDK.FrameTrace> {
+    get
+  }
+  public init(connection: any WSBleSDK.TransportConnection, pipeline: any WSBleSDK.FramePipeline, allowConcurrentRequests: Swift.Bool = false, concurrentWritePacingMs: Swift.Int = 0)
+  public static func open(vendorId: Swift.String, variant: Swift.String, connection: any WSBleSDK.TransportConnection) -> WSBleSDK.CommandChannel
+  final public func sendOnly(_ spec: WSBleSDK.OutboundFrameSpec) async throws -> Swift.String
+  final public func enqueueSend(_ spec: WSBleSDK.OutboundFrameSpec)
+  final public func request(_ spec: WSBleSDK.OutboundFrameSpec, matcher: @escaping (WSBleSDK.ProtocolFrame) -> Swift.Bool, timeoutMs: Swift.Int = 5000) async throws -> (WSBleSDK.ProtocolFrame, Swift.String)
+  final public func requestStream(_ spec: WSBleSDK.OutboundFrameSpec, isItem: @escaping (WSBleSDK.ProtocolFrame) -> Swift.Bool, isComplete: @escaping (WSBleSDK.ProtocolFrame) -> Swift.Bool, idleTimeoutMs: Swift.Int = 2500) async throws -> [WSBleSDK.ProtocolFrame]
+  final public func requestBatch(_ specs: [WSBleSDK.OutboundFrameSpec], isItem: @escaping (WSBleSDK.ProtocolFrame) -> Swift.Bool, isDone: @escaping ([WSBleSDK.ProtocolFrame]) -> Swift.Bool, interSendDelayMs: Swift.Int = 30, firstReplyTimeoutMs: Swift.Int = 10_000, idleTimeoutMs: Swift.Int = 2_000, totalTimeoutMs: Swift.Int = 18_000) async throws -> [WSBleSDK.ProtocolFrame]
+  final public func dispose()
+  @objc deinit
+}
+public struct JWL2Item : Swift.Sendable {
+  public let key: Swift.Int
+  public let value: Foundation.Data
+  public init(key: Swift.Int, value: Foundation.Data = Data())
+}
+public struct ProtocolFrame : Swift.Sendable {
+  public let vendorId: Swift.String
+  public let channelId: Swift.String
+  public let opcode: Swift.Int
+  public let subCode: Swift.Int?
+  public let seq: Swift.Int?
+  public let payload: Foundation.Data
+  public let raw: Foundation.Data
+  public let items: [WSBleSDK.JWL2Item]
+  public init(vendorId: Swift.String, channelId: Swift.String, opcode: Swift.Int, subCode: Swift.Int? = nil, seq: Swift.Int? = nil, payload: Foundation.Data = Data(), raw: Foundation.Data = Data(), items: [WSBleSDK.JWL2Item] = [])
+}
+public struct FrameTrace : Swift.Sendable {
+  public let direction: Swift.String
+  public let channelId: Swift.String
+  public let bytes: Foundation.Data
+  public var hex: Swift.String {
+    get
+  }
+}
+public struct OutboundFrameSpec : Swift.Sendable {
+  public let channelId: Swift.String
+  public let cmdId: Swift.Int
+  public let key: Swift.Int?
+  public let value: Foundation.Data
+  public let items: [WSBleSDK.JWL2Item]
+  public let opcode: Swift.Int
+  public let payload: Foundation.Data
+  public let requireAck: Swift.Bool
+  public let ringMsgType: Swift.UInt8?
+  public init(channelId: Swift.String = "main", cmdId: Swift.Int = 0, key: Swift.Int? = nil, value: Foundation.Data = Data(), items: [WSBleSDK.JWL2Item] = [], opcode: Swift.Int = 0, payload: Foundation.Data = Data(), requireAck: Swift.Bool = true, ringMsgType: Swift.UInt8? = nil)
+}
+public protocol FramePipeline : AnyObject {
+  var frames: _Concurrency.AsyncStream<WSBleSDK.ProtocolFrame> { get }
+  var traces: _Concurrency.AsyncStream<WSBleSDK.FrameTrace> { get }
+  func send(_ spec: WSBleSDK.OutboundFrameSpec) async throws -> Swift.String
+  func dispose()
+}
+public enum JWCodec {
+  public static func crc16(_ data: Foundation.Data) -> Swift.UInt16
+  public static func buildL2Payload(cmdId: Swift.Int, items: [WSBleSDK.JWL2Item]) -> Foundation.Data
+  public static func parseL2Items(_ payload: Foundation.Data) -> [WSBleSDK.JWL2Item]
+  public static func buildL1Packet(seqId: Swift.Int, l2Payload: Foundation.Data, isAck: Swift.Bool = false) -> Foundation.Data
+}
+final public class JWFramePipeline : WSBleSDK.FramePipeline {
+  final public var frames: _Concurrency.AsyncStream<WSBleSDK.ProtocolFrame> {
+    get
+  }
+  final public var traces: _Concurrency.AsyncStream<WSBleSDK.FrameTrace> {
+    get
+  }
+  public init(connection: any WSBleSDK.TransportConnection)
+  final public func send(_ spec: WSBleSDK.OutboundFrameSpec) async throws -> Swift.String
+  final public func dispose()
+  @objc deinit
+}
+public enum CMCodec {
+  public static func encodeFrame(opcode: Swift.Int, payload: Foundation.Data = Data(), isRing: Swift.Bool = false, ringMsgType: Swift.UInt8? = nil) -> Foundation.Data
+}
+final public class CMFramePipeline : WSBleSDK.FramePipeline {
+  final public var frames: _Concurrency.AsyncStream<WSBleSDK.ProtocolFrame> {
+    get
+  }
+  final public var traces: _Concurrency.AsyncStream<WSBleSDK.FrameTrace> {
+    get
+  }
+  public init(connection: any WSBleSDK.TransportConnection, isRing: Swift.Bool)
+  final public func send(_ spec: WSBleSDK.OutboundFrameSpec) async throws -> Swift.String
+  final public func dispose()
+  @objc deinit
+}
+public enum CVCodec {
+  public static func pad20(_ bytes: Foundation.Data) -> Foundation.Data
+}
+final public class CVFramePipeline : WSBleSDK.FramePipeline {
+  final public var frames: _Concurrency.AsyncStream<WSBleSDK.ProtocolFrame> {
+    get
+  }
+  final public var traces: _Concurrency.AsyncStream<WSBleSDK.FrameTrace> {
+    get
+  }
+  public init(connection: any WSBleSDK.TransportConnection)
+  final public func send(_ spec: WSBleSDK.OutboundFrameSpec) async throws -> Swift.String
+  final public func dispose()
+  @objc deinit
+}
+final public class WSBleClientImpl : WSBleSDK.WSBleClient {
+  final public var isInitialized: Swift.Bool {
+    get
+  }
+  final public var isScanning: Swift.Bool {
+    get
+  }
+  final public var broadcast: any WSBleSDK.WSBroadcastCoordinator {
+    get
+  }
+  final public var history: any WSBleSDK.WSHistoryRepository {
+    get
+  }
+  final public var adapterState: WSBleSDK.WSBleAdapterState {
+    get
+  }
+  final public var sessions: [any WSBleSDK.WSSession] {
+    get
+  }
+  final public var connectedSessions: [any WSBleSDK.WSSession] {
+    get
+  }
+  final public var onAdapterStateChanged: _Concurrency.AsyncStream<WSBleSDK.WSBleAdapterState> {
+    get
+  }
+  final public var onScanResults: _Concurrency.AsyncStream<[WSBleSDK.WSScanDevice]> {
+    get
+  }
+  final public var onScanError: _Concurrency.AsyncStream<WSBleSDK.WSError> {
+    get
+  }
+  final public var onSessionsChanged: _Concurrency.AsyncStream<[WSBleSDK.WSSessionSnapshot]> {
+    get
+  }
+  final public var onAnyDeviceInteractEvent: _Concurrency.AsyncStream<WSBleSDK.WSDeviceInteractEnvelope> {
+    get
+  }
+  public init(customBackend: (any WSBleSDK.BleTransportBackend)? = nil, inMemoryDb: Swift.Bool = false)
+  final public func `init`(config: WSBleSDK.WSClientConfig?, logSink: (any WSBleSDK.WSLogSink)?) async throws
+  final public func startScan(options: WSBleSDK.WSScanOptions?) async throws
+  final public func stopScan() async throws
+  final public func openSession(target: WSBleSDK.WSSessionTarget) async throws -> any WSBleSDK.WSSession
+  final public func getSession(macOrDeviceId: Swift.String) -> (any WSBleSDK.WSSession)?
+  final public func getSessionsByDeviceType(deviceType: WSBleSDK.WSDeviceType) -> [any WSBleSDK.WSSession]
+  final public func closeSession(macOrDeviceId: Swift.String) async throws
+  final public func closeAllSessions() async throws
+  final public func dispose() async throws
+  @objc deinit
+}
+public enum WSBleSdk {
+  public static let sleepCalculator: any WSBleSDK.WSSleepCalculator
+  public static func createClient(customBackend: (any WSBleSDK.BleTransportBackend)? = nil, inMemoryDb: Swift.Bool = false) -> any WSBleSDK.WSBleClient
+}
+final public class WSBroadcastCoordinatorImpl : WSBleSDK.WSBroadcastCoordinator {
+  public init(sessionsProvider: @escaping () -> [any WSBleSDK.WSSession])
+  final public func syncTime(time: WSBleSDK.WSTimeSyncParams?) async throws -> WSBleSDK.WSBroadcastReport
+  final public func setUserProfile(profile: WSBleSDK.WSUserProfile) async throws -> WSBleSDK.WSBroadcastReport
+  final public func setDisplayFormat(format: WSBleSDK.WSDisplayFormat) async throws -> WSBleSDK.WSBroadcastReport
+  final public func setUnits(units: WSBleSDK.WSMeasurementUnits) async throws -> WSBleSDK.WSBroadcastReport
+  final public func pushIncomingCall(call: WSBleSDK.WSIncomingCall) async throws -> WSBleSDK.WSBroadcastReport
+  final public func updateCallState(state: WSBleSDK.WSCallState) async throws -> WSBleSDK.WSBroadcastReport
+  final public func pushMessage(message: WSBleSDK.WSAppMessage) async throws -> WSBleSDK.WSBroadcastReport
+  final public func pushWeather(weather: WSBleSDK.WSWeatherPayload) async throws -> WSBleSDK.WSBroadcastReport
+  @objc deinit
+}
+final public class WSSessionImpl : WSBleSDK.WSSession {
+  final public let sessionKey: Swift.String
+  final public let deviceId: Swift.String
+  final public var mac: Swift.String? {
+    get
+  }
+  final public var vendor: WSBleSDK.WSVendor? {
+    get
+  }
+  final public var deviceType: WSBleSDK.WSDeviceType {
+    get
+  }
+  final public var state: WSBleSDK.WSSessionState {
+    get
+  }
+  final public var capabilities: WSBleSDK.WSDeviceCapabilities? {
+    get
+  }
+  final public var settings: any WSBleSDK.WSSettingsModule {
+    get
+  }
+  final public var measure: any WSBleSDK.WSMeasureModule {
+    get
+  }
+  final public var sport: any WSBleSDK.WSSportModule {
+    get
+  }
+  final public var interact: any WSBleSDK.WSInteractModule {
+    get
+  }
+  final public var data: any WSBleSDK.WSDataModule {
+    get
+  }
+  final public var audio: any WSBleSDK.WSAudioModule {
+    get
+  }
+  final public var watchFace: any WSBleSDK.WSWatchFaceModule {
+    get
+  }
+  final public var ota: any WSBleSDK.WSOtaModule {
+    get
+  }
+  final public var onStateChanged: _Concurrency.AsyncStream<WSBleSDK.WSSessionState> {
+    get
+  }
+  public init(sessionKey: Swift.String, deviceId: Swift.String, initialMac: Swift.String?, initialName: Swift.String?, initialVendor: WSBleSDK.WSVendor?, initialDeviceType: WSBleSDK.WSDeviceType, transport: WSBleSDK.TransportClient, historyRepo: WSBleSDK.WSHistoryRepositoryImpl, emitLog: @escaping (WSBleSDK.WSLogEntry) -> Swift.Void, onAnyInteract: @escaping (WSBleSDK.WSDeviceInteractEnvelope) -> Swift.Void, onStateSnapshotChanged: @escaping () -> Swift.Void, requestClose: @escaping () async -> Swift.Void = {})
+  final public func connect(options: WSBleSDK.WSConnectOptions) async throws
+  final public func cancelConnect() async throws
+  final public func authenticate(userId: Swift.String, password: Swift.String?) async throws -> WSBleSDK.WSAuthResult
+  final public func disconnect() async throws
+  final public func unbind(options: WSBleSDK.WSConfirmOptions) async throws
+  final public func factoryReset(options: WSBleSDK.WSConfirmOptions) async throws -> WSBleSDK.WSOperationReceipt
+  final public func readDeviceInfo() async throws -> WSBleSDK.WSDeviceInfo
+  final public func readCapabilities() async throws -> WSBleSDK.WSDeviceCapabilities
+  final public func overrideCapabilities(capabilities: WSBleSDK.WSDeviceCapabilities)
+  final public func readBattery() async throws -> WSBleSDK.WSBatteryInfo
+  final public func shutdown(options: WSBleSDK.WSConfirmOptions) async throws -> WSBleSDK.WSOperationReceipt
+  final public func reboot(options: WSBleSDK.WSConfirmOptions) async throws -> WSBleSDK.WSOperationReceipt
+  final public func clearData(options: WSBleSDK.WSConfirmOptions) async throws -> WSBleSDK.WSOperationReceipt
+  final public func readRssi() async throws -> Swift.Int
+  final public func toSnapshot() -> WSBleSDK.WSSessionSnapshot
+  final public func dispose() async
+  @objc deinit
+}
+extension WSBleSDK.WSDataModule {
+  public func syncHealthData() async throws
+  public func syncHealthData(listener: (any WSBleSDK.WSSyncDataListener)?) async throws
+}
+final public class WSSleepCalculatorImpl : WSBleSDK.WSSleepCalculator {
+  public init()
+  final public func aggregatePoints(points: [WSBleSDK.WSSleepPoint], options: WSBleSDK.WSSleepAggregationOptions?) -> [WSBleSDK.WSSleepSession]
+  @objc deinit
+}
+final public class WSHistoryRepositoryImpl : WSBleSDK.WSHistoryRepository {
+  public init(databasePath: Swift.String? = nil, inMemory: Swift.Bool = false)
+  @objc deinit
+  final public func close()
+  final public func saveBundle(_ bundle: WSBleSDK.WSHistoryBundle)
+  final public func querySteps(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSStepRecord]
+  final public func querySleeps(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSSleepSession]
+  final public func queryHeartRates(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSHeartRateRecord]
+  final public func queryBloodPressures(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSBloodPressureRecord]
+  final public func querySpO2s(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSSpO2Record]
+  final public func queryBloodGlucoses(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSBloodGlucoseRecord]
+  final public func queryTemperatures(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSTemperatureRecord]
+  final public func queryPressures(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSPressureRecord]
+  final public func queryHrvs(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSHrvRecord]
+  final public func queryMetabolics(query: WSBleSDK.WSHistoryQuery, metricKind: WSBleSDK.WSMetricType?) async throws -> [WSBleSDK.WSMetabolicRecord]
+  final public func querySports(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSSportRecord]
+  final public func queryEcgs(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSEcgWaveform]
+  final public func queryBodyEnergies(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSBodyEnergyRecord]
+  final public func queryRespiratoryRates(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSRespiratoryRateRecord]
+  final public func querySleepApneas(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSSleepApneaRecord]
+  final public func deleteScopeData(scope: WSBleSDK.WSDeleteScopeParams) async throws
+  final public func clearSyncCursors(userId: Swift.String, deviceMac: Swift.String)
+}
+@_inheritsConvenienceInitializers final public class CMDriver : WSBleSDK.BaseVendorDriver {
+  override final public func authenticate(userId: Swift.String, password: Swift.String?) async throws -> WSBleSDK.WSAuthResult
+  override final public func readDeviceInfo() async throws -> WSBleSDK.WSDeviceInfo
+  override final public func readBattery() async throws -> WSBleSDK.WSBatteryInfo
+  override final public func syncTime(_ params: WSBleSDK.WSTimeSyncParams?) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readLanguage() async throws -> WSBleSDK.WSLanguage
+  override final public func setLanguage(_ language: WSBleSDK.WSLanguage) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readDisplayFormat() async throws -> WSBleSDK.WSDisplayFormat
+  override final public func setDisplayFormat(_ format: WSBleSDK.WSDisplayFormat) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readUnits() async throws -> WSBleSDK.WSMeasurementUnits
+  override final public func setUnits(_ units: WSBleSDK.WSMeasurementUnits) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readScreenDuration() async throws -> Swift.Int
+  override final public func setScreenDuration(_ seconds: Swift.Int) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func setUserProfile(_ profile: WSBleSDK.WSUserProfile) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readGoals() async throws -> WSBleSDK.WSActivityGoals
+  override final public func setGoals(_ goals: WSBleSDK.WSActivityGoals) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readRaiseToWake() async throws -> WSBleSDK.WSTimeWindowConfig
+  override final public func setRaiseToWake(_ config: WSBleSDK.WSTimeWindowConfig) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readDoNotDisturb() async throws -> WSBleSDK.WSTimeWindowConfig
+  override final public func setDoNotDisturb(_ config: WSBleSDK.WSTimeWindowConfig) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readIntervalReminder(_ type: WSBleSDK.WSReminderType) async throws -> WSBleSDK.WSIntervalReminderConfig
+  override final public func setIntervalReminder(_ config: WSBleSDK.WSIntervalReminderConfig) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readAlarms() async throws -> WSBleSDK.WSAlarmList
+  override final public func addAlarm(_ alarm: WSBleSDK.WSAlarm) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func modifyAlarm(_ alarm: WSBleSDK.WSAlarm) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func deleteAlarm(_ alarmId: Swift.Int) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func queryMeasureStatus() async throws -> WSBleSDK.WSMeasureStatus?
+  override final public func readHeartRateAlert() async throws -> WSBleSDK.WSHeartRateAlertConfig
+  override final public func setHeartRateAlert(_ config: WSBleSDK.WSHeartRateAlertConfig) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readCapabilities() async throws -> WSBleSDK.WSDeviceCapabilities
+  override final public func readAutoMeasure(_ metric: WSBleSDK.WSMetricType) async throws -> WSBleSDK.WSAutoMeasureConfig
+  override final public func setAutoMeasure(_ metric: WSBleSDK.WSMetricType, params: WSBleSDK.WSAutoMeasureParams) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func startSpot(_ metric: WSBleSDK.WSMetricType, calibrationMode: Swift.Bool = false) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func stopSpot(_ metric: WSBleSDK.WSMetricType) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func handleUnsolicitedFrame(_ frame: WSBleSDK.ProtocolFrame)
+  override final public func readSupportedSports() async throws -> [WSBleSDK.WSSportType]
+  override final public func querySportState() async throws -> WSBleSDK.WSSportSessionState
+  override final public func startSport(_ sportType: WSBleSDK.WSSportType) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func pauseSport() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func resumeSport() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func stopSport() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func findDevice(_ start: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func setCameraMode(_ enabled: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func pushMessage(_ message: WSBleSDK.WSAppMessage) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readWatchFaceState() async throws -> WSBleSDK.WSWatchFaceState
+  override final public func factoryReset() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func clearData() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func shutdown() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func reboot() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func resetSyncCursor() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func syncHealthData(userId: Swift.String, onBatch: (WSBleSDK.WSHistoryBundle) -> Swift.Void, commitSync: () async throws -> Swift.Void) async throws
+  override public init(ctx: WSBleSDK.DriverContext)
+  @objc deinit
+}
+@_inheritsConvenienceInitializers final public class CVDriver : WSBleSDK.BaseVendorDriver {
+  override final public func authenticate(userId: Swift.String, password: Swift.String?) async throws -> WSBleSDK.WSAuthResult
+  override final public func readDeviceInfo() async throws -> WSBleSDK.WSDeviceInfo
+  override final public func readBattery() async throws -> WSBleSDK.WSBatteryInfo
+  override final public func syncTime(_ params: WSBleSDK.WSTimeSyncParams?) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func setLanguage(_ language: WSBleSDK.WSLanguage) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readDisplayFormat() async throws -> WSBleSDK.WSDisplayFormat
+  override final public func setDisplayFormat(_ format: WSBleSDK.WSDisplayFormat) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readUnits() async throws -> WSBleSDK.WSMeasurementUnits
+  override final public func setUnits(_ units: WSBleSDK.WSMeasurementUnits) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func setUserProfile(_ profile: WSBleSDK.WSUserProfile) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func setGoals(_ goals: WSBleSDK.WSActivityGoals) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readRaiseToWake() async throws -> WSBleSDK.WSTimeWindowConfig
+  override final public func setRaiseToWake(_ config: WSBleSDK.WSTimeWindowConfig) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readScreenDuration() async throws -> Swift.Int
+  override final public func setScreenDuration(_ seconds: Swift.Int) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readAlarms() async throws -> WSBleSDK.WSAlarmList
+  override final public func addAlarm(_ alarm: WSBleSDK.WSAlarm) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func modifyAlarm(_ alarm: WSBleSDK.WSAlarm) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func deleteAlarm(_ alarmId: Swift.Int) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readAllAutoMeasures() async throws -> [WSBleSDK.WSAutoMeasureConfig]
+  override final public func readAutoMeasure(_ metric: WSBleSDK.WSMetricType) async throws -> WSBleSDK.WSAutoMeasureConfig
+  override final public func setAutoMeasure(_ metric: WSBleSDK.WSMetricType, params: WSBleSDK.WSAutoMeasureParams) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func querySportState() async throws -> WSBleSDK.WSSportSessionState
+  override final public func startSport(_ sportType: WSBleSDK.WSSportType) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func pauseSport() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func resumeSport() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func stopSport() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func findDevice(_ start: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func setCameraMode(_ enabled: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func pushMessage(_ message: WSBleSDK.WSAppMessage) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readHeartRateAlert() async throws -> WSBleSDK.WSHeartRateAlertConfig
+  override final public func setHeartRateAlert(_ config: WSBleSDK.WSHeartRateAlertConfig) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readSpO2Alert() async throws -> WSBleSDK.WSSpO2AlertConfig
+  override final public func setSpO2Alert(_ config: WSBleSDK.WSSpO2AlertConfig) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readTemperatureAlert() async throws -> WSBleSDK.WSTemperatureAlertConfig
+  override final public func setTemperatureAlert(_ config: WSBleSDK.WSTemperatureAlertConfig) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readBloodPressureAlert() async throws -> WSBleSDK.WSBloodPressureAlertConfig
+  override final public func setBloodPressureAlert(_ config: WSBleSDK.WSBloodPressureAlertConfig) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readCapabilities() async throws -> WSBleSDK.WSDeviceCapabilities
+  override final public func readWatchFaceState() async throws -> WSBleSDK.WSWatchFaceState
+  override final public func factoryReset() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func clearData() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func shutdown() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func reboot() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func startSpot(_ metric: WSBleSDK.WSMetricType, calibrationMode: Swift.Bool = false) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func stopSpot(_ metric: WSBleSDK.WSMetricType) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func handleUnsolicitedFrame(_ frame: WSBleSDK.ProtocolFrame)
+  override final public func resetSyncCursor() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func syncHealthData(userId: Swift.String, onBatch: (WSBleSDK.WSHistoryBundle) -> Swift.Void, commitSync: () async throws -> Swift.Void) async throws
+  override public init(ctx: WSBleSDK.DriverContext)
+  @objc deinit
+}
+@_inheritsConvenienceInitializers final public class JWDriver : WSBleSDK.BaseVendorDriver {
+  override final public func authenticate(userId: Swift.String, password: Swift.String?) async throws -> WSBleSDK.WSAuthResult
+  override final public func readDeviceInfo() async throws -> WSBleSDK.WSDeviceInfo
+  override final public func readBattery() async throws -> WSBleSDK.WSBatteryInfo
+  override final public func syncTime(_ params: WSBleSDK.WSTimeSyncParams?) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readLanguage() async throws -> WSBleSDK.WSLanguage
+  override final public func setLanguage(_ language: WSBleSDK.WSLanguage) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readDisplayFormat() async throws -> WSBleSDK.WSDisplayFormat
+  override final public func setDisplayFormat(_ format: WSBleSDK.WSDisplayFormat) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readScreenDuration() async throws -> Swift.Int
+  override final public func setScreenDuration(_ seconds: Swift.Int) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readUnits() async throws -> WSBleSDK.WSMeasurementUnits
+  override final public func setUnits(_ units: WSBleSDK.WSMeasurementUnits) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func setUserProfile(_ profile: WSBleSDK.WSUserProfile) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func setGoals(_ goals: WSBleSDK.WSActivityGoals) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readRaiseToWake() async throws -> WSBleSDK.WSTimeWindowConfig
+  override final public func setRaiseToWake(_ config: WSBleSDK.WSTimeWindowConfig) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readDoNotDisturb() async throws -> WSBleSDK.WSTimeWindowConfig
+  override final public func setDoNotDisturb(_ config: WSBleSDK.WSTimeWindowConfig) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readIntervalReminder(_ type: WSBleSDK.WSReminderType) async throws -> WSBleSDK.WSIntervalReminderConfig
+  override final public func setIntervalReminder(_ config: WSBleSDK.WSIntervalReminderConfig) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readAlarms() async throws -> WSBleSDK.WSAlarmList
+  override final public func addAlarm(_ alarm: WSBleSDK.WSAlarm) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func modifyAlarm(_ alarm: WSBleSDK.WSAlarm) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func deleteAlarm(_ alarmId: Swift.Int) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func querySportState() async throws -> WSBleSDK.WSSportSessionState
+  override final public func startSport(_ sportType: WSBleSDK.WSSportType) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func pauseSport() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func resumeSport() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func stopSport() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func findDevice(_ start: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func setCameraMode(_ enabled: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func pushMessage(_ message: WSBleSDK.WSAppMessage) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readHeartRateAlert() async throws -> WSBleSDK.WSHeartRateAlertConfig
+  override final public func setHeartRateAlert(_ config: WSBleSDK.WSHeartRateAlertConfig) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readSpO2Alert() async throws -> WSBleSDK.WSSpO2AlertConfig
+  override final public func setSpO2Alert(_ config: WSBleSDK.WSSpO2AlertConfig) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func readCapabilities() async throws -> WSBleSDK.WSDeviceCapabilities
+  override final public func readWatchFaceState() async throws -> WSBleSDK.WSWatchFaceState
+  override final public func readAutoMeasure(_ metric: WSBleSDK.WSMetricType) async throws -> WSBleSDK.WSAutoMeasureConfig
+  override final public func setAutoMeasure(_ metric: WSBleSDK.WSMetricType, params: WSBleSDK.WSAutoMeasureParams) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func startSpot(_ metric: WSBleSDK.WSMetricType, calibrationMode: Swift.Bool = false) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func stopSpot(_ metric: WSBleSDK.WSMetricType) async throws -> WSBleSDK.WSOperationReceipt
+  override final public func handleUnsolicitedFrame(_ frame: WSBleSDK.ProtocolFrame)
+  override final public func syncHealthData(userId: Swift.String, onBatch: (WSBleSDK.WSHistoryBundle) -> Swift.Void, commitSync: () async throws -> Swift.Void) async throws
+  override final public func unbind() async throws
+  override final public func factoryReset() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func shutdown() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func reboot() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func resetSyncCursor() async throws -> WSBleSDK.WSOperationReceipt
+  override final public func clearData() async throws -> WSBleSDK.WSOperationReceipt
+  override public init(ctx: WSBleSDK.DriverContext)
+  @objc deinit
+}
+public struct DriverContext {
+  public let sessionKey: Swift.String
+  public let endpointId: Swift.String
+  public let mac: Swift.String?
+  public let name: Swift.String
+  public let vendor: WSBleSDK.WSVendor
+  public let deviceType: WSBleSDK.WSDeviceType
+  public let variant: Swift.String
+  public let channel: WSBleSDK.CommandChannel
+  public let getCapabilities: () -> WSBleSDK.WSDeviceCapabilities?
+  public init(sessionKey: Swift.String, endpointId: Swift.String, mac: Swift.String?, name: Swift.String, vendor: WSBleSDK.WSVendor, deviceType: WSBleSDK.WSDeviceType, variant: Swift.String, channel: WSBleSDK.CommandChannel, getCapabilities: @escaping () -> WSBleSDK.WSDeviceCapabilities? = { nil })
+}
+public struct DriverMeasureSignal {
+  public let metric: WSBleSDK.WSMetricType
+  public let primaryValue: Swift.Double?
+  public let secondaryValue: Swift.Double?
+  public let completed: Swift.Bool
+  public let error: WSBleSDK.WSError?
+  public let timestampSec: Swift.Int64
+  public init(metric: WSBleSDK.WSMetricType, primaryValue: Swift.Double? = nil, secondaryValue: Swift.Double? = nil, completed: Swift.Bool = false, error: WSBleSDK.WSError? = nil, timestampSec: Swift.Int64 = Int64(Date().timeIntervalSince1970))
+}
+open class BaseVendorDriver {
+  final public let ctx: WSBleSDK.DriverContext
+  final public let measureSignalsBus: WSBleSDK.AsyncBroadcast<WSBleSDK.DriverMeasureSignal>
+  final public let sportEventsBus: WSBleSDK.AsyncBroadcast<any WSBleSDK.WSSportEvent>
+  final public let interactEventsBus: WSBleSDK.AsyncBroadcast<any WSBleSDK.WSInteractEvent>
+  final public let audioEventsBus: WSBleSDK.AsyncBroadcast<any WSBleSDK.WSAudioEvent>
+  public init(ctx: WSBleSDK.DriverContext)
+  public func receipt(_ level: WSBleSDK.WSConfirmationLevel) -> WSBleSDK.WSOperationReceipt
+  public func unsupported(_ op: Swift.String) -> WSBleSDK.WSError
+  public func truncateUtf8(_ text: Swift.String, maxBytes: Swift.Int) -> Foundation.Data
+  public func readU16BE(_ data: Foundation.Data, _ offset: Swift.Int) -> Swift.Int
+  public func readU32BE(_ data: Foundation.Data, _ offset: Swift.Int) -> Swift.Int64
+  public func emptyBundle(steps: [WSBleSDK.WSStepRecord] = [], sleeps: [WSBleSDK.WSSleepSession] = [], sleepPoints: [WSBleSDK.WSSleepPoint] = [], heartRates: [WSBleSDK.WSHeartRateRecord] = [], bloodPressures: [WSBleSDK.WSBloodPressureRecord] = [], spo2s: [WSBleSDK.WSSpO2Record] = [], temperatures: [WSBleSDK.WSTemperatureRecord] = [], pressures: [WSBleSDK.WSPressureRecord] = [], hrvs: [WSBleSDK.WSHrvRecord] = [], sports: [WSBleSDK.WSSportRecord] = [], bodyEnergies: [WSBleSDK.WSBodyEnergyRecord] = [], respiratoryRates: [WSBleSDK.WSRespiratoryRateRecord] = [], sleepApneas: [WSBleSDK.WSSleepApneaRecord] = []) -> WSBleSDK.WSHistoryBundle
+  open func authenticate(userId: Swift.String, password: Swift.String?) async throws -> WSBleSDK.WSAuthResult
+  open func readDeviceInfo() async throws -> WSBleSDK.WSDeviceInfo
+  open func readBattery() async throws -> WSBleSDK.WSBatteryInfo
+  open func unbind() async throws
+  open func factoryReset() async throws -> WSBleSDK.WSOperationReceipt
+  open func shutdown() async throws -> WSBleSDK.WSOperationReceipt
+  open func reboot() async throws -> WSBleSDK.WSOperationReceipt
+  open func clearData() async throws -> WSBleSDK.WSOperationReceipt
+  public func metricCap(enabled: Swift.Bool = false, measure: Swift.Bool = false, autoMeasure: Swift.Bool = false, highAlert: Swift.Bool = false, lowAlert: Swift.Bool = false, privateMode: Swift.Bool = false) -> WSBleSDK.WSHealthMetricCapability
+  open func readCapabilities() async throws -> WSBleSDK.WSDeviceCapabilities
+  open func syncTime(_ params: WSBleSDK.WSTimeSyncParams?) async throws -> WSBleSDK.WSOperationReceipt
+  open func readLanguage() async throws -> WSBleSDK.WSLanguage
+  open func setLanguage(_ language: WSBleSDK.WSLanguage) async throws -> WSBleSDK.WSOperationReceipt
+  open func readDisplayFormat() async throws -> WSBleSDK.WSDisplayFormat
+  open func setDisplayFormat(_ format: WSBleSDK.WSDisplayFormat) async throws -> WSBleSDK.WSOperationReceipt
+  open func readUnits() async throws -> WSBleSDK.WSMeasurementUnits
+  open func setUnits(_ units: WSBleSDK.WSMeasurementUnits) async throws -> WSBleSDK.WSOperationReceipt
+  open func setUserProfile(_ profile: WSBleSDK.WSUserProfile) async throws -> WSBleSDK.WSOperationReceipt
+  open func readGoals() async throws -> WSBleSDK.WSActivityGoals
+  open func setGoals(_ goals: WSBleSDK.WSActivityGoals) async throws -> WSBleSDK.WSOperationReceipt
+  open func readRaiseToWake() async throws -> WSBleSDK.WSTimeWindowConfig
+  open func setRaiseToWake(_ config: WSBleSDK.WSTimeWindowConfig) async throws -> WSBleSDK.WSOperationReceipt
+  open func readDoNotDisturb() async throws -> WSBleSDK.WSTimeWindowConfig
+  open func setDoNotDisturb(_ config: WSBleSDK.WSTimeWindowConfig) async throws -> WSBleSDK.WSOperationReceipt
+  open func readIntervalReminder(_ type: WSBleSDK.WSReminderType) async throws -> WSBleSDK.WSIntervalReminderConfig
+  open func setIntervalReminder(_ config: WSBleSDK.WSIntervalReminderConfig) async throws -> WSBleSDK.WSOperationReceipt
+  open func readScreenDuration() async throws -> Swift.Int
+  open func setScreenDuration(_ seconds: Swift.Int) async throws -> WSBleSDK.WSOperationReceipt
+  open func readAlarms() async throws -> WSBleSDK.WSAlarmList
+  open func addAlarm(_ alarm: WSBleSDK.WSAlarm) async throws -> WSBleSDK.WSOperationReceipt
+  open func modifyAlarm(_ alarm: WSBleSDK.WSAlarm) async throws -> WSBleSDK.WSOperationReceipt
+  open func deleteAlarm(_ alarmId: Swift.Int) async throws -> WSBleSDK.WSOperationReceipt
+  open func startSpot(_ metric: WSBleSDK.WSMetricType, calibrationMode: Swift.Bool = false) async throws -> WSBleSDK.WSOperationReceipt
+  open func stopSpot(_ metric: WSBleSDK.WSMetricType) async throws -> WSBleSDK.WSOperationReceipt
+  open func queryMeasureStatus() async throws -> WSBleSDK.WSMeasureStatus?
+  open func readAutoMeasure(_ metric: WSBleSDK.WSMetricType) async throws -> WSBleSDK.WSAutoMeasureConfig
+  open func setAutoMeasure(_ metric: WSBleSDK.WSMetricType, params: WSBleSDK.WSAutoMeasureParams) async throws -> WSBleSDK.WSOperationReceipt
+  open func readHeartRateAlert() async throws -> WSBleSDK.WSHeartRateAlertConfig
+  open func setHeartRateAlert(_ config: WSBleSDK.WSHeartRateAlertConfig) async throws -> WSBleSDK.WSOperationReceipt
+  open func readSpO2Alert() async throws -> WSBleSDK.WSSpO2AlertConfig
+  open func setSpO2Alert(_ config: WSBleSDK.WSSpO2AlertConfig) async throws -> WSBleSDK.WSOperationReceipt
+  open func readTemperatureAlert() async throws -> WSBleSDK.WSTemperatureAlertConfig
+  open func setTemperatureAlert(_ config: WSBleSDK.WSTemperatureAlertConfig) async throws -> WSBleSDK.WSOperationReceipt
+  open func readBloodPressureAlert() async throws -> WSBleSDK.WSBloodPressureAlertConfig
+  open func setBloodPressureAlert(_ config: WSBleSDK.WSBloodPressureAlertConfig) async throws -> WSBleSDK.WSOperationReceipt
+  open func readAllAutoMeasures() async throws -> [WSBleSDK.WSAutoMeasureConfig]
+  open func readSupportedSports() async throws -> [WSBleSDK.WSSportType]
+  open func querySportState() async throws -> WSBleSDK.WSSportSessionState
+  open func startSport(_ sportType: WSBleSDK.WSSportType) async throws -> WSBleSDK.WSOperationReceipt
+  open func pauseSport() async throws -> WSBleSDK.WSOperationReceipt
+  open func resumeSport() async throws -> WSBleSDK.WSOperationReceipt
+  open func stopSport() async throws -> WSBleSDK.WSOperationReceipt
+  open func findDevice(_ start: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  open func setCameraMode(_ enabled: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  open func pushMessage(_ message: WSBleSDK.WSAppMessage) async throws -> WSBleSDK.WSOperationReceipt
+  open func readWatchFaceState() async throws -> WSBleSDK.WSWatchFaceState
+  open func resetSyncCursor() async throws -> WSBleSDK.WSOperationReceipt
+  open func syncHealthData(userId: Swift.String, onBatch: (WSBleSDK.WSHistoryBundle) -> Swift.Void, commitSync: () async throws -> Swift.Void) async throws
+  open func handleUnsolicitedFrame(_ frame: WSBleSDK.ProtocolFrame)
+  open func dispose()
+  @objc deinit
+}
+public enum WSDatabaseSchema {
+  public static let databaseName: Swift.String
+  public static let schemaVersion: Swift.Int
+  public static let tableNames: [Swift.String]
+  public static let createTableStatements: [Swift.String]
+  public static let createIndexStatements: [Swift.String]
+}
+public enum WSVendor : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case jw
+  case cv
+  case cm
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSVendor?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSVendor]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSVendor] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSBleAdapterState : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case unknown
+  case poweredOff
+  case unauthorized
+  case poweredOn
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSBleAdapterState?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSBleAdapterState]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSBleAdapterState] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSDeviceType : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case watch
+  case band
+  case screenlessBand
+  case ring
+  case glasses
+  case unknown
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSDeviceType?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSDeviceType]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSDeviceType] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSConnectMode : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case once
+  case autoReconnect
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSConnectMode?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSConnectMode]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSConnectMode] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSSessionPhase : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case idle
+  case connecting
+  case connected
+  case authenticating
+  case ready
+  case authRejected
+  case reconnecting
+  case disconnected
+  case failed
+  case disposed
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSSessionPhase?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSSessionPhase]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSSessionPhase] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSConfirmationLevel : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case written
+  case acked
+  case replied
+  case verified
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSConfirmationLevel?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSConfirmationLevel]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSConfirmationLevel] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSMetricType : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case heartRate
+  case spO2
+  case bloodPressure
+  case bloodGlucose
+  case temperature
+  case pressure
+  case hrv
+  case ecg
+  case uricAcid
+  case bloodLipid
+  case heatStress
+  case bodyEnergy
+  case respiratoryRate
+  case sleepApnea
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSMetricType?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSMetricType]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSMetricType] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSMeasureMode : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case auto
+  case spot
+  case continuous
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSMeasureMode?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSMeasureMode]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSMeasureMode] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSMeasureFailureReason : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case notWearing
+  case motionArtifact
+  case deviceBusy
+  case timeout
+  case aborted
+  case protocolError
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSMeasureFailureReason?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSMeasureFailureReason]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSMeasureFailureReason] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSChargingState : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case notCharging
+  case charging
+  case full
+  case unknown
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSChargingState?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSChargingState]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSChargingState] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSGender : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case male
+  case female
+  case other
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSGender?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSGender]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSGender] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSWearingWrist : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case left
+  case right
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSWearingWrist?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSWearingWrist]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSWearingWrist] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSDateFormat : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case ymd
+  case mdy
+  case dmy
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSDateFormat?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSDateFormat]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSDateFormat] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSTemperatureUnit : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case celsius
+  case fahrenheit
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSTemperatureUnit?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSTemperatureUnit]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSTemperatureUnit] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSBloodGlucoseUnit : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case mmolL
+  case mgdL
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSBloodGlucoseUnit?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSBloodGlucoseUnit]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSBloodGlucoseUnit] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSBloodPressureUnit : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case mmHg
+  case kPa
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSBloodPressureUnit?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSBloodPressureUnit]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSBloodPressureUnit] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSUricAcidUnit : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case umolL
+  case mgdL
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSUricAcidUnit?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSUricAcidUnit]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSUricAcidUnit] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSBloodLipidUnit : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case mmolL
+  case mgdL
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSBloodLipidUnit?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSBloodLipidUnit]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSBloodLipidUnit] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSLanguage : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case zhHans
+  case zhHant
+  case en
+  case ja
+  case ko
+  case de
+  case ru
+  case es
+  case it
+  case fr
+  case vi
+  case pt
+  case th
+  case pl
+  case sv
+  case tr
+  case nl
+  case cs
+  case ar
+  case hu
+  case el
+  case ro
+  case sk
+  case id
+  case ptBr
+  case hr
+  case lt
+  case uk
+  case hi
+  case he
+  case da
+  case fa
+  case fi
+  case ms
+  case koKp
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSLanguage?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSLanguage]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSLanguage] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSReminderType : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case sedentary
+  case drinkWater
+  case handWash
+  case medication
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSReminderType?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSReminderType]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSReminderType] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSAppChannel : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case phoneCall
+  case sms
+  case wechat
+  case qq
+  case whatsapp
+  case facebook
+  case messenger
+  case instagram
+  case twitter
+  case telegram
+  case line
+  case skype
+  case kakaoTalk
+  case snapchat
+  case linkedin
+  case tiktok
+  case youtube
+  case gmail
+  case outlook
+  case calendar
+  case dingTalk
+  case feishu
+  case wecom
+  case other
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSAppChannel?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSAppChannel]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSAppChannel] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSCallState : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case incoming
+  case answered
+  case rejected
+  case ended
+  case missed
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSCallState?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSCallState]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSCallState] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSCallAction : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case answer
+  case reject
+  case mute
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSCallAction?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSCallAction]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSCallAction] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSMusicPlayState : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case paused
+  case playing
+  case stopped
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSMusicPlayState?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSMusicPlayState]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSMusicPlayState] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSMusicAction : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case play
+  case pause
+  case togglePlayPause
+  case previous
+  case next
+  case volumeUp
+  case volumeDown
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSMusicAction?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSMusicAction]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSMusicAction] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSWeatherCode : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case clear
+  case partlyCloudy
+  case cloudy
+  case overcast
+  case lightRain
+  case moderateRain
+  case heavyRain
+  case thunderstorm
+  case sleet
+  case lightSnow
+  case heavySnow
+  case fog
+  case haze
+  case sandstorm
+  case windy
+  case unknown
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSWeatherCode?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSWeatherCode]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSWeatherCode] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSSportType : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case unknown
+  case gpsWalking
+  case gpsRunning
+  case gpsCycling
+  case gpsTrailRunning
+  case gpsOnFoot
+  case walking
+  case running
+  case cycling
+  case skipping
+  case badminton
+  case basketball
+  case football
+  case swimming
+  case climbing
+  case tennis
+  case rugby
+  case golf
+  case yoga
+  case fitness
+  case baseball
+  case elliptical
+  case indoorCycling
+  case freeTraining
+  case rowingMachine
+  case waterPolo
+  case otherWaterSports
+  case paddleBoarding
+  case waterSkiing
+  case kayaking
+  case powerboating
+  case finswimming
+  case diving
+  case artisticSwimming
+  case snorkeling
+  case kitesurfing
+  case openWaterSwim
+  case rockClimbing
+  case skateboarding
+  case rollerSkating
+  case parkour
+  case atv
+  case paragliding
+  case triathlon
+  case trailRunning
+  case kabaddi
+  case stairClimber
+  case stairClimbing
+  case stepper
+  case coreTraining
+  case flexibility
+  case pilates
+  case gymnastics
+  case stretching
+  case strength
+  case crossTraining
+  case aerobics
+  case physicalTraining
+  case wallBall
+  case dumbbells
+  case barbell
+  case deadlift
+  case upperBody
+  case sitUps
+  case functionalTraining
+  case burpee
+  case back
+  case lowerBody
+  case abs
+  case hiit
+  case indoorWalking
+  case indoorRunning
+  case weightlifting
+  case squareDancing
+  case bellyDance
+  case ballet
+  case zumba
+  case latinDance
+  case streetDance
+  case folkDance
+  case jazzDance
+  case boxing
+  case wrestling
+  case martialArts
+  case taiChi
+  case muayThai
+  case judo
+  case taekwondo
+  case karate
+  case kickboxing
+  case fencing
+  case kendo
+  case volleyball
+  case softball
+  case hockey
+  case tableTennis
+  case cricket
+  case handball
+  case squash
+  case billiards
+  case shuttlecock
+  case beachSoccer
+  case beachVolleyball
+  case sepakTakraw
+  case bowling
+  case iceSkating
+  case curling
+  case otherWinterSports
+  case snowmobile
+  case iceHockey
+  case bobsleigh
+  case sledding
+  case skiing
+  case archery
+  case darts
+  case tugOfWar
+  case hulaHoop
+  case kiteFlying
+  case houseRiding
+  case frisbee
+  case fishing
+  case athletics
+  case autoRacing
+  case outdoorRunning
+  case outdoorWalk
+  case gymBall
+  case squatTraining
+  case dance
+  case sports
+  case balls
+  case fitnessGame
+  case freeTime
+  case floorExercise
+  case horizontalbar
+  case parallelbars
+  case trampoline
+  case marathon
+  case pushUps
+  case baseballSoftball
+  case rowing
+  case strongwalk
+  case treadmill
+  case racewalking
+  case mountainbiking
+  case bmx
+  case orienteering
+  case hunt
+  case motocross
+  case spinningbike
+  case indoorfitness
+  case mixedaerobic
+  case groupgymnastics
+  case steppingtraining
+  case battlerope
+  case ballroomdancing
+  case hiphopdance
+  case poledancing
+  case breakdance
+  case moderndance
+  case disco
+  case tapdance
+  case jujitsu
+  case croquet
+  case polo
+  case dodgeball
+  case indoorsoccer
+  case sandbagball
+  case bocceball
+  case jaileyball
+  case dragonboat
+  case drifting
+  case waterskiing
+  case snowboarding
+  case snowboard
+  case alpineskiing
+  case crosscountryskiing
+  case orienteeringski
+  case bathlon
+  case indoorskating
+  case snowshoeing
+  case shuttlecockkicking
+  case esports
+  case wanderingmachine
+  case swing
+  case shuffleboard
+  case tablesoccer
+  case somatosensorygame
+  case internationalchess
+  case draughts
+  case go
+  case bridge
+  case boardgame
+  case climbingthestairs
+  case drive
+  case seatedpush
+  case seatedchestpress
+  case fullspeedrun
+  case variablespeedrun
+  case raceriding
+  case militarychess
+  case mahjong
+  case poker
+  case gobang
+  case chinesechess
+  case highjump
+  case longjump
+  case spinningtop
+  case surfing
+  case kettlebellTraining
+  case indoorSurfing
+  case versusGame
+  case sailingSports
+  case plankSupport
+  case outdoorTrekking
+  case poolSwimming
+  case scooter
+  case mma
+  case lacrosse
+  case parachuting
+  case bungeeJumping
+  case obstacleRace
+  case breathTraining
+  public var wireValue: Swift.String {
+    get
+  }
+  public var code: Swift.Int? {
+    get
+  }
+  public static func fromCode(_ code: Swift.Int) -> WSBleSDK.WSSportType?
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSSportType?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSSportType]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSSportType] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSSportRunState : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case idle
+  case running
+  case paused
+  case ended
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSSportRunState?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSSportRunState]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSSportRunState] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSSleepPointMode : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case light
+  case deep
+  case awake
+  case rem
+  public var wireValue: Swift.String {
+    get
+  }
+  public var code: Swift.Int? {
+    get
+  }
+  public static func fromCode(_ code: Swift.Int) -> WSBleSDK.WSSleepPointMode?
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSSleepPointMode?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSSleepPointMode]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSSleepPointMode] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSSleepStageType : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case awake
+  case light
+  case deep
+  case rem
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSSleepStageType?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSSleepStageType]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSSleepStageType] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSMealState : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case unspecified
+  case fasting
+  case beforeMeal
+  case afterMeal
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSMealState?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSMealState]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSMealState] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSBroadcastSkipReason : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case notReady
+  case unsupported
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSBroadcastSkipReason?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSBroadcastSkipReason]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSBroadcastSkipReason] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSSortOrder : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case asc
+  case desc
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSSortOrder?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSSortOrder]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSSortOrder] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSLogLevel : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case none
+  case error
+  case warn
+  case info
+  case frameTrace
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSLogLevel?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSLogLevel]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSLogLevel] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSMcuPlatform : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case unknown
+  case realtek
+  case nordic
+  case goodix
+  case jieli
+  case bluetrum
+  case huntersun
+  case sifli
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSMcuPlatform?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSMcuPlatform]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSMcuPlatform] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSVibrationLevel : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case off
+  case weak
+  case medium
+  case strong
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSVibrationLevel?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSVibrationLevel]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSVibrationLevel] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSLightEffect : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case off
+  case solid
+  case breathing
+  case flashing
+  case red
+  case green
+  case blue
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSLightEffect?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSLightEffect]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSLightEffect] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSTouchControlMode : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case touch
+  case tap
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSTouchControlMode?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSTouchControlMode]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSTouchControlMode] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSRemoteControlTarget : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case none
+  case camera
+  case shortVideo
+  case mediaPlayer
+  case ebook
+  case slides
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSRemoteControlTarget?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSRemoteControlTarget]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSRemoteControlTarget] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSEbookPageDirection : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case upDown
+  case leftRight
+  case other
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSEbookPageDirection?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSEbookPageDirection]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSEbookPageDirection] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSActivationState : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case notActivated
+  case activating
+  case activated
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSActivationState?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSActivationState]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSActivationState] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSRecordingState : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case idle
+  case recording
+  case paused
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSRecordingState?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSRecordingState]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSRecordingState] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSAudioFormat : Swift.String, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case opus
+  case mp3
+  case wav
+  case pcm
+  public var wireValue: Swift.String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift.String) -> WSBleSDK.WSAudioFormat?
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [WSBleSDK.WSAudioFormat]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [WSBleSDK.WSAudioFormat] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum WSErrorCode : Swift.Int, Swift.CaseIterable, Swift.Hashable, Swift.Sendable {
+  case NOT_INITIALIZED
+  case CLIENT_DISPOSED
+  case SESSION_DISPOSED
+  case SESSION_LIMIT_REACHED
+  case NOT_CONNECTED
+  case NOT_READY
+  case BLE_UNSUPPORTED
+  case BLE_POWERED_OFF
+  case BLE_UNAUTHORIZED
+  case DEVICE_IN_USE
+  case CONNECT_TIMEOUT
+  case CONNECT_CANCELLED
+  case GATT_SETUP_FAILED
+  case TRANSPORT_DISCONNECTED
+  case AUTH_REJECTED
+  case BIND_CONFIRM_TIMEOUT
+  case CONFIRMATION_REQUIRED
+  case INVALID_ARGUMENT
+  case FEATURE_NOT_SUPPORTED
+  case SDK_NOT_IMPLEMENTED
+  case QUEUE_FULL
+  case WRITE_FAILED
+  case L1_ACK_TIMEOUT
+  case DEVICE_NACK_OR_BUSY
+  case REPLY_TIMEOUT
+  case PROTOCOL_DECODE_ERROR
+  case SYNC_BUSY
+  case MEASURE_NOT_WORN
+  case MEASURE_CANCELLED_BY_DEVICE
+  case MEASURE_FAILED
+  case MEASURE_TIMEOUT
+  case STORAGE_IO_ERROR
+  case COMMIT_HOOK_FAILED
+  public var code: Swift.Int {
+    get
+  }
+  public var codeName: Swift.String {
+    get
+  }
+  public var category: Swift.String {
+    get
+  }
+  public var retryable: Swift.Bool {
+    get
+  }
+  public init?(rawValue: Swift.Int)
+  public typealias AllCases = [WSBleSDK.WSErrorCode]
+  public typealias RawValue = Swift.Int
+  nonisolated public static var allCases: [WSBleSDK.WSErrorCode] {
+    get
+  }
+  public var rawValue: Swift.Int {
+    get
+  }
+}
+public struct WSError : Swift.Error, Swift.CustomStringConvertible {
+  public let code: WSBleSDK.WSErrorCode
+  public let message: Swift.String
+  public let retryable: Swift.Bool
+  public let deviceId: Swift.String?
+  public let vendor: WSBleSDK.WSVendor?
+  public let nativeCode: Swift.Int?
+  public let causeDescription: Swift.String?
+  public var category: Swift.String {
+    get
+  }
+  public var description: Swift.String {
+    get
+  }
+  public init(_ code: WSBleSDK.WSErrorCode, _ message: Swift.String, retryable: Swift.Bool? = nil, deviceId: Swift.String? = nil, vendor: WSBleSDK.WSVendor? = nil, nativeCode: Swift.Int? = nil, cause: (any Swift.Error)? = nil)
+}
+public let wsSdkVersion: Swift.String
+public protocol WSSyncDataListener : AnyObject {
+  func onStepsReceived(_ records: [WSBleSDK.WSStepRecord])
+  func onSleepsReceived(_ records: [WSBleSDK.WSSleepSession])
+  func onSleepPointsReceived(_ records: [WSBleSDK.WSSleepPoint])
+  func onHeartRatesReceived(_ records: [WSBleSDK.WSHeartRateRecord])
+  func onBloodPressuresReceived(_ records: [WSBleSDK.WSBloodPressureRecord])
+  func onSpO2sReceived(_ records: [WSBleSDK.WSSpO2Record])
+  func onBloodGlucosesReceived(_ records: [WSBleSDK.WSBloodGlucoseRecord])
+  func onTemperaturesReceived(_ records: [WSBleSDK.WSTemperatureRecord])
+  func onPressuresReceived(_ records: [WSBleSDK.WSPressureRecord])
+  func onHrvsReceived(_ records: [WSBleSDK.WSHrvRecord])
+  func onMetabolicsReceived(_ records: [WSBleSDK.WSMetabolicRecord])
+  func onSportsReceived(_ records: [WSBleSDK.WSSportRecord])
+  func onBodyEnergiesReceived(_ records: [WSBleSDK.WSBodyEnergyRecord])
+  func onRespiratoryRatesReceived(_ records: [WSBleSDK.WSRespiratoryRateRecord])
+  func onSleepApneasReceived(_ records: [WSBleSDK.WSSleepApneaRecord])
+}
+extension WSBleSDK.WSSyncDataListener {
+  public func onStepsReceived(_ records: [WSBleSDK.WSStepRecord])
+  public func onSleepsReceived(_ records: [WSBleSDK.WSSleepSession])
+  public func onSleepPointsReceived(_ records: [WSBleSDK.WSSleepPoint])
+  public func onHeartRatesReceived(_ records: [WSBleSDK.WSHeartRateRecord])
+  public func onBloodPressuresReceived(_ records: [WSBleSDK.WSBloodPressureRecord])
+  public func onSpO2sReceived(_ records: [WSBleSDK.WSSpO2Record])
+  public func onBloodGlucosesReceived(_ records: [WSBleSDK.WSBloodGlucoseRecord])
+  public func onTemperaturesReceived(_ records: [WSBleSDK.WSTemperatureRecord])
+  public func onPressuresReceived(_ records: [WSBleSDK.WSPressureRecord])
+  public func onHrvsReceived(_ records: [WSBleSDK.WSHrvRecord])
+  public func onMetabolicsReceived(_ records: [WSBleSDK.WSMetabolicRecord])
+  public func onSportsReceived(_ records: [WSBleSDK.WSSportRecord])
+  public func onBodyEnergiesReceived(_ records: [WSBleSDK.WSBodyEnergyRecord])
+  public func onRespiratoryRatesReceived(_ records: [WSBleSDK.WSRespiratoryRateRecord])
+  public func onSleepApneasReceived(_ records: [WSBleSDK.WSSleepApneaRecord])
+}
+public protocol WSSyncCommitHook : AnyObject {
+  func commit() async throws
+}
+final public class WSMeasureCallback<T> {
+  final public let onRealtimeValue: (T) -> Swift.Void
+  final public let onCompleted: (T) -> Swift.Void
+  final public let onFailed: (WSBleSDK.WSError) -> Swift.Void
+  public init(onRealtimeValue: @escaping (T) -> Swift.Void = { _ in }, onCompleted: @escaping (T) -> Swift.Void = { _ in }, onFailed: @escaping (WSBleSDK.WSError) -> Swift.Void = { _ in })
+  @objc deinit
+}
+public protocol WSProgressCallback : AnyObject {
+  func onProgress(_ progress: WSBleSDK.WSTransferProgress)
+}
+public protocol WSLogSink : AnyObject {
+  func onLog(_ entry: WSBleSDK.WSLogEntry)
+}
+public protocol WSBleClient : AnyObject {
+  var isInitialized: Swift.Bool { get }
+  var isScanning: Swift.Bool { get }
+  var adapterState: WSBleSDK.WSBleAdapterState { get }
+  var sessions: [any WSBleSDK.WSSession] { get }
+  var connectedSessions: [any WSBleSDK.WSSession] { get }
+  var broadcast: any WSBleSDK.WSBroadcastCoordinator { get }
+  var history: any WSBleSDK.WSHistoryRepository { get }
+  var onAdapterStateChanged: _Concurrency.AsyncStream<WSBleSDK.WSBleAdapterState> { get }
+  var onScanResults: _Concurrency.AsyncStream<[WSBleSDK.WSScanDevice]> { get }
+  var onScanError: _Concurrency.AsyncStream<WSBleSDK.WSError> { get }
+  var onSessionsChanged: _Concurrency.AsyncStream<[WSBleSDK.WSSessionSnapshot]> { get }
+  var onAnyDeviceInteractEvent: _Concurrency.AsyncStream<WSBleSDK.WSDeviceInteractEnvelope> { get }
+  func `init`(config: WSBleSDK.WSClientConfig?, logSink: (any WSBleSDK.WSLogSink)?) async throws
+  func startScan(options: WSBleSDK.WSScanOptions?) async throws
+  func stopScan() async throws
+  func openSession(target: WSBleSDK.WSSessionTarget) async throws -> any WSBleSDK.WSSession
+  func getSession(macOrDeviceId: Swift.String) -> (any WSBleSDK.WSSession)?
+  func getSessionsByDeviceType(deviceType: WSBleSDK.WSDeviceType) -> [any WSBleSDK.WSSession]
+  func closeSession(macOrDeviceId: Swift.String) async throws
+  func closeAllSessions() async throws
+  func dispose() async throws
+}
+public protocol WSBroadcastCoordinator : AnyObject {
+  func syncTime(time: WSBleSDK.WSTimeSyncParams?) async throws -> WSBleSDK.WSBroadcastReport
+  func setUserProfile(profile: WSBleSDK.WSUserProfile) async throws -> WSBleSDK.WSBroadcastReport
+  func setDisplayFormat(format: WSBleSDK.WSDisplayFormat) async throws -> WSBleSDK.WSBroadcastReport
+  func setUnits(units: WSBleSDK.WSMeasurementUnits) async throws -> WSBleSDK.WSBroadcastReport
+  func pushIncomingCall(call: WSBleSDK.WSIncomingCall) async throws -> WSBleSDK.WSBroadcastReport
+  func updateCallState(state: WSBleSDK.WSCallState) async throws -> WSBleSDK.WSBroadcastReport
+  func pushMessage(message: WSBleSDK.WSAppMessage) async throws -> WSBleSDK.WSBroadcastReport
+  func pushWeather(weather: WSBleSDK.WSWeatherPayload) async throws -> WSBleSDK.WSBroadcastReport
+}
+public protocol WSHistoryRepository : AnyObject {
+  func querySteps(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSStepRecord]
+  func querySleeps(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSSleepSession]
+  func queryHeartRates(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSHeartRateRecord]
+  func queryBloodPressures(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSBloodPressureRecord]
+  func querySpO2s(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSSpO2Record]
+  func queryBloodGlucoses(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSBloodGlucoseRecord]
+  func queryTemperatures(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSTemperatureRecord]
+  func queryPressures(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSPressureRecord]
+  func queryHrvs(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSHrvRecord]
+  func queryMetabolics(query: WSBleSDK.WSHistoryQuery, metricKind: WSBleSDK.WSMetricType?) async throws -> [WSBleSDK.WSMetabolicRecord]
+  func querySports(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSSportRecord]
+  func queryEcgs(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSEcgWaveform]
+  func queryBodyEnergies(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSBodyEnergyRecord]
+  func queryRespiratoryRates(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSRespiratoryRateRecord]
+  func querySleepApneas(query: WSBleSDK.WSHistoryQuery) async throws -> [WSBleSDK.WSSleepApneaRecord]
+  func deleteScopeData(scope: WSBleSDK.WSDeleteScopeParams) async throws
+}
+public protocol WSSession : AnyObject {
+  var sessionKey: Swift.String { get }
+  var mac: Swift.String? { get }
+  var deviceId: Swift.String { get }
+  var vendor: WSBleSDK.WSVendor? { get }
+  var deviceType: WSBleSDK.WSDeviceType { get }
+  var state: WSBleSDK.WSSessionState { get }
+  var capabilities: WSBleSDK.WSDeviceCapabilities? { get }
+  var settings: any WSBleSDK.WSSettingsModule { get }
+  var measure: any WSBleSDK.WSMeasureModule { get }
+  var sport: any WSBleSDK.WSSportModule { get }
+  var interact: any WSBleSDK.WSInteractModule { get }
+  var data: any WSBleSDK.WSDataModule { get }
+  var audio: any WSBleSDK.WSAudioModule { get }
+  var watchFace: any WSBleSDK.WSWatchFaceModule { get }
+  var ota: any WSBleSDK.WSOtaModule { get }
+  var onStateChanged: _Concurrency.AsyncStream<WSBleSDK.WSSessionState> { get }
+  func connect(options: WSBleSDK.WSConnectOptions) async throws
+  func cancelConnect() async throws
+  func authenticate(userId: Swift.String, password: Swift.String?) async throws -> WSBleSDK.WSAuthResult
+  func unbind(options: WSBleSDK.WSConfirmOptions) async throws
+  func factoryReset(options: WSBleSDK.WSConfirmOptions) async throws -> WSBleSDK.WSOperationReceipt
+  func disconnect() async throws
+  func readDeviceInfo() async throws -> WSBleSDK.WSDeviceInfo
+  func readCapabilities() async throws -> WSBleSDK.WSDeviceCapabilities
+  func overrideCapabilities(capabilities: WSBleSDK.WSDeviceCapabilities)
+  func readBattery() async throws -> WSBleSDK.WSBatteryInfo
+  func shutdown(options: WSBleSDK.WSConfirmOptions) async throws -> WSBleSDK.WSOperationReceipt
+  func reboot(options: WSBleSDK.WSConfirmOptions) async throws -> WSBleSDK.WSOperationReceipt
+  func clearData(options: WSBleSDK.WSConfirmOptions) async throws -> WSBleSDK.WSOperationReceipt
+  func readRssi() async throws -> Swift.Int
+}
+public protocol WSSettingsModule : AnyObject {
+  func syncTime(params: WSBleSDK.WSTimeSyncParams?) async throws -> WSBleSDK.WSOperationReceipt
+  func readLanguage() async throws -> WSBleSDK.WSLanguage
+  func setLanguage(language: WSBleSDK.WSLanguage) async throws -> WSBleSDK.WSOperationReceipt
+  func readSupportedLanguages() async throws -> [WSBleSDK.WSLanguage]
+  func readDisplayFormat() async throws -> WSBleSDK.WSDisplayFormat
+  func setDisplayFormat(format: WSBleSDK.WSDisplayFormat) async throws -> WSBleSDK.WSOperationReceipt
+  func readUnits() async throws -> WSBleSDK.WSMeasurementUnits
+  func setUnits(units: WSBleSDK.WSMeasurementUnits) async throws -> WSBleSDK.WSOperationReceipt
+  func setUserProfile(profile: WSBleSDK.WSUserProfile) async throws -> WSBleSDK.WSOperationReceipt
+  func readGoals() async throws -> WSBleSDK.WSActivityGoals
+  func setGoals(goals: WSBleSDK.WSActivityGoals) async throws -> WSBleSDK.WSOperationReceipt
+  func readFemaleHealth() async throws -> WSBleSDK.WSFemaleHealthConfig
+  func setFemaleHealth(config: WSBleSDK.WSFemaleHealthConfig) async throws -> WSBleSDK.WSOperationReceipt
+  func readBrightness() async throws -> Swift.Int
+  func setBrightness(percent: Swift.Int) async throws -> WSBleSDK.WSOperationReceipt
+  func readScreenDuration() async throws -> Swift.Int
+  func setScreenDuration(seconds: Swift.Int) async throws -> WSBleSDK.WSOperationReceipt
+  func readRaiseToWake() async throws -> WSBleSDK.WSTimeWindowConfig
+  func setRaiseToWake(config: WSBleSDK.WSTimeWindowConfig) async throws -> WSBleSDK.WSOperationReceipt
+  func readDoNotDisturb() async throws -> WSBleSDK.WSTimeWindowConfig
+  func setDoNotDisturb(config: WSBleSDK.WSTimeWindowConfig) async throws -> WSBleSDK.WSOperationReceipt
+  func readWearingWrist() async throws -> WSBleSDK.WSWearingWrist
+  func setWearingWrist(wrist: WSBleSDK.WSWearingWrist) async throws -> WSBleSDK.WSOperationReceipt
+  func readPowerSaving() async throws -> Swift.Bool
+  func setPowerSaving(enabled: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  func readIntervalReminder(type: WSBleSDK.WSReminderType) async throws -> WSBleSDK.WSIntervalReminderConfig
+  func setIntervalReminder(config: WSBleSDK.WSIntervalReminderConfig) async throws -> WSBleSDK.WSOperationReceipt
+  func readAlarms() async throws -> WSBleSDK.WSAlarmList
+  func addAlarm(alarm: WSBleSDK.WSAlarm) async throws -> WSBleSDK.WSOperationReceipt
+  func modifyAlarm(alarm: WSBleSDK.WSAlarm) async throws -> WSBleSDK.WSOperationReceipt
+  func deleteAlarm(alarmId: Swift.Int) async throws -> WSBleSDK.WSOperationReceipt
+  func clearAlarms() async throws -> WSBleSDK.WSOperationReceipt
+  func readContacts() async throws -> WSBleSDK.WSContactList
+  func syncContacts(contacts: [WSBleSDK.WSContact]) async throws -> WSBleSDK.WSOperationReceipt
+  func readSosContacts() async throws -> WSBleSDK.WSContactList
+  func setSosContacts(contacts: [WSBleSDK.WSContact]) async throws -> WSBleSDK.WSOperationReceipt
+  func clearContacts(sosOnly: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  func setDeviceName(name: Swift.String) async throws -> WSBleSDK.WSOperationReceipt
+  func readVibrationLevel() async throws -> WSBleSDK.WSVibrationLevel
+  func setVibrationLevel(level: WSBleSDK.WSVibrationLevel) async throws -> WSBleSDK.WSOperationReceipt
+  func readIndicatorLight() async throws -> WSBleSDK.WSIndicatorLightConfig
+  func setIndicatorLight(config: WSBleSDK.WSIndicatorLightConfig) async throws -> WSBleSDK.WSOperationReceipt
+  func readActivationInfo() async throws -> WSBleSDK.WSActivationInfo
+  func activateDevice(state: WSBleSDK.WSActivationState, activationCode: Swift.Int64) async throws -> WSBleSDK.WSOperationReceipt
+  func readAlgorithmLicense() async throws -> WSBleSDK.WSAlgorithmLicenseInfo
+  func writeAlgorithmLicenseKey(licenseKey: Swift.String) async throws -> WSBleSDK.WSOperationReceipt
+}
+public protocol WSMeasureModule : AnyObject {
+  func startHeartRateMeasure(callback: WSBleSDK.WSMeasureCallback<WSBleSDK.WSHeartRateRecord>) async throws -> WSBleSDK.WSOperationReceipt
+  func stopHeartRateMeasure() async throws -> WSBleSDK.WSOperationReceipt
+  func startSpO2Measure(callback: WSBleSDK.WSMeasureCallback<WSBleSDK.WSSpO2Record>) async throws -> WSBleSDK.WSOperationReceipt
+  func stopSpO2Measure() async throws -> WSBleSDK.WSOperationReceipt
+  func startBloodPressureMeasure(callback: WSBleSDK.WSMeasureCallback<WSBleSDK.WSBloodPressureRecord>, calibrationMode: Swift.Bool?) async throws -> WSBleSDK.WSOperationReceipt
+  func stopBloodPressureMeasure() async throws -> WSBleSDK.WSOperationReceipt
+  func startTemperatureMeasure(callback: WSBleSDK.WSMeasureCallback<WSBleSDK.WSTemperatureRecord>) async throws -> WSBleSDK.WSOperationReceipt
+  func stopTemperatureMeasure() async throws -> WSBleSDK.WSOperationReceipt
+  func startPressureMeasure(callback: WSBleSDK.WSMeasureCallback<WSBleSDK.WSPressureRecord>) async throws -> WSBleSDK.WSOperationReceipt
+  func stopPressureMeasure() async throws -> WSBleSDK.WSOperationReceipt
+  func startHrvMeasure(callback: WSBleSDK.WSMeasureCallback<WSBleSDK.WSHrvRecord>) async throws -> WSBleSDK.WSOperationReceipt
+  func stopHrvMeasure() async throws -> WSBleSDK.WSOperationReceipt
+  func startBloodGlucoseMeasure(callback: WSBleSDK.WSMeasureCallback<WSBleSDK.WSBloodGlucoseRecord>) async throws -> WSBleSDK.WSOperationReceipt
+  func stopBloodGlucoseMeasure() async throws -> WSBleSDK.WSOperationReceipt
+  func setContinuousHeartRate(enabled: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  func queryMeasureStatus() async throws -> WSBleSDK.WSMeasureStatus
+  func readAllAutoMeasures() async throws -> [WSBleSDK.WSAutoMeasureConfig]
+  func readHeartRateAutoMeasure() async throws -> WSBleSDK.WSAutoMeasureConfig
+  func setHeartRateAutoMeasure(params: WSBleSDK.WSAutoMeasureParams) async throws -> WSBleSDK.WSOperationReceipt
+  func readSpO2AutoMeasure() async throws -> WSBleSDK.WSAutoMeasureConfig
+  func setSpO2AutoMeasure(params: WSBleSDK.WSAutoMeasureParams) async throws -> WSBleSDK.WSOperationReceipt
+  func readBloodPressureAutoMeasure() async throws -> WSBleSDK.WSAutoMeasureConfig
+  func setBloodPressureAutoMeasure(params: WSBleSDK.WSAutoMeasureParams) async throws -> WSBleSDK.WSOperationReceipt
+  func readTemperatureAutoMeasure() async throws -> WSBleSDK.WSAutoMeasureConfig
+  func setTemperatureAutoMeasure(params: WSBleSDK.WSAutoMeasureParams) async throws -> WSBleSDK.WSOperationReceipt
+  func readPressureAutoMeasure() async throws -> WSBleSDK.WSAutoMeasureConfig
+  func setPressureAutoMeasure(params: WSBleSDK.WSAutoMeasureParams) async throws -> WSBleSDK.WSOperationReceipt
+  func readHrvAutoMeasure() async throws -> WSBleSDK.WSAutoMeasureConfig
+  func setHrvAutoMeasure(params: WSBleSDK.WSAutoMeasureParams) async throws -> WSBleSDK.WSOperationReceipt
+  func readBloodGlucoseAutoMeasure() async throws -> WSBleSDK.WSAutoMeasureConfig
+  func setBloodGlucoseAutoMeasure(params: WSBleSDK.WSAutoMeasureParams) async throws -> WSBleSDK.WSOperationReceipt
+  func readUricAcidAutoMeasure() async throws -> WSBleSDK.WSAutoMeasureConfig
+  func setUricAcidAutoMeasure(params: WSBleSDK.WSAutoMeasureParams) async throws -> WSBleSDK.WSOperationReceipt
+  func readBloodFatAutoMeasure() async throws -> WSBleSDK.WSAutoMeasureConfig
+  func setBloodFatAutoMeasure(params: WSBleSDK.WSAutoMeasureParams) async throws -> WSBleSDK.WSOperationReceipt
+  func readHeartRateAlert() async throws -> WSBleSDK.WSHeartRateAlertConfig
+  func setHeartRateAlert(config: WSBleSDK.WSHeartRateAlertConfig) async throws -> WSBleSDK.WSOperationReceipt
+  func readSpO2Alert() async throws -> WSBleSDK.WSSpO2AlertConfig
+  func setSpO2Alert(config: WSBleSDK.WSSpO2AlertConfig) async throws -> WSBleSDK.WSOperationReceipt
+  func readTemperatureAlert() async throws -> WSBleSDK.WSTemperatureAlertConfig
+  func setTemperatureAlert(config: WSBleSDK.WSTemperatureAlertConfig) async throws -> WSBleSDK.WSOperationReceipt
+  func readBloodPressureAlert() async throws -> WSBleSDK.WSBloodPressureAlertConfig
+  func setBloodPressureAlert(config: WSBleSDK.WSBloodPressureAlertConfig) async throws -> WSBleSDK.WSOperationReceipt
+  func readCalibration(metric: WSBleSDK.WSMetricType) async throws -> any WSBleSDK.WSCalibrationConfig
+  func setCalibration(config: any WSBleSDK.WSCalibrationConfig) async throws -> WSBleSDK.WSOperationReceipt
+}
+public protocol WSSportModule : AnyObject {
+  var onSportEvent: _Concurrency.AsyncStream<any WSBleSDK.WSSportEvent> { get }
+  func readSupportedSports() async throws -> [WSBleSDK.WSSportType]
+  func querySportState() async throws -> WSBleSDK.WSSportSessionState
+  func startSport(sportType: WSBleSDK.WSSportType) async throws -> WSBleSDK.WSOperationReceipt
+  func pauseSport() async throws -> WSBleSDK.WSOperationReceipt
+  func resumeSport() async throws -> WSBleSDK.WSOperationReceipt
+  func stopSport() async throws -> WSBleSDK.WSOperationReceipt
+  func setRealtimeSubscribed(enabled: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  func pushPhoneGps(point: WSBleSDK.WSGpsPoint) async throws -> WSBleSDK.WSOperationReceipt
+}
+public protocol WSInteractModule : AnyObject {
+  var onInteractEvent: _Concurrency.AsyncStream<any WSBleSDK.WSInteractEvent> { get }
+  func readNotificationConfig() async throws -> WSBleSDK.WSNotificationConfig
+  func setNotificationConfig(config: WSBleSDK.WSNotificationConfig) async throws -> WSBleSDK.WSOperationReceipt
+  func pushIncomingCall(call: WSBleSDK.WSIncomingCall) async throws -> WSBleSDK.WSOperationReceipt
+  func updateCallState(state: WSBleSDK.WSCallState) async throws -> WSBleSDK.WSOperationReceipt
+  func pushMessage(message: WSBleSDK.WSAppMessage) async throws -> WSBleSDK.WSOperationReceipt
+  func deleteMessage(messageId: Swift.Int) async throws -> WSBleSDK.WSOperationReceipt
+  func clearMessages() async throws -> WSBleSDK.WSOperationReceipt
+  func findDevice(start: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  func ackFindPhoneStopped() async throws -> WSBleSDK.WSOperationReceipt
+  func setCameraMode(open: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  func updateMusicState(state: WSBleSDK.WSMusicState) async throws -> WSBleSDK.WSOperationReceipt
+  func pushWeather(weather: WSBleSDK.WSWeatherPayload) async throws -> WSBleSDK.WSOperationReceipt
+  func clearWeather() async throws -> WSBleSDK.WSOperationReceipt
+  func readTouchRemoteControl() async throws -> WSBleSDK.WSTouchRemoteConfig
+  func setTouchRemoteControl(config: WSBleSDK.WSTouchRemoteConfig) async throws -> WSBleSDK.WSOperationReceipt
+}
+public protocol WSDataModule : AnyObject {
+  func queryTodaySummary() async throws -> WSBleSDK.WSTodaySummary
+  func syncHealthData(listener: (any WSBleSDK.WSSyncDataListener)?, commitHook: (any WSBleSDK.WSSyncCommitHook)?) async throws
+  func resetSyncCursor() async throws -> WSBleSDK.WSOperationReceipt
+  func fetchSportDetail(sportId: Swift.String) async throws -> WSBleSDK.WSSportDetail
+  func fetchEcgRecords() async throws -> [WSBleSDK.WSEcgSummary]
+  func fetchEcgWaveform(ecgId: Swift.String) async throws -> WSBleSDK.WSEcgWaveform
+  func queryLocalHistory(filter: WSBleSDK.WSScopedHistoryFilter) async throws -> WSBleSDK.WSHistoryBundle
+  func pushSleepSummary(summary: WSBleSDK.WSSleepSummarySyncPayload) async throws -> WSBleSDK.WSOperationReceipt
+}
+public protocol WSAudioModule : AnyObject {
+  var onAudioEvent: _Concurrency.AsyncStream<any WSBleSDK.WSAudioEvent> { get }
+  func readRecordingStatus() async throws -> WSBleSDK.WSRecordingStatus
+  func readRecordingConfig() async throws -> WSBleSDK.WSRecordingConfig
+  func setRecordingConfig(config: WSBleSDK.WSRecordingConfig) async throws -> WSBleSDK.WSOperationReceipt
+  func startRecording() async throws -> WSBleSDK.WSOperationReceipt
+  func pauseRecording() async throws -> WSBleSDK.WSOperationReceipt
+  func stopRecording() async throws -> WSBleSDK.WSOperationReceipt
+  func readRealtimeStreamEnabled() async throws -> Swift.Bool
+  func setRealtimeStreamEnabled(enabled: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  func readStorageInfo() async throws -> WSBleSDK.WSRecordingStorageInfo
+  func listAudioFiles() async throws -> [WSBleSDK.WSAudioFileEntry]
+  func downloadAudioFile(fileName: Swift.String, onProgress: (any WSBleSDK.WSProgressCallback)?) async throws -> WSBleSDK.WSAudioFileData
+  func cancelDownload() async throws
+  func deleteAudioFile(fileName: Swift.String) async throws -> WSBleSDK.WSOperationReceipt
+  func clearAudioFiles() async throws -> WSBleSDK.WSOperationReceipt
+  func readRealtimeTranslationConfig() async throws -> WSBleSDK.WSRealtimeTranslationConfig
+  func setRealtimeTranslationEnabled(enabled: Swift.Bool) async throws -> WSBleSDK.WSOperationReceipt
+  func pushTranslationPayload(encodedPayload: Foundation.Data) async throws -> WSBleSDK.WSOperationReceipt
+}
+public protocol WSWatchFaceModule : AnyObject {
+  func readWatchFaceState() async throws -> WSBleSDK.WSWatchFaceState
+  func setBuiltInWatchFace(slotIndex: Swift.Int) async throws -> WSBleSDK.WSOperationReceipt
+  func pushCustomWatchFace(payload: WSBleSDK.WSCustomWatchFacePayload, onProgress: (any WSBleSDK.WSProgressCallback)?) async throws
+}
+public protocol WSOtaModule : AnyObject {
+  func startOta(firmwareBytes: Foundation.Data, options: WSBleSDK.WSOtaOptions?, onProgress: (any WSBleSDK.WSProgressCallback)?) async throws
+  func abortOta() async throws
+}
+public protocol WSSleepCalculator : AnyObject {
+  func aggregatePoints(points: [WSBleSDK.WSSleepPoint], options: WSBleSDK.WSSleepAggregationOptions?) -> [WSBleSDK.WSSleepSession]
+}
+public enum WSMappings {
+  public static let sportJWToWsCode: [Swift.Int : Swift.Int]
+  public static let sportWsCodeToJW: [Swift.Int : Swift.Int]
+  public static let sportCMToWsCode: [Swift.Int : Swift.Int]
+  public static let sportWsCodeToCM: [Swift.Int : Swift.Int]
+  public static let sportCVToWsCode: [Swift.Int : Swift.Int]
+  public static let sportWsCodeToCV: [Swift.Int : Swift.Int]
+  public static let languageWsToJW: [WSBleSDK.WSLanguage : Swift.Int]
+  public static let languageJWToWs: [Swift.Int : WSBleSDK.WSLanguage]
+  public static let languageWsToCM: [WSBleSDK.WSLanguage : Swift.Int]
+  public static let languageCMToWs: [Swift.Int : WSBleSDK.WSLanguage]
+  public static let languageWsToCV: [WSBleSDK.WSLanguage : Swift.Int]
+  public static let languageCVToWs: [Swift.Int : WSBleSDK.WSLanguage]
+  public static func mapVendorSportToWS(vendor: WSBleSDK.WSVendor, rawCode: Swift.Int) -> WSBleSDK.WSSportType
+  public static func mapWSSportToVendor(vendor: WSBleSDK.WSVendor, wsType: WSBleSDK.WSSportType) -> Swift.Int?
+  public static func mapWSLanguageToVendor(vendor: WSBleSDK.WSVendor, language: WSBleSDK.WSLanguage) -> Swift.Int?
+  public static func mapVendorLanguageToWS(vendor: WSBleSDK.WSVendor, rawCode: Swift.Int) -> WSBleSDK.WSLanguage?
+}
+public protocol WSCalibrationConfig {
+}
+public protocol WSSportEvent {
+}
+public protocol WSInteractEvent {
+}
+public protocol WSAudioEvent {
+}
+public protocol WSMetricRecord {
+}
+public struct WSDeviceAppearance {
+  public let colorCode: Swift.Int?
+  public let sizeCode: Swift.Int?
+  public init(colorCode: Swift.Int? = nil, sizeCode: Swift.Int? = nil)
+}
+public struct WSLogEntry {
+  public let timestampMs: Swift.Int64
+  public let level: WSBleSDK.WSLogLevel
+  public let tag: Swift.String
+  public let sessionKey: Swift.String?
+  public let generationId: Swift.Int64?
+  public let message: Swift.String
+  public let frameHex: Swift.String?
+  public let direction: Swift.String?
+  public init(timestampMs: Swift.Int64, level: WSBleSDK.WSLogLevel, tag: Swift.String, sessionKey: Swift.String? = nil, generationId: Swift.Int64? = nil, message: Swift.String, frameHex: Swift.String? = nil, direction: Swift.String? = nil)
+}
+public struct WSClientConfig {
+  public let maxConnectedDevices: Swift.Int
+  public let maxConcurrentBulkTasks: Swift.Int
+  public let databasePath: Swift.String?
+  public let enableSimulation: Swift.Bool
+  public let logLevel: WSBleSDK.WSLogLevel
+  public init(maxConnectedDevices: Swift.Int = 4, maxConcurrentBulkTasks: Swift.Int = 1, databasePath: Swift.String? = nil, enableSimulation: Swift.Bool = false, logLevel: WSBleSDK.WSLogLevel = .info)
+}
+public struct WSScanOptions {
+  public let timeoutMs: Swift.Int
+  public let vendors: Swift.Set<WSBleSDK.WSVendor>?
+  public let deviceTypes: Swift.Set<WSBleSDK.WSDeviceType>?
+  public let allowDuplicates: Swift.Bool
+  public init(timeoutMs: Swift.Int = 15000, vendors: Swift.Set<WSBleSDK.WSVendor>? = nil, deviceTypes: Swift.Set<WSBleSDK.WSDeviceType>? = nil, allowDuplicates: Swift.Bool = false)
+}
+public struct WSScanDevice {
+  public let deviceId: Swift.String
+  public let mac: Swift.String?
+  public let name: Swift.String?
+  public let rssi: Swift.Int
+  public let vendor: WSBleSDK.WSVendor
+  public let deviceType: WSBleSDK.WSDeviceType
+  public let mcuPlatform: WSBleSDK.WSMcuPlatform?
+  public let appearance: WSBleSDK.WSDeviceAppearance?
+  public let isSystemPaired: Swift.Bool
+  public let isSimulated: Swift.Bool
+  public let manufacturerData: Foundation.Data?
+  public init(deviceId: Swift.String, mac: Swift.String? = nil, name: Swift.String? = nil, rssi: Swift.Int, vendor: WSBleSDK.WSVendor, deviceType: WSBleSDK.WSDeviceType, mcuPlatform: WSBleSDK.WSMcuPlatform? = nil, appearance: WSBleSDK.WSDeviceAppearance? = nil, isSystemPaired: Swift.Bool = false, isSimulated: Swift.Bool = false, manufacturerData: Foundation.Data? = nil)
+}
+public struct WSSessionTarget {
+  public let mac: Swift.String?
+  public let deviceId: Swift.String?
+  public let vendor: WSBleSDK.WSVendor?
+  public let deviceType: WSBleSDK.WSDeviceType?
+  public let name: Swift.String?
+  public init(mac: Swift.String? = nil, deviceId: Swift.String? = nil, vendor: WSBleSDK.WSVendor? = nil, deviceType: WSBleSDK.WSDeviceType? = nil, name: Swift.String? = nil)
+}
+public struct WSReconnectPolicy {
+  public let initialDelayMs: Swift.Int
+  public let maxDelayMs: Swift.Int
+  public let backoffMultiplier: Swift.Double
+  public let maxAttempts: Swift.Int?
+  public init(initialDelayMs: Swift.Int = 2000, maxDelayMs: Swift.Int = 30000, backoffMultiplier: Swift.Double = 1.8, maxAttempts: Swift.Int? = 8)
+}
+public struct WSConnectOptions {
+  public let userId: Swift.String
+  public let password: Swift.String?
+  public let connectTimeoutMs: Swift.Int
+  public let mode: WSBleSDK.WSConnectMode
+  public let reconnectPolicy: WSBleSDK.WSReconnectPolicy?
+  public let capabilitiesOverride: WSBleSDK.WSDeviceCapabilities?
+  public init(userId: Swift.String, password: Swift.String? = nil, connectTimeoutMs: Swift.Int = 25000, mode: WSBleSDK.WSConnectMode = .once, reconnectPolicy: WSBleSDK.WSReconnectPolicy? = nil, capabilitiesOverride: WSBleSDK.WSDeviceCapabilities? = nil)
+}
+public struct WSAuthResult {
+  public let isReady: Swift.Bool
+  public let isFirstBind: Swift.Bool
+  public let phase: WSBleSDK.WSSessionPhase
+  public init(isReady: Swift.Bool, isFirstBind: Swift.Bool, phase: WSBleSDK.WSSessionPhase)
+}
+public struct WSConfirmOptions {
+  public let confirmed: Swift.Bool
+  public init(confirmed: Swift.Bool)
+}
+public struct WSDeviceInfo {
+  public let name: Swift.String?
+  public let mac: Swift.String?
+  public let deviceId: Swift.String
+  public let vendor: WSBleSDK.WSVendor
+  public let deviceType: WSBleSDK.WSDeviceType
+  public let modelId: Swift.String?
+  public let firmwareVersion: Swift.String?
+  public let hardwareVersion: Swift.String?
+  public let serialNumber: Swift.String?
+  public let mcuPlatform: WSBleSDK.WSMcuPlatform?
+  public let appearance: WSBleSDK.WSDeviceAppearance?
+  public init(name: Swift.String? = nil, mac: Swift.String? = nil, deviceId: Swift.String, vendor: WSBleSDK.WSVendor, deviceType: WSBleSDK.WSDeviceType, modelId: Swift.String? = nil, firmwareVersion: Swift.String? = nil, hardwareVersion: Swift.String? = nil, serialNumber: Swift.String? = nil, mcuPlatform: WSBleSDK.WSMcuPlatform? = nil, appearance: WSBleSDK.WSDeviceAppearance? = nil)
+}
+public struct WSBatteryInfo {
+  public let percent: Swift.Int
+  public let chargingState: WSBleSDK.WSChargingState
+  public let voltageMv: Swift.Int?
+  public let updatedAtMs: Swift.Int64
+  public init(percent: Swift.Int, chargingState: WSBleSDK.WSChargingState, voltageMv: Swift.Int? = nil, updatedAtMs: Swift.Int64)
+}
+public struct WSHealthMetricCapability {
+  public let enabled: Swift.Bool
+  public let measure: Swift.Bool
+  public let autoMeasure: Swift.Bool
+  public let highAlert: Swift.Bool
+  public let lowAlert: Swift.Bool
+  public let privateMode: Swift.Bool
+  public init(enabled: Swift.Bool = false, measure: Swift.Bool = false, autoMeasure: Swift.Bool = false, highAlert: Swift.Bool = false, lowAlert: Swift.Bool = false, privateMode: Swift.Bool = false)
+}
+public struct WSDeviceCapabilities {
+  public let heartRate: WSBleSDK.WSHealthMetricCapability
+  public let spO2: WSBleSDK.WSHealthMetricCapability
+  public let bloodPressure: WSBleSDK.WSHealthMetricCapability
+  public let temperature: WSBleSDK.WSHealthMetricCapability
+  public let pressure: WSBleSDK.WSHealthMetricCapability
+  public let hrv: WSBleSDK.WSHealthMetricCapability
+  public let bloodGlucose: WSBleSDK.WSHealthMetricCapability
+  public let ecg: WSBleSDK.WSHealthMetricCapability
+  public let uricAcid: WSBleSDK.WSHealthMetricCapability
+  public let bloodFat: WSBleSDK.WSHealthMetricCapability
+  public let step: Swift.Bool
+  public let sleep: Swift.Bool
+  public let allDayHeartRate: Swift.Bool
+  public let sport: Swift.Bool
+  public let controlDeviceSport: Swift.Bool
+  public let language: Swift.Bool
+  public let displayFormat: Swift.Bool
+  public let units: Swift.Bool
+  public let raiseToWake: Swift.Bool
+  public let doNotDisturb: Swift.Bool
+  public let screenDuration: Swift.Bool
+  public let brightness: Swift.Bool
+  public let sedentaryReminder: Swift.Bool
+  public let drinkWaterReminder: Swift.Bool
+  public let alarm: Swift.Bool
+  public let maxAlarms: Swift.Int
+  public let femaleHealth: Swift.Bool
+  public let reset: Swift.Bool
+  public let notifications: Swift.Bool
+  public let findDevice: Swift.Bool
+  public let camera: Swift.Bool
+  public let weather: Swift.Bool
+  public let musicControl: Swift.Bool
+  public let watchFace: Swift.Bool
+  public let contacts: Swift.Bool
+  public let maxContacts: Swift.Int
+  public let sosContacts: Swift.Bool
+  public let maxSosContacts: Swift.Int
+  public let btCallAudio: Swift.Bool
+  public let electronicCard: Swift.Bool
+  public let wearDetection: Swift.Bool
+  public let vibrationLevel: Swift.Bool
+  public let indicatorLight: Swift.Bool
+  public let touchRemoteControl: Swift.Bool
+  public let voiceRecording: Swift.Bool
+  public init(heartRate: WSBleSDK.WSHealthMetricCapability, spO2: WSBleSDK.WSHealthMetricCapability, bloodPressure: WSBleSDK.WSHealthMetricCapability, temperature: WSBleSDK.WSHealthMetricCapability, pressure: WSBleSDK.WSHealthMetricCapability, hrv: WSBleSDK.WSHealthMetricCapability, bloodGlucose: WSBleSDK.WSHealthMetricCapability, ecg: WSBleSDK.WSHealthMetricCapability, uricAcid: WSBleSDK.WSHealthMetricCapability, bloodFat: WSBleSDK.WSHealthMetricCapability, step: Swift.Bool = false, sleep: Swift.Bool = false, allDayHeartRate: Swift.Bool = false, sport: Swift.Bool = false, controlDeviceSport: Swift.Bool = false, language: Swift.Bool = false, displayFormat: Swift.Bool = false, units: Swift.Bool = false, raiseToWake: Swift.Bool = false, doNotDisturb: Swift.Bool = false, screenDuration: Swift.Bool = false, brightness: Swift.Bool = false, sedentaryReminder: Swift.Bool = false, drinkWaterReminder: Swift.Bool = false, alarm: Swift.Bool = false, maxAlarms: Swift.Int = 0, femaleHealth: Swift.Bool = false, reset: Swift.Bool = false, notifications: Swift.Bool = false, findDevice: Swift.Bool = false, camera: Swift.Bool = false, weather: Swift.Bool = false, musicControl: Swift.Bool = false, watchFace: Swift.Bool = false, contacts: Swift.Bool = false, maxContacts: Swift.Int = 0, sosContacts: Swift.Bool = false, maxSosContacts: Swift.Int = 0, btCallAudio: Swift.Bool = false, electronicCard: Swift.Bool = false, wearDetection: Swift.Bool = false, vibrationLevel: Swift.Bool = false, indicatorLight: Swift.Bool = false, touchRemoteControl: Swift.Bool = false, voiceRecording: Swift.Bool = false)
+}
+public struct WSSessionState {
+  public let sessionKey: Swift.String
+  public let phase: WSBleSDK.WSSessionPhase
+  public let connectMode: WSBleSDK.WSConnectMode
+  public let reconnectAttempt: Swift.Int
+  public let vendor: WSBleSDK.WSVendor?
+  public let deviceType: WSBleSDK.WSDeviceType
+  public let authenticatedUserId: Swift.String?
+  public let deviceInfo: WSBleSDK.WSDeviceInfo?
+  public let capabilities: WSBleSDK.WSDeviceCapabilities?
+  public let battery: WSBleSDK.WSBatteryInfo?
+  public let isWearing: Swift.Bool?
+  public let rssi: Swift.Int?
+  public let isSyncingHealth: Swift.Bool
+  public let lastError: WSBleSDK.WSError?
+  public init(sessionKey: Swift.String, phase: WSBleSDK.WSSessionPhase, connectMode: WSBleSDK.WSConnectMode, reconnectAttempt: Swift.Int = 0, vendor: WSBleSDK.WSVendor? = nil, deviceType: WSBleSDK.WSDeviceType = .unknown, authenticatedUserId: Swift.String? = nil, deviceInfo: WSBleSDK.WSDeviceInfo? = nil, capabilities: WSBleSDK.WSDeviceCapabilities? = nil, battery: WSBleSDK.WSBatteryInfo? = nil, isWearing: Swift.Bool? = nil, rssi: Swift.Int? = nil, isSyncingHealth: Swift.Bool = false, lastError: WSBleSDK.WSError? = nil)
+}
+public struct WSSessionSnapshot {
+  public let sessionKey: Swift.String
+  public let mac: Swift.String?
+  public let deviceId: Swift.String
+  public let vendor: WSBleSDK.WSVendor?
+  public let deviceType: WSBleSDK.WSDeviceType
+  public let state: WSBleSDK.WSSessionState
+  public let isClosing: Swift.Bool
+  public init(sessionKey: Swift.String, mac: Swift.String? = nil, deviceId: Swift.String, vendor: WSBleSDK.WSVendor? = nil, deviceType: WSBleSDK.WSDeviceType, state: WSBleSDK.WSSessionState, isClosing: Swift.Bool = false)
+}
+public struct WSOperationReceipt {
+  public let level: WSBleSDK.WSConfirmationLevel
+  public let timestampMs: Swift.Int64
+  public init(level: WSBleSDK.WSConfirmationLevel, timestampMs: Swift.Int64)
+}
+public struct WSBroadcastReport {
+  public let succeeded: [Swift.String : WSBleSDK.WSOperationReceipt]
+  public let skipped: [Swift.String : WSBleSDK.WSBroadcastSkipReason]
+  public let failed: [Swift.String : WSBleSDK.WSError]
+  public init(succeeded: [Swift.String : WSBleSDK.WSOperationReceipt], skipped: [Swift.String : WSBleSDK.WSBroadcastSkipReason], failed: [Swift.String : WSBleSDK.WSError])
+}
+public struct WSTimeSyncParams {
+  public let unixSeconds: Swift.Int64
+  public let tzOffsetMinutes: Swift.Int
+  public init(unixSeconds: Swift.Int64, tzOffsetMinutes: Swift.Int)
+}
+public struct WSDisplayFormat {
+  public let isMetric: Swift.Bool
+  public let is24Hour: Swift.Bool
+  public let dateFormat: WSBleSDK.WSDateFormat?
+  public init(isMetric: Swift.Bool, is24Hour: Swift.Bool, dateFormat: WSBleSDK.WSDateFormat? = nil)
+}
+public struct WSMeasurementUnits {
+  public let temperature: WSBleSDK.WSTemperatureUnit
+  public let bloodGlucose: WSBleSDK.WSBloodGlucoseUnit
+  public let bloodPressure: WSBleSDK.WSBloodPressureUnit
+  public let uricAcid: WSBleSDK.WSUricAcidUnit
+  public let bloodLipid: WSBleSDK.WSBloodLipidUnit
+  public init(temperature: WSBleSDK.WSTemperatureUnit = .celsius, bloodGlucose: WSBleSDK.WSBloodGlucoseUnit = .mmolL, bloodPressure: WSBleSDK.WSBloodPressureUnit = .mmHg, uricAcid: WSBleSDK.WSUricAcidUnit = .umolL, bloodLipid: WSBleSDK.WSBloodLipidUnit = .mmolL)
+}
+public struct WSUserProfile {
+  public let gender: WSBleSDK.WSGender
+  public let birthYear: Swift.Int
+  public let birthMonth: Swift.Int
+  public let birthDay: Swift.Int
+  public let heightCm: Swift.Double
+  public let weightKg: Swift.Double
+  public let stepLengthCm: Swift.Int?
+  public init(gender: WSBleSDK.WSGender, birthYear: Swift.Int, birthMonth: Swift.Int, birthDay: Swift.Int = 1, heightCm: Swift.Double, weightKg: Swift.Double, stepLengthCm: Swift.Int? = nil)
+}
+public struct WSActivityGoals {
+  public let steps: Swift.Int
+  public let caloriesKcal: Swift.Int?
+  public let distanceMeters: Swift.Int?
+  public let durationMinutes: Swift.Int?
+  public init(steps: Swift.Int, caloriesKcal: Swift.Int? = nil, distanceMeters: Swift.Int? = nil, durationMinutes: Swift.Int? = nil)
+}
+public struct WSFemaleHealthConfig {
+  public let enabled: Swift.Bool
+  public let cycleDays: Swift.Int
+  public let periodDays: Swift.Int
+  public let lastPeriodStartUnixSec: Swift.Int64
+  public let reminderEnabled: Swift.Bool
+  public let advanceDays: Swift.Int
+  public let reminderHour: Swift.Int
+  public let reminderMinute: Swift.Int
+  public init(enabled: Swift.Bool, cycleDays: Swift.Int, periodDays: Swift.Int, lastPeriodStartUnixSec: Swift.Int64, reminderEnabled: Swift.Bool = false, advanceDays: Swift.Int = 1, reminderHour: Swift.Int = 9, reminderMinute: Swift.Int = 0)
+}
+public struct WSTimeWindowConfig {
+  public let enabled: Swift.Bool
+  public let allDay: Swift.Bool
+  public let startHour: Swift.Int
+  public let startMinute: Swift.Int
+  public let endHour: Swift.Int
+  public let endMinute: Swift.Int
+  public init(enabled: Swift.Bool, allDay: Swift.Bool = false, startHour: Swift.Int = 8, startMinute: Swift.Int = 0, endHour: Swift.Int = 22, endMinute: Swift.Int = 0)
+}
+public struct WSIntervalReminderConfig {
+  public let type: WSBleSDK.WSReminderType
+  public let enabled: Swift.Bool
+  public let intervalMinutes: Swift.Int
+  public let startHour: Swift.Int
+  public let startMinute: Swift.Int
+  public let endHour: Swift.Int
+  public let endMinute: Swift.Int
+  public let noonBreakDnd: Swift.Bool
+  public let repeatDaysMask: Swift.Int
+  public init(type: WSBleSDK.WSReminderType, enabled: Swift.Bool, intervalMinutes: Swift.Int, startHour: Swift.Int = 9, startMinute: Swift.Int = 0, endHour: Swift.Int = 18, endMinute: Swift.Int = 0, noonBreakDnd: Swift.Bool = false, repeatDaysMask: Swift.Int = 127)
+}
+public struct WSAlarm {
+  public let id: Swift.Int
+  public let enabled: Swift.Bool
+  public let hour: Swift.Int
+  public let minute: Swift.Int
+  public let repeatDaysMask: Swift.Int
+  public let label: Swift.String?
+  public init(id: Swift.Int, enabled: Swift.Bool, hour: Swift.Int, minute: Swift.Int, repeatDaysMask: Swift.Int, label: Swift.String? = nil)
+}
+public struct WSAlarmList {
+  public let maxCapacity: Swift.Int
+  public let items: [WSBleSDK.WSAlarm]
+  public init(maxCapacity: Swift.Int, items: [WSBleSDK.WSAlarm])
+}
+public struct WSContact {
+  public let name: Swift.String
+  public let phone: Swift.String
+  public init(name: Swift.String, phone: Swift.String)
+}
+public struct WSContactList {
+  public let maxCapacity: Swift.Int
+  public let items: [WSBleSDK.WSContact]
+  public init(maxCapacity: Swift.Int, items: [WSBleSDK.WSContact])
+}
+public struct WSMeasureStatus {
+  public let isBusy: Swift.Bool
+  public let isWearing: Swift.Bool?
+  public let activeMetric: WSBleSDK.WSMetricType?
+  public init(isBusy: Swift.Bool, isWearing: Swift.Bool? = nil, activeMetric: WSBleSDK.WSMetricType? = nil)
+}
+public struct WSAutoMeasureConfig {
+  public let metric: WSBleSDK.WSMetricType
+  public let supported: Swift.Bool
+  public let enabled: Swift.Bool
+  public let canModifyInterval: Swift.Bool
+  public let intervalMinutes: Swift.Int?
+  public let supportedIntervals: [Swift.Int]
+  public let canModifyWindow: Swift.Bool
+  public let startMinute: Swift.Int?
+  public let endMinute: Swift.Int?
+  public let minStartMinute: Swift.Int?
+  public let maxEndMinute: Swift.Int?
+  public init(metric: WSBleSDK.WSMetricType, supported: Swift.Bool = true, enabled: Swift.Bool, canModifyInterval: Swift.Bool = false, intervalMinutes: Swift.Int? = nil, supportedIntervals: [Swift.Int], canModifyWindow: Swift.Bool = false, startMinute: Swift.Int? = nil, endMinute: Swift.Int? = nil, minStartMinute: Swift.Int? = nil, maxEndMinute: Swift.Int? = nil)
+}
+public struct WSAutoMeasureParams {
+  public let enabled: Swift.Bool
+  public let intervalMinutes: Swift.Int?
+  public let startMinute: Swift.Int?
+  public let endMinute: Swift.Int?
+  public init(enabled: Swift.Bool, intervalMinutes: Swift.Int? = nil, startMinute: Swift.Int? = nil, endMinute: Swift.Int? = nil)
+}
+public struct WSHeartRateAlertConfig {
+  public let highEnabled: Swift.Bool
+  public let highBpm: Swift.Int?
+  public let lowEnabled: Swift.Bool
+  public let lowBpm: Swift.Int?
+  public let supportsHigh: Swift.Bool
+  public let supportsLow: Swift.Bool
+  public init(highEnabled: Swift.Bool = false, highBpm: Swift.Int? = nil, lowEnabled: Swift.Bool = false, lowBpm: Swift.Int? = nil, supportsHigh: Swift.Bool = true, supportsLow: Swift.Bool = false)
+}
+public struct WSSpO2AlertConfig {
+  public let enabled: Swift.Bool
+  public let lowPercent: Swift.Int?
+  public let supportsThreshold: Swift.Bool
+  public init(enabled: Swift.Bool = false, lowPercent: Swift.Int? = nil, supportsThreshold: Swift.Bool = false)
+}
+public struct WSTemperatureAlertConfig {
+  public let enabled: Swift.Bool
+  public let highCelsius: Swift.Double?
+  public init(enabled: Swift.Bool = false, highCelsius: Swift.Double? = nil)
+}
+public struct WSBloodPressureAlertConfig {
+  public let enabled: Swift.Bool
+  public let highSystolicMmHg: Swift.Int?
+  public let highDiastolicMmHg: Swift.Int?
+  public let lowSystolicMmHg: Swift.Int?
+  public let lowDiastolicMmHg: Swift.Int?
+  public init(enabled: Swift.Bool = false, highSystolicMmHg: Swift.Int? = nil, highDiastolicMmHg: Swift.Int? = nil, lowSystolicMmHg: Swift.Int? = nil, lowDiastolicMmHg: Swift.Int? = nil)
+}
+public struct WSBpCalibration : WSBleSDK.WSCalibrationConfig {
+  public let enabled: Swift.Bool
+  public let systolicMmHg: Swift.Int
+  public let diastolicMmHg: Swift.Int
+  public init(enabled: Swift.Bool, systolicMmHg: Swift.Int, diastolicMmHg: Swift.Int)
+}
+public struct WSBgCalibration : WSBleSDK.WSCalibrationConfig {
+  public let enabled: Swift.Bool
+  public let fastingMmolL: Swift.Double
+  public let postMealMmolL: Swift.Double?
+  public init(enabled: Swift.Bool, fastingMmolL: Swift.Double, postMealMmolL: Swift.Double? = nil)
+}
+public struct WSUricAcidCalibration : WSBleSDK.WSCalibrationConfig {
+  public let enabled: Swift.Bool
+  public let uricAcidUmolL: Swift.Int
+  public init(enabled: Swift.Bool, uricAcidUmolL: Swift.Int)
+}
+public struct WSBloodLipidCalibration : WSBleSDK.WSCalibrationConfig {
+  public let enabled: Swift.Bool
+  public let totalCholesterolMmolL: Swift.Double
+  public let triglyceridesMmolL: Swift.Double?
+  public init(enabled: Swift.Bool, totalCholesterolMmolL: Swift.Double, triglyceridesMmolL: Swift.Double? = nil)
+}
+public struct WSSportSessionState {
+  public let runState: WSBleSDK.WSSportRunState
+  public let sportType: WSBleSDK.WSSportType?
+  public let startUnixSec: Swift.Int64?
+  public let activeDurationSec: Swift.Int
+  public init(runState: WSBleSDK.WSSportRunState, sportType: WSBleSDK.WSSportType? = nil, startUnixSec: Swift.Int64? = nil, activeDurationSec: Swift.Int = 0)
+}
+public struct WSSportRealtimeData {
+  public let sportType: WSBleSDK.WSSportType
+  public let runState: WSBleSDK.WSSportRunState
+  public let durationSec: Swift.Int
+  public let heartRateBpm: Swift.Int?
+  public let steps: Swift.Int?
+  public let distanceMeters: Swift.Int?
+  public let caloriesKcal: Swift.Double?
+  public let paceSecPerKm: Swift.Int?
+  public let cadenceSpm: Swift.Int?
+  public init(sportType: WSBleSDK.WSSportType, runState: WSBleSDK.WSSportRunState, durationSec: Swift.Int, heartRateBpm: Swift.Int? = nil, steps: Swift.Int? = nil, distanceMeters: Swift.Int? = nil, caloriesKcal: Swift.Double? = nil, paceSecPerKm: Swift.Int? = nil, cadenceSpm: Swift.Int? = nil)
+}
+public struct WSGpsPoint {
+  public let latitude: Swift.Double
+  public let longitude: Swift.Double
+  public let totalDistanceMeters: Swift.Int
+  public let paceSecPerKm: Swift.Int?
+  public let speedMps: Swift.Double?
+  public let timestampSec: Swift.Int64
+  public init(latitude: Swift.Double, longitude: Swift.Double, totalDistanceMeters: Swift.Int, paceSecPerKm: Swift.Int? = nil, speedMps: Swift.Double? = nil, timestampSec: Swift.Int64)
+}
+public struct WSSportRealtimeUpdatedEvent : WSBleSDK.WSSportEvent {
+  public let data: WSBleSDK.WSSportRealtimeData
+  public init(data: WSBleSDK.WSSportRealtimeData)
+}
+public struct WSSportStateChangedEvent : WSBleSDK.WSSportEvent {
+  public let state: WSBleSDK.WSSportSessionState
+  public init(state: WSBleSDK.WSSportSessionState)
+}
+public struct WSNotificationConfig {
+  public let masterEnabled: Swift.Bool
+  public let enabledChannels: Swift.Set<WSBleSDK.WSAppChannel>
+  public init(masterEnabled: Swift.Bool, enabledChannels: Swift.Set<WSBleSDK.WSAppChannel>)
+}
+public struct WSIncomingCall {
+  public let callerName: Swift.String?
+  public let phoneNumber: Swift.String
+  public init(callerName: Swift.String? = nil, phoneNumber: Swift.String)
+}
+public struct WSAppMessage {
+  public let messageId: Swift.Int?
+  public let channel: WSBleSDK.WSAppChannel
+  public let title: Swift.String
+  public let body: Swift.String
+  public let timestampSec: Swift.Int64?
+  public init(messageId: Swift.Int? = nil, channel: WSBleSDK.WSAppChannel, title: Swift.String, body: Swift.String, timestampSec: Swift.Int64? = nil)
+}
+public struct WSMusicState {
+  public let playState: WSBleSDK.WSMusicPlayState
+  public let title: Swift.String?
+  public let artist: Swift.String?
+  public let volumePercent: Swift.Int
+  public init(playState: WSBleSDK.WSMusicPlayState, title: Swift.String? = nil, artist: Swift.String? = nil, volumePercent: Swift.Int = 50)
+}
+public struct WSWeatherForecastDay {
+  public let dateUnixSec: Swift.Int64
+  public let code: WSBleSDK.WSWeatherCode
+  public let minCelsius: Swift.Int
+  public let maxCelsius: Swift.Int
+  public init(dateUnixSec: Swift.Int64, code: WSBleSDK.WSWeatherCode, minCelsius: Swift.Int, maxCelsius: Swift.Int)
+}
+public struct WSWeatherPayload {
+  public let cityName: Swift.String
+  public let currentCode: WSBleSDK.WSWeatherCode
+  public let currentCelsius: Swift.Int
+  public let minCelsius: Swift.Int
+  public let maxCelsius: Swift.Int
+  public let aqi: Swift.Int?
+  public let uvIndex: Swift.Int?
+  public let humidityPercent: Swift.Int?
+  public let forecastDays: [WSBleSDK.WSWeatherForecastDay]
+  public init(cityName: Swift.String, currentCode: WSBleSDK.WSWeatherCode, currentCelsius: Swift.Int, minCelsius: Swift.Int, maxCelsius: Swift.Int, aqi: Swift.Int? = nil, uvIndex: Swift.Int? = nil, humidityPercent: Swift.Int? = nil, forecastDays: [WSBleSDK.WSWeatherForecastDay])
+}
+public struct WSCameraShutterEvent : WSBleSDK.WSInteractEvent {
+  public let timestampMs: Swift.Int64
+  public init(timestampMs: Swift.Int64)
+}
+public struct WSCameraExitedEvent : WSBleSDK.WSInteractEvent {
+  public let timestampMs: Swift.Int64
+  public init(timestampMs: Swift.Int64)
+}
+public struct WSFindPhoneEvent : WSBleSDK.WSInteractEvent {
+  public let started: Swift.Bool
+  public init(started: Swift.Bool)
+}
+public struct WSCallActionEvent : WSBleSDK.WSInteractEvent {
+  public let action: WSBleSDK.WSCallAction
+  public init(action: WSBleSDK.WSCallAction)
+}
+public struct WSMusicActionEvent : WSBleSDK.WSInteractEvent {
+  public let action: WSBleSDK.WSMusicAction
+  public init(action: WSBleSDK.WSMusicAction)
+}
+public struct WSWeatherRefreshRequestedEvent : WSBleSDK.WSInteractEvent {
+  public let timestampMs: Swift.Int64
+  public init(timestampMs: Swift.Int64)
+}
+public struct WSDeviceInteractEnvelope {
+  public let sessionKey: Swift.String
+  public let mac: Swift.String?
+  public let vendor: WSBleSDK.WSVendor?
+  public let deviceType: WSBleSDK.WSDeviceType
+  public let event: any WSBleSDK.WSInteractEvent
+  public init(sessionKey: Swift.String, mac: Swift.String? = nil, vendor: WSBleSDK.WSVendor? = nil, deviceType: WSBleSDK.WSDeviceType, event: any WSBleSDK.WSInteractEvent)
+}
+public struct WSWatchFaceState {
+  public let activeSlotIndex: Swift.Int
+  public let builtInCount: Swift.Int
+  public let supportsCustomFace: Swift.Bool
+  public init(activeSlotIndex: Swift.Int, builtInCount: Swift.Int, supportsCustomFace: Swift.Bool = false)
+}
+public struct WSCustomWatchFacePayload {
+  public let faceId: Swift.String?
+  public let binaryData: Foundation.Data
+  public let slotIndex: Swift.Int?
+  public init(faceId: Swift.String? = nil, binaryData: Foundation.Data, slotIndex: Swift.Int? = nil)
+}
+public struct WSOtaOptions {
+  public let expectedVersion: Swift.String?
+  public let verifyCrc: Swift.Bool
+  public init(expectedVersion: Swift.String? = nil, verifyCrc: Swift.Bool = true)
+}
+public struct WSTransferProgress {
+  public let percent: Swift.Int
+  public let transferredBytes: Swift.Int64?
+  public let totalBytes: Swift.Int64?
+  public init(percent: Swift.Int, transferredBytes: Swift.Int64? = nil, totalBytes: Swift.Int64? = nil)
+}
+public struct WSIndicatorLightConfig {
+  public let enabled: Swift.Bool
+  public let effect: WSBleSDK.WSLightEffect
+  public let brightnessPercent: Swift.Int?
+  public let flashCount: Swift.Int?
+  public let durationSec: Swift.Int?
+  public init(enabled: Swift.Bool, effect: WSBleSDK.WSLightEffect = .breathing, brightnessPercent: Swift.Int? = nil, flashCount: Swift.Int? = nil, durationSec: Swift.Int? = nil)
+}
+public struct WSTouchRemoteConfig {
+  public let enabled: Swift.Bool
+  public let target: WSBleSDK.WSRemoteControlTarget
+  public let controlMode: WSBleSDK.WSTouchControlMode?
+  public let screenWidthPx: Swift.Int?
+  public let screenHeightPx: Swift.Int?
+  public let ebookDirection: WSBleSDK.WSEbookPageDirection?
+  public init(enabled: Swift.Bool, target: WSBleSDK.WSRemoteControlTarget, controlMode: WSBleSDK.WSTouchControlMode? = nil, screenWidthPx: Swift.Int? = nil, screenHeightPx: Swift.Int? = nil, ebookDirection: WSBleSDK.WSEbookPageDirection? = nil)
+}
+public struct WSActivationInfo {
+  public let state: WSBleSDK.WSActivationState
+  public let activatedAtSec: Swift.Int64?
+  public init(state: WSBleSDK.WSActivationState, activatedAtSec: Swift.Int64? = nil)
+}
+public struct WSAlgorithmLicenseInfo {
+  public let supported: Swift.Bool
+  public let licenseTier: Swift.Int?
+  public let isKeySaved: Swift.Bool
+  public let euid: Swift.String?
+  public let algorithmVersion: Swift.String?
+  public init(supported: Swift.Bool, licenseTier: Swift.Int? = nil, isKeySaved: Swift.Bool = false, euid: Swift.String? = nil, algorithmVersion: Swift.String? = nil)
+}
+public struct WSRecordingStatus {
+  public let state: WSBleSDK.WSRecordingState
+  public let durationSec: Swift.Int
+  public let startTimestampSec: Swift.Int64?
+  public init(state: WSBleSDK.WSRecordingState, durationSec: Swift.Int = 0, startTimestampSec: Swift.Int64? = nil)
+}
+public struct WSRecordingConfig {
+  public let limitEnabled: Swift.Bool
+  public let maxDurationMinutes: Swift.Int
+  public init(limitEnabled: Swift.Bool, maxDurationMinutes: Swift.Int)
+}
+public struct WSRecordingStorageInfo {
+  public let format: WSBleSDK.WSAudioFormat
+  public let sampleRateHz: Swift.Int
+  public let bitrateKbps: Swift.Int
+  public let channels: Swift.Int
+  public let fileCount: Swift.Int
+  public let totalBytes: Swift.Int64
+  public let usedBytes: Swift.Int64
+  public init(format: WSBleSDK.WSAudioFormat, sampleRateHz: Swift.Int, bitrateKbps: Swift.Int, channels: Swift.Int = 1, fileCount: Swift.Int, totalBytes: Swift.Int64, usedBytes: Swift.Int64)
+}
+public struct WSAudioFileEntry {
+  public let fileName: Swift.String
+  public let sizeBytes: Swift.Int64?
+  public let createdAtSec: Swift.Int64?
+  public init(fileName: Swift.String, sizeBytes: Swift.Int64? = nil, createdAtSec: Swift.Int64? = nil)
+}
+public struct WSAudioFileData {
+  public let fileName: Swift.String
+  public let format: WSBleSDK.WSAudioFormat
+  public let data: Foundation.Data
+  public init(fileName: Swift.String, format: WSBleSDK.WSAudioFormat, data: Foundation.Data)
+}
+public struct WSRealtimeTranslationConfig {
+  public let enabled: Swift.Bool
+  public let maxScreenChars: Swift.Int?
+  public init(enabled: Swift.Bool, maxScreenChars: Swift.Int? = nil)
+}
+public struct WSAudioStreamChunkEvent : WSBleSDK.WSAudioEvent {
+  public let format: WSBleSDK.WSAudioFormat
+  public let chunk: Foundation.Data
+  public let timestampMs: Swift.Int64
+  public init(format: WSBleSDK.WSAudioFormat, chunk: Foundation.Data, timestampMs: Swift.Int64)
+}
+public struct WSAudioStateChangedEvent : WSBleSDK.WSAudioEvent {
+  public let status: WSBleSDK.WSRecordingStatus
+  public init(status: WSBleSDK.WSRecordingStatus)
+}
+public struct WSTodaySummary {
+  public let steps: Swift.Int
+  public let distanceMeters: Swift.Int
+  public let caloriesKcal: Swift.Double
+  public let activeMinutes: Swift.Int?
+  public let queriedAtSec: Swift.Int64
+  public init(steps: Swift.Int, distanceMeters: Swift.Int, caloriesKcal: Swift.Double, activeMinutes: Swift.Int? = nil, queriedAtSec: Swift.Int64)
+}
+public struct WSStepRecord {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let bucketStartSec: Swift.Int64
+  public let bucketDurationSec: Swift.Int
+  public let steps: Swift.Int
+  public let caloriesKcal: Swift.Double
+  public let distanceMeters: Swift.Int
+  public let sourceVendor: WSBleSDK.WSVendor
+  public init(userId: Swift.String, deviceMac: Swift.String, bucketStartSec: Swift.Int64, bucketDurationSec: Swift.Int, steps: Swift.Int, caloriesKcal: Swift.Double, distanceMeters: Swift.Int, sourceVendor: WSBleSDK.WSVendor)
+}
+public struct WSSleepPoint {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let timestampSec: Swift.Int64
+  public let mode: WSBleSDK.WSSleepPointMode
+  public init(userId: Swift.String, deviceMac: Swift.String, timestampSec: Swift.Int64, mode: WSBleSDK.WSSleepPointMode)
+}
+public struct WSSleepAggregationOptions {
+  public let wakeSplitMinutes: Swift.Int
+  public let minSessionMinutes: Swift.Int
+  public init(wakeSplitMinutes: Swift.Int = 45, minSessionMinutes: Swift.Int = 15)
+}
+public struct WSSleepStageSegment {
+  public let stage: WSBleSDK.WSSleepStageType
+  public let startSec: Swift.Int64
+  public let endSec: Swift.Int64
+  public init(stage: WSBleSDK.WSSleepStageType, startSec: Swift.Int64, endSec: Swift.Int64)
+}
+public struct WSSleepSession {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let date: Swift.String
+  public let sleepStartSec: Swift.Int64
+  public let sleepEndSec: Swift.Int64
+  public let totalSleepMinutes: Swift.Int
+  public let deepMinutes: Swift.Int
+  public let lightMinutes: Swift.Int
+  public let remMinutes: Swift.Int
+  public let awakeMinutes: Swift.Int
+  public let awakeCount: Swift.Int
+  public let sleepQuality: Swift.Int?
+  public let sleepScore: Swift.Int?
+  public let sleepEfficiency: Swift.Int?
+  public let isPrecision: Swift.Bool
+  public let stages: [WSBleSDK.WSSleepStageSegment]
+  public let sourceVendor: WSBleSDK.WSVendor
+  public init(userId: Swift.String, deviceMac: Swift.String, date: Swift.String, sleepStartSec: Swift.Int64, sleepEndSec: Swift.Int64, totalSleepMinutes: Swift.Int, deepMinutes: Swift.Int, lightMinutes: Swift.Int, remMinutes: Swift.Int = 0, awakeMinutes: Swift.Int = 0, awakeCount: Swift.Int = 0, sleepQuality: Swift.Int? = nil, sleepScore: Swift.Int? = nil, sleepEfficiency: Swift.Int? = nil, isPrecision: Swift.Bool = false, stages: [WSBleSDK.WSSleepStageSegment], sourceVendor: WSBleSDK.WSVendor)
+}
+public struct WSSleepSummarySyncPayload {
+  public let fallAsleepMinuteOfDay: Swift.Int
+  public let wakeUpMinuteOfDay: Swift.Int
+  public let deepMinutes: Swift.Int
+  public let lightMinutes: Swift.Int
+  public let qualityLevel: Swift.Int
+  public init(fallAsleepMinuteOfDay: Swift.Int, wakeUpMinuteOfDay: Swift.Int, deepMinutes: Swift.Int, lightMinutes: Swift.Int, qualityLevel: Swift.Int)
+}
+public struct WSHeartRateRecord : WSBleSDK.WSMetricRecord {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let timestampSec: Swift.Int64
+  public let bpm: Swift.Int
+  public let measureMode: WSBleSDK.WSMeasureMode
+  public init(userId: Swift.String, deviceMac: Swift.String, timestampSec: Swift.Int64, bpm: Swift.Int, measureMode: WSBleSDK.WSMeasureMode)
+}
+public struct WSBloodPressureRecord : WSBleSDK.WSMetricRecord {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let timestampSec: Swift.Int64
+  public let systolicMmHg: Swift.Int
+  public let diastolicMmHg: Swift.Int
+  public let pulseBpm: Swift.Int?
+  public let isPrivateCalibrated: Swift.Bool
+  public let measureMode: WSBleSDK.WSMeasureMode
+  public init(userId: Swift.String, deviceMac: Swift.String, timestampSec: Swift.Int64, systolicMmHg: Swift.Int, diastolicMmHg: Swift.Int, pulseBpm: Swift.Int? = nil, isPrivateCalibrated: Swift.Bool = false, measureMode: WSBleSDK.WSMeasureMode)
+}
+public struct WSSpO2Record : WSBleSDK.WSMetricRecord {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let timestampSec: Swift.Int64
+  public let spo2Percent: Swift.Int
+  public let apneaEvents: Swift.Int?
+  public let measureMode: WSBleSDK.WSMeasureMode
+  public init(userId: Swift.String, deviceMac: Swift.String, timestampSec: Swift.Int64, spo2Percent: Swift.Int, apneaEvents: Swift.Int? = nil, measureMode: WSBleSDK.WSMeasureMode)
+}
+public struct WSBloodGlucoseRecord : WSBleSDK.WSMetricRecord {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let timestampSec: Swift.Int64
+  public let glucoseMmolL: Swift.Double
+  public let mealState: WSBleSDK.WSMealState
+  public let isCalibrated: Swift.Bool
+  public let measureMode: WSBleSDK.WSMeasureMode
+  public init(userId: Swift.String, deviceMac: Swift.String, timestampSec: Swift.Int64, glucoseMmolL: Swift.Double, mealState: WSBleSDK.WSMealState = .unspecified, isCalibrated: Swift.Bool = false, measureMode: WSBleSDK.WSMeasureMode)
+}
+public struct WSTemperatureRecord : WSBleSDK.WSMetricRecord {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let timestampSec: Swift.Int64
+  public let bodyCelsius: Swift.Double
+  public let skinCelsius: Swift.Double?
+  public let measureMode: WSBleSDK.WSMeasureMode
+  public init(userId: Swift.String, deviceMac: Swift.String, timestampSec: Swift.Int64, bodyCelsius: Swift.Double, skinCelsius: Swift.Double? = nil, measureMode: WSBleSDK.WSMeasureMode)
+}
+public struct WSPressureRecord : WSBleSDK.WSMetricRecord {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let timestampSec: Swift.Int64
+  public let stressScore: Swift.Int
+  public let measureMode: WSBleSDK.WSMeasureMode
+  public init(userId: Swift.String, deviceMac: Swift.String, timestampSec: Swift.Int64, stressScore: Swift.Int, measureMode: WSBleSDK.WSMeasureMode)
+}
+public struct WSHrvRecord : WSBleSDK.WSMetricRecord {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let timestampSec: Swift.Int64
+  public let rmssdMs: Swift.Int
+  public let hrvScore: Swift.Int?
+  public let measureMode: WSBleSDK.WSMeasureMode
+  public init(userId: Swift.String, deviceMac: Swift.String, timestampSec: Swift.Int64, rmssdMs: Swift.Int, hrvScore: Swift.Int? = nil, measureMode: WSBleSDK.WSMeasureMode)
+}
+public struct WSMetabolicRecord : WSBleSDK.WSMetricRecord {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let timestampSec: Swift.Int64
+  public let metricKind: WSBleSDK.WSMetricType
+  public let uricAcidUmolL: Swift.Int?
+  public let totalCholesterolMmolL: Swift.Double?
+  public let triglyceridesMmolL: Swift.Double?
+  public let hdlMmolL: Swift.Double?
+  public let ldlMmolL: Swift.Double?
+  public let isCalibrated: Swift.Bool
+  public let measureMode: WSBleSDK.WSMeasureMode
+  public init(userId: Swift.String, deviceMac: Swift.String, timestampSec: Swift.Int64, metricKind: WSBleSDK.WSMetricType, uricAcidUmolL: Swift.Int? = nil, totalCholesterolMmolL: Swift.Double? = nil, triglyceridesMmolL: Swift.Double? = nil, hdlMmolL: Swift.Double? = nil, ldlMmolL: Swift.Double? = nil, isCalibrated: Swift.Bool = false, measureMode: WSBleSDK.WSMeasureMode)
+}
+public struct WSSportSampleItem {
+  public let startTimeSec: Swift.Int64
+  public let endTimeSec: Swift.Int64
+  public let durationSec: Swift.Int
+  public let altitudeMeters: Swift.Int
+  public let stepFrequencySpm: Swift.Int
+  public let jumpSpeedRpm: Swift.Int
+  public let heartRateBpm: Swift.Int
+  public let speedMps: Swift.Double
+  public let swimEfficiency: Swift.Int
+  public let strokeFrequency: Swift.Int
+  public init(startTimeSec: Swift.Int64, endTimeSec: Swift.Int64, durationSec: Swift.Int, altitudeMeters: Swift.Int = 0, stepFrequencySpm: Swift.Int = 0, jumpSpeedRpm: Swift.Int = 0, heartRateBpm: Swift.Int = 0, speedMps: Swift.Double = 0.0, swimEfficiency: Swift.Int = 0, strokeFrequency: Swift.Int = 0)
+}
+public struct WSSportPaceItem {
+  public let index: Swift.Int
+  public let paceSec: Swift.Int
+  public let distanceTailMeters: Swift.Int
+  public let unitType: Swift.Int
+  public let stepCount: Swift.Int
+  public init(index: Swift.Int, paceSec: Swift.Int, distanceTailMeters: Swift.Int = 0, unitType: Swift.Int = 1, stepCount: Swift.Int = 0)
+}
+public struct WSSportGpsTrackPoint {
+  public let timestampSec: Swift.Int64
+  public let longitude: Swift.Double
+  public let latitude: Swift.Double
+  public let altitudeMeters: Swift.Double
+  public let horizontalAccuracyMeters: Swift.Double
+  public init(timestampSec: Swift.Int64, longitude: Swift.Double, latitude: Swift.Double, altitudeMeters: Swift.Double = 0.0, horizontalAccuracyMeters: Swift.Double = 0.0)
+}
+public struct WSSportGpsTrack {
+  public let coordinateType: Swift.String
+  public let points: [WSBleSDK.WSSportGpsTrackPoint]
+  public init(coordinateType: Swift.String = "WGS84", points: [WSBleSDK.WSSportGpsTrackPoint])
+}
+public struct WSSportDetail {
+  public let sportId: Swift.String
+  public let recordList: [WSBleSDK.WSSportSampleItem]
+  public let paceList: [WSBleSDK.WSSportPaceItem]
+  public init(sportId: Swift.String, recordList: [WSBleSDK.WSSportSampleItem], paceList: [WSBleSDK.WSSportPaceItem])
+}
+public struct WSSportRecord {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let sportId: Swift.String
+  public let sportType: WSBleSDK.WSSportType
+  public let isAutoDetected: Swift.Bool
+  public let startTimeSec: Swift.Int64
+  public let endTimeSec: Swift.Int64
+  public let activeTimeSec: Swift.Int64
+  public let totalTimeSec: Swift.Int
+  public let sportsTimeSec: Swift.Int
+  public let steps: Swift.Int
+  public let distanceMeters: Swift.Int
+  public let caloriesKcal: Swift.Double
+  public let avgSpeedMps: Swift.Double
+  public let avgCadenceSpm: Swift.Int
+  public let avgStrideMeters: Swift.Double
+  public let avgHeartRateBpm: Swift.Int
+  public let maxHeartRateBpm: Swift.Int?
+  public let recordList: [WSBleSDK.WSSportSampleItem]
+  public let paceList: [WSBleSDK.WSSportPaceItem]
+  public let gpsTrack: WSBleSDK.WSSportGpsTrack?
+  public let sourceVendor: WSBleSDK.WSVendor
+  public init(userId: Swift.String, deviceMac: Swift.String, sportId: Swift.String, sportType: WSBleSDK.WSSportType, isAutoDetected: Swift.Bool = false, startTimeSec: Swift.Int64, endTimeSec: Swift.Int64, activeTimeSec: Swift.Int64 = 0, totalTimeSec: Swift.Int = 0, sportsTimeSec: Swift.Int = 0, steps: Swift.Int = 0, distanceMeters: Swift.Int = 0, caloriesKcal: Swift.Double = 0.0, avgSpeedMps: Swift.Double = 0.0, avgCadenceSpm: Swift.Int = 0, avgStrideMeters: Swift.Double = 0.0, avgHeartRateBpm: Swift.Int = 0, maxHeartRateBpm: Swift.Int? = nil, recordList: [WSBleSDK.WSSportSampleItem], paceList: [WSBleSDK.WSSportPaceItem], gpsTrack: WSBleSDK.WSSportGpsTrack? = nil, sourceVendor: WSBleSDK.WSVendor)
+}
+public struct WSEcgSummary {
+  public let ecgId: Swift.String
+  public let timestampSec: Swift.Int64
+  public let avgBpm: Swift.Int
+  public let sampleRateHz: Swift.Int
+  public let durationSec: Swift.Int
+  public let diagnosisCode: Swift.Int?
+  public init(ecgId: Swift.String, timestampSec: Swift.Int64, avgBpm: Swift.Int, sampleRateHz: Swift.Int, durationSec: Swift.Int, diagnosisCode: Swift.Int? = nil)
+}
+public struct WSEcgWaveform : WSBleSDK.WSMetricRecord {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let summary: WSBleSDK.WSEcgSummary
+  public let samplesUv: [Swift.Int]
+  public init(userId: Swift.String, deviceMac: Swift.String, summary: WSBleSDK.WSEcgSummary, samplesUv: [Swift.Int])
+}
+public struct WSHistoryBundle {
+  public let steps: [WSBleSDK.WSStepRecord]
+  public let sleeps: [WSBleSDK.WSSleepSession]
+  public let sleepPoints: [WSBleSDK.WSSleepPoint]
+  public let heartRates: [WSBleSDK.WSHeartRateRecord]
+  public let bloodPressures: [WSBleSDK.WSBloodPressureRecord]
+  public let spo2s: [WSBleSDK.WSSpO2Record]
+  public let bloodGlucoses: [WSBleSDK.WSBloodGlucoseRecord]
+  public let temperatures: [WSBleSDK.WSTemperatureRecord]
+  public let pressures: [WSBleSDK.WSPressureRecord]
+  public let hrvs: [WSBleSDK.WSHrvRecord]
+  public let metabolics: [WSBleSDK.WSMetabolicRecord]
+  public let sports: [WSBleSDK.WSSportRecord]
+  public let bodyEnergies: [WSBleSDK.WSBodyEnergyRecord]
+  public let respiratoryRates: [WSBleSDK.WSRespiratoryRateRecord]
+  public let sleepApneas: [WSBleSDK.WSSleepApneaRecord]
+  public init(steps: [WSBleSDK.WSStepRecord], sleeps: [WSBleSDK.WSSleepSession], sleepPoints: [WSBleSDK.WSSleepPoint], heartRates: [WSBleSDK.WSHeartRateRecord], bloodPressures: [WSBleSDK.WSBloodPressureRecord], spo2s: [WSBleSDK.WSSpO2Record], bloodGlucoses: [WSBleSDK.WSBloodGlucoseRecord], temperatures: [WSBleSDK.WSTemperatureRecord], pressures: [WSBleSDK.WSPressureRecord], hrvs: [WSBleSDK.WSHrvRecord], metabolics: [WSBleSDK.WSMetabolicRecord], sports: [WSBleSDK.WSSportRecord], bodyEnergies: [WSBleSDK.WSBodyEnergyRecord], respiratoryRates: [WSBleSDK.WSRespiratoryRateRecord], sleepApneas: [WSBleSDK.WSSleepApneaRecord])
+}
+public struct WSHistoryQuery {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String?
+  public let startSec: Swift.Int64
+  public let endSec: Swift.Int64
+  public let limit: Swift.Int?
+  public let order: WSBleSDK.WSSortOrder
+  public init(userId: Swift.String, deviceMac: Swift.String? = nil, startSec: Swift.Int64, endSec: Swift.Int64, limit: Swift.Int? = nil, order: WSBleSDK.WSSortOrder = .asc)
+}
+public struct WSScopedHistoryFilter {
+  public let startSec: Swift.Int64
+  public let endSec: Swift.Int64
+  public let order: WSBleSDK.WSSortOrder
+  public init(startSec: Swift.Int64, endSec: Swift.Int64, order: WSBleSDK.WSSortOrder = .asc)
+}
+public struct WSDeleteScopeParams {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String?
+  public init(userId: Swift.String, deviceMac: Swift.String? = nil)
+}
+public struct WSBodyEnergyRecord : WSBleSDK.WSMetricRecord {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let timestampSec: Swift.Int64
+  public let energyScore: Swift.Double
+  public let measureMode: WSBleSDK.WSMeasureMode
+  public init(userId: Swift.String, deviceMac: Swift.String, timestampSec: Swift.Int64, energyScore: Swift.Double, measureMode: WSBleSDK.WSMeasureMode)
+}
+public struct WSRespiratoryRateRecord : WSBleSDK.WSMetricRecord {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let timestampSec: Swift.Int64
+  public let breathsPerMin: Swift.Int
+  public let highConfidence: Swift.Bool?
+  public let measureMode: WSBleSDK.WSMeasureMode
+  public init(userId: Swift.String, deviceMac: Swift.String, timestampSec: Swift.Int64, breathsPerMin: Swift.Int, highConfidence: Swift.Bool? = nil, measureMode: WSBleSDK.WSMeasureMode)
+}
+public struct WSSleepApneaRecord : WSBleSDK.WSMetricRecord {
+  public let userId: Swift.String
+  public let deviceMac: Swift.String
+  public let timestampSec: Swift.Int64
+  public let osaLevel: Swift.Int
+  public let ahi: Swift.Double?
+  public let odi: Swift.Double?
+  public let oxygenDropCount: Swift.Int?
+  public let signalQuality: Swift.Int?
+  public init(userId: Swift.String, deviceMac: Swift.String, timestampSec: Swift.Int64, osaLevel: Swift.Int, ahi: Swift.Double? = nil, odi: Swift.Double? = nil, oxygenDropCount: Swift.Int? = nil, signalQuality: Swift.Int? = nil)
+}
+@objc @_inheritsConvenienceInitializers final public class CoreBluetoothBackend : ObjectiveC.NSObject, WSBleSDK.BleTransportBackend, CoreBluetooth.CBCentralManagerDelegate {
+  final public var adapterState: WSBleSDK.TransportAdapterState {
+    get
+  }
+  final public var adapterStateEvents: _Concurrency.AsyncStream<WSBleSDK.TransportAdapterState> {
+    get
+  }
+  final public var advertisements: _Concurrency.AsyncStream<WSBleSDK.RawAdvertisement> {
+    get
+  }
+  @objc override dynamic public init()
+  final public func initBackend() async throws
+  final public func startScan(allowDuplicates: Swift.Bool) async throws
+  final public func stopScan() async
+  final public func connect(endpointId: Swift.String, nameHint: Swift.String?, channels: [Swift.String : WSBleSDK.ChannelDescriptor], timeoutMs: Swift.Int, preferFreshScan: Swift.Bool = false) async throws -> WSBleSDK.ConnectedTransport
+  final public func dispose() async
+  @objc final public func centralManagerDidUpdateState(_ central: CoreBluetooth.CBCentralManager)
+  @objc final public func centralManager(_ central: CoreBluetooth.CBCentralManager, didDiscover peripheral: CoreBluetooth.CBPeripheral, advertisementData: [Swift.String : Any], rssi RSSI: Foundation.NSNumber)
+  @objc final public func centralManager(_ central: CoreBluetooth.CBCentralManager, didConnect peripheral: CoreBluetooth.CBPeripheral)
+  @objc final public func centralManager(_ central: CoreBluetooth.CBCentralManager, didFailToConnect peripheral: CoreBluetooth.CBPeripheral, error: (any Swift.Error)?)
+  @objc final public func centralManager(_ central: CoreBluetooth.CBCentralManager, didDisconnectPeripheral peripheral: CoreBluetooth.CBPeripheral, error: (any Swift.Error)?)
+  @objc deinit
+}
+public func withTimeout<T>(ms: Swift.Int, code: Swift.String, message: Swift.String, operation: @escaping () async throws -> T) async throws -> T
+public struct SimulatedDeviceSpec {
+  public let endpointId: Swift.String
+  public let mac: Swift.String
+  public let name: Swift.String
+  public let vendorId: Swift.String
+  public let variant: Swift.String
+  public let serviceUuids: [Swift.String]
+  public let firmwareVersion: Swift.String
+  public let batteryPercent: Swift.Int
+  public let responder: (Swift.String, Foundation.Data, @escaping (Swift.String, Foundation.Data) -> Swift.Void) -> Swift.Void
+  public init(endpointId: Swift.String, mac: Swift.String, name: Swift.String, vendorId: Swift.String, variant: Swift.String, serviceUuids: [Swift.String], firmwareVersion: Swift.String = "v1.0.0-sim", batteryPercent: Swift.Int = 88, responder: @escaping (Swift.String, Foundation.Data, @escaping (Swift.String, Foundation.Data) -> Swift.Void) -> Swift.Void)
+}
+final public class SimulationBackend : WSBleSDK.BleTransportBackend {
+  final public var adapterState: WSBleSDK.TransportAdapterState {
+    get
+  }
+  final public var adapterStateEvents: _Concurrency.AsyncStream<WSBleSDK.TransportAdapterState> {
+    get
+  }
+  final public var advertisements: _Concurrency.AsyncStream<WSBleSDK.RawAdvertisement> {
+    get
+  }
+  public init(initialDevices: [WSBleSDK.SimulatedDeviceSpec] = [])
+  final public func registerDevice(_ spec: WSBleSDK.SimulatedDeviceSpec)
+  final public func initBackend() async throws
+  final public func startScan(allowDuplicates: Swift.Bool) async throws
+  final public func stopScan() async
+  final public func connect(endpointId: Swift.String, nameHint: Swift.String?, channels: [Swift.String : WSBleSDK.ChannelDescriptor], timeoutMs: Swift.Int, preferFreshScan: Swift.Bool) async throws -> WSBleSDK.ConnectedTransport
+  final public func dispose() async
+  @objc deinit
+}
+public actor AsyncGate {
+  public init(permits: Swift.Int = 1)
+  public func acquire() async
+  public func release()
+  @objc deinit
+  @available(iOS 13.0, tvOS 13.0, watchOS 6.0, macOS 10.15, *)
+  @_semantics("defaultActor") nonisolated final public var unownedExecutor: _Concurrency.UnownedSerialExecutor {
+    get
+  }
+}
+final public class TransportClient {
+  final public let backend: any WSBleSDK.BleTransportBackend
+  final public let detector: WSBleSDK.ProtocolDetectorRegistry
+  final public var adapterState: WSBleSDK.TransportAdapterState {
+    get
+  }
+  final public var adapterStateEvents: _Concurrency.AsyncStream<WSBleSDK.TransportAdapterState> {
+    get
+  }
+  final public var detectedAdvertisements: _Concurrency.AsyncStream<WSBleSDK.DetectedAdvertisement> {
+    get
+  }
+  public init(backend: any WSBleSDK.BleTransportBackend, maxConcurrentBulkTasks: Swift.Int = 2)
+  final public func initTransport() async throws
+  final public func startScan(allowDuplicates: Swift.Bool = false) async throws
+  final public func stopScan() async
+  final public func connect(endpointId: Swift.String, nameHint: Swift.String? = nil, vendorHint: Swift.String? = nil, deviceTypeHint: Swift.String? = nil, connectTimeoutMs: Swift.Int = 20000) async throws -> (WSBleSDK.ConnectedTransport, WSBleSDK.ResolvedDeviceProfile)
+  final public func withBulkSlot<T>(_ body: () async throws -> T) async throws -> T
+  final public func dispose() async
+  @objc deinit
+}
+public enum TransportAdapterState : Swift.String, Swift.Sendable {
+  case unknown
+  case poweredOff
+  case unauthorized
+  case poweredOn
+  public init?(rawValue: Swift.String)
+  public typealias RawValue = Swift.String
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public struct TransportException : Swift.Error, Swift.CustomStringConvertible {
+  public let transportCode: Swift.String
+  public let message: Swift.String
+  public var description: Swift.String {
+    get
+  }
+  public init(_ transportCode: Swift.String, _ message: Swift.String)
+}
+public struct ChannelDescriptor : Swift.Sendable {
+  public let services: [Swift.String]
+  public let writeToken: Swift.String?
+  public let notifyToken: Swift.String?
+  public let readToken: Swift.String?
+  public let required: Swift.Bool
+  public init(services: [Swift.String], writeToken: Swift.String? = nil, notifyToken: Swift.String? = nil, readToken: Swift.String? = nil, required: Swift.Bool = false)
+}
+public struct RawAdvertisement : Swift.Sendable {
+  public let endpointId: Swift.String
+  public let name: Swift.String
+  public let rssi: Swift.Int
+  public let serviceUuids: [Swift.String]
+  public let manufacturerData: Foundation.Data?
+  public let macHint: Swift.String?
+  public let isSystemPaired: Swift.Bool
+  public init(endpointId: Swift.String, name: Swift.String, rssi: Swift.Int, serviceUuids: [Swift.String] = [], manufacturerData: Foundation.Data? = nil, macHint: Swift.String? = nil, isSystemPaired: Swift.Bool = false)
+}
+public struct DetectedAdvertisement : Swift.Sendable {
+  public let endpointId: Swift.String
+  public let mac: Swift.String?
+  public let name: Swift.String
+  public let rssi: Swift.Int
+  public let vendorId: Swift.String
+  public let variant: Swift.String
+  public let deviceTypeId: Swift.String
+  public let isSystemPaired: Swift.Bool
+  public let rawManufacturerData: Foundation.Data?
+  public init(endpointId: Swift.String, mac: Swift.String?, name: Swift.String, rssi: Swift.Int, vendorId: Swift.String, variant: Swift.String, deviceTypeId: Swift.String, isSystemPaired: Swift.Bool = false, rawManufacturerData: Foundation.Data? = nil)
+}
+public struct ResolvedDeviceProfile : Swift.Sendable {
+  public let vendorId: Swift.String
+  public let variant: Swift.String
+  public let deviceTypeId: Swift.String
+  public let channels: [Swift.String : WSBleSDK.ChannelDescriptor]
+}
+public struct ReceivedPacket : Swift.Sendable {
+  public let channelId: Swift.String
+  public let bytes: Foundation.Data
+}
+final public class AsyncBroadcast<Element> {
+  public init()
+  final public func makeStream() -> _Concurrency.AsyncStream<Element>
+  final public func yield(_ value: Element)
+  final public func finish()
+  @objc deinit
+}
+public protocol TransportConnection : AnyObject {
+  var endpointId: Swift.String { get }
+  var generationId: Swift.Int { get }
+  var isOpen: Swift.Bool { get }
+  var received: _Concurrency.AsyncStream<WSBleSDK.ReceivedPacket> { get }
+  var disconnected: _Concurrency.AsyncStream<Swift.String> { get }
+  func hasChannel(_ channelId: Swift.String) -> Swift.Bool
+  func write(_ bytes: Foundation.Data, channelId: Swift.String, pacingMs: Swift.Int) async throws
+  func read(channelId: Swift.String, timeoutMs: Swift.Int) async throws -> Foundation.Data
+  func readRssi() async throws -> Swift.Int
+  func close() async
+}
+extension WSBleSDK.TransportConnection {
+  public func write(_ bytes: Foundation.Data, channelId: Swift.String = "main", pacingMs: Swift.Int = 12) async throws
+  public func read(channelId: Swift.String, timeoutMs: Swift.Int = 4000) async throws -> Foundation.Data
+}
+public struct ConnectedTransport {
+  public let connection: any WSBleSDK.TransportConnection
+  public let discoveredServiceUuids: [Swift.String]
+}
+public protocol BleTransportBackend : AnyObject {
+  var adapterState: WSBleSDK.TransportAdapterState { get }
+  var adapterStateEvents: _Concurrency.AsyncStream<WSBleSDK.TransportAdapterState> { get }
+  var advertisements: _Concurrency.AsyncStream<WSBleSDK.RawAdvertisement> { get }
+  func initBackend() async throws
+  func startScan(allowDuplicates: Swift.Bool) async throws
+  func stopScan() async
+  func connect(endpointId: Swift.String, nameHint: Swift.String?, channels: [Swift.String : WSBleSDK.ChannelDescriptor], timeoutMs: Swift.Int, preferFreshScan: Swift.Bool) async throws -> WSBleSDK.ConnectedTransport
+  func dispose() async
+}
+public enum TransportUtils {
+  public static func normalizeMac(_ input: Swift.String?) -> Swift.String?
+  public static func uuidMatches(_ uuid: Swift.String?, _ token: Swift.String?) -> Swift.Bool
+  public static func toHex(_ data: Foundation.Data) -> Swift.String
+  public static func formatMacTail(_ data: Foundation.Data?) -> Swift.String?
+  public static func formatVeepooMac(_ data: Foundation.Data?) -> Swift.String?
+  public static func macHintFromManufacturer(_ data: Foundation.Data?) -> Swift.String?
+  public static func formatCmMacAfterCompanyId(_ data: Foundation.Data?) -> Swift.String?
+  public static func advertisementMatchesTarget(targetName: Swift.String?, targetMac: Swift.String?, advName: Swift.String, manufacturerData: Foundation.Data?, serviceUuids: [Swift.String] = []) -> Swift.Bool
+  public static func cbUuids(fromServiceTokens tokens: [Swift.String]) -> [CoreBluetooth.CBUUID]
+}
+final public class ProtocolDetectorRegistry {
+  public static let gattChannelProfiles: [Swift.String : [Swift.String : WSBleSDK.ChannelDescriptor]]
+  public init()
+  final public func detectAdvertisement(_ raw: WSBleSDK.RawAdvertisement) -> WSBleSDK.DetectedAdvertisement?
+  final public func resolveProfile(endpointId: Swift.String, vendorHint: Swift.String? = nil, deviceTypeHint: Swift.String? = nil) -> WSBleSDK.ResolvedDeviceProfile
+  final public func resolveVariantFromServices(serviceUuids: [Swift.String], vendorHint: Swift.String? = nil, deviceTypeHint: Swift.String? = nil, endpointId: Swift.String? = nil) -> WSBleSDK.ResolvedDeviceProfile
+  @objc deinit
+}
+extension WSBleSDK.WSVendor : Swift.RawRepresentable {}
+extension WSBleSDK.WSBleAdapterState : Swift.RawRepresentable {}
+extension WSBleSDK.WSDeviceType : Swift.RawRepresentable {}
+extension WSBleSDK.WSConnectMode : Swift.RawRepresentable {}
+extension WSBleSDK.WSSessionPhase : Swift.RawRepresentable {}
+extension WSBleSDK.WSConfirmationLevel : Swift.RawRepresentable {}
+extension WSBleSDK.WSMetricType : Swift.RawRepresentable {}
+extension WSBleSDK.WSMeasureMode : Swift.RawRepresentable {}
+extension WSBleSDK.WSMeasureFailureReason : Swift.RawRepresentable {}
+extension WSBleSDK.WSChargingState : Swift.RawRepresentable {}
+extension WSBleSDK.WSGender : Swift.RawRepresentable {}
+extension WSBleSDK.WSWearingWrist : Swift.RawRepresentable {}
+extension WSBleSDK.WSDateFormat : Swift.RawRepresentable {}
+extension WSBleSDK.WSTemperatureUnit : Swift.RawRepresentable {}
+extension WSBleSDK.WSBloodGlucoseUnit : Swift.RawRepresentable {}
+extension WSBleSDK.WSBloodPressureUnit : Swift.RawRepresentable {}
+extension WSBleSDK.WSUricAcidUnit : Swift.RawRepresentable {}
+extension WSBleSDK.WSBloodLipidUnit : Swift.RawRepresentable {}
+extension WSBleSDK.WSLanguage : Swift.RawRepresentable {}
+extension WSBleSDK.WSReminderType : Swift.RawRepresentable {}
+extension WSBleSDK.WSAppChannel : Swift.RawRepresentable {}
+extension WSBleSDK.WSCallState : Swift.RawRepresentable {}
+extension WSBleSDK.WSCallAction : Swift.RawRepresentable {}
+extension WSBleSDK.WSMusicPlayState : Swift.RawRepresentable {}
+extension WSBleSDK.WSMusicAction : Swift.RawRepresentable {}
+extension WSBleSDK.WSWeatherCode : Swift.RawRepresentable {}
+extension WSBleSDK.WSSportType : Swift.RawRepresentable {}
+extension WSBleSDK.WSSportRunState : Swift.RawRepresentable {}
+extension WSBleSDK.WSSleepPointMode : Swift.RawRepresentable {}
+extension WSBleSDK.WSSleepStageType : Swift.RawRepresentable {}
+extension WSBleSDK.WSMealState : Swift.RawRepresentable {}
+extension WSBleSDK.WSBroadcastSkipReason : Swift.RawRepresentable {}
+extension WSBleSDK.WSSortOrder : Swift.RawRepresentable {}
+extension WSBleSDK.WSLogLevel : Swift.RawRepresentable {}
+extension WSBleSDK.WSMcuPlatform : Swift.RawRepresentable {}
+extension WSBleSDK.WSVibrationLevel : Swift.RawRepresentable {}
+extension WSBleSDK.WSLightEffect : Swift.RawRepresentable {}
+extension WSBleSDK.WSTouchControlMode : Swift.RawRepresentable {}
+extension WSBleSDK.WSRemoteControlTarget : Swift.RawRepresentable {}
+extension WSBleSDK.WSEbookPageDirection : Swift.RawRepresentable {}
+extension WSBleSDK.WSActivationState : Swift.RawRepresentable {}
+extension WSBleSDK.WSRecordingState : Swift.RawRepresentable {}
+extension WSBleSDK.WSAudioFormat : Swift.RawRepresentable {}
+extension WSBleSDK.WSErrorCode : Swift.RawRepresentable {}
+extension WSBleSDK.TransportAdapterState : Swift.Equatable {}
+extension WSBleSDK.TransportAdapterState : Swift.Hashable {}
+extension WSBleSDK.TransportAdapterState : Swift.RawRepresentable {}
