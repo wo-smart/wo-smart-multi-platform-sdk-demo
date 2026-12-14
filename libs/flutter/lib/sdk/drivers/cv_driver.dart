@@ -1063,8 +1063,8 @@ class CVDriver extends BaseVendorDriver {
       ecg: metricCap(enabled: true, measure: true),
       uricAcid: metricCap(),
       bloodFat: metricCap(),
-      step: true, sleep: true, sport: true, controlDeviceSport: _supportsDaSport, language: true, displayFormat: true, units: true,
-      raiseToWake: true, screenDuration: true, alarm: true, maxAlarms: 20, reset: true,
+      step: true, sleep: true, sport: true, controlDeviceSport: _supportsDaSport, language: access(true), displayFormat: access(true), units: access(true),
+      raiseToWake: access(true), screenDuration: access(true), alarm: access(true), maxAlarms: 20, reset: true,
       notifications: true, findDevice: true, camera: true, weather: true, watchFace: true,
       contacts: true, maxContacts: 10,
     );

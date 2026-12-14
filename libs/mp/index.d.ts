@@ -1120,18 +1120,28 @@ export interface WSBatteryInfo {
   updatedAtMs: number;
 }
 
-/** 单个健康指标的子能力描述（全布尔值，默认 false） */
+/** 单项功能的读写能力描述（区分是否支持该功能、是否可从设备回读、是否可下发设置） */
+export interface WSFeatureAccess {
+  /** 是否支持该功能（决定 UI 是否展示入口） */
+  enabled?: boolean;
+  /** 是否支持从设备回读当前配置（false 表示仅本地缓存或不可回读，不应发读指令避免超时） */
+  read?: boolean;
+  /** 是否支持下发设置到设备 */
+  write?: boolean;
+}
+
+/** 单个健康指标的子能力描述（enabled/measure/privateMode 为布尔值，autoMeasure/highAlert/lowAlert 为 WSFeatureAccess） */
 export interface WSHealthMetricCapability {
   /** 是否支持该健康指标（展示 / 历史同步） */
   enabled?: boolean;
   /** 是否支持手动单次测量 */
   measure?: boolean;
-  /** 是否支持定时自动监测 */
-  autoMeasure?: boolean;
-  /** 是否支持过高预警 */
-  highAlert?: boolean;
-  /** 是否支持过低预警 */
-  lowAlert?: boolean;
+  /** 定时自动监测读写能力 */
+  autoMeasure: WSFeatureAccess;
+  /** 过高预警读写能力 */
+  highAlert: WSFeatureAccess;
+  /** 过低预警读写能力 */
+  lowAlert: WSFeatureAccess;
   /** 是否支持私人模式 / 校准 */
   privateMode?: boolean;
 }
@@ -1168,30 +1178,30 @@ export interface WSDeviceCapabilities {
   sport?: boolean;
   /** App 发起并控制设备运动（开始/暂停/继续/结束） */
   controlDeviceSport?: boolean;
-  /** 多语言设置 */
-  language?: boolean;
-  /** 12/24 小时制 */
-  displayFormat?: boolean;
-  /** 公英制与温度单位 */
-  units?: boolean;
-  /** 转腕亮屏 */
-  raiseToWake?: boolean;
-  /** 免打扰 */
-  doNotDisturb?: boolean;
-  /** 亮屏时长 */
-  screenDuration?: boolean;
-  /** 亮度调节 */
-  brightness?: boolean;
-  /** 久坐提醒 */
-  sedentaryReminder?: boolean;
-  /** 喝水提醒 */
-  drinkWaterReminder?: boolean;
-  /** 闹钟管理 */
-  alarm?: boolean;
+  /** 多语言设置读写能力 */
+  language: WSFeatureAccess;
+  /** 12/24 小时制读写能力 */
+  displayFormat: WSFeatureAccess;
+  /** 公英制与温度单位读写能力 */
+  units: WSFeatureAccess;
+  /** 转腕亮屏读写能力 */
+  raiseToWake: WSFeatureAccess;
+  /** 免打扰读写能力 */
+  doNotDisturb: WSFeatureAccess;
+  /** 亮屏时长读写能力 */
+  screenDuration: WSFeatureAccess;
+  /** 亮度调节读写能力 */
+  brightness: WSFeatureAccess;
+  /** 久坐提醒读写能力 */
+  sedentaryReminder: WSFeatureAccess;
+  /** 喝水提醒读写能力 */
+  drinkWaterReminder: WSFeatureAccess;
+  /** 闹钟管理读写能力 */
+  alarm: WSFeatureAccess;
   /** 最大支持闹钟条数 */
   maxAlarms?: number;
-  /** 女性生理周期 */
-  femaleHealth?: boolean;
+  /** 女性生理周期读写能力 */
+  femaleHealth: WSFeatureAccess;
   /** 恢复出厂 / 重置设备 */
   reset?: boolean;
   /** 消息通知推送 */
@@ -1218,14 +1228,14 @@ export interface WSDeviceCapabilities {
   btCallAudio?: boolean;
   /** 电子卡包 */
   electronicCard?: boolean;
-  /** 佩戴检测 */
-  wearDetection?: boolean;
+  /** 佩戴检测读写能力 */
+  wearDetection: WSFeatureAccess;
   /** 马达震动强度调节 */
   vibrationLevel?: boolean;
   /** 指示灯控制 */
   indicatorLight?: boolean;
-  /** 触控远控 */
-  touchRemoteControl?: boolean;
+  /** 触控远控读写能力 */
+  touchRemoteControl: WSFeatureAccess;
   /** 端侧录音 */
   voiceRecording?: boolean;
 }

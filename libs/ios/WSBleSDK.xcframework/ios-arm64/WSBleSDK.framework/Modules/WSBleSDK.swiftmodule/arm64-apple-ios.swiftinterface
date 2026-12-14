@@ -482,7 +482,8 @@ open class BaseVendorDriver {
   open func shutdown() async throws -> WSBleSDK.WSOperationReceipt
   open func reboot() async throws -> WSBleSDK.WSOperationReceipt
   open func clearData() async throws -> WSBleSDK.WSOperationReceipt
-  public func metricCap(enabled: Swift.Bool = false, measure: Swift.Bool = false, autoMeasure: Swift.Bool = false, highAlert: Swift.Bool = false, lowAlert: Swift.Bool = false, privateMode: Swift.Bool = false) -> WSBleSDK.WSHealthMetricCapability
+  public func access(_ enabled: Swift.Bool = false, read: Swift.Bool? = nil, write: Swift.Bool? = nil) -> WSBleSDK.WSFeatureAccess
+  public func metricCap(enabled: Swift.Bool = false, measure: Swift.Bool = false, autoMeasure: Swift.Bool = false, highAlert: Swift.Bool = false, lowAlert: Swift.Bool = false, privateMode: Swift.Bool = false, autoMeasureAccess: WSBleSDK.WSFeatureAccess? = nil, highAlertAccess: WSBleSDK.WSFeatureAccess? = nil, lowAlertAccess: WSBleSDK.WSFeatureAccess? = nil) -> WSBleSDK.WSHealthMetricCapability
   open func readCapabilities() async throws -> WSBleSDK.WSDeviceCapabilities
   open func syncTime(_ params: WSBleSDK.WSTimeSyncParams?) async throws -> WSBleSDK.WSOperationReceipt
   open func readLanguage() async throws -> WSBleSDK.WSLanguage
@@ -2154,14 +2155,20 @@ public struct WSBatteryInfo {
   public let updatedAtMs: Swift.Int64
   public init(percent: Swift.Int, chargingState: WSBleSDK.WSChargingState, voltageMv: Swift.Int? = nil, updatedAtMs: Swift.Int64)
 }
+public struct WSFeatureAccess {
+  public let enabled: Swift.Bool
+  public let read: Swift.Bool
+  public let write: Swift.Bool
+  public init(enabled: Swift.Bool = false, read: Swift.Bool = false, write: Swift.Bool = false)
+}
 public struct WSHealthMetricCapability {
   public let enabled: Swift.Bool
   public let measure: Swift.Bool
-  public let autoMeasure: Swift.Bool
-  public let highAlert: Swift.Bool
-  public let lowAlert: Swift.Bool
+  public let autoMeasure: WSBleSDK.WSFeatureAccess
+  public let highAlert: WSBleSDK.WSFeatureAccess
+  public let lowAlert: WSBleSDK.WSFeatureAccess
   public let privateMode: Swift.Bool
-  public init(enabled: Swift.Bool = false, measure: Swift.Bool = false, autoMeasure: Swift.Bool = false, highAlert: Swift.Bool = false, lowAlert: Swift.Bool = false, privateMode: Swift.Bool = false)
+  public init(enabled: Swift.Bool = false, measure: Swift.Bool = false, autoMeasure: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), highAlert: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), lowAlert: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), privateMode: Swift.Bool = false)
 }
 public struct WSDeviceCapabilities {
   public let heartRate: WSBleSDK.WSHealthMetricCapability
@@ -2179,18 +2186,18 @@ public struct WSDeviceCapabilities {
   public let allDayHeartRate: Swift.Bool
   public let sport: Swift.Bool
   public let controlDeviceSport: Swift.Bool
-  public let language: Swift.Bool
-  public let displayFormat: Swift.Bool
-  public let units: Swift.Bool
-  public let raiseToWake: Swift.Bool
-  public let doNotDisturb: Swift.Bool
-  public let screenDuration: Swift.Bool
-  public let brightness: Swift.Bool
-  public let sedentaryReminder: Swift.Bool
-  public let drinkWaterReminder: Swift.Bool
-  public let alarm: Swift.Bool
+  public let language: WSBleSDK.WSFeatureAccess
+  public let displayFormat: WSBleSDK.WSFeatureAccess
+  public let units: WSBleSDK.WSFeatureAccess
+  public let raiseToWake: WSBleSDK.WSFeatureAccess
+  public let doNotDisturb: WSBleSDK.WSFeatureAccess
+  public let screenDuration: WSBleSDK.WSFeatureAccess
+  public let brightness: WSBleSDK.WSFeatureAccess
+  public let sedentaryReminder: WSBleSDK.WSFeatureAccess
+  public let drinkWaterReminder: WSBleSDK.WSFeatureAccess
+  public let alarm: WSBleSDK.WSFeatureAccess
   public let maxAlarms: Swift.Int
-  public let femaleHealth: Swift.Bool
+  public let femaleHealth: WSBleSDK.WSFeatureAccess
   public let reset: Swift.Bool
   public let notifications: Swift.Bool
   public let findDevice: Swift.Bool
@@ -2204,12 +2211,12 @@ public struct WSDeviceCapabilities {
   public let maxSosContacts: Swift.Int
   public let btCallAudio: Swift.Bool
   public let electronicCard: Swift.Bool
-  public let wearDetection: Swift.Bool
+  public let wearDetection: WSBleSDK.WSFeatureAccess
   public let vibrationLevel: Swift.Bool
   public let indicatorLight: Swift.Bool
-  public let touchRemoteControl: Swift.Bool
+  public let touchRemoteControl: WSBleSDK.WSFeatureAccess
   public let voiceRecording: Swift.Bool
-  public init(heartRate: WSBleSDK.WSHealthMetricCapability, spO2: WSBleSDK.WSHealthMetricCapability, bloodPressure: WSBleSDK.WSHealthMetricCapability, temperature: WSBleSDK.WSHealthMetricCapability, pressure: WSBleSDK.WSHealthMetricCapability, hrv: WSBleSDK.WSHealthMetricCapability, bloodGlucose: WSBleSDK.WSHealthMetricCapability, ecg: WSBleSDK.WSHealthMetricCapability, uricAcid: WSBleSDK.WSHealthMetricCapability, bloodFat: WSBleSDK.WSHealthMetricCapability, step: Swift.Bool = false, sleep: Swift.Bool = false, allDayHeartRate: Swift.Bool = false, sport: Swift.Bool = false, controlDeviceSport: Swift.Bool = false, language: Swift.Bool = false, displayFormat: Swift.Bool = false, units: Swift.Bool = false, raiseToWake: Swift.Bool = false, doNotDisturb: Swift.Bool = false, screenDuration: Swift.Bool = false, brightness: Swift.Bool = false, sedentaryReminder: Swift.Bool = false, drinkWaterReminder: Swift.Bool = false, alarm: Swift.Bool = false, maxAlarms: Swift.Int = 0, femaleHealth: Swift.Bool = false, reset: Swift.Bool = false, notifications: Swift.Bool = false, findDevice: Swift.Bool = false, camera: Swift.Bool = false, weather: Swift.Bool = false, musicControl: Swift.Bool = false, watchFace: Swift.Bool = false, contacts: Swift.Bool = false, maxContacts: Swift.Int = 0, sosContacts: Swift.Bool = false, maxSosContacts: Swift.Int = 0, btCallAudio: Swift.Bool = false, electronicCard: Swift.Bool = false, wearDetection: Swift.Bool = false, vibrationLevel: Swift.Bool = false, indicatorLight: Swift.Bool = false, touchRemoteControl: Swift.Bool = false, voiceRecording: Swift.Bool = false)
+  public init(heartRate: WSBleSDK.WSHealthMetricCapability, spO2: WSBleSDK.WSHealthMetricCapability, bloodPressure: WSBleSDK.WSHealthMetricCapability, temperature: WSBleSDK.WSHealthMetricCapability, pressure: WSBleSDK.WSHealthMetricCapability, hrv: WSBleSDK.WSHealthMetricCapability, bloodGlucose: WSBleSDK.WSHealthMetricCapability, ecg: WSBleSDK.WSHealthMetricCapability, uricAcid: WSBleSDK.WSHealthMetricCapability, bloodFat: WSBleSDK.WSHealthMetricCapability, step: Swift.Bool = false, sleep: Swift.Bool = false, allDayHeartRate: Swift.Bool = false, sport: Swift.Bool = false, controlDeviceSport: Swift.Bool = false, language: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), displayFormat: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), units: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), raiseToWake: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), doNotDisturb: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), screenDuration: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), brightness: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), sedentaryReminder: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), drinkWaterReminder: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), alarm: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), maxAlarms: Swift.Int = 0, femaleHealth: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), reset: Swift.Bool = false, notifications: Swift.Bool = false, findDevice: Swift.Bool = false, camera: Swift.Bool = false, weather: Swift.Bool = false, musicControl: Swift.Bool = false, watchFace: Swift.Bool = false, contacts: Swift.Bool = false, maxContacts: Swift.Int = 0, sosContacts: Swift.Bool = false, maxSosContacts: Swift.Int = 0, btCallAudio: Swift.Bool = false, electronicCard: Swift.Bool = false, wearDetection: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), vibrationLevel: Swift.Bool = false, indicatorLight: Swift.Bool = false, touchRemoteControl: WSBleSDK.WSFeatureAccess = WSFeatureAccess(), voiceRecording: Swift.Bool = false)
 }
 public struct WSSessionState {
   public let sessionKey: Swift.String

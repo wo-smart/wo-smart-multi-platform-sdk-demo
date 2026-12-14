@@ -23,7 +23,12 @@ class CMDriver extends BaseVendorDriver {
   }
 
   WSDeviceCapabilities _cmConservativeDeviceCapabilities() => WSDeviceCapabilities(
-        heartRate: metricCap(enabled: true, measure: true, autoMeasure: true, highAlert: true),
+        heartRate: metricCap(
+          enabled: true,
+          measure: true,
+          autoMeasure: true,
+          highAlertAccess: _isRing ? access(true, false, true) : access(true),
+        ),
         spO2: metricCap(),
         bloodPressure: metricCap(),
         temperature: metricCap(),
@@ -37,6 +42,9 @@ class CMDriver extends BaseVendorDriver {
         sleep: true,
         sport: true,
         controlDeviceSport: _isRing,
+        sedentaryReminder: _isRing ? access(true, false, true) : access(true),
+        findDevice: _isRing,
+        reset: true,
       );
 
   WSHealthMetricCapability? _ringAutoMeasureCapability(WSMetricType metric) {
@@ -56,7 +64,7 @@ class CMDriver extends BaseVendorDriver {
     final caps = ctx.getCapabilities?.call();
     if (caps == null) return;
     final cap = _ringAutoMeasureCapability(metric);
-    if (cap == null || !cap.enabled || !cap.autoMeasure) {
+    if (cap == null || !cap.enabled || !cap.autoMeasure.enabled || !cap.autoMeasure.read) {
       throw unsupported(feature);
     }
   }
@@ -345,6 +353,10 @@ class CMDriver extends BaseVendorDriver {
     switch (type) {
       case WSReminderType.sedentary:
         if (_isRing) {
+          final caps = ctx.getCapabilities?.call();
+          if (caps != null && !caps.sedentaryReminder.read) {
+            throw unsupported('readIntervalReminder(sedentary)');
+          }
           final f = await _reqCmd(0x04, ringMsgType: 0x02);
           final b = f.payload;
           if (b.length >= 5) {
@@ -497,6 +509,10 @@ class CMDriver extends BaseVendorDriver {
   @override
   Future<WSHeartRateAlertConfig> readHeartRateAlert() async {
     if (_isRing) {
+      final caps = ctx.getCapabilities?.call();
+      if (caps != null && !caps.heartRate.highAlert.read) {
+        throw unsupported('readHeartRateAlert');
+      }
       final f = await _reqCmd(0x05, ringMsgType: 0x02);
       final b = f.payload;
       final enabled = b.isNotEmpty && (b[0] & 0xFF) > 0;
@@ -1452,19 +1468,19 @@ class CMDriver extends BaseVendorDriver {
 
     if (caps.step) addCmd('${0x0D}', 0x0D, const [0x00]);
     if (caps.heartRate.enabled) addCmd('${0x09}', 0x09);
-    if (caps.heartRate.enabled && caps.heartRate.autoMeasure) {
+    if (caps.heartRate.enabled && caps.heartRate.autoMeasure.enabled) {
       for (var chunk = startChunk; chunk <= 1; chunk++) addCmd('${0x0F}:$chunk', 0x0F, [0x00, chunk]);
     }
     if (caps.spO2.enabled) addCmd('${0x0B}', 0x0B);
-    if (caps.spO2.enabled && caps.spO2.autoMeasure) {
+    if (caps.spO2.enabled && caps.spO2.autoMeasure.enabled) {
       for (var chunk = startChunk; chunk <= 1; chunk++) addCmd('${0x11}:$chunk', 0x11, [0x00, chunk]);
     }
     if (caps.hrv.enabled) addCmd('${0x0A}', 0x0A);
-    if (caps.hrv.enabled && caps.hrv.autoMeasure) {
+    if (caps.hrv.enabled && caps.hrv.autoMeasure.enabled) {
       for (var chunk = startChunk; chunk <= 1; chunk++) addCmd('${0x10}:$chunk', 0x10, [0x00, chunk]);
     }
     if (caps.pressure.enabled) addCmd('${0x19}', 0x19);
-    if (caps.pressure.enabled && caps.pressure.autoMeasure) {
+    if (caps.pressure.enabled && caps.pressure.autoMeasure.enabled) {
       for (var chunk = startChunk; chunk <= 1; chunk++) addCmd('${0x2F}:$chunk', 0x2F, [0x00, chunk]);
     }
     // 主动运动历史列表（`02 14 00`，并入 batch1 零额外唤醒成本）

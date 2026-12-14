@@ -104,6 +104,9 @@ abstract class BaseVendorDriver {
 
   Future<WSOperationReceipt> clearData() => throw unsupported('clearData');
 
+  WSFeatureAccess access([bool enabled = false, bool? read, bool? write]) =>
+      WSFeatureAccess(enabled: enabled, read: read ?? enabled, write: write ?? enabled);
+
   WSHealthMetricCapability metricCap({
     bool enabled = false,
     bool measure = false,
@@ -111,17 +114,21 @@ abstract class BaseVendorDriver {
     bool highAlert = false,
     bool lowAlert = false,
     bool privateMode = false,
+    WSFeatureAccess? autoMeasureAccess,
+    WSFeatureAccess? highAlertAccess,
+    WSFeatureAccess? lowAlertAccess,
   }) =>
       WSHealthMetricCapability(
         enabled: enabled,
         measure: measure,
-        autoMeasure: autoMeasure,
-        highAlert: highAlert,
-        lowAlert: lowAlert,
+        autoMeasure: autoMeasureAccess ?? access(autoMeasure),
+        highAlert: highAlertAccess ?? access(highAlert),
+        lowAlert: lowAlertAccess ?? access(lowAlert),
         privateMode: privateMode,
       );
 
-  bool _supportsAutoMeasureConfig(WSHealthMetricCapability cap) => cap.enabled && cap.autoMeasure;
+  bool _supportsAutoMeasureConfig(WSHealthMetricCapability cap) =>
+      cap.enabled && cap.autoMeasure.enabled && cap.autoMeasure.read;
 
   List<WSMetricType> _metricsSupportingAutoMeasureConfig(WSDeviceCapabilities caps) => [
         if (_supportsAutoMeasureConfig(caps.heartRate)) WSMetricType.heartRate,
@@ -148,7 +155,7 @@ abstract class BaseVendorDriver {
         bloodFat: metricCap(),
         step: true,
         sleep: true,
-        alarm: true,
+        alarm: access(true),
         maxAlarms: 8,
         findDevice: true,
         camera: true,

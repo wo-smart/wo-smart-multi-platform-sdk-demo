@@ -1,6 +1,6 @@
 # Wo-Smart 统一蓝牙 SDK 开发文档（iOS (Swift)）
 
-> **SDK 版本**：`1.0.3-beta.2` ｜ **目标平台**：iOS (Swift) ｜ **生成时间**：2026-12-14 14:13:20
+> **SDK 版本**：`1.0.3-beta.3` ｜ **目标平台**：iOS (Swift) ｜ **生成时间**：2026-12-14 16:25:39
 > 本文档由 `spec/api/` 契约自动生成，与当前版本 SDK 产物严格对齐。
 
 
@@ -8,7 +8,7 @@
 
 | 项目 | 说明 |
 | :--- | :--- |
-| **SDK 版本** | `1.0.3-beta.2` |
+| **SDK 版本** | `1.0.3-beta.3` |
 | **规范版本** | `1.0.0` |
 | **目标语言** | Swift |
 | **产物路径** | `WSBleSDK/WSBleSDK.xcframework (+ Package.swift)` |
@@ -23,7 +23,7 @@
 | [01-quickstart.md](./01-quickstart.md) | **快速接入指南**：导入 SDK、蓝牙权限配置、初始化、扫描、连接、同步与点测最小示例 |
 | [02-my-ring-guide.md](./02-my-ring-guide.md) | **MY 戒指接入专题**：MY 戒指（CM 戒）扫描识别、必接核心链路、已验证能力清单与联调排障 |
 | [03-api-reference.md](./03-api-reference.md) | **全量 API 参考**：5 个回调接口 + 13 个 SDK 接口（iOS (Swift) 精确签名） |
-| [04-models.md](./04-models.md) | **数据模型与联合类型**：105 个模型 + 5 个联合类型字段说明 |
+| [04-models.md](./04-models.md) | **数据模型与联合类型**：106 个模型 + 5 个联合类型字段说明 |
 | [05-enums-and-errors.md](./05-enums-and-errors.md) | **枚举与错误码**：43 个枚举 + 33 个统一错误码（`WSErrorCode`） |
 | [06-database.md](./06-database.md) | **本地数据库 Schema**：`ws_watch.db` 共 17 张 SQLite 表与索引定义 |
 | [07-mappings.md](./07-mappings.md) | **协议映射表**：211 种运动类型 + 35 种语言编码对照 |

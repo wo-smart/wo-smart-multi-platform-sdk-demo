@@ -13832,8 +13832,66 @@
           },
           {
             "kind": "Function",
+            "name": "access",
+            "printedName": "access(_:read:write:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "hasDefaultArg": true,
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.Bool?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.Bool?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:8WSBleSDK16BaseVendorDriverC6access_4read5writeAA15WSFeatureAccessVSb_SbSgAItF",
+            "mangledName": "$s8WSBleSDK16BaseVendorDriverC6access_4read5writeAA15WSFeatureAccessVSb_SbSgAItF",
+            "moduleName": "WSBleSDK",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
             "name": "metricCap",
-            "printedName": "metricCap(enabled:measure:autoMeasure:highAlert:lowAlert:privateMode:)",
+            "printedName": "metricCap(enabled:measure:autoMeasure:highAlert:lowAlert:privateMode:autoMeasureAccess:highAlertAccess:lowAlertAccess:)",
             "children": [
               {
                 "kind": "TypeNominal",
@@ -13882,11 +13940,56 @@
                 "printedName": "Swift.Bool",
                 "hasDefaultArg": true,
                 "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "WSBleSDK.WSFeatureAccess?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "WSBleSDK.WSFeatureAccess?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "WSBleSDK.WSFeatureAccess?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
               }
             ],
             "declKind": "Func",
-            "usr": "s:8WSBleSDK16BaseVendorDriverC9metricCap7enabled7measure11autoMeasure9highAlert03lowM011privateModeAA24WSHealthMetricCapabilityVSb_S5btF",
-            "mangledName": "$s8WSBleSDK16BaseVendorDriverC9metricCap7enabled7measure11autoMeasure9highAlert03lowM011privateModeAA24WSHealthMetricCapabilityVSb_S5btF",
+            "usr": "s:8WSBleSDK16BaseVendorDriverC9metricCap7enabled7measure11autoMeasure9highAlert03lowM011privateMode0jK6Access0lmQ00nmQ0AA24WSHealthMetricCapabilityVSb_S5bAA09WSFeatureQ0VSgA2RtF",
+            "mangledName": "$s8WSBleSDK16BaseVendorDriverC9metricCap7enabled7measure11autoMeasure9highAlert03lowM011privateMode0jK6Access0lmQ00nmQ0AA24WSHealthMetricCapabilityVSb_S5bAA09WSFeatureQ0VSgA2RtF",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "AccessControl"
@@ -63660,6 +63763,211 @@
       },
       {
         "kind": "TypeDecl",
+        "name": "WSFeatureAccess",
+        "printedName": "WSFeatureAccess",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "enabled",
+            "printedName": "enabled",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:8WSBleSDK15WSFeatureAccessV7enabledSbvp",
+            "mangledName": "$s8WSBleSDK15WSFeatureAccessV7enabledSbvp",
+            "moduleName": "WSBleSDK",
+            "declAttributes": [
+              "HasStorage",
+              "AccessControl"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV7enabledSbvg",
+                "mangledName": "$s8WSBleSDK15WSFeatureAccessV7enabledSbvg",
+                "moduleName": "WSBleSDK",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "read",
+            "printedName": "read",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:8WSBleSDK15WSFeatureAccessV4readSbvp",
+            "mangledName": "$s8WSBleSDK15WSFeatureAccessV4readSbvp",
+            "moduleName": "WSBleSDK",
+            "declAttributes": [
+              "HasStorage",
+              "AccessControl"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV4readSbvg",
+                "mangledName": "$s8WSBleSDK15WSFeatureAccessV4readSbvg",
+                "moduleName": "WSBleSDK",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "write",
+            "printedName": "write",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:8WSBleSDK15WSFeatureAccessV5writeSbvp",
+            "mangledName": "$s8WSBleSDK15WSFeatureAccessV5writeSbvp",
+            "moduleName": "WSBleSDK",
+            "declAttributes": [
+              "HasStorage",
+              "AccessControl"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV5writeSbvg",
+                "mangledName": "$s8WSBleSDK15WSFeatureAccessV5writeSbvg",
+                "moduleName": "WSBleSDK",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(enabled:read:write:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "hasDefaultArg": true,
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "hasDefaultArg": true,
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "hasDefaultArg": true,
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:8WSBleSDK15WSFeatureAccessV7enabled4read5writeACSb_S2btcfc",
+            "mangledName": "$s8WSBleSDK15WSFeatureAccessV7enabled4read5writeACSb_S2btcfc",
+            "moduleName": "WSBleSDK",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "init_kind": "Designated"
+          }
+        ],
+        "declKind": "Struct",
+        "usr": "s:8WSBleSDK15WSFeatureAccessV",
+        "mangledName": "$s8WSBleSDK15WSFeatureAccessV",
+        "moduleName": "WSBleSDK",
+        "declAttributes": [
+          "AccessControl",
+          "RawDocComment"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          }
+        ]
+      },
+      {
+        "kind": "TypeDecl",
         "name": "WSHealthMetricCapability",
         "printedName": "WSHealthMetricCapability",
         "children": [
@@ -63758,14 +64066,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK24WSHealthMetricCapabilityV11autoMeasureSbvp",
-            "mangledName": "$s8WSBleSDK24WSHealthMetricCapabilityV11autoMeasureSbvp",
+            "usr": "s:8WSBleSDK24WSHealthMetricCapabilityV11autoMeasureAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK24WSHealthMetricCapabilityV11autoMeasureAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -63781,14 +64089,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK24WSHealthMetricCapabilityV11autoMeasureSbvg",
-                "mangledName": "$s8WSBleSDK24WSHealthMetricCapabilityV11autoMeasureSbvg",
+                "usr": "s:8WSBleSDK24WSHealthMetricCapabilityV11autoMeasureAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK24WSHealthMetricCapabilityV11autoMeasureAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -63802,14 +64110,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK24WSHealthMetricCapabilityV9highAlertSbvp",
-            "mangledName": "$s8WSBleSDK24WSHealthMetricCapabilityV9highAlertSbvp",
+            "usr": "s:8WSBleSDK24WSHealthMetricCapabilityV9highAlertAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK24WSHealthMetricCapabilityV9highAlertAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -63825,14 +64133,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK24WSHealthMetricCapabilityV9highAlertSbvg",
-                "mangledName": "$s8WSBleSDK24WSHealthMetricCapabilityV9highAlertSbvg",
+                "usr": "s:8WSBleSDK24WSHealthMetricCapabilityV9highAlertAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK24WSHealthMetricCapabilityV9highAlertAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -63846,14 +64154,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK24WSHealthMetricCapabilityV8lowAlertSbvp",
-            "mangledName": "$s8WSBleSDK24WSHealthMetricCapabilityV8lowAlertSbvp",
+            "usr": "s:8WSBleSDK24WSHealthMetricCapabilityV8lowAlertAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK24WSHealthMetricCapabilityV8lowAlertAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -63869,14 +64177,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK24WSHealthMetricCapabilityV8lowAlertSbvg",
-                "mangledName": "$s8WSBleSDK24WSHealthMetricCapabilityV8lowAlertSbvg",
+                "usr": "s:8WSBleSDK24WSHealthMetricCapabilityV8lowAlertAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK24WSHealthMetricCapabilityV8lowAlertAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -63954,24 +64262,24 @@
               },
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
                 "hasDefaultArg": true,
-                "usr": "s:Sb"
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               },
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
                 "hasDefaultArg": true,
-                "usr": "s:Sb"
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               },
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
                 "hasDefaultArg": true,
-                "usr": "s:Sb"
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               },
               {
                 "kind": "TypeNominal",
@@ -63982,8 +64290,8 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "s:8WSBleSDK24WSHealthMetricCapabilityV7enabled7measure11autoMeasure9highAlert03lowK011privateModeACSb_S5btcfc",
-            "mangledName": "$s8WSBleSDK24WSHealthMetricCapabilityV7enabled7measure11autoMeasure9highAlert03lowK011privateModeACSb_S5btcfc",
+            "usr": "s:8WSBleSDK24WSHealthMetricCapabilityV7enabled7measure11autoMeasure9highAlert03lowK011privateModeACSb_SbAA15WSFeatureAccessVA2KSbtcfc",
+            "mangledName": "$s8WSBleSDK24WSHealthMetricCapabilityV7enabled7measure11autoMeasure9highAlert03lowK011privateModeACSb_SbAA15WSFeatureAccessVA2KSbtcfc",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "AccessControl"
@@ -64688,14 +64996,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV8languageSbvp",
-            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV8languageSbvp",
+            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV8languageAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV8languageAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -64711,14 +65019,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV8languageSbvg",
-                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV8languageSbvg",
+                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV8languageAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV8languageAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -64732,14 +65040,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV13displayFormatSbvp",
-            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV13displayFormatSbvp",
+            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV13displayFormatAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV13displayFormatAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -64755,14 +65063,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV13displayFormatSbvg",
-                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV13displayFormatSbvg",
+                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV13displayFormatAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV13displayFormatAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -64776,14 +65084,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV5unitsSbvp",
-            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV5unitsSbvp",
+            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV5unitsAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV5unitsAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -64799,14 +65107,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV5unitsSbvg",
-                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV5unitsSbvg",
+                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV5unitsAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV5unitsAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -64820,14 +65128,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV11raiseToWakeSbvp",
-            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV11raiseToWakeSbvp",
+            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV11raiseToWakeAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV11raiseToWakeAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -64843,14 +65151,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV11raiseToWakeSbvg",
-                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV11raiseToWakeSbvg",
+                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV11raiseToWakeAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV11raiseToWakeAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -64864,14 +65172,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV12doNotDisturbSbvp",
-            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV12doNotDisturbSbvp",
+            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV12doNotDisturbAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV12doNotDisturbAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -64887,14 +65195,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV12doNotDisturbSbvg",
-                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV12doNotDisturbSbvg",
+                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV12doNotDisturbAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV12doNotDisturbAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -64908,14 +65216,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV14screenDurationSbvp",
-            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV14screenDurationSbvp",
+            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV14screenDurationAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV14screenDurationAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -64931,14 +65239,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV14screenDurationSbvg",
-                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV14screenDurationSbvg",
+                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV14screenDurationAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV14screenDurationAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -64952,14 +65260,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV10brightnessSbvp",
-            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV10brightnessSbvp",
+            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV10brightnessAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV10brightnessAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -64975,14 +65283,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV10brightnessSbvg",
-                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV10brightnessSbvg",
+                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV10brightnessAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV10brightnessAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -64996,14 +65304,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV17sedentaryReminderSbvp",
-            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV17sedentaryReminderSbvp",
+            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV17sedentaryReminderAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV17sedentaryReminderAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -65019,14 +65327,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV17sedentaryReminderSbvg",
-                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV17sedentaryReminderSbvg",
+                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV17sedentaryReminderAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV17sedentaryReminderAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -65040,14 +65348,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV18drinkWaterReminderSbvp",
-            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV18drinkWaterReminderSbvp",
+            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV18drinkWaterReminderAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV18drinkWaterReminderAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -65063,14 +65371,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV18drinkWaterReminderSbvg",
-                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV18drinkWaterReminderSbvg",
+                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV18drinkWaterReminderAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV18drinkWaterReminderAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -65084,14 +65392,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV5alarmSbvp",
-            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV5alarmSbvp",
+            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV5alarmAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV5alarmAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -65107,14 +65415,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV5alarmSbvg",
-                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV5alarmSbvg",
+                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV5alarmAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV5alarmAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -65172,14 +65480,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV12femaleHealthSbvp",
-            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV12femaleHealthSbvp",
+            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV12femaleHealthAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV12femaleHealthAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -65195,14 +65503,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV12femaleHealthSbvg",
-                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV12femaleHealthSbvg",
+                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV12femaleHealthAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV12femaleHealthAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -65788,14 +66096,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV13wearDetectionSbvp",
-            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV13wearDetectionSbvp",
+            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV13wearDetectionAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV13wearDetectionAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -65811,14 +66119,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV13wearDetectionSbvg",
-                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV13wearDetectionSbvg",
+                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV13wearDetectionAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV13wearDetectionAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -65920,14 +66228,14 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               }
             ],
             "declKind": "Var",
-            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV18touchRemoteControlSbvp",
-            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV18touchRemoteControlSbvp",
+            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV18touchRemoteControlAA15WSFeatureAccessVvp",
+            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV18touchRemoteControlAA15WSFeatureAccessVvp",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "HasStorage",
@@ -65943,14 +66251,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Bool",
-                    "printedName": "Swift.Bool",
-                    "usr": "s:Sb"
+                    "name": "WSFeatureAccess",
+                    "printedName": "WSBleSDK.WSFeatureAccess",
+                    "usr": "s:8WSBleSDK15WSFeatureAccessV"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV18touchRemoteControlSbvg",
-                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV18touchRemoteControlSbvg",
+                "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV18touchRemoteControlAA15WSFeatureAccessVvg",
+                "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV18touchRemoteControlAA15WSFeatureAccessVvg",
                 "moduleName": "WSBleSDK",
                 "implicit": true,
                 "accessorKind": "get"
@@ -66109,17 +66417,87 @@
               },
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
                 "hasDefaultArg": true,
-                "usr": "s:Sb"
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               },
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
                 "hasDefaultArg": true,
-                "usr": "s:Sb"
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "hasDefaultArg": true,
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "hasDefaultArg": true,
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "hasDefaultArg": true,
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "hasDefaultArg": true,
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "hasDefaultArg": true,
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "hasDefaultArg": true,
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "hasDefaultArg": true,
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "hasDefaultArg": true,
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "hasDefaultArg": true,
+                "usr": "s:Si"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
+                "hasDefaultArg": true,
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               },
               {
                 "kind": "TypeNominal",
@@ -66193,76 +66571,6 @@
               },
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "hasDefaultArg": true,
-                "usr": "s:Sb"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "hasDefaultArg": true,
-                "usr": "s:Sb"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "hasDefaultArg": true,
-                "usr": "s:Sb"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "hasDefaultArg": true,
-                "usr": "s:Sb"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "hasDefaultArg": true,
-                "usr": "s:Sb"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "hasDefaultArg": true,
-                "usr": "s:Sb"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "hasDefaultArg": true,
-                "usr": "s:Sb"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "hasDefaultArg": true,
-                "usr": "s:Sb"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Int",
-                "printedName": "Swift.Int",
-                "hasDefaultArg": true,
-                "usr": "s:Si"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "hasDefaultArg": true,
-                "usr": "s:Sb"
-              },
-              {
-                "kind": "TypeNominal",
                 "name": "Int",
                 "printedName": "Swift.Int",
                 "hasDefaultArg": true,
@@ -66284,10 +66592,10 @@
               },
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
                 "hasDefaultArg": true,
-                "usr": "s:Sb"
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               },
               {
                 "kind": "TypeNominal",
@@ -66305,10 +66613,10 @@
               },
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
+                "name": "WSFeatureAccess",
+                "printedName": "WSBleSDK.WSFeatureAccess",
                 "hasDefaultArg": true,
-                "usr": "s:Sb"
+                "usr": "s:8WSBleSDK15WSFeatureAccessV"
               },
               {
                 "kind": "TypeNominal",
@@ -66319,8 +66627,8 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV9heartRate4spO213bloodPressure11temperature8pressure3hrv0I7Glucose3ecg8uricAcid0I3Fat4step5sleep011allDayHeartF05sport18controlDeviceSport8language13displayFormat5units11raiseToWake12doNotDisturb14screenDuration10brightness17sedentaryReminder18drinkWaterReminder5alarm9maxAlarms12femaleHealth5reset13notifications04findZ06camera7weather12musicControl9watchFace8contacts11maxContacts11sosContacts14maxSosContacts11btCallAudio14electronicCard13wearDetection14vibrationLevel14indicatorLight18touchRemoteControl14voiceRecordingAcA24WSHealthMetricCapabilityV_A22_A22_A22_A22_A22_A22_A22_A22_A22_S15bSiS9bSiSbSiS7btcfc",
-            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV9heartRate4spO213bloodPressure11temperature8pressure3hrv0I7Glucose3ecg8uricAcid0I3Fat4step5sleep011allDayHeartF05sport18controlDeviceSport8language13displayFormat5units11raiseToWake12doNotDisturb14screenDuration10brightness17sedentaryReminder18drinkWaterReminder5alarm9maxAlarms12femaleHealth5reset13notifications04findZ06camera7weather12musicControl9watchFace8contacts11maxContacts11sosContacts14maxSosContacts11btCallAudio14electronicCard13wearDetection14vibrationLevel14indicatorLight18touchRemoteControl14voiceRecordingAcA24WSHealthMetricCapabilityV_A22_A22_A22_A22_A22_A22_A22_A22_A22_S15bSiS9bSiSbSiS7btcfc",
+            "usr": "s:8WSBleSDK20WSDeviceCapabilitiesV9heartRate4spO213bloodPressure11temperature8pressure3hrv0I7Glucose3ecg8uricAcid0I3Fat4step5sleep011allDayHeartF05sport18controlDeviceSport8language13displayFormat5units11raiseToWake12doNotDisturb14screenDuration10brightness17sedentaryReminder18drinkWaterReminder5alarm9maxAlarms12femaleHealth5reset13notifications04findZ06camera7weather12musicControl9watchFace8contacts11maxContacts11sosContacts14maxSosContacts11btCallAudio14electronicCard13wearDetection14vibrationLevel14indicatorLight18touchRemoteControl14voiceRecordingAcA24WSHealthMetricCapabilityV_A22_A22_A22_A22_A22_A22_A22_A22_A22_S5bAA15WSFeatureAccessVA24_A24_A24_A24_A24_A24_A24_A24_A24_SiA24_S8bSiSbSiS2bA24_S2bA24_Sbtcfc",
+            "mangledName": "$s8WSBleSDK20WSDeviceCapabilitiesV9heartRate4spO213bloodPressure11temperature8pressure3hrv0I7Glucose3ecg8uricAcid0I3Fat4step5sleep011allDayHeartF05sport18controlDeviceSport8language13displayFormat5units11raiseToWake12doNotDisturb14screenDuration10brightness17sedentaryReminder18drinkWaterReminder5alarm9maxAlarms12femaleHealth5reset13notifications04findZ06camera7weather12musicControl9watchFace8contacts11maxContacts11sosContacts14maxSosContacts11btCallAudio14electronicCard13wearDetection14vibrationLevel14indicatorLight18touchRemoteControl14voiceRecordingAcA24WSHealthMetricCapabilityV_A22_A22_A22_A22_A22_A22_A22_A22_A22_S5bAA15WSFeatureAccessVA24_A24_A24_A24_A24_A24_A24_A24_A24_SiA24_S8bSiSbSiS2bA24_S2bA24_Sbtcfc",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "AccessControl"
@@ -103790,35 +104098,35 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "Array",
-      "offset": 2275,
+      "offset": 2569,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 2321,
+      "offset": 2615,
       "length": 4,
       "value": "4500"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 12752,
+      "offset": 13046,
       "length": 2,
       "value": "50"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 30469,
+      "offset": 31090,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 48657,
+      "offset": 49278,
       "length": 5,
       "value": "false"
     },
@@ -103986,7 +104294,7 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 43861,
+      "offset": 43909,
       "length": 5,
       "value": "false"
     },
@@ -104000,21 +104308,21 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/JWDriver.swift",
       "kind": "Dictionary",
-      "offset": 25171,
+      "offset": 25307,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/JWDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 25211,
+      "offset": 25347,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/JWDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 37701,
+      "offset": 37837,
       "length": 5,
       "value": "false"
     },
@@ -104119,49 +104427,56 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 5326,
+      "offset": 5316,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 5357,
+      "offset": 5531,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 5392,
+      "offset": 5562,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 5425,
+      "offset": 5597,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 5457,
+      "offset": 5630,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 5492,
+      "offset": 5662,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 10170,
+      "offset": 5697,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
+      "kind": "BooleanLiteral",
+      "offset": 10645,
       "length": 5,
       "value": "false"
     },
@@ -109054,777 +109369,686 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 9103,
+      "offset": 9039,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 9134,
+      "offset": 9067,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 9169,
+      "offset": 9096,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 9202,
+      "offset": 9643,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 9234,
+      "offset": 9674,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 9269,
+      "offset": 9878,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 11807,
+      "offset": 12559,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 11836,
+      "offset": 12588,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 11875,
+      "offset": 12627,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 11904,
+      "offset": 12656,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 11946,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "BooleanLiteral",
-      "offset": 11978,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "BooleanLiteral",
-      "offset": 12015,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "BooleanLiteral",
-      "offset": 12044,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "BooleanLiteral",
-      "offset": 12079,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "BooleanLiteral",
-      "offset": 12115,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "BooleanLiteral",
-      "offset": 12153,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "BooleanLiteral",
-      "offset": 12187,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "BooleanLiteral",
-      "offset": 12228,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "BooleanLiteral",
-      "offset": 12270,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "BooleanLiteral",
-      "offset": 12299,
+      "offset": 12698,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 12331,
+      "offset": 13313,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 12363,
+      "offset": 13397,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 12392,
+      "offset": 13434,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 12429,
+      "offset": 13468,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 12463,
+      "offset": 13498,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 12493,
+      "offset": 13529,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 12524,
+      "offset": 13565,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 12560,
+      "offset": 13598,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 12593,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "BooleanLiteral",
-      "offset": 12625,
+      "offset": 13630,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 12659,
+      "offset": 13664,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 12690,
+      "offset": 13695,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 12727,
+      "offset": 13732,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 12758,
+      "offset": 13763,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 12796,
+      "offset": 13801,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 12833,
+      "offset": 13899,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 12871,
+      "offset": 13937,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 12909,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "BooleanLiteral",
-      "offset": 12951,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "BooleanLiteral",
-      "offset": 12989,
+      "offset": 14040,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 15450,
+      "offset": 16501,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 15796,
+      "offset": 16847,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 16927,
+      "offset": 17978,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 20105,
+      "offset": 21156,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 21480,
+      "offset": 22531,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 21514,
+      "offset": 22565,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 21545,
+      "offset": 22596,
       "length": 1,
       "value": "9"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 21578,
+      "offset": 22629,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 22286,
+      "offset": 23337,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 22318,
+      "offset": 23369,
       "length": 1,
       "value": "8"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 22348,
+      "offset": 23399,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 22374,
+      "offset": 23425,
       "length": 2,
       "value": "22"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 22403,
+      "offset": 23454,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 23150,
+      "offset": 24201,
       "length": 1,
       "value": "9"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 23180,
+      "offset": 24231,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 23206,
+      "offset": 24257,
       "length": 2,
       "value": "18"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 23235,
+      "offset": 24286,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 23267,
+      "offset": 24318,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 23304,
+      "offset": 24355,
       "length": 3,
       "value": "127"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 26093,
+      "offset": 27144,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 26156,
+      "offset": 27207,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 26267,
+      "offset": 27318,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 27833,
+      "offset": 28884,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 27896,
+      "offset": 28947,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 27960,
+      "offset": 29011,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 27994,
+      "offset": 29045,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 28435,
+      "offset": 29486,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 28508,
+      "offset": 29559,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 28821,
+      "offset": 29872,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 29245,
+      "offset": 30296,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 31792,
+      "offset": 32843,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 35948,
+      "offset": 36999,
       "length": 2,
       "value": "50"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 40080,
+      "offset": 41131,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 40887,
+      "offset": 41938,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 43668,
+      "offset": 44719,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 44241,
+      "offset": 45292,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 45212,
+      "offset": 46263,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 50018,
+      "offset": 51069,
       "length": 2,
       "value": "45"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 50055,
+      "offset": 51106,
       "length": 2,
       "value": "15"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 51701,
+      "offset": 52752,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 51732,
+      "offset": 52783,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 51761,
+      "offset": 52812,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 51895,
+      "offset": 52946,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 54678,
+      "offset": 55729,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 56395,
+      "offset": 57446,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 59757,
+      "offset": 60808,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 60887,
+      "offset": 61938,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 60922,
+      "offset": 61973,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 60953,
+      "offset": 62004,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 60984,
+      "offset": 62035,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "FloatLiteral",
-      "offset": 61014,
+      "offset": 62065,
       "length": 3,
       "value": "0.0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 61049,
+      "offset": 62100,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 61083,
+      "offset": 62134,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 61908,
+      "offset": 62959,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 61935,
+      "offset": 62986,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 61963,
+      "offset": 63014,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "FloatLiteral",
-      "offset": 62582,
+      "offset": 63633,
       "length": 3,
       "value": "0.0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "FloatLiteral",
-      "offset": 62630,
+      "offset": 63681,
       "length": 3,
       "value": "0.0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "StringLiteral",
-      "offset": 63138,
+      "offset": 64189,
       "length": 7,
       "value": "\"WGS84\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "BooleanLiteral",
-      "offset": 64821,
+      "offset": 65872,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 64915,
+      "offset": 65966,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 64946,
+      "offset": 65997,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 64978,
+      "offset": 66029,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 65002,
+      "offset": 66053,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 65035,
-      "length": 1,
-      "value": "0"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "FloatLiteral",
-      "offset": 65069,
-      "length": 3,
-      "value": "0.0"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "FloatLiteral",
-      "offset": 65104,
-      "length": 3,
-      "value": "0.0"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
-      "kind": "IntegerLiteral",
-      "offset": 65138,
+      "offset": 66086,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "FloatLiteral",
-      "offset": 65175,
+      "offset": 66120,
+      "length": 3,
+      "value": "0.0"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
+      "kind": "FloatLiteral",
+      "offset": 66155,
       "length": 3,
       "value": "0.0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
       "kind": "IntegerLiteral",
-      "offset": 65211,
+      "offset": 66189,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
+      "kind": "FloatLiteral",
+      "offset": 66226,
+      "length": 3,
+      "value": "0.0"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSModels.swift",
+      "kind": "IntegerLiteral",
+      "offset": 66262,
       "length": 1,
       "value": "0"
     },

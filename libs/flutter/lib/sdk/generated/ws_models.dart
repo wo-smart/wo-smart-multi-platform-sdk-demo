@@ -243,22 +243,35 @@ class WSBatteryInfo {
   final int updatedAtMs;
 }
 
-/// 单个健康指标的子能力描述（全布尔值，默认 false）
+/// 单项功能的读写能力描述（区分是否支持该功能、是否可从设备回读、是否可下发设置）
+class WSFeatureAccess {
+  const WSFeatureAccess({
+    this.enabled = false,
+    this.read = false,
+    this.write = false,
+  });
+
+  final bool enabled;
+  final bool read;
+  final bool write;
+}
+
+/// 单个健康指标的子能力描述（enabled/measure/privateMode 为布尔值，autoMeasure/highAlert/lowAlert 为 WSFeatureAccess）
 class WSHealthMetricCapability {
   const WSHealthMetricCapability({
     this.enabled = false,
     this.measure = false,
-    this.autoMeasure = false,
-    this.highAlert = false,
-    this.lowAlert = false,
+    this.autoMeasure = const WSFeatureAccess(),
+    this.highAlert = const WSFeatureAccess(),
+    this.lowAlert = const WSFeatureAccess(),
     this.privateMode = false,
   });
 
   final bool enabled;
   final bool measure;
-  final bool autoMeasure;
-  final bool highAlert;
-  final bool lowAlert;
+  final WSFeatureAccess autoMeasure;
+  final WSFeatureAccess highAlert;
+  final WSFeatureAccess lowAlert;
   final bool privateMode;
 }
 
@@ -280,18 +293,18 @@ class WSDeviceCapabilities {
     this.allDayHeartRate = false,
     this.sport = false,
     this.controlDeviceSport = false,
-    this.language = false,
-    this.displayFormat = false,
-    this.units = false,
-    this.raiseToWake = false,
-    this.doNotDisturb = false,
-    this.screenDuration = false,
-    this.brightness = false,
-    this.sedentaryReminder = false,
-    this.drinkWaterReminder = false,
-    this.alarm = false,
+    this.language = const WSFeatureAccess(),
+    this.displayFormat = const WSFeatureAccess(),
+    this.units = const WSFeatureAccess(),
+    this.raiseToWake = const WSFeatureAccess(),
+    this.doNotDisturb = const WSFeatureAccess(),
+    this.screenDuration = const WSFeatureAccess(),
+    this.brightness = const WSFeatureAccess(),
+    this.sedentaryReminder = const WSFeatureAccess(),
+    this.drinkWaterReminder = const WSFeatureAccess(),
+    this.alarm = const WSFeatureAccess(),
     this.maxAlarms = 0,
-    this.femaleHealth = false,
+    this.femaleHealth = const WSFeatureAccess(),
     this.reset = false,
     this.notifications = false,
     this.findDevice = false,
@@ -305,10 +318,10 @@ class WSDeviceCapabilities {
     this.maxSosContacts = 0,
     this.btCallAudio = false,
     this.electronicCard = false,
-    this.wearDetection = false,
+    this.wearDetection = const WSFeatureAccess(),
     this.vibrationLevel = false,
     this.indicatorLight = false,
-    this.touchRemoteControl = false,
+    this.touchRemoteControl = const WSFeatureAccess(),
     this.voiceRecording = false,
   });
 
@@ -327,18 +340,18 @@ class WSDeviceCapabilities {
   final bool allDayHeartRate;
   final bool sport;
   final bool controlDeviceSport;
-  final bool language;
-  final bool displayFormat;
-  final bool units;
-  final bool raiseToWake;
-  final bool doNotDisturb;
-  final bool screenDuration;
-  final bool brightness;
-  final bool sedentaryReminder;
-  final bool drinkWaterReminder;
-  final bool alarm;
+  final WSFeatureAccess language;
+  final WSFeatureAccess displayFormat;
+  final WSFeatureAccess units;
+  final WSFeatureAccess raiseToWake;
+  final WSFeatureAccess doNotDisturb;
+  final WSFeatureAccess screenDuration;
+  final WSFeatureAccess brightness;
+  final WSFeatureAccess sedentaryReminder;
+  final WSFeatureAccess drinkWaterReminder;
+  final WSFeatureAccess alarm;
   final int maxAlarms;
-  final bool femaleHealth;
+  final WSFeatureAccess femaleHealth;
   final bool reset;
   final bool notifications;
   final bool findDevice;
@@ -352,10 +365,10 @@ class WSDeviceCapabilities {
   final int maxSosContacts;
   final bool btCallAudio;
   final bool electronicCard;
-  final bool wearDetection;
+  final WSFeatureAccess wearDetection;
   final bool vibrationLevel;
   final bool indicatorLight;
-  final bool touchRemoteControl;
+  final WSFeatureAccess touchRemoteControl;
   final bool voiceRecording;
 }
 

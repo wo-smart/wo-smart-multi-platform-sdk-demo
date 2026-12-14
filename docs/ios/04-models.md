@@ -1,12 +1,12 @@
 # 数据模型与联合类型（iOS (Swift)）
 
-> **SDK 版本**：`1.0.3-beta.2` ｜ **目标平台**：iOS (Swift) ｜ **生成时间**：2026-12-14 14:13:20
+> **SDK 版本**：`1.0.3-beta.3` ｜ **目标平台**：iOS (Swift) ｜ **生成时间**：2026-12-14 16:25:39
 > 本文档由 `spec/api/` 契约自动生成，与当前版本 SDK 产物严格对齐。
 
 
 ## 目录
 
-- **核心模型（Core）**：共 18 个模型、0 个联合类型
+- **核心模型（Core）**：共 19 个模型、0 个联合类型
 - **健康数据模型（Health）**：共 30 个模型、1 个联合类型
 - **业务域模型（Domains）**：共 57 个模型、4 个联合类型
 
@@ -162,17 +162,27 @@ autoReconnect 模式下的指数退避重连策略
 | `voltageMv` | `Int?` | 否 | — | 可选电池毫伏电压 |
 | `updatedAtMs` | `Int64` | 是 | — | 读取或推送更新时间戳 |
 
+### WSFeatureAccess
+
+单项功能的读写能力描述（区分是否支持该功能、是否可从设备回读、是否可下发设置）
+
+| 字段 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :---: | :--- | :--- |
+| `enabled` | `Bool` | 否 | `false` | 是否支持该功能（决定 UI 是否展示入口） |
+| `read` | `Bool` | 否 | `false` | 是否支持从设备回读当前配置（false 表示仅本地缓存或不可回读，不应发读指令避免超时） |
+| `write` | `Bool` | 否 | `false` | 是否支持下发设置到设备 |
+
 ### WSHealthMetricCapability
 
-单个健康指标的子能力描述（全布尔值，默认 false）
+单个健康指标的子能力描述（enabled/measure/privateMode 为布尔值，autoMeasure/highAlert/lowAlert 为 WSFeatureAccess）
 
 | 字段 | 类型 | 必填 | 默认值 | 说明 |
 | :--- | :--- | :---: | :--- | :--- |
 | `enabled` | `Bool` | 否 | `false` | 是否支持该健康指标（展示 / 历史同步） |
 | `measure` | `Bool` | 否 | `false` | 是否支持手动单次测量 |
-| `autoMeasure` | `Bool` | 否 | `false` | 是否支持定时自动监测 |
-| `highAlert` | `Bool` | 否 | `false` | 是否支持过高预警 |
-| `lowAlert` | `Bool` | 否 | `false` | 是否支持过低预警 |
+| `autoMeasure` | `WSFeatureAccess` | 是 | — | 定时自动监测读写能力 |
+| `highAlert` | `WSFeatureAccess` | 是 | — | 过高预警读写能力 |
+| `lowAlert` | `WSFeatureAccess` | 是 | — | 过低预警读写能力 |
 | `privateMode` | `Bool` | 否 | `false` | 是否支持私人模式 / 校准 |
 
 ### WSDeviceCapabilities
@@ -196,18 +206,18 @@ autoReconnect 模式下的指数退避重连策略
 | `allDayHeartRate` | `Bool` | 否 | `false` | 全天连续心率开关 |
 | `sport` | `Bool` | 否 | `false` | 设备端运动模式 |
 | `controlDeviceSport` | `Bool` | 否 | `false` | App 发起并控制设备运动（开始/暂停/继续/结束） |
-| `language` | `Bool` | 否 | `false` | 多语言设置 |
-| `displayFormat` | `Bool` | 否 | `false` | 12/24 小时制 |
-| `units` | `Bool` | 否 | `false` | 公英制与温度单位 |
-| `raiseToWake` | `Bool` | 否 | `false` | 转腕亮屏 |
-| `doNotDisturb` | `Bool` | 否 | `false` | 免打扰 |
-| `screenDuration` | `Bool` | 否 | `false` | 亮屏时长 |
-| `brightness` | `Bool` | 否 | `false` | 亮度调节 |
-| `sedentaryReminder` | `Bool` | 否 | `false` | 久坐提醒 |
-| `drinkWaterReminder` | `Bool` | 否 | `false` | 喝水提醒 |
-| `alarm` | `Bool` | 否 | `false` | 闹钟管理 |
+| `language` | `WSFeatureAccess` | 是 | — | 多语言设置读写能力 |
+| `displayFormat` | `WSFeatureAccess` | 是 | — | 12/24 小时制读写能力 |
+| `units` | `WSFeatureAccess` | 是 | — | 公英制与温度单位读写能力 |
+| `raiseToWake` | `WSFeatureAccess` | 是 | — | 转腕亮屏读写能力 |
+| `doNotDisturb` | `WSFeatureAccess` | 是 | — | 免打扰读写能力 |
+| `screenDuration` | `WSFeatureAccess` | 是 | — | 亮屏时长读写能力 |
+| `brightness` | `WSFeatureAccess` | 是 | — | 亮度调节读写能力 |
+| `sedentaryReminder` | `WSFeatureAccess` | 是 | — | 久坐提醒读写能力 |
+| `drinkWaterReminder` | `WSFeatureAccess` | 是 | — | 喝水提醒读写能力 |
+| `alarm` | `WSFeatureAccess` | 是 | — | 闹钟管理读写能力 |
 | `maxAlarms` | `Int` | 否 | `0` | 最大支持闹钟条数 |
-| `femaleHealth` | `Bool` | 否 | `false` | 女性生理周期 |
+| `femaleHealth` | `WSFeatureAccess` | 是 | — | 女性生理周期读写能力 |
 | `reset` | `Bool` | 否 | `false` | 恢复出厂 / 重置设备 |
 | `notifications` | `Bool` | 否 | `false` | 消息通知推送 |
 | `findDevice` | `Bool` | 否 | `false` | 查找设备 |
@@ -221,10 +231,10 @@ autoReconnect 模式下的指数退避重连策略
 | `maxSosContacts` | `Int` | 否 | `0` | 最大支持 SOS 联系人条数 |
 | `btCallAudio` | `Bool` | 否 | `false` | 蓝牙通话音频 / 耳机 |
 | `electronicCard` | `Bool` | 否 | `false` | 电子卡包 |
-| `wearDetection` | `Bool` | 否 | `false` | 佩戴检测 |
+| `wearDetection` | `WSFeatureAccess` | 是 | — | 佩戴检测读写能力 |
 | `vibrationLevel` | `Bool` | 否 | `false` | 马达震动强度调节 |
 | `indicatorLight` | `Bool` | 否 | `false` | 指示灯控制 |
-| `touchRemoteControl` | `Bool` | 否 | `false` | 触控远控 |
+| `touchRemoteControl` | `WSFeatureAccess` | 是 | — | 触控远控读写能力 |
 | `voiceRecording` | `Bool` | 否 | `false` | 端侧录音 |
 
 ### WSSessionState

@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.0.3-beta.3 (2026-12-14)
+
+### 契约升级与能力位优化
+- **新增 `WSFeatureAccess` 读写能力模型（Breaking Change）**：引入 `{ enabled, read, write }` 描述单项功能的支持/可读/可写状态。
+  - `WSHealthMetricCapability` 的 `autoMeasure` / `highAlert` / `lowAlert` 升级为 `WSFeatureAccess`。
+  - `WSDeviceCapabilities` 的 13 项读写设置（`sedentaryReminder` / `drinkWaterReminder` / `doNotDisturb` / `raiseToWake` / `alarm` / `femaleHealth` / `language` / `displayFormat` / `units` / `screenDuration` / `brightness` / `wearDetection` / `touchRemoteControl`）升级为 `WSFeatureAccess`。
+  - Native 端模型默认初始化为 `WSFeatureAccess()`（全 `false`），调用方无需逐个传参。
+- **CM 戒指默认能力如实声明与只写读拦截**：
+  - CM 戒指默认声明 `heartRate.highAlert` 与 `sedentaryReminder` 为 `{ enabled: true, read: false, write: true }`（实测 `M06 Pro` 固件 `02 05`/`02 04` 不回包），同时补齐 `findDevice=true` / `reset=true`。
+  - `readHeartRateAlert` 与 `readIntervalReminder(sedentary)` 在 `caps.xxx.read == false` 时立即抛出 `FEATURE_NOT_SUPPORTED (4002)`，不再盲等 10 秒超时。
+  - `overrideCapabilities` 完全信任调用方传入配置，不做交集裁剪。
+
 ## v1.0.3-beta.2 (2026-12-14)
 
 ### 修复与优化
