@@ -103790,35 +103790,35 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "Array",
-      "offset": 2210,
+      "offset": 2275,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 2256,
+      "offset": 2321,
       "length": 4,
       "value": "4500"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 12687,
+      "offset": 12752,
       "length": 2,
       "value": "50"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 30404,
+      "offset": 30469,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 48592,
+      "offset": 48657,
       "length": 5,
       "value": "false"
     },
@@ -109957,28 +109957,28 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
       "kind": "IntegerLiteral",
-      "offset": 28308,
+      "offset": 28351,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
       "kind": "Dictionary",
-      "offset": 28383,
+      "offset": 28426,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
       "kind": "Array",
-      "offset": 28438,
+      "offset": 28481,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
       "kind": "Dictionary",
-      "offset": 28516,
+      "offset": 28602,
       "length": 3,
       "value": "[]"
     },

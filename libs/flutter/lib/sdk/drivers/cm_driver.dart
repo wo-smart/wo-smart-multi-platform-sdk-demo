@@ -35,6 +35,8 @@ class CMDriver extends BaseVendorDriver {
         bloodFat: metricCap(),
         step: true,
         sleep: true,
+        sport: true,
+        controlDeviceSport: _isRing,
       );
 
   WSHealthMetricCapability? _ringAutoMeasureCapability(WSMetricType metric) {

@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.3-beta.2 (2026-12-14)
+
+### 修复与优化
+- **iOS `CoreBluetoothBackend` continuation 泄漏修复（IL2L4M）**：`read(channelId:timeoutMs:)` / `discoverAndBind` / `readRssi` 改为 `queue` 串行 `(id, cont, DispatchWorkItem)` + `withTaskCancellationHandler`，保证超时、取消、同 UUID 新读覆盖或断连均恰好 resume 一次，修复 `SWIFT TASK CONTINUATION MISUSE` 与 `startSport` 阻塞问题。
+- **iOS 断连保护与在途任务清理**：`close()` 与 `notifyDisconnected()` 统一 fail 掉全部在途 pending continuations；全部 `CBPeripheral` 读写在 `queue` 内强校验 `_isOpen && peripheral.state == .connected`，消除断连后 `API MISUSE`。
+- **四端 CM 保守能力矩阵补齐**：统一补齐 `sport = true`、`controlDeviceSport = isRing`。
+
 ## v1.0.3-beta.1 (2026-12-14)
 
 > 内部测试预发布版本（Pre-release），面向内部 App（Android / iOS / 小程序 / Flutter）按标准 SDK 分发形式对接验证。
