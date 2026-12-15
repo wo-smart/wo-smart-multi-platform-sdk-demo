@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.3-beta.4 (2026-12-15)
+
+### 修复与优化
+- **CM 戒指无标准 `180A/2A28` 时固件版本兜底读取（四端对齐，IL2I35）**：`CMDriver.readDeviceInfo()` 在 `isRing` 且 GATT `2A28` 不存在或为空时，自动通过 `fdda` 主通道发送 MY Ring SDK 专有指令 `FD DA 10 06 03 03`（`ringMsgType=0x03, opcode=0x03`）读取 UTF-8 固件版本；已在 `M06 Pro` 真机完成 iOS 与 Android 双端实测（正常读出 `MOY-R553-2.2.1`）。
+- **`readDeviceInfo()` 状态流同步对齐**：iOS / Android / Flutter 的 `WSSessionImpl.readDeviceInfo()` 读取完成后同步推送 `stateStream`（`deviceInfo`），与小程序端及 `readBattery` / `readCapabilities` 行为一致。
+
 ## v1.0.3-beta.3 (2026-12-14)
 
 ### 契约升级与能力位优化

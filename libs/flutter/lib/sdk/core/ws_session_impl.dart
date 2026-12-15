@@ -583,7 +583,11 @@ class WSSessionImpl implements WSSession {
   }
 
   @override
-  Future<WSDeviceInfo> readDeviceInfo() => _requireReady().readDeviceInfo();
+  Future<WSDeviceInfo> readDeviceInfo() async {
+    final info = await _requireReady().readDeviceInfo();
+    _updateState(deviceInfo: info);
+    return info;
+  }
   @override
   Future<WSDeviceCapabilities> readCapabilities() async {
     final ov = _capabilitiesOverride;

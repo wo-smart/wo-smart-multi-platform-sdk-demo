@@ -98,7 +98,20 @@ class CMDriver extends BaseVendorDriver {
     if (ctx.channel.connection.hasChannel('firmware')) {
       try {
         final b = await ctx.channel.connection.read('firmware', timeoutMs: _ringReadTimeoutMs);
-        fw = utf8.decode(b, allowMalformed: true).replaceAll('\u0000', '').trim();
+        final s = utf8.decode(b, allowMalformed: true).replaceAll('\u0000', '').trim();
+        if (s.isNotEmpty) fw = s;
+      } catch (_) {}
+    }
+    if (_isRing && fw == null) {
+      // MY Ring SDK 1.2.0 (`com.crrepa.f.f.g` -> `k0.a(3, 3)`): `fd da 10 06 03 03` -> `fd da 10 <len> 03 03 <utf8>`
+      try {
+        final (frame, _) = await ctx.channel.request(
+          OutboundFrameSpec(channelId: 'main', opcode: 0x03, payload: Uint8List(0), ringMsgType: 0x03),
+          (f) => f.vendorId == 'cm' && f.channelId == 'main' && f.opcode == 0x03 && (f.raw.length < 5 || (f.raw[4] & 0xff) == 0x03),
+          timeoutMs: _ringReadTimeoutMs,
+        );
+        final s = utf8.decode(frame.payload, allowMalformed: true).replaceAll('\u0000', '').trim();
+        if (s.isNotEmpty) fw = s;
       } catch (_) {}
     }
     return WSDeviceInfo(

@@ -1,6 +1,6 @@
 # WS Multi-Platform BLE SDK（分发与接入指南）
 
-当前版本：**`v1.0.3-beta.3`**（Pre-release）
+当前版本：**`v1.0.3-beta.4`**（Pre-release）
 
 本仓库为 **WoSmart 统一多端蓝牙 SDK（WS BLE SDK）** 的官方二进制分发与接入仓库，面向 Android、iOS、小程序（MP）与 Flutter 提供统一 API 契约的二进制库、版本化 API 文档及后续接入示例（Demo 界面待正式版稳定后补充）。
 
@@ -49,7 +49,7 @@ wo-smart-multi-platform-sdk-demo/
 - 产物路径：[`libs/ios/WSBleSDK.xcframework`](libs/ios/WSBleSDK.xcframework)
 - 接入文档：[`docs/ios/README.md`](docs/ios/README.md) · [`01-quickstart.md`](docs/ios/01-quickstart.md)
 - 接入方式（二选一）：
-  - **Swift Package Manager（推荐）**：在 Xcode 中添加本仓库 URL `https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git`，按 Tag 锁定版本（如 `v1.0.3-beta.3`）。
+  - **Swift Package Manager（推荐）**：在 Xcode 中添加本仓库 URL `https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git`，按 Tag 锁定版本（如 `v1.0.3-beta.4`）。
   - **手动集成**：从 Gitee Releases 下载 `ws-ble-sdk-ios-<version>.xcframework.zip`，解压后拖入 Xcode 工程（Embed & Sign）。
 
 ### 3. 小程序 MP（ESM 压缩包）
@@ -60,7 +60,7 @@ wo-smart-multi-platform-sdk-demo/
 ### 4. Flutter
 - 产物路径：[`libs/flutter/`](libs/flutter/)
 - 接入文档：[`docs/flutter/README.md`](docs/flutter/README.md) · [`01-quickstart.md`](docs/flutter/01-quickstart.md)
-- 接入方式：在 `pubspec.yaml` 中通过 `path` 或 `git`（`ref: v1.0.3-beta.3`, `path: libs/flutter`）引用。
+- 接入方式：在 `pubspec.yaml` 中通过 `path` 或 `git`（`ref: v1.0.3-beta.4`, `path: libs/flutter`）引用。
 
 ---
 
