@@ -104517,7 +104517,7 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 50067,
+      "offset": 50606,
       "length": 5,
       "value": "false"
     },
@@ -104685,7 +104685,7 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 43909,
+      "offset": 44394,
       "length": 5,
       "value": "false"
     },
@@ -104699,21 +104699,21 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/JWDriver.swift",
       "kind": "Dictionary",
-      "offset": 25307,
+      "offset": 26273,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/JWDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 25347,
+      "offset": 26313,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/JWDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 37837,
+      "offset": 38803,
       "length": 5,
       "value": "false"
     },

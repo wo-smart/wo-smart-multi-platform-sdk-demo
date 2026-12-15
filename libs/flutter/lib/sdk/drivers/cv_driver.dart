@@ -783,6 +783,19 @@ class CVDriver extends BaseVendorDriver {
     return st;
   }
 
+  WSSportType? _resolveCvVendorSportType(int? vendorCode, {WSSportType? fallbackType}) {
+    final sid = (vendorCode != null && vendorCode > 0) ? vendorCode : null;
+    final candidate = fallbackType ?? _activeSportType;
+    if (sid != null && candidate != null && candidate != WSSportType.unknown) {
+      final expected = (candidate == _activeSportType && _activeCvSportId > 0)
+          ? _activeCvSportId
+          : (WSMappings.mapWSSportToVendor(WSVendor.cv, candidate) ?? 1);
+      if (expected == sid) return candidate;
+    }
+    final mapped = sid != null ? WSMappings.mapVendorSportToWS(WSVendor.cv, sid) : null;
+    return (mapped != null && mapped != WSSportType.unknown) ? mapped : (fallbackType ?? _activeSportType);
+  }
+
   Future<WSOperationReceipt> _sendCvLegacyD5Control(int controlOp, int sportId, {WSSportType? fallbackType}) async {
     final (d5Op, d5Arg, nextState) = switch (controlOp) {
       1 => (0x01, sportId & 0xFF, WSSportRunState.running),
@@ -796,7 +809,7 @@ class CVDriver extends BaseVendorDriver {
         final b = f.payload;
         final st = _parseCvSportRunState(b[3] & 0xFF);
         final sid = b[4] & 0xFF;
-        final wsType = (sid > 0 ? WSMappings.mapVendorSportToWS(WSVendor.cv, sid) : null) ?? fallbackType ?? _activeSportType;
+        final wsType = _resolveCvVendorSportType(sid, fallbackType: fallbackType);
         _updateCvSportState((controlOp == 2 || controlOp == 3) ? nextState : st, wsType);
         return receipt(WSConfirmationLevel.acked);
       }
@@ -855,7 +868,7 @@ class CVDriver extends BaseVendorDriver {
         final b = d5.payload;
         final st = _parseCvSportRunState(b[3] & 0xFF);
         final sid = b[4] & 0xFF;
-        final wsType = (sid > 0 ? WSMappings.mapVendorSportToWS(WSVendor.cv, sid) : null) ?? _activeSportType;
+        final wsType = _resolveCvVendorSportType(sid);
         return _updateCvSportState(st, wsType);
       }
     } catch (_) {}
@@ -867,6 +880,7 @@ class CVDriver extends BaseVendorDriver {
   @override
   Future<WSOperationReceipt> startSport(WSSportType sportType) async {
     final code = WSMappings.mapWSSportToVendor(WSVendor.cv, sportType) ?? 1;
+    _activeSportType = sportType;
     _activeCvSportId = code;
     return _sendCvSportControl(1, code, fallbackType: sportType);
   }
@@ -927,8 +941,8 @@ class CVDriver extends BaseVendorDriver {
       idx += len;
     }
 
+    final wsType = _resolveCvVendorSportType(sportId) ?? WSSportType.unknown;
     if (sportId != null && sportId > 0) _activeCvSportId = sportId;
-    final wsType = (sportId != null ? WSMappings.mapVendorSportToWS(WSVendor.cv, sportId) : null) ?? _activeSportType ?? WSSportType.unknown;
     final st = runState ?? _activeSportRunState;
     final stateObj = _updateCvSportState(st, wsType, durationSec: durationSec);
     if (_daReadCompleter != null && !_daReadCompleter!.isCompleted) {
