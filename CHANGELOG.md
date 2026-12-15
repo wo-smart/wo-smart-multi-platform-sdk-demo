@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.3-beta.5 (2026-12-15)
+
+### 修复与优化
+- **修复 Android `WSSessionImpl.teardownGeneration` 并发修改崩溃（P0）**：重连/认证与被动断连并发操作 `generationJobs`（`ArrayList`）时触发 `java.util.ConcurrentModificationException` 导致 App 闪退；现已通过 `generationLock` 保护 `generationJobs` 的添加与清理（锁内快照清空、锁外取消与释放）。
+- **同步加固 iOS `WSSessionImpl.teardownGeneration`**：使用 `NSLock`（`genLock`）保护 `genTasks` 与会话代际资源清理，消除并发读写潜在崩溃风险。
+
 ## v1.0.3-beta.4 (2026-12-15)
 
 ### 修复与优化

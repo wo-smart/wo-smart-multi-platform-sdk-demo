@@ -104384,84 +104384,84 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "Array",
-      "offset": 1869,
+      "offset": 1904,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "IntegerLiteral",
-      "offset": 1914,
+      "offset": 1949,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "IntegerLiteral",
-      "offset": 2008,
+      "offset": 2043,
       "length": 4,
       "value": "2000"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "IntegerLiteral",
-      "offset": 2034,
+      "offset": 2069,
       "length": 5,
       "value": "30000"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "FloatLiteral",
-      "offset": 2068,
+      "offset": 2103,
       "length": 3,
       "value": "1.8"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "IntegerLiteral",
-      "offset": 2094,
+      "offset": 2129,
       "length": 1,
       "value": "8"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "BooleanLiteral",
-      "offset": 2338,
+      "offset": 2373,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "BooleanLiteral",
-      "offset": 2385,
+      "offset": 2420,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "BooleanLiteral",
-      "offset": 2437,
+      "offset": 2472,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "Dictionary",
-      "offset": 2677,
+      "offset": 2712,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "BooleanLiteral",
-      "offset": 5258,
+      "offset": 5293,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "BooleanLiteral",
-      "offset": 35500,
+      "offset": 36085,
       "length": 5,
       "value": "false"
     },

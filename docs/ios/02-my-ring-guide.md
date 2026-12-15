@@ -1,6 +1,6 @@
 # MY 智能戒指（CM 戒）接入专题指南
 
-> **SDK 版本**：`1.0.3-beta.4` ｜ **目标平台**：iOS (Swift) ｜ **生成时间**：2026-12-15 09:49:38
+> **SDK 版本**：`1.0.3-beta.5` ｜ **目标平台**：iOS (Swift) ｜ **生成时间**：2026-12-15 17:50:43
 > 本文档由 `spec/api/` 契约自动生成，与当前版本 SDK 产物严格对齐。
 
 
@@ -57,7 +57,7 @@ SDK 底层 `ProtocolDetectorRegistry` 已内置戒指广播特征（含 `fdda` �
 | **时间与档案** | `settings.syncTime` / `setUserProfile` / `readGoals` / `setGoals` | 身高/体重/性别/年龄/步长与每日活动目标读写 |
 | **提醒与闹钟** | `settings.readIntervalReminder` / `setIntervalReminder`（久坐）、`readAlarms` / `addAlarm` / `modifyAlarm` / `deleteAlarm` | 久坐提醒与闹钟增删改查 |
 | **健康数据同步** | `data.syncHealthData(listener, commitHook)` | 零参数同步，通过 `WSSyncDataListener` 分类型实时回调，原生端自动落盘 `ws_watch.db` |
-| **单次点测** | `measure.startHeartRateMeasure` / `stopHeartRateMeasure`<br>`measure.startSpO2Measure` / `stopSpO2Measure`<br>`measure.startPressureMeasure` / `stopPressureMeasure`<br>`measure.queryMeasureStatus` | 心率、血氧、压力点测与点测状态查询四端已通 |
+| **单次点测** | `measure.startHeartRateMeasure` / `stopHeartRateMeasure`<br>`measure.startSpO2Measure` / `stopSpO2Measure`<br>`measure.startPressureMeasure` / `stopPressureMeasure`<br>`measure.startBloodPressureMeasure` / `stopBloodPressureMeasure`（需硬件支持，如 `M06 Pro`）<br>`measure.queryMeasureStatus` | 心率、血氧、压力点测与点测状态查询四端已通；血压点测四端已齐平（`0x19`），`M06 Pro` Android/iOS 真机已通（`Z01A`/`Z212` 无血压硬件） |
 | **自动监测** | `measure.readAllAutoMeasures`<br>`read/setHeartRateAutoMeasure`<br>`read/setSpO2AutoMeasure`<br>`read/setTemperatureAutoMeasure`<br>`read/setHrvAutoMeasure` | 聚合读取及心率/血氧/体温/HRV 自动监测四端已通 |
 | **心率预警** | `measure.readHeartRateAlert` / `setHeartRateAlert` | 高/低心率预警阈值读写 |
 
@@ -66,7 +66,7 @@ SDK 底层 `ProtocolDetectorRegistry` 已内置戒指广播特征（含 `fdda` �
 | 能力 | 当前状态 | 接入建议 |
 | :--- | :--- | :--- |
 | **断线自动重连**（`connect(mode: autoReconnect)`） | 暂缓 | 当前版本请使用 `mode = once`，断线后由业务层监听 `onStateChanged` 延时重连 |
-| **血压 / 血糖 / 尿酸 / 血脂点测与自动监测** | 硬件不支持 | MY 戒指无对应传感器，无需接入，调用会返回 `FEATURE_NOT_SUPPORTED` |
+| **定时血压 / 血糖 / 尿酸 / 血脂点测与自动监测** | 硬件或协议不支持 | MY 戒指无定时/历史血压及血糖/尿酸/血脂能力，调用自动监测接口会返回 `FEATURE_NOT_SUPPORTED`（注：单次血压点测仅 `M06 Pro` 等支持血压硬件的型号可用） |
 | **屏幕亮度 / 息屏时长 / 表盘** | 无屏戒指不适用 | 仅手表使用，戒指端无需调用 |
 | **压力自动监测**（`setPressureAutoMeasure`） | `Z212` 真机超时跳过 | 暂不作为首版必接项 |
 | **HRV 单次点测**（`startHrvMeasure`） | Android 已通，iOS/Flutter 待佩戴复测 | 如需接入请先在真机佩戴状态下验证 |
