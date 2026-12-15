@@ -355,26 +355,11 @@ class JWDriver extends BaseVendorDriver {
     }
   }
 
-  int? _activeSportVendorCode;
-
-  WSSportType? _resolveJwVendorSportType(int vendorCode, {WSSportType? fallbackType}) {
-    final sid = vendorCode & 0xFF;
-    final candidate = fallbackType ?? _activeSportType;
-    if (candidate != null && candidate != WSSportType.unknown) {
-      final expected = (candidate == _activeSportType ? _activeSportVendorCode : null) ??
-          ((WSMappings.mapWSSportToVendor(WSVendor.jw, candidate) ?? 1) & 0xFF);
-      if (expected == sid) return candidate;
-    }
-    final mapped = WSMappings.mapVendorSportToWS(WSVendor.jw, sid);
-    return mapped != WSSportType.unknown ? mapped : (fallbackType ?? _activeSportType);
-  }
-
   WSSportSessionState _updateJwSportState(WSSportRunState runState, WSSportType? sportType, {int? durationSec}) {
     final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     if (runState == WSSportRunState.running && _activeSportStartSec == null) {
       _activeSportStartSec = nowSec - (durationSec ?? 0);
     }
-    final prevType = _activeSportType;
     final resolved = sportType ?? _activeSportType;
     _activeSportRunState = runState;
     _activeSportType = (runState == WSSportRunState.idle || runState == WSSportRunState.ended) ? null : resolved;
@@ -382,9 +367,6 @@ class JWDriver extends BaseVendorDriver {
     final startSec = _activeSportStartSec;
     if (runState == WSSportRunState.idle || runState == WSSportRunState.ended) {
       _activeSportStartSec = null;
-      _activeSportVendorCode = null;
-    } else if (resolved != null && resolved != prevType) {
-      _activeSportVendorCode = (WSMappings.mapWSSportToVendor(WSVendor.jw, resolved) ?? 1) & 0xFF;
     }
     final st = WSSportSessionState(
       runState: runState,
@@ -403,7 +385,7 @@ class JWDriver extends BaseVendorDriver {
       final result = b[0] & 0xFF;
       final st = _parseJwSportRunState(b[1] & 0xFF);
       final sid = b[2] & 0xFF;
-      final wsType = _resolveJwVendorSportType(sid, fallbackType: fallbackType);
+      final wsType = WSMappings.mapVendorSportToWS(WSVendor.jw, sid) ?? fallbackType ?? _activeSportType;
       if (result != 0 && result != 1) {
         final reason = switch (result) {
           2 => 'unsupported sport type ($sid)',
@@ -429,9 +411,11 @@ class JWDriver extends BaseVendorDriver {
 
   @override
   Future<WSOperationReceipt> startSport(WSSportType sportType) async {
-    final code = (WSMappings.mapWSSportToVendor(WSVendor.jw, sportType) ?? 1) & 0xFF;
-    _activeSportType = sportType;
-    _activeSportVendorCode = code;
+    final vendorCode = WSMappings.mapWSSportToVendor(WSVendor.jw, sportType);
+    if (vendorCode == null) {
+      throw WSError(WSErrorCode.INVALID_ARGUMENT, 'Unsupported JW sportType: ${sportType.wireValue}', deviceId: ctx.sessionKey, vendor: WSVendor.jw);
+    }
+    final code = vendorCode & 0xFF;
     return (await _sendJwSportControl(0x01, code, fallbackType: sportType)).$1;
   }
 
@@ -1092,7 +1076,7 @@ class JWDriver extends BaseVendorDriver {
         final result = b[0] & 0xFF;
         if (result == 0 || result == 1) {
           final st = _parseJwSportRunState(b[1] & 0xFF);
-          final wsType = _resolveJwVendorSportType(b[2] & 0xFF);
+          final wsType = WSMappings.mapVendorSportToWS(WSVendor.jw, b[2] & 0xFF) ?? _activeSportType;
           _updateJwSportState(st, wsType);
         }
       } else if (item.key == 0x5E && b.length >= 19) {
@@ -1103,7 +1087,7 @@ class JWDriver extends BaseVendorDriver {
         final steps = readU32BE(b, 7).clamp(0, 1 << 30);
         final dist = readU32BE(b, 11).clamp(0, 1 << 30);
         final calKcal = readU32BE(b, 15) / 1000.0;
-        final wsType = _resolveJwVendorSportType(sid) ?? WSSportType.unknown;
+        final wsType = WSMappings.mapVendorSportToWS(WSVendor.jw, sid) ?? _activeSportType ?? WSSportType.unknown;
         if (st != _activeSportRunState || wsType != _activeSportType) {
           _updateJwSportState(st, wsType, durationSec: dur);
         }

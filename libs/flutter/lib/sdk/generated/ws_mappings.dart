@@ -76,7 +76,7 @@ class WSMappings {
     33: 4,
     34: 5,
     0: 6,
-    1: 7,
+    1: 123,
     2: 8,
     3: 9,
     4: 10,
@@ -202,7 +202,6 @@ class WSMappings {
 
   static const Map<int, int> sportWsCodeToCM = {
     6: 0,
-    7: 1,
     123: 1,
     8: 2,
     9: 3,

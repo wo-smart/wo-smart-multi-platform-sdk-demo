@@ -887,7 +887,7 @@ class CMDriver extends BaseVendorDriver {
     }
     if (opcode == 0x0C && payload.isNotEmpty) {
       if (payload.length >= 2) {
-        final wsType = _resolveCmVendorSportType(payload[0] & 0xFF);
+        final wsType = WSMappings.mapVendorSportToWS(WSVendor.cm, payload[0] & 0xFF) ?? _activeSportType;
         _updateCmSportState(_parseCmSportRunState(payload[1] & 0xFF), wsType);
       } else {
         final b0 = payload[0] & 0xFF;
@@ -898,7 +898,7 @@ class CMDriver extends BaseVendorDriver {
         } else if (b0 == 0xFF) {
           _updateCmSportState(WSSportRunState.ended);
         } else {
-          final wsType = _resolveCmVendorSportType(b0);
+          final wsType = WSMappings.mapVendorSportToWS(WSVendor.cm, b0) ?? _activeSportType;
           _updateCmSportState(WSSportRunState.running, wsType);
         }
       }
@@ -916,7 +916,7 @@ class CMDriver extends BaseVendorDriver {
     }
     if (opcode == 0x17) {
       if (payload.length >= 2) {
-        final wsType = _resolveCmVendorSportType(payload[0] & 0xFF);
+        final wsType = WSMappings.mapVendorSportToWS(WSVendor.cm, payload[0] & 0xFF) ?? _activeSportType;
         _updateCmSportState(_parseCmSportRunState(payload[1] & 0xFF), wsType);
       } else {
         interactEventsCtrl.add(WSCameraShutterEvent(timestampMs: DateTime.now().millisecondsSinceEpoch));
@@ -953,7 +953,7 @@ class CMDriver extends BaseVendorDriver {
     if (_handleCmRingSpotOpcode(frame.opcode, b)) return;
     if (frame.opcode == 0x68 && b.isNotEmpty) {
       if (b.length >= 2) {
-        final wsType = _resolveCmVendorSportType(b[1] & 0xFF);
+        final wsType = WSMappings.mapVendorSportToWS(WSVendor.cm, b[1] & 0xFF) ?? _activeSportType;
         _updateCmSportState(_parseCmSportRunState(b[0] & 0xFF), wsType);
       } else {
         _updateCmSportState(_parseCmSportRunState(b[0] & 0xFF));
@@ -1021,26 +1021,11 @@ class CMDriver extends BaseVendorDriver {
     }
   }
 
-  int? _activeSportVendorCode;
-
-  WSSportType? _resolveCmVendorSportType(int vendorCode, {WSSportType? baselineType}) {
-    final sid = vendorCode & 0xFF;
-    final candidate = _activeSportType ?? baselineType;
-    if (candidate != null && candidate != WSSportType.unknown) {
-      final expected = (candidate == _activeSportType ? _activeSportVendorCode : null) ??
-          ((WSMappings.mapWSSportToVendor(WSVendor.cm, candidate) ?? 1) & 0xFF);
-      if (expected == sid) return candidate;
-    }
-    final mapped = WSMappings.mapVendorSportToWS(WSVendor.cm, sid);
-    return mapped != WSSportType.unknown ? mapped : candidate;
-  }
-
   void _updateCmSportState(WSSportRunState runState, [WSSportType? sportType]) {
     final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     if (runState == WSSportRunState.running && _activeSportRunState != WSSportRunState.running && _activeSportStartSec == null) {
       _activeSportStartSec = nowSec;
     }
-    final prevType = _activeSportType;
     final resolved = sportType ?? _activeSportType;
     _activeSportRunState = runState;
     _activeSportType = (runState == WSSportRunState.idle || runState == WSSportRunState.ended) ? null : resolved;
@@ -1048,9 +1033,6 @@ class CMDriver extends BaseVendorDriver {
     final startSec = _activeSportStartSec;
     if (runState == WSSportRunState.idle || runState == WSSportRunState.ended) {
       _activeSportStartSec = null;
-      _activeSportVendorCode = null;
-    } else if (resolved != null && resolved != prevType) {
-      _activeSportVendorCode = (WSMappings.mapWSSportToVendor(WSVendor.cm, resolved) ?? 1) & 0xFF;
     }
     sportEventsCtrl.add(
       WSSportStateChangedEvent(
@@ -1190,19 +1172,18 @@ class CMDriver extends BaseVendorDriver {
   @override
   Future<WSSportSessionState> querySportState() async {
     if (_isRing) {
-      final saved = _loadRingSportBaselineIfNeeded();
-      final baselineType = saved != null ? WSSportType.fromWireValue(saved.sportTypeWire) : null;
       final f = await _reqCmd(0x17, payload: const [], replyOpcode: 0x17, timeoutMs: 4000, ringMsgType: 0x02);
       final b = f.payload;
       WSSportRunState runState = WSSportRunState.idle;
-      WSSportType? wsType = _activeSportType ?? baselineType;
+      WSSportType? wsType = _activeSportType;
       if (b.length >= 2) {
-        wsType = _resolveCmVendorSportType(b[0] & 0xFF, baselineType: baselineType);
+        wsType = WSMappings.mapVendorSportToWS(WSVendor.cm, b[0] & 0xFF) ?? _activeSportType;
         runState = _parseCmSportRunState(b[1] & 0xFF);
       } else if (b.length == 1) {
         runState = _parseCmSportRunState(b[0] & 0xFF);
       }
       if (runState == WSSportRunState.running || runState == WSSportRunState.paused) {
+        final saved = _loadRingSportBaselineIfNeeded();
         if (saved != null && _activeSportStartSec == null) {
           _activeSportStartSec = saved.startSec;
         }
@@ -1229,9 +1210,11 @@ class CMDriver extends BaseVendorDriver {
 
   @override
   Future<WSOperationReceipt> startSport(WSSportType sportType) async {
-    final code = (WSMappings.mapWSSportToVendor(WSVendor.cm, sportType) ?? 1) & 0xFF;
-    _activeSportType = sportType;
-    _activeSportVendorCode = code;
+    final vendorCode = WSMappings.mapWSSportToVendor(WSVendor.cm, sportType);
+    if (vendorCode == null) {
+      throw WSError(WSErrorCode.INVALID_ARGUMENT, 'Unsupported CM sportType: ${sportType.wireValue}', deviceId: ctx.sessionKey, vendor: WSVendor.cm);
+    }
+    final code = vendorCode & 0xFF;
     final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     if (_isRing) {
       final base = await _readRingTodaySteps(preferCache: true);
