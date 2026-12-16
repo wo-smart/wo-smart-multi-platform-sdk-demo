@@ -1,6 +1,6 @@
 # Wo-Smart 统一蓝牙 SDK 开发文档（Android (Kotlin)）
 
-> **SDK 版本**：`1.0.3-beta.8` ｜ **目标平台**：Android (Kotlin) ｜ **生成时间**：2026-12-16 15:02:47
+> **SDK 版本**：`1.0.3-beta.9` ｜ **目标平台**：Android (Kotlin) ｜ **生成时间**：2026-12-16 16:24:19
 > 本文档由 `spec/api/` 契约自动生成，与当前版本 SDK 产物严格对齐。
 
 
@@ -8,7 +8,7 @@
 
 | 项目 | 说明 |
 | :--- | :--- |
-| **SDK 版本** | `1.0.3-beta.8` |
+| **SDK 版本** | `1.0.3-beta.9` |
 | **规范版本** | `1.0.0` |
 | **目标语言** | Kotlin (with Java Callback overloads) |
 | **产物路径** | `ws-ble-sdk-android.aar` |

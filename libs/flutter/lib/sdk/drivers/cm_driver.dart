@@ -599,7 +599,7 @@ class CMDriver extends BaseVendorDriver {
           }
         }
       }
-      return WSAlarmList(maxCapacity: 3, items: alarms);
+      return WSAlarmList(maxCapacity: 8, items: alarms);
     }
     final f = await _reqCmd(0xB9, payload: const [0x15, 0x04]);
     final b = f.payload;
