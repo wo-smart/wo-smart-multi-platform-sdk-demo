@@ -148,6 +148,7 @@ class WSSessionImpl implements WSSession {
     int? rssi,
     WSError? lastError,
     bool clearError = false,
+    WSAuthAction? requiredAuthAction,
   }) {
     _state = WSSessionState(
       sessionKey: sessionKey,
@@ -164,6 +165,7 @@ class WSSessionImpl implements WSSession {
       rssi: rssi ?? _state.rssi,
       isSyncingHealth: isSyncingHealth ?? _state.isSyncingHealth,
       lastError: clearError ? null : (lastError ?? _state.lastError),
+      requiredAuthAction: requiredAuthAction ?? _state.requiredAuthAction,
     );
     _stateCtrl.add(_state);
     _onStateSnapshotChanged();
@@ -171,8 +173,11 @@ class WSSessionImpl implements WSSession {
 
   BaseVendorDriver _requireReady() {
     final d = _driver;
-    if (d == null || _state.phase != WSSessionPhase.ready) {
-      throw WSError(WSErrorCode.NOT_CONNECTED, 'Session $sessionKey not ready (${_state.phase.wireValue})', deviceId: sessionKey, vendor: _vendor);
+    if (d == null) {
+      throw WSError(WSErrorCode.NOT_CONNECTED, 'Session $sessionKey not connected (${_state.phase.wireValue})', deviceId: sessionKey, vendor: _vendor);
+    }
+    if (_state.phase != WSSessionPhase.ready) {
+      throw WSError(WSErrorCode.NOT_READY, 'Session $sessionKey not ready (${_state.phase.wireValue})', deviceId: sessionKey, vendor: _vendor);
     }
     return d;
   }
@@ -513,40 +518,87 @@ class WSSessionImpl implements WSSession {
   Future<WSAuthResult> authenticate(String userId, [String? password]) async {
     final drv = _driver;
     if (drv == null) throw WSError(WSErrorCode.NOT_CONNECTED, 'No active transport', deviceId: sessionKey);
-    _updateState(phase: WSSessionPhase.authenticating);
+    _updateState(phase: WSSessionPhase.authenticating, requiredAuthAction: WSAuthAction.none);
     try {
       final res = await drv.authenticate(userId, password);
-      if (!res.isReady) {
-        _clearReconnectTimer();
-        final err = WSError(WSErrorCode.AUTH_REJECTED, 'Authentication rejected', deviceId: sessionKey, vendor: _vendor);
-        _updateState(phase: WSSessionPhase.authRejected, lastError: err);
-        throw err;
-      }
-      WSDeviceInfo? info;
-      WSBatteryInfo? bat;
-      try { info = await drv.readDeviceInfo(); } catch (_) {}
-      try { bat = await drv.readBattery(); } catch (_) {}
-      WSDeviceCapabilities? caps = _capabilitiesOverride;
-      if (caps == null) {
-        try { caps = await drv.readCapabilities(); } catch (_) {}
-      }
-      if (info?.mac != null) _mac = info!.mac;
-      _updateState(
-        phase: WSSessionPhase.ready,
-        reconnectAttempt: 0,
-        vendor: _vendor,
-        deviceType: _deviceType,
-        authenticatedUserId: userId,
-        deviceInfo: info,
-        capabilities: caps,
-        battery: bat,
-        clearError: true,
-      );
-      return res;
+      return await _finalizeAuthResult(drv, userId, res);
     } catch (e) {
       final wsErr = _mapError(e, WSErrorCode.AUTH_REJECTED);
       _updateState(phase: wsErr.code == WSErrorCode.AUTH_REJECTED ? WSSessionPhase.authRejected : WSSessionPhase.failed, lastError: wsErr);
       throw wsErr;
+    }
+  }
+
+  @override
+  Future<WSAuthResult> forceBind(String userId, WSConfirmOptions options) async {
+    if (!options.confirmed) {
+      throw WSError(WSErrorCode.CONFIRMATION_REQUIRED, 'forceBind requires confirmed=true', deviceId: sessionKey, vendor: _vendor);
+    }
+    final drv = _driver;
+    if (drv == null) throw WSError(WSErrorCode.NOT_CONNECTED, 'No active transport', deviceId: sessionKey);
+    _updateState(phase: WSSessionPhase.authenticating, requiredAuthAction: WSAuthAction.none);
+    final res = await drv.forceBind(userId);
+    return _finalizeAuthResult(drv, userId, res);
+  }
+
+  Future<WSAuthResult> _finalizeAuthResult(BaseVendorDriver drv, String userId, WSAuthResult res) async {
+    if (!res.isReady) {
+      _clearReconnectTimer();
+      final action = res.requiredAction != WSAuthAction.none ? res.requiredAction : WSAuthAction.confirmForceBind;
+      final err = WSError(WSErrorCode.AUTH_REJECTED, 'Authentication rejected (action=${action.wireValue})', deviceId: sessionKey, vendor: _vendor);
+      _updateState(phase: WSSessionPhase.authRejected, lastError: err, requiredAuthAction: action);
+      return WSAuthResult(
+        isReady: false,
+        isFirstBind: false,
+        phase: WSSessionPhase.authRejected,
+        requiredAction: action,
+      );
+    }
+    WSDeviceInfo? info;
+    WSBatteryInfo? bat;
+    try { info = await drv.readDeviceInfo(); } catch (_) {}
+    try { bat = await drv.readBattery(); } catch (_) {}
+    WSDeviceCapabilities? caps = _capabilitiesOverride;
+    if (caps == null) {
+      try { caps = await drv.readCapabilities(); } catch (_) {}
+    }
+    if (info?.mac != null) _mac = info!.mac;
+    _updateState(
+      phase: WSSessionPhase.ready,
+      reconnectAttempt: 0,
+      vendor: _vendor,
+      deviceType: _deviceType,
+      authenticatedUserId: userId,
+      deviceInfo: info,
+      capabilities: caps,
+      battery: bat,
+      clearError: true,
+      requiredAuthAction: WSAuthAction.none,
+    );
+    return res;
+  }
+
+  void _validateAlarmBeforeWrite(WSAlarm alarm) {
+    if (alarm.hour < 0 || alarm.hour > 23 || alarm.minute < 0 || alarm.minute > 59) {
+      throw WSError(WSErrorCode.INVALID_ARGUMENT, 'Invalid alarm time ${alarm.hour}:${alarm.minute}', deviceId: sessionKey, vendor: _vendor);
+    }
+    if (!alarm.enabled) return;
+    final now = DateTime.now();
+    final todayBit = now.weekday % 7; // 0=Sun .. 6=Sat
+    final mask = alarm.repeatDaysMask & 0x7F;
+    final triggersToday = mask == 0 || ((mask & (1 << todayBit)) != 0);
+    final diffMin = (alarm.hour * 60 + alarm.minute) - (now.hour * 60 + now.minute);
+    if (triggersToday && diffMin >= 0 && diffMin < 3) {
+      final hh = now.hour.toString().padLeft(2, '0');
+      final mm = now.minute.toString().padLeft(2, '0');
+      final ah = alarm.hour.toString().padLeft(2, '0');
+      final am = alarm.minute.toString().padLeft(2, '0');
+      throw WSError(
+        WSErrorCode.INVALID_ARGUMENT,
+        'Alarm trigger time must be at least 3 minutes from now (now=$hh:$mm, alarm=$ah:$am)',
+        deviceId: sessionKey,
+        vendor: _vendor,
+      );
     }
   }
 
@@ -564,7 +616,7 @@ class WSSessionImpl implements WSSession {
     final conn = _connection;
     _teardownGeneration();
     try { await conn?.close(); } catch (_) {}
-    _updateState(phase: WSSessionPhase.disconnected, reconnectAttempt: 0);
+    _updateState(phase: WSSessionPhase.disconnected, reconnectAttempt: 0, requiredAuthAction: WSAuthAction.none);
   }
 
   @override
@@ -721,9 +773,15 @@ class _SettingsModuleImpl implements WSSettingsModule {
   @override
   Future<WSAlarmList> readAlarms() => s._requireReady().readAlarms();
   @override
-  Future<WSOperationReceipt> addAlarm(WSAlarm alarm) => s._requireReady().addAlarm(alarm);
+  Future<WSOperationReceipt> addAlarm(WSAlarm alarm) {
+    s._validateAlarmBeforeWrite(alarm);
+    return s._requireReady().addAlarm(alarm);
+  }
   @override
-  Future<WSOperationReceipt> modifyAlarm(WSAlarm alarm) => s._requireReady().modifyAlarm(alarm);
+  Future<WSOperationReceipt> modifyAlarm(WSAlarm alarm) {
+    s._validateAlarmBeforeWrite(alarm);
+    return s._requireReady().modifyAlarm(alarm);
+  }
   @override
   Future<WSOperationReceipt> deleteAlarm(int alarmId) => s._requireReady().deleteAlarm(alarmId);
   @override

@@ -7,7 +7,7 @@ import 'ws_enums.dart';
 import 'ws_errors.dart';
 import 'ws_models.dart';
 
-const String wsSdkVersion = '1.0.2+20261211.145655';
+const String wsSdkVersion = '1.0.3+20261216.114527';
 
 /// 历史数据同步按数据类型分发的实时回调接口（各端均提供默认空实现，按需覆写；空列表不回调）
 abstract class WSSyncDataListener {
@@ -128,6 +128,7 @@ abstract interface class WSSession {
   Future<void> connect(WSConnectOptions options);
   Future<void> cancelConnect();
   Future<WSAuthResult> authenticate(String userId, [String? password]);
+  Future<WSAuthResult> forceBind(String userId, WSConfirmOptions options);
   Future<void> unbind(WSConfirmOptions options);
   Future<WSOperationReceipt> factoryReset(WSConfirmOptions options);
   Future<void> disconnect();

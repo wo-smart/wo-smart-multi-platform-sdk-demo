@@ -1,6 +1,6 @@
 # Wo-Smart 统一蓝牙 SDK 开发文档（小程序 / uni-app (JS / TypeScript)）
 
-> **SDK 版本**：`1.0.3-beta.7` ｜ **目标平台**：小程序 / uni-app (JS / TypeScript) ｜ **生成时间**：2026-12-15 18:34:40
+> **SDK 版本**：`1.0.3-beta.8` ｜ **目标平台**：小程序 / uni-app (JS / TypeScript) ｜ **生成时间**：2026-12-16 15:02:47
 > 本文档由 `spec/api/` 契约自动生成，与当前版本 SDK 产物严格对齐。
 
 
@@ -8,7 +8,7 @@
 
 | 项目 | 说明 |
 | :--- | :--- |
-| **SDK 版本** | `1.0.3-beta.7` |
+| **SDK 版本** | `1.0.3-beta.8` |
 | **规范版本** | `1.0.0` |
 | **目标语言** | TypeScript / ESM JavaScript |
 | **产物路径** | `mp/index.js (压缩单文件 ESM) + index.d.ts` |
@@ -24,7 +24,7 @@
 | [02-my-ring-guide.md](./02-my-ring-guide.md) | **MY 戒指接入专题**：MY 戒指（CM 戒）扫描识别、必接核心链路、已验证能力清单与联调排障 |
 | [03-api-reference.md](./03-api-reference.md) | **全量 API 参考**：5 个回调接口 + 13 个 SDK 接口（小程序 / uni-app (JS / TypeScript) 精确签名） |
 | [04-models.md](./04-models.md) | **数据模型与联合类型**：106 个模型 + 5 个联合类型字段说明 |
-| [05-enums-and-errors.md](./05-enums-and-errors.md) | **枚举与错误码**：43 个枚举 + 33 个统一错误码（`WSErrorCode`） |
+| [05-enums-and-errors.md](./05-enums-and-errors.md) | **枚举与错误码**：44 个枚举 + 33 个统一错误码（`WSErrorCode`） |
 | [07-mappings.md](./07-mappings.md) | **协议映射表**：211 种运动类型 + 35 种语言编码对照 |
 | [API_CHANGELOG.md](./API_CHANGELOG.md) | **API 变更记录**：相对上一基线版本的接口/模型/枚举自动 Diff（升级发包必看） |
 

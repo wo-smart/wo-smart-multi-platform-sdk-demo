@@ -121,7 +121,12 @@ class CVDriver extends BaseVendorDriver {
         _authMac = macBytes.map((x) => x.toRadixString(16).padLeft(2, '0').toUpperCase()).join(':');
       }
     }
-    return WSAuthResult(isReady: ok, isFirstBind: false, phase: ok ? WSSessionPhase.ready : WSSessionPhase.failed);
+    return WSAuthResult(
+      isReady: ok,
+      isFirstBind: false,
+      phase: ok ? WSSessionPhase.ready : WSSessionPhase.authRejected,
+      requiredAction: ok ? WSAuthAction.none : WSAuthAction.inputPassword,
+    );
   }
 
   @override

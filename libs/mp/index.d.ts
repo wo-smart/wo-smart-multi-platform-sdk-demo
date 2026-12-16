@@ -52,6 +52,15 @@ export declare const WSSessionPhase: Readonly<{
 }>;
 export type WSSessionPhase = "idle" | "connecting" | "connected" | "authenticating" | "ready" | "authRejected" | "reconnecting" | "disconnected" | "failed" | "disposed";
 
+/** 鉴权未就绪（phase == authRejected）时需要上层引导用户执行的后续交互动作 */
+export declare const WSAuthAction: Readonly<{
+  readonly none: "none";
+  readonly confirmForceBind: "confirmForceBind";
+  readonly inputPassword: "inputPassword";
+  readonly confirmOnDevice: "confirmOnDevice";
+}>;
+export type WSAuthAction = "none" | "confirmForceBind" | "inputPassword" | "confirmOnDevice";
+
 /** 写/控操作完成时的真实确认等级，严禁将单向盲发伪装为已验证 */
 export declare const WSConfirmationLevel: Readonly<{
   readonly written: "written";
@@ -1074,6 +1083,8 @@ export interface WSAuthResult {
   isFirstBind: boolean;
   /** 完成后的当前会话阶段 */
   phase: WSSessionPhase;
+  /** 当 isReady == false（phase == authRejected）时，指示上层需引导用户执行的交互动作 */
+  requiredAction?: WSAuthAction;
 }
 
 /** 高危不可逆操作显式确认参数 */
@@ -1270,6 +1281,8 @@ export interface WSSessionState {
   isSyncingHealth?: boolean;
   /** 最近一次失败或异常断链错误 */
   lastError?: WSError | null;
+  /** 当 phase == authRejected 时，指示上层需引导用户执行的交互动作（confirmForceBind / inputPassword / confirmOnDevice） */
+  requiredAuthAction?: WSAuthAction;
 }
 
 /** 顶层会话池列表中单条会话的摘要视图 */
@@ -2609,6 +2622,7 @@ export interface WSSession {
   connect(options: WSConnectOptions): Promise<void>;
   cancelConnect(): Promise<void>;
   authenticate(userId: string, password?: string | null): Promise<WSAuthResult>;
+  forceBind(userId: string, options: WSConfirmOptions): Promise<WSAuthResult>;
   unbind(options: WSConfirmOptions): Promise<void>;
   factoryReset(options: WSConfirmOptions): Promise<WSOperationReceipt>;
   disconnect(): Promise<void>;

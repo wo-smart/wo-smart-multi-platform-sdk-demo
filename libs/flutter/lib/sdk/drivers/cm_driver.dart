@@ -82,14 +82,146 @@ class CMDriver extends BaseVendorDriver {
     return frame;
   }
 
+  String _ringAuthMode = 'none'; // 'none' | 'pin' | 'userId'
+  String _ringAuthCredential = '';
+
+  Future<ProtocolFrame?> _reqRingAuth(int cmd, List<int> payload, int expectSub, int timeoutMs) async {
+    try {
+      final (frame, _) = await ctx.channel.request(
+        OutboundFrameSpec(channelId: 'main', opcode: cmd, payload: Uint8List.fromList(payload), ringMsgType: 0x01),
+        (f) =>
+            f.vendorId == 'cm' &&
+            f.channelId == 'main' &&
+            f.opcode == cmd &&
+            f.payload.isNotEmpty &&
+            (f.payload[0] & 0xFF) == (expectSub & 0xFF),
+        timeoutMs: timeoutMs,
+      );
+      return frame;
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   Future<WSAuthResult> authenticate(String userId, [String? password]) async {
     if (_isRing) {
       try {
         await _sendCmd(0x0a, [0x0b]);
       } catch (_) {}
+
+      final cred = (password != null && password.isNotEmpty) ? password : userId;
+      final credBytes = truncateUtf8(cred, 32);
+
+      // 1. 探测 0x29 PIN Code（如 B25 MOY-XHC2-1.0.0）
+      final pinState = await _reqRingAuth(0x29, const [0x00], 0x00, 500);
+      if (pinState != null && pinState.payload.length >= 2) {
+        _ringAuthMode = 'pin';
+        final hasPin = (pinState.payload[1] & 0xFF) > 0;
+        if (credBytes.isEmpty) {
+          return const WSAuthResult(
+            isReady: false,
+            isFirstBind: false,
+            phase: WSSessionPhase.authRejected,
+            requiredAction: WSAuthAction.confirmForceBind,
+          );
+        }
+        final authFrame = await _reqRingAuth(0x29, [0x01, credBytes.length, ...credBytes], 0x01, 3000);
+        final ok = authFrame != null && authFrame.payload.length >= 2 && (authFrame.payload[1] & 0xFF) == 0;
+        if (ok) {
+          _ringAuthCredential = cred;
+          return WSAuthResult(isReady: true, isFirstBind: !hasPin, phase: WSSessionPhase.ready);
+        }
+        return const WSAuthResult(
+          isReady: false,
+          isFirstBind: false,
+          phase: WSSessionPhase.authRejected,
+          requiredAction: WSAuthAction.confirmForceBind,
+        );
+      }
+
+      // 2. 探测 0x28 User ID 绑定
+      final uidState = await _reqRingAuth(0x28, const [0x00], 0x00, 500);
+      if (uidState != null && uidState.payload.length >= 2) {
+        _ringAuthMode = 'userId';
+        final bound = (uidState.payload[1] & 0xFF) > 0;
+        final uidBytes = truncateUtf8(userId, 32);
+        if (uidBytes.isEmpty) {
+          return const WSAuthResult(
+            isReady: false,
+            isFirstBind: false,
+            phase: WSSessionPhase.authRejected,
+            requiredAction: WSAuthAction.confirmForceBind,
+          );
+        }
+        final authFrame = await _reqRingAuth(0x28, [0x01, uidBytes.length, ...uidBytes], 0x01, 3000);
+        final ok = authFrame != null && authFrame.payload.length >= 2 && (authFrame.payload[1] & 0xFF) == 0;
+        if (ok) {
+          _ringAuthCredential = userId;
+          return WSAuthResult(isReady: true, isFirstBind: !bound, phase: WSSessionPhase.ready);
+        }
+        return const WSAuthResult(
+          isReady: false,
+          isFirstBind: false,
+          phase: WSSessionPhase.authRejected,
+          requiredAction: WSAuthAction.confirmForceBind,
+        );
+      }
     }
     return const WSAuthResult(isReady: true, isFirstBind: false, phase: WSSessionPhase.ready);
+  }
+
+  @override
+  Future<WSAuthResult> forceBind(String userId) async {
+    if (!_isRing) throw unsupported('forceBind');
+    final credBytes = truncateUtf8(userId, 32);
+    if (credBytes.isEmpty) {
+      throw WSError(WSErrorCode.INVALID_ARGUMENT, 'userId must not be empty for forceBind', deviceId: ctx.sessionKey, vendor: WSVendor.cm);
+    }
+    if (_ringAuthMode == 'userId') {
+      try { await _sendCmd(0x29, const [0x02], 0x01); } catch (_) {}
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+      final authFrame = await _reqRingAuth(0x28, [0x01, credBytes.length, ...credBytes], 0x01, 3000);
+      final ok = authFrame != null && authFrame.payload.length >= 2 && (authFrame.payload[1] & 0xFF) == 0;
+      if (ok) {
+        _ringAuthCredential = userId;
+        return const WSAuthResult(isReady: true, isFirstBind: true, phase: WSSessionPhase.ready);
+      }
+      return const WSAuthResult(
+        isReady: false,
+        isFirstBind: false,
+        phase: WSSessionPhase.authRejected,
+        requiredAction: WSAuthAction.confirmForceBind,
+      );
+    }
+    await _sendCmd(0x29, const [0x02], 0x01);
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    final authFrame = await _reqRingAuth(0x29, [0x01, credBytes.length, ...credBytes], 0x01, 3000);
+    final ok = authFrame != null && authFrame.payload.length >= 2 && (authFrame.payload[1] & 0xFF) == 0;
+    if (ok) {
+      _ringAuthMode = 'pin';
+      _ringAuthCredential = userId;
+      return const WSAuthResult(isReady: true, isFirstBind: true, phase: WSSessionPhase.ready);
+    }
+    return const WSAuthResult(
+      isReady: false,
+      isFirstBind: false,
+      phase: WSSessionPhase.authRejected,
+      requiredAction: WSAuthAction.confirmForceBind,
+    );
+  }
+
+  @override
+  Future<void> unbind() async {
+    if (!_isRing) return;
+    if (_ringAuthMode == 'pin') {
+      await _reqRingAuth(0x29, const [0xFF], 0xFF, 2000);
+    } else if (_ringAuthMode == 'userId') {
+      final uidBytes = truncateUtf8(_ringAuthCredential, 32);
+      if (uidBytes.isNotEmpty) {
+        await _reqRingAuth(0x28, [0xFF, uidBytes.length, ...uidBytes], 0xFF, 2000);
+      }
+    }
   }
 
   @override
@@ -345,8 +477,11 @@ class CMDriver extends BaseVendorDriver {
     var dateCode = 0;
     if (mode == 0) {
       final now = DateTime.now();
-      final y = (now.year - 2015).clamp(0, 15);
-      dateCode = (y << 12) | (now.month << 8) | now.day;
+      final nowMin = now.hour * 60 + now.minute;
+      final alarmMin = (alarm.hour & 0xFF) * 60 + (alarm.minute & 0xFF);
+      final target = alarmMin < nowMin ? now.add(const Duration(days: 1)) : now;
+      final y = (target.year - 2015).clamp(0, 15);
+      dateCode = (y << 12) | (target.month << 8) | target.day;
     }
     return [
       0x00,

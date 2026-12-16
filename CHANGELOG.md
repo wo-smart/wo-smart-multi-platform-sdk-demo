@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.3-beta.8 (2026-12-16)
+
+### 新增与修复
+- **四端统一连接鉴权交互模型（`authRejected` 不断链 + `WSAuthAction` + `forceBind`）**：
+  - 新增 `WSAuthAction` 枚举（`none` / `confirmForceBind` / `inputPassword` / `confirmOnDevice`），`WSAuthResult.requiredAction`、`WSSessionState.requiredAuthAction` 与高危方法 `WSSession.forceBind(userId, WSConfirmOptions(confirmed = true))`。
+  - `connect()` / `authenticate()` 遇鉴权被拒时保持物理连接不断开、停止自动重连并停在 `phase == authRejected`，由上层弹窗决策；`phase != ready` 时业务域统一拦截返回 `NOT_READY (1006)`。
+  - `CMDriver` 戒指端双兼容 `0x29` PIN Code（`B25` 实测）与 `0x28` User ID 绑定，`forceBind` 发送 `01 29 02` 清数据重绑，`unbind` 同步释放绑定；`CVDriver` / `JWDriver` 同步对齐。
+- **全厂商闹钟 3 分钟内触发兜底与跨天修复**：`addAlarm` / `modifyAlarm` 在 `enabled == true` 且本次触发在当前本地时间 3 分钟以内时拦截抛 `INVALID_ARGUMENT (4001)`；修复四端 `CMDriver` 单次闹钟早于当前时间时 `dateCode` 未推至次日的 Bug。
+
 ## v1.0.3-beta.7 (2026-12-15)
 
 ### 修复与优化

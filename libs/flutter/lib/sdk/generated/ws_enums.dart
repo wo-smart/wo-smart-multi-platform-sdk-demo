@@ -97,6 +97,24 @@ enum WSSessionPhase {
   }
 }
 
+/// 鉴权未就绪（phase == authRejected）时需要上层引导用户执行的后续交互动作
+enum WSAuthAction {
+  none('none'),
+  confirmForceBind('confirmForceBind'),
+  inputPassword('inputPassword'),
+  confirmOnDevice('confirmOnDevice');
+
+  const WSAuthAction(this.wireValue);
+  final String wireValue;
+
+  static WSAuthAction? fromWireValue(String value) {
+    for (final v in values) {
+      if (v.wireValue == value) return v;
+    }
+    return null;
+  }
+}
+
 /// 写/控操作完成时的真实确认等级，严禁将单向盲发伪装为已验证
 enum WSConfirmationLevel {
   written('written'),

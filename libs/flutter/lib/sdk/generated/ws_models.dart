@@ -183,11 +183,13 @@ class WSAuthResult {
     required this.isReady,
     required this.isFirstBind,
     required this.phase,
+    this.requiredAction = WSAuthAction.none,
   });
 
   final bool isReady;
   final bool isFirstBind;
   final WSSessionPhase phase;
+  final WSAuthAction requiredAction;
 }
 
 /// 高危不可逆操作显式确认参数
@@ -389,6 +391,7 @@ class WSSessionState {
     this.rssi,
     this.isSyncingHealth = false,
     this.lastError,
+    this.requiredAuthAction = WSAuthAction.none,
   });
 
   final String sessionKey;
@@ -405,6 +408,7 @@ class WSSessionState {
   final int? rssi;
   final bool isSyncingHealth;
   final WSError? lastError;
+  final WSAuthAction requiredAuthAction;
 }
 
 /// 顶层会话池列表中单条会话的摘要视图

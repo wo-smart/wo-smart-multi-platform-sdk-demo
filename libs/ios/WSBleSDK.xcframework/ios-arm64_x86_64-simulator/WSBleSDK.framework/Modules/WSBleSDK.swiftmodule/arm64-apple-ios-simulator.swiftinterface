@@ -233,6 +233,7 @@ final public class WSSessionImpl : WSBleSDK::WSSession {
   final public func connect(options: WSBleSDK::WSConnectOptions) async throws
   final public func cancelConnect() async throws
   final public func authenticate(userId: Swift::String, password: Swift::String?) async throws -> WSBleSDK::WSAuthResult
+  final public func forceBind(userId: Swift::String, options: WSBleSDK::WSConfirmOptions) async throws -> WSBleSDK::WSAuthResult
   final public func disconnect() async throws
   final public func unbind(options: WSBleSDK::WSConfirmOptions) async throws
   final public func factoryReset(options: WSBleSDK::WSConfirmOptions) async throws -> WSBleSDK::WSOperationReceipt
@@ -282,6 +283,8 @@ final public class WSHistoryRepositoryImpl : WSBleSDK::WSHistoryRepository {
 }
 @_inheritsConvenienceInitializers final public class CMDriver : WSBleSDK::BaseVendorDriver {
   override final public func authenticate(userId: Swift::String, password: Swift::String?) async throws -> WSBleSDK::WSAuthResult
+  override final public func forceBind(userId: Swift::String) async throws -> WSBleSDK::WSAuthResult
+  override final public func unbind() async throws
   override final public func readDeviceInfo() async throws -> WSBleSDK::WSDeviceInfo
   override final public func readBattery() async throws -> WSBleSDK::WSBatteryInfo
   override final public func syncTime(_ params: WSBleSDK::WSTimeSyncParams?) async throws -> WSBleSDK::WSOperationReceipt
@@ -389,6 +392,7 @@ final public class WSHistoryRepositoryImpl : WSBleSDK::WSHistoryRepository {
 }
 @_inheritsConvenienceInitializers final public class JWDriver : WSBleSDK::BaseVendorDriver {
   override final public func authenticate(userId: Swift::String, password: Swift::String?) async throws -> WSBleSDK::WSAuthResult
+  override final public func forceBind(userId: Swift::String) async throws -> WSBleSDK::WSAuthResult
   override final public func readDeviceInfo() async throws -> WSBleSDK::WSDeviceInfo
   override final public func readBattery() async throws -> WSBleSDK::WSBatteryInfo
   override final public func syncTime(_ params: WSBleSDK::WSTimeSyncParams?) async throws -> WSBleSDK::WSOperationReceipt
@@ -476,6 +480,7 @@ open class BaseVendorDriver {
   public func readU32BE(_ data: Foundation::Data, _ offset: Swift::Int) -> Swift::Int64
   public func emptyBundle(steps: [WSBleSDK::WSStepRecord] = [], sleeps: [WSBleSDK::WSSleepSession] = [], sleepPoints: [WSBleSDK::WSSleepPoint] = [], heartRates: [WSBleSDK::WSHeartRateRecord] = [], bloodPressures: [WSBleSDK::WSBloodPressureRecord] = [], spo2s: [WSBleSDK::WSSpO2Record] = [], temperatures: [WSBleSDK::WSTemperatureRecord] = [], pressures: [WSBleSDK::WSPressureRecord] = [], hrvs: [WSBleSDK::WSHrvRecord] = [], sports: [WSBleSDK::WSSportRecord] = [], bodyEnergies: [WSBleSDK::WSBodyEnergyRecord] = [], respiratoryRates: [WSBleSDK::WSRespiratoryRateRecord] = [], sleepApneas: [WSBleSDK::WSSleepApneaRecord] = []) -> WSBleSDK::WSHistoryBundle
   open func authenticate(userId: Swift::String, password: Swift::String?) async throws -> WSBleSDK::WSAuthResult
+  open func forceBind(userId: Swift::String) async throws -> WSBleSDK::WSAuthResult
   open func readDeviceInfo() async throws -> WSBleSDK::WSDeviceInfo
   open func readBattery() async throws -> WSBleSDK::WSBatteryInfo
   open func unbind() async throws
@@ -639,6 +644,25 @@ public enum WSSessionPhase : Swift::String, Swift::CaseIterable, Swift::Hashable
   public typealias AllCases = [WSBleSDK::WSSessionPhase]
   public typealias RawValue = Swift::String
   nonisolated public static var allCases: [WSBleSDK::WSSessionPhase] {
+    get
+  }
+  public var rawValue: Swift::String {
+    get
+  }
+}
+public enum WSAuthAction : Swift::String, Swift::CaseIterable, Swift::Hashable, Swift::Sendable {
+  case none
+  case confirmForceBind
+  case inputPassword
+  case confirmOnDevice
+  public var wireValue: Swift::String {
+    get
+  }
+  public static func fromWireValue(_ value: Swift::String) -> WSBleSDK::WSAuthAction?
+  public init?(rawValue: Swift::String)
+  public typealias AllCases = [WSBleSDK::WSAuthAction]
+  public typealias RawValue = Swift::String
+  nonisolated public static var allCases: [WSBleSDK::WSAuthAction] {
     get
   }
   public var rawValue: Swift::String {
@@ -1850,6 +1874,7 @@ public protocol WSSession : AnyObject {
   func connect(options: WSBleSDK::WSConnectOptions) async throws
   func cancelConnect() async throws
   func authenticate(userId: Swift::String, password: Swift::String?) async throws -> WSBleSDK::WSAuthResult
+  func forceBind(userId: Swift::String, options: WSBleSDK::WSConfirmOptions) async throws -> WSBleSDK::WSAuthResult
   func unbind(options: WSBleSDK::WSConfirmOptions) async throws
   func factoryReset(options: WSBleSDK::WSConfirmOptions) async throws -> WSBleSDK::WSOperationReceipt
   func disconnect() async throws
@@ -2129,7 +2154,8 @@ public struct WSAuthResult {
   public let isReady: Swift::Bool
   public let isFirstBind: Swift::Bool
   public let phase: WSBleSDK::WSSessionPhase
-  public init(isReady: Swift::Bool, isFirstBind: Swift::Bool, phase: WSBleSDK::WSSessionPhase)
+  public let requiredAction: WSBleSDK::WSAuthAction
+  public init(isReady: Swift::Bool, isFirstBind: Swift::Bool, phase: WSBleSDK::WSSessionPhase, requiredAction: WSBleSDK::WSAuthAction = .none)
 }
 public struct WSConfirmOptions {
   public let confirmed: Swift::Bool
@@ -2234,7 +2260,8 @@ public struct WSSessionState {
   public let rssi: Swift::Int?
   public let isSyncingHealth: Swift::Bool
   public let lastError: WSBleSDK::WSError?
-  public init(sessionKey: Swift::String, phase: WSBleSDK::WSSessionPhase, connectMode: WSBleSDK::WSConnectMode, reconnectAttempt: Swift::Int = 0, vendor: WSBleSDK::WSVendor? = nil, deviceType: WSBleSDK::WSDeviceType = .unknown, authenticatedUserId: Swift::String? = nil, deviceInfo: WSBleSDK::WSDeviceInfo? = nil, capabilities: WSBleSDK::WSDeviceCapabilities? = nil, battery: WSBleSDK::WSBatteryInfo? = nil, isWearing: Swift::Bool? = nil, rssi: Swift::Int? = nil, isSyncingHealth: Swift::Bool = false, lastError: WSBleSDK::WSError? = nil)
+  public let requiredAuthAction: WSBleSDK::WSAuthAction
+  public init(sessionKey: Swift::String, phase: WSBleSDK::WSSessionPhase, connectMode: WSBleSDK::WSConnectMode, reconnectAttempt: Swift::Int = 0, vendor: WSBleSDK::WSVendor? = nil, deviceType: WSBleSDK::WSDeviceType = .unknown, authenticatedUserId: Swift::String? = nil, deviceInfo: WSBleSDK::WSDeviceInfo? = nil, capabilities: WSBleSDK::WSDeviceCapabilities? = nil, battery: WSBleSDK::WSBatteryInfo? = nil, isWearing: Swift::Bool? = nil, rssi: Swift::Int? = nil, isSyncingHealth: Swift::Bool = false, lastError: WSBleSDK::WSError? = nil, requiredAuthAction: WSBleSDK::WSAuthAction = .none)
 }
 public struct WSSessionSnapshot {
   public let sessionKey: Swift::String
@@ -3135,6 +3162,7 @@ extension WSBleSDK::WSBleAdapterState : Swift::RawRepresentable {}
 extension WSBleSDK::WSDeviceType : Swift::RawRepresentable {}
 extension WSBleSDK::WSConnectMode : Swift::RawRepresentable {}
 extension WSBleSDK::WSSessionPhase : Swift::RawRepresentable {}
+extension WSBleSDK::WSAuthAction : Swift::RawRepresentable {}
 extension WSBleSDK::WSConfirmationLevel : Swift::RawRepresentable {}
 extension WSBleSDK::WSMetricType : Swift::RawRepresentable {}
 extension WSBleSDK::WSMeasureMode : Swift::RawRepresentable {}

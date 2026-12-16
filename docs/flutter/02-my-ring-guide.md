@@ -1,6 +1,6 @@
 # MY 智能戒指（CM 戒）接入专题指南
 
-> **SDK 版本**：`1.0.3-beta.7` ｜ **目标平台**：Flutter (Dart) ｜ **生成时间**：2026-12-15 18:34:40
+> **SDK 版本**：`1.0.3-beta.8` ｜ **目标平台**：Flutter (Dart) ｜ **生成时间**：2026-12-16 15:02:47
 > 本文档由 `spec/api/` 契约自动生成，与当前版本 SDK 产物严格对齐。
 
 
@@ -36,11 +36,16 @@ SDK 底层 `ProtocolDetectorRegistry` 已内置戒指广播特征（含 `fdda` �
 1. **`client.init(config, logSink)`**：初始化客户端，联调阶段建议 `logLevel = info` 或 `debug` 并挂载 `WSLogSink`；
 2. **`client.startScan(options)`**：扫描并选择目标戒指；
 3. **`client.openSession(target)`**：创建单设备会话；
-4. **`session.connect(options)`**：建立物理连接并完成协议鉴权，等待 `session.state.phase == ready`；
-5. **`session.settings.syncTime(nil)`**：建连后第一时间同步手机时间；
-6. **`session.readDeviceInfo()` / `session.readBattery()`**：读取固件版本、电量与充电态；
+4. **`session.connect(options)`**：建立物理连接并执行一次常规鉴权（支持 `0x29` PIN / `0x28` User ID 校验，老固件自动跳过）。**注意：`connect()` 正常返回不代表一定已 `ready`，调用方必须检查 `session.state.phase`**：
+   - 若 `phase == ready`：SDK 已自动完成 `deviceInfo` / `battery` / `capabilities` 拉取并写入 `session.state`，可直接读取并进入业务流程；
+   - 若 `phase == authRejected`：物理连接保持不断开、自动重连暂停，且业务域接口统一拦截返回 `NOT_READY`（`1006`）。上层需根据 `session.state.requiredAuthAction` 弹窗由用户决策：
+     - `confirmForceBind`（设备已被其他账号/PIN 绑定，如 `B25`）：用户确认后调用 `session.forceBind(userId, WSConfirmOptions(confirmed: true))` 清除旧绑定并重绑进入 `ready`，取消则调用 `session.disconnect()`；
+     - `inputPassword`（密码错误）：用户输入新密码后调用 `session.authenticate(userId, newPassword)` 原地重试；
+     - `confirmOnDevice`：引导用户在设备端点击确认。
+5. **`session.settings.syncTime(nil)`**：进入 `ready` 后第一时间同步手机时间；
+6. **`session.state.deviceInfo` / `session.state.battery` / `session.state.capabilities`**：直接读取连接就绪时自动缓存的快照（后续按需再调用 `readBattery()` / `readRssi()` 主动刷新）；
 7. **`session.data.syncHealthData(listener)`**：同步戒指端历史健康数据（步数、心率、血氧等）；
-8. **按需调用设置 / 点测 / 自动监测接口**。
+8. **按需调用设置 / 点测 / 自动监测接口**（注：`addAlarm` / `modifyAlarm` 在 `enabled=true` 且触发时间在当前时间起 3 分钟以内时，SDK 会统一拦截并抛出 `INVALID_ARGUMENT`）。
 
 ---
 

@@ -1,6 +1,6 @@
 # 数据模型与联合类型（Flutter (Dart)）
 
-> **SDK 版本**：`1.0.3-beta.7` ｜ **目标平台**：Flutter (Dart) ｜ **生成时间**：2026-12-15 18:34:40
+> **SDK 版本**：`1.0.3-beta.8` ｜ **目标平台**：Flutter (Dart) ｜ **生成时间**：2026-12-16 15:02:47
 > 本文档由 `spec/api/` 契约自动生成，与当前版本 SDK 产物严格对齐。
 
 
@@ -124,6 +124,7 @@ autoReconnect 模式下的指数退避重连策略
 | `isReady` | `bool` | 是 | — | 是否已完成鉴权并进入 ready 状态 |
 | `isFirstBind` | `bool` | 是 | — | 本次是否执行了首次新设备绑定 |
 | `phase` | `WSSessionPhase` | 是 | — | 完成后的当前会话阶段 |
+| `requiredAction` | `WSAuthAction` | 否 | `"none"` | 当 isReady == false（phase == authRejected）时，指示上层需引导用户执行的交互动作 |
 
 ### WSConfirmOptions
 
@@ -257,6 +258,7 @@ autoReconnect 模式下的指数退避重连策略
 | `rssi` | `int?` | 否 | — | 最近一次读取或更新的连接信号强度 dBm |
 | `isSyncingHealth` | `bool` | 否 | `false` | 当前是否正在同步历史健康数据 |
 | `lastError` | `WSError?` | 否 | — | 最近一次失败或异常断链错误 |
+| `requiredAuthAction` | `WSAuthAction` | 否 | `"none"` | 当 phase == authRejected 时，指示上层需引导用户执行的交互动作（confirmForceBind / inputPassword / confirmOnDevice） |
 
 ### WSSessionSnapshot
 

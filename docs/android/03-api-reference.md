@@ -1,6 +1,6 @@
 # API 参考（Android (Kotlin)）
 
-> **SDK 版本**：`1.0.3-beta.7` ｜ **目标平台**：Android (Kotlin) ｜ **生成时间**：2026-12-15 18:34:40
+> **SDK 版本**：`1.0.3-beta.8` ｜ **目标平台**：Android (Kotlin) ｜ **生成时间**：2026-12-16 15:02:47
 > 本文档由 `spec/api/` 契约自动生成，与当前版本 SDK 产物严格对齐。
 
 
@@ -297,6 +297,7 @@ suspend fun deleteScopeData(scope: WSDeleteScopeParams)
 suspend fun connect(options: WSConnectOptions)
 suspend fun cancelConnect()
 suspend fun authenticate(userId: String, password: String? = null): WSAuthResult
+suspend fun forceBind(userId: String, options: WSConfirmOptions): WSAuthResult
 suspend fun unbind(options: WSConfirmOptions)
 suspend fun factoryReset(options: WSConfirmOptions): WSOperationReceipt
 suspend fun disconnect()
@@ -312,9 +313,10 @@ suspend fun readRssi(): Int
 
 | 方法 | 参数 | 返回值 | 异步 | 说明 |
 | :--- | :--- | :--- | :---: | :--- |
-| `connect` | `options: WSConnectOptions` | `Unit` | 是 | 发起物理连接并自动完成登录/绑定鉴权直达 ready（受 BleRadioScheduler 串行握手调度）。在 autoReconnect 模式下，若首次建链因可恢复错误（如超时）失败，本次调用会抛出对应 WSError，同时会话状态机自动切入 reconnecting 在后台继续退避重试，直至恢复 ready、达 maxAttempts 上限或被 cancelConnect/disconnect 取消 |
+| `connect` | `options: WSConnectOptions` | `Unit` | 是 | 发起物理连接并自动执行一次常规鉴权（受 BleRadioScheduler 串行握手调度）。调用方在 connect() 正常返回后必须检查 session.state.phase：若为 ready，可直接读取 session.state.deviceInfo / battery / capabilities 并进入业务流程；若物理连接成功但鉴权被拒（如设备已被其他账号绑定或密码错误），connect() 同样正常返回不抛异常，并保持物理连接不断开、停止自动重连，状态机停在 phase == authRejected 且通过 session.state.requiredAuthAction 指示所需交互（confirmForceBind / inputPassword / confirmOnDevice），由上层决定调用 forceBind / authenticate 重试或 disconnect。仅物理建链失败（如超时、蓝牙关闭）时抛出 WSError（autoReconnect 模式下后台自动切入 reconnecting 退避重试） |
 | `cancelConnect` | 无 | `Unit` | 是 | 取消进行中的 connecting 或 reconnecting，回到 idle 状态且不触发异常断连事件 |
-| `authenticate` | `userId: String`, `password: String?` | `WSAuthResult` | 是 | 执行统一登录/首次绑定/作用域初始化握手并自动同步基础参数进入 ready |
+| `authenticate` | `userId: String`, `password: String?` | `WSAuthResult` | 是 | 执行统一登录/首次绑定/作用域初始化握手并自动同步基础参数进入 ready；可在 phase == authRejected 时携带新密码在当前物理连接原地重试。鉴权未通过时保持物理连接不断开，返回 isReady=false、phase=authRejected 与具体 requiredAction |
+| `forceBind` | `userId: String`, `options: WSConfirmOptions` | `WSAuthResult` | 是 | 强制绑定（高危操作，必须显式传入 confirmed=true）：当设备已被其他账号/PIN 绑定（phase == authRejected 且 requiredAuthAction == confirmForceBind）并由用户弹窗确认后，在当前物理连接上清除设备原有绑定/数据并重新绑定当前 userId，成功后自动拉取设备信息与能力进入 ready |
 | `unbind` | `options: WSConfirmOptions` | `Unit` | 是 | 解绑设备并彻底关闭销毁当前会话句柄（需 confirmed=true） |
 | `factoryReset` | `options: WSConfirmOptions` | `WSOperationReceipt` | 是 | 恢复出厂设置擦除设备侧数据（需 confirmed=true） |
 | `disconnect` | 无 | `Unit` | 是 | 主动断开物理连接并停止自动回连（保留 WSSession 句柄供后续再次 connect） |
@@ -412,8 +414,8 @@ suspend fun writeAlgorithmLicenseKey(licenseKey: String): WSOperationReceipt
 | `readIntervalReminder` | `type: WSReminderType` | `WSIntervalReminderConfig` | 是 | 读取久坐/饮水/洗手/吃药间隔提醒 |
 | `setIntervalReminder` | `config: WSIntervalReminderConfig` | `WSOperationReceipt` | 是 | 设置久坐/饮水/洗手/吃药间隔提醒 |
 | `readAlarms` | 无 | `WSAlarmList` | 是 | 读取闹钟列表与容量上限 |
-| `addAlarm` | `alarm: WSAlarm` | `WSOperationReceipt` | 是 | 新增单条闹钟 |
-| `modifyAlarm` | `alarm: WSAlarm` | `WSOperationReceipt` | 是 | 修改指定槽位闹钟 |
+| `addAlarm` | `alarm: WSAlarm` | `WSOperationReceipt` | 是 | 新增单条闹钟（当 enabled=true 且本次触发时间在当前本地时间起 3 分钟以内即 0 <= diffMin < 3 时，包括单次闹钟与包含今天星期的重复闹钟，统一拦截抛 INVALID_ARGUMENT；单次闹钟早于当前时间自动落到次日，enabled=false 放行） |
+| `modifyAlarm` | `alarm: WSAlarm` | `WSOperationReceipt` | 是 | 修改指定槽位闹钟（同 addAlarm 的 3 分钟内触发兜底校验；将闹钟设为 enabled=false 时放行） |
 | `deleteAlarm` | `alarmId: Int` | `WSOperationReceipt` | 是 | 删除指定槽位闹钟 |
 | `clearAlarms` | 无 | `WSOperationReceipt` | 是 | 清空全部闹钟 |
 | `readContacts` | 无 | `WSContactList` | 是 | 读取设备常用联系人 |

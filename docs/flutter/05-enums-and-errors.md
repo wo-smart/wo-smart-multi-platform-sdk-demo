@@ -1,6 +1,6 @@
 # 枚举与错误码（Flutter (Dart)）
 
-> **SDK 版本**：`1.0.3-beta.7` ｜ **目标平台**：Flutter (Dart) ｜ **生成时间**：2026-12-15 18:34:40
+> **SDK 版本**：`1.0.3-beta.8` ｜ **目标平台**：Flutter (Dart) ｜ **生成时间**：2026-12-16 15:02:47
 > 本文档由 `spec/api/` 契约自动生成，与当前版本 SDK 产物严格对齐。
 
 
@@ -105,6 +105,17 @@
 | `disconnected` | 物理连接已断开（句柄仍存活，可再次 connect） |
 | `failed` | once 模式下连接握手失败 |
 | `disposed` | 会话已彻底关闭销毁（closeSession / unbind 后终态） |
+
+### WSAuthAction
+
+鉴权未就绪（phase == authRejected）时需要上层引导用户执行的后续交互动作
+
+| 枚举项 | 说明 |
+| :--- | :--- |
+| `none` | 已就绪或无需额外鉴权交互 |
+| `confirmForceBind` | 设备已被其他账号或 PIN 绑定，需弹窗由用户决定是否清除旧数据并调用 session.forceBind(userId, confirmed=true) 强制绑定，或调用 disconnect() 取消 |
+| `inputPassword` | 设备连接密码或 PIN 错误，需用户输入正确密码后在当前连接调用 session.authenticate(userId, password) 重试 |
+| `confirmOnDevice` | 需用户在设备端点击确认绑定 |
 
 ### WSConfirmationLevel
 

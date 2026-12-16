@@ -59,7 +59,12 @@ class JWDriver extends BaseVendorDriver {
       final cf = await _reqL2(0x03, 0x07, value: uid, replyKey: 0x08, timeoutMs: 12000);
       final cStatus = cf.items.where((i) => i.key == 0x08).firstOrNull?.value.firstOrNull ?? 0xFF;
       if (cStatus != 0) {
-        return const WSAuthResult(isReady: false, isFirstBind: false, phase: WSSessionPhase.failed);
+        return const WSAuthResult(
+          isReady: false,
+          isFirstBind: false,
+          phase: WSSessionPhase.authRejected,
+          requiredAction: WSAuthAction.confirmOnDevice,
+        );
       }
       await _pushDeviceTimeAfterAuth();
       return const WSAuthResult(isReady: true, isFirstBind: true, phase: WSSessionPhase.ready);
@@ -68,7 +73,27 @@ class JWDriver extends BaseVendorDriver {
     final bStatus = bf.items.where((i) => i.key == 0x02).firstOrNull?.value.firstOrNull ?? 0xFF;
     final ok = bStatus == 0;
     if (ok) await _pushDeviceTimeAfterAuth();
-    return WSAuthResult(isReady: ok, isFirstBind: ok, phase: ok ? WSSessionPhase.ready : WSSessionPhase.failed);
+    return WSAuthResult(
+      isReady: ok,
+      isFirstBind: ok,
+      phase: ok ? WSSessionPhase.ready : WSSessionPhase.authRejected,
+      requiredAction: ok ? WSAuthAction.none : WSAuthAction.confirmForceBind,
+    );
+  }
+
+  @override
+  Future<WSAuthResult> forceBind(String userId) async {
+    final uid = _buildJWUserIdBytes(userId);
+    final bf = await _reqL2(0x03, 0x01, value: uid, replyKey: 0x02, timeoutMs: 8000);
+    final bStatus = bf.items.where((i) => i.key == 0x02).firstOrNull?.value.firstOrNull ?? 0xFF;
+    final ok = bStatus == 0;
+    if (ok) await _pushDeviceTimeAfterAuth();
+    return WSAuthResult(
+      isReady: ok,
+      isFirstBind: ok,
+      phase: ok ? WSSessionPhase.ready : WSSessionPhase.authRejected,
+      requiredAction: ok ? WSAuthAction.none : WSAuthAction.confirmForceBind,
+    );
   }
 
   Future<void> _pushDeviceTimeAfterAuth() async {

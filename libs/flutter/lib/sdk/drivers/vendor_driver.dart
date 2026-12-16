@@ -91,6 +91,7 @@ abstract class BaseVendorDriver {
   }
 
   Future<WSAuthResult> authenticate(String userId, [String? password]);
+  Future<WSAuthResult> forceBind(String userId) => Future.error(unsupported('forceBind'));
   Future<WSDeviceInfo> readDeviceInfo();
   Future<WSBatteryInfo> readBattery();
 
