@@ -864,9 +864,12 @@ class CMDriver extends BaseVendorDriver {
     }
   }
 
+  WSMetricType? _activeRingSpotMetric;
+
   @override
   Future<WSOperationReceipt> startSpot(WSMetricType metric, {bool calibrationMode = false}) {
     if (_isRing) {
+      _activeRingSpotMetric = metric;
       switch (metric) {
         case WSMetricType.heartRate:
           return _sendCmd(0x09, const [0x01], 0x01);
@@ -879,6 +882,7 @@ class CMDriver extends BaseVendorDriver {
         case WSMetricType.bloodPressure:
           return _sendCmd(0x19, const [0x01], 0x01);
         default:
+          _activeRingSpotMetric = null;
           return Future.error(unsupported('startSpot($metric)'));
       }
     }
@@ -901,6 +905,7 @@ class CMDriver extends BaseVendorDriver {
   @override
   Future<WSOperationReceipt> stopSpot(WSMetricType metric) {
     if (_isRing) {
+      if (_activeRingSpotMetric == metric) _activeRingSpotMetric = null;
       switch (metric) {
         case WSMetricType.heartRate:
           return _sendCmd(0x09, const [0x00], 0x01);
@@ -1085,6 +1090,19 @@ class CMDriver extends BaseVendorDriver {
       return;
     }
     final b = frame.payload;
+    if (_isRing && frame.opcode == 0x07 && frame.raw.length >= 6 && (frame.raw[4] & 0xFF) == 0x03 && b.isNotEmpty && (b[0] & 0xFF) == 0x00) {
+      final activeMetric = _activeRingSpotMetric;
+      if (activeMetric != null) {
+        _activeRingSpotMetric = null;
+        measureSignalsCtrl.add(
+          DriverMeasureSignal(
+            metric: activeMetric,
+            error: WSError(WSErrorCode.MEASURE_NOT_WORN, 'CM ring off-wrist during $activeMetric measurement', deviceId: ctx.sessionKey, vendor: WSVendor.cm),
+          ),
+        );
+      }
+      return;
+    }
     if (_handleCmRingSpotOpcode(frame.opcode, b)) return;
     if (frame.opcode == 0x68 && b.isNotEmpty) {
       if (b.length >= 2) {

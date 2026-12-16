@@ -1,16 +1,240 @@
 # API 变更记录（API Changelog）
 
-> **当前 SDK 版本**：`1.0.3-beta.9` ｜ **对比基线**：指定基线 `v1.0.3-beta.8` ｜ **生成时间**：2026-12-16 16:24:19
+> **当前 SDK 版本**：`1.0.3-beta.10` ｜ **对比基线**：指定基线 `v1.0.3-beta.9` ｜ **生成时间**：2026-12-16 16:41:40
 
 > 本文档由 `tools/codegen/spec_diff.py` 自动比对 `spec/api/*.json` 生成，供对接方快速识别破坏性变更与新增能力。
 
 ## 变更摘要
 
 - **破坏性变更（Breaking）**：`0` 项
-- **新增能力（Added）**：`0` 项
+- **新增能力（Added）**：`223` 项
 - **其他调整（Changed）**：`0` 项
 
-> 相对当前对比基线，`spec/api/` 公共契约无接口/模型/枚举/错误码结构变化（可能仅为内部实现修复或文档更新）。
+## 新增接口与字段（Added）
+
+- 新增接口 `WSAudioModule`
+- 新增接口 `WSBleClient`
+- 新增接口 `WSBroadcastCoordinator`
+- 新增接口 `WSDataModule`
+- 新增接口 `WSHistoryRepository`
+- 新增接口 `WSInteractModule`
+- 新增接口 `WSMeasureModule`
+- 新增接口 `WSOtaModule`
+- 新增接口 `WSSession`
+- 新增接口 `WSSettingsModule`
+- 新增接口 `WSSleepCalculator`
+- 新增接口 `WSSportModule`
+- 新增接口 `WSWatchFaceModule`
+- 新增回调接口 `WSLogSink`
+- 新增回调接口 `WSMeasureCallback`
+- 新增回调接口 `WSProgressCallback`
+- 新增回调接口 `WSSyncCommitHook`
+- 新增回调接口 `WSSyncDataListener`
+- 新增模型 `WSActivationInfo`
+- 新增模型 `WSActivityGoals`
+- 新增模型 `WSAlarm`
+- 新增模型 `WSAlarmList`
+- 新增模型 `WSAlgorithmLicenseInfo`
+- 新增模型 `WSAppMessage`
+- 新增模型 `WSAudioFileData`
+- 新增模型 `WSAudioFileEntry`
+- 新增模型 `WSAudioStateChangedEvent`
+- 新增模型 `WSAudioStreamChunkEvent`
+- 新增模型 `WSAuthResult`
+- 新增模型 `WSAutoMeasureConfig`
+- 新增模型 `WSAutoMeasureParams`
+- 新增模型 `WSBatteryInfo`
+- 新增模型 `WSBgCalibration`
+- 新增模型 `WSBloodGlucoseRecord`
+- 新增模型 `WSBloodLipidCalibration`
+- 新增模型 `WSBloodPressureAlertConfig`
+- 新增模型 `WSBloodPressureRecord`
+- 新增模型 `WSBodyEnergyRecord`
+- 新增模型 `WSBpCalibration`
+- 新增模型 `WSBroadcastReport`
+- 新增模型 `WSCallActionEvent`
+- 新增模型 `WSCameraExitedEvent`
+- 新增模型 `WSCameraShutterEvent`
+- 新增模型 `WSClientConfig`
+- 新增模型 `WSConfirmOptions`
+- 新增模型 `WSConnectOptions`
+- 新增模型 `WSContact`
+- 新增模型 `WSContactList`
+- 新增模型 `WSCustomWatchFacePayload`
+- 新增模型 `WSDeleteScopeParams`
+- 新增模型 `WSDeviceAppearance`
+- 新增模型 `WSDeviceCapabilities`
+- 新增模型 `WSDeviceInfo`
+- 新增模型 `WSDeviceInteractEnvelope`
+- 新增模型 `WSDisplayFormat`
+- 新增模型 `WSEcgSummary`
+- 新增模型 `WSEcgWaveform`
+- 新增模型 `WSFeatureAccess`
+- 新增模型 `WSFemaleHealthConfig`
+- 新增模型 `WSFindPhoneEvent`
+- 新增模型 `WSGpsPoint`
+- 新增模型 `WSHealthMetricCapability`
+- 新增模型 `WSHeartRateAlertConfig`
+- 新增模型 `WSHeartRateRecord`
+- 新增模型 `WSHistoryBundle`
+- 新增模型 `WSHistoryQuery`
+- 新增模型 `WSHrvRecord`
+- 新增模型 `WSIncomingCall`
+- 新增模型 `WSIndicatorLightConfig`
+- 新增模型 `WSIntervalReminderConfig`
+- 新增模型 `WSLogEntry`
+- 新增模型 `WSMeasureStatus`
+- 新增模型 `WSMeasurementUnits`
+- 新增模型 `WSMetabolicRecord`
+- 新增模型 `WSMusicActionEvent`
+- 新增模型 `WSMusicState`
+- 新增模型 `WSNotificationConfig`
+- 新增模型 `WSOperationReceipt`
+- 新增模型 `WSOtaOptions`
+- 新增模型 `WSPressureRecord`
+- 新增模型 `WSRealtimeTranslationConfig`
+- 新增模型 `WSReconnectPolicy`
+- 新增模型 `WSRecordingConfig`
+- 新增模型 `WSRecordingStatus`
+- 新增模型 `WSRecordingStorageInfo`
+- 新增模型 `WSRespiratoryRateRecord`
+- 新增模型 `WSScanDevice`
+- 新增模型 `WSScanOptions`
+- 新增模型 `WSScopedHistoryFilter`
+- 新增模型 `WSSessionSnapshot`
+- 新增模型 `WSSessionState`
+- 新增模型 `WSSessionTarget`
+- 新增模型 `WSSleepAggregationOptions`
+- 新增模型 `WSSleepApneaRecord`
+- 新增模型 `WSSleepPoint`
+- 新增模型 `WSSleepSession`
+- 新增模型 `WSSleepStageSegment`
+- 新增模型 `WSSleepSummarySyncPayload`
+- 新增模型 `WSSpO2AlertConfig`
+- 新增模型 `WSSpO2Record`
+- 新增模型 `WSSportDetail`
+- 新增模型 `WSSportGpsTrack`
+- 新增模型 `WSSportGpsTrackPoint`
+- 新增模型 `WSSportPaceItem`
+- 新增模型 `WSSportRealtimeData`
+- 新增模型 `WSSportRealtimeUpdatedEvent`
+- 新增模型 `WSSportRecord`
+- 新增模型 `WSSportSampleItem`
+- 新增模型 `WSSportSessionState`
+- 新增模型 `WSSportStateChangedEvent`
+- 新增模型 `WSStepRecord`
+- 新增模型 `WSTemperatureAlertConfig`
+- 新增模型 `WSTemperatureRecord`
+- 新增模型 `WSTimeSyncParams`
+- 新增模型 `WSTimeWindowConfig`
+- 新增模型 `WSTodaySummary`
+- 新增模型 `WSTouchRemoteConfig`
+- 新增模型 `WSTransferProgress`
+- 新增模型 `WSUricAcidCalibration`
+- 新增模型 `WSUserProfile`
+- 新增模型 `WSWatchFaceState`
+- 新增模型 `WSWeatherForecastDay`
+- 新增模型 `WSWeatherPayload`
+- 新增模型 `WSWeatherRefreshRequestedEvent`
+- 新增联合类型 `WSAudioEvent`
+- 新增联合类型 `WSCalibrationConfig`
+- 新增联合类型 `WSInteractEvent`
+- 新增联合类型 `WSMetricRecord`
+- 新增联合类型 `WSSportEvent`
+- 新增枚举 `WSActivationState`
+- 新增枚举 `WSAppChannel`
+- 新增枚举 `WSAudioFormat`
+- 新增枚举 `WSAuthAction`
+- 新增枚举 `WSBleAdapterState`
+- 新增枚举 `WSBloodGlucoseUnit`
+- 新增枚举 `WSBloodLipidUnit`
+- 新增枚举 `WSBloodPressureUnit`
+- 新增枚举 `WSBroadcastSkipReason`
+- 新增枚举 `WSCallAction`
+- 新增枚举 `WSCallState`
+- 新增枚举 `WSChargingState`
+- 新增枚举 `WSConfirmationLevel`
+- 新增枚举 `WSConnectMode`
+- 新增枚举 `WSDateFormat`
+- 新增枚举 `WSDeviceType`
+- 新增枚举 `WSEbookPageDirection`
+- 新增枚举 `WSGender`
+- 新增枚举 `WSLanguage`
+- 新增枚举 `WSLightEffect`
+- 新增枚举 `WSLogLevel`
+- 新增枚举 `WSMcuPlatform`
+- 新增枚举 `WSMealState`
+- 新增枚举 `WSMeasureFailureReason`
+- 新增枚举 `WSMeasureMode`
+- 新增枚举 `WSMetricType`
+- 新增枚举 `WSMusicAction`
+- 新增枚举 `WSMusicPlayState`
+- 新增枚举 `WSRecordingState`
+- 新增枚举 `WSReminderType`
+- 新增枚举 `WSRemoteControlTarget`
+- 新增枚举 `WSSessionPhase`
+- 新增枚举 `WSSleepPointMode`
+- 新增枚举 `WSSleepStageType`
+- 新增枚举 `WSSortOrder`
+- 新增枚举 `WSSportRunState`
+- 新增枚举 `WSSportType`
+- 新增枚举 `WSTemperatureUnit`
+- 新增枚举 `WSTouchControlMode`
+- 新增枚举 `WSUricAcidUnit`
+- 新增枚举 `WSVendor`
+- 新增枚举 `WSVibrationLevel`
+- 新增枚举 `WSWearingWrist`
+- 新增枚举 `WSWeatherCode`
+- 新增错误码 `WSErrorCode.AUTH_REJECTED` (`3001`)
+- 新增错误码 `WSErrorCode.BIND_CONFIRM_TIMEOUT` (`3002`)
+- 新增错误码 `WSErrorCode.BLE_POWERED_OFF` (`2002`)
+- 新增错误码 `WSErrorCode.BLE_UNAUTHORIZED` (`2003`)
+- 新增错误码 `WSErrorCode.BLE_UNSUPPORTED` (`2001`)
+- 新增错误码 `WSErrorCode.CLIENT_DISPOSED` (`1002`)
+- 新增错误码 `WSErrorCode.COMMIT_HOOK_FAILED` (`5002`)
+- 新增错误码 `WSErrorCode.CONFIRMATION_REQUIRED` (`3003`)
+- 新增错误码 `WSErrorCode.CONNECT_CANCELLED` (`2006`)
+- 新增错误码 `WSErrorCode.CONNECT_TIMEOUT` (`2005`)
+- 新增错误码 `WSErrorCode.DEVICE_IN_USE` (`2004`)
+- 新增错误码 `WSErrorCode.DEVICE_NACK_OR_BUSY` (`4007`)
+- 新增错误码 `WSErrorCode.FEATURE_NOT_SUPPORTED` (`4002`)
+- 新增错误码 `WSErrorCode.GATT_SETUP_FAILED` (`2007`)
+- 新增错误码 `WSErrorCode.INVALID_ARGUMENT` (`4001`)
+- 新增错误码 `WSErrorCode.L1_ACK_TIMEOUT` (`4006`)
+- 新增错误码 `WSErrorCode.MEASURE_CANCELLED_BY_DEVICE` (`4012`)
+- 新增错误码 `WSErrorCode.MEASURE_FAILED` (`4013`)
+- 新增错误码 `WSErrorCode.MEASURE_NOT_WORN` (`4011`)
+- 新增错误码 `WSErrorCode.MEASURE_TIMEOUT` (`4014`)
+- 新增错误码 `WSErrorCode.NOT_CONNECTED` (`1005`)
+- 新增错误码 `WSErrorCode.NOT_INITIALIZED` (`1001`)
+- 新增错误码 `WSErrorCode.NOT_READY` (`1006`)
+- 新增错误码 `WSErrorCode.PROTOCOL_DECODE_ERROR` (`4009`)
+- 新增错误码 `WSErrorCode.QUEUE_FULL` (`4004`)
+- 新增错误码 `WSErrorCode.REPLY_TIMEOUT` (`4008`)
+- 新增错误码 `WSErrorCode.SDK_NOT_IMPLEMENTED` (`4003`)
+- 新增错误码 `WSErrorCode.SESSION_DISPOSED` (`1003`)
+- 新增错误码 `WSErrorCode.SESSION_LIMIT_REACHED` (`1004`)
+- 新增错误码 `WSErrorCode.STORAGE_IO_ERROR` (`5001`)
+- 新增错误码 `WSErrorCode.SYNC_BUSY` (`4010`)
+- 新增错误码 `WSErrorCode.TRANSPORT_DISCONNECTED` (`2008`)
+- 新增错误码 `WSErrorCode.WRITE_FAILED` (`4005`)
+- 数据库新增表 `ws_blood_glucose_records`
+- 数据库新增表 `ws_blood_pressure_records`
+- 数据库新增表 `ws_body_energy_records`
+- 数据库新增表 `ws_ecg_records`
+- 数据库新增表 `ws_heart_rate_records`
+- 数据库新增表 `ws_hrv_records`
+- 数据库新增表 `ws_jw_sleep_points`
+- 数据库新增表 `ws_metabolic_records`
+- 数据库新增表 `ws_pressure_records`
+- 数据库新增表 `ws_respiratory_rate_records`
+- 数据库新增表 `ws_sleep_apnea_records`
+- 数据库新增表 `ws_sleep_sessions`
+- 数据库新增表 `ws_spo2_records`
+- 数据库新增表 `ws_sport_records`
+- 数据库新增表 `ws_step_records`
+- 数据库新增表 `ws_sync_cursors`
+- 数据库新增表 `ws_temperature_records`
 
 ---
 
