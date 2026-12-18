@@ -1,0 +1,61 @@
+[简体中文](./CHANGELOG.md) | **English**
+
+# Changelog
+
+## v1.0.3-beta.8 (2026-12-16)
+
+### Added & Fixed
+- **Unified connection authentication interaction model across all four platforms (`authRejected` keeps link alive + `WSAuthAction` + `forceBind`)**:
+  - Added the `WSAuthAction` enum (`none` / `confirmForceBind` / `inputPassword` / `confirmOnDevice`), `WSAuthResult.requiredAction`, `WSSessionState.requiredAuthAction`, and the high-risk method `WSSession.forceBind(userId, WSConfirmOptions(confirmed = true))`.
+  - When `connect()` / `authenticate()` encounters authentication rejection, the physical BLE connection remains open, automatic reconnection stops, and the session stays in `phase == authRejected` so the upper layer can prompt the user for a decision. All business-domain APIs uniformly intercept calls and return `NOT_READY (1006)` when `phase != ready`.
+  - Aligned binding and unbinding authentication flows for CM / CV / JW devices across all four platforms.
+- **Alarm validation & cross-day fix**: `addAlarm` / `modifyAlarm` now uniformly reject and throw `INVALID_ARGUMENT (4001)` when `enabled == true` and the trigger time is within 3 minutes of the current local time. Fixed an issue where a one-time alarm earlier than the current time did not automatically roll over to the next day.
+
+## v1.0.3-beta.7 (2026-12-15)
+
+### Fixed & Improved
+- **Fixed bidirectional consistency of CM sport type mapping**: Unified the CM sport type mapping (`outdoorRunning`) to align with JW / CV behavior.
+- **Unified validation for unmapped types in `startSport`**: Aligned Android / iOS / Flutter with Mini Program to uniformly throw `INVALID_ARGUMENT` when a sport type unsupported by the device is passed.
+
+## v1.0.3-beta.6 (2026-12-15)
+
+### Fixed & Improved
+- **Improved bidirectional sport type conversion consistency across all four platforms**: Refined sport type restoration logic when starting workouts and receiving real-time data callbacks on CM / CV / JW devices, ensuring real-time workout states match historical records.
+
+## v1.0.3-beta.5 (2026-12-15)
+
+### Fixed & Improved
+- **Fixed Android / iOS session concurrent cleanup stability**: Hardened synchronization locks during resource cleanup when reconnection, authentication, and passive disconnection occur concurrently, eliminating potential concurrency crash risks.
+
+## v1.0.3-beta.4 (2026-12-15)
+
+### Fixed & Improved
+- **Enhanced smart ring firmware version read compatibility**: Added fallback compatibility to read the firmware version when the standard Device Information characteristic is missing.
+- **Aligned `readDeviceInfo()` state stream updates**: Android / iOS / Flutter now push a `stateStream` update upon completing `readDeviceInfo()`, matching the behavior of `readBattery` / `readCapabilities`.
+
+## v1.0.3-beta.3 (2026-12-14)
+
+### API Upgrades & Capability Bit Optimizations
+- **Added `WSFeatureAccess` read/write capability model (Breaking Change)**: Introduced `{ enabled, read, write }` to describe whether an individual feature is supported, readable, and writable.
+  - Upgraded `autoMeasure` / `highAlert` / `lowAlert` in `WSHealthMetricCapability` to `WSFeatureAccess`.
+  - Upgraded 13 read/write settings in `WSDeviceCapabilities` (`sedentaryReminder` / `drinkWaterReminder` / `doNotDisturb` / `raiseToWake` / `alarm` / `femaleHealth` / `language` / `displayFormat` / `units` / `screenDuration` / `brightness` / `wearDetection` / `touchRemoteControl`) to `WSFeatureAccess`.
+  - Native models default-initialize to `WSFeatureAccess()` (all `false`), so callers do not need to pass every parameter explicitly.
+- **Capability declarations & write-only read interception**:
+  - Completed default capability declarations for smart rings (including `findDevice` / `reset` and write-only annotations).
+  - Calling a read API on a setting declared as unreadable now immediately returns `FEATURE_NOT_SUPPORTED (4002)`, avoiding unnecessary timeout waits.
+  - `overrideCapabilities` now fully applies caller-supplied configurations.
+
+## v1.0.3-beta.2 (2026-12-14)
+
+### Fixed & Improved
+- **Fixed iOS BLE read/write concurrency and disconnect protection**: Improved callback cleanup logic on iOS during timeouts, cancellations, and disconnections, eliminating potential asynchronous exceptions triggered by concurrent read/write operations or disconnections.
+- **Completed CM device sport capability bits**: Uniformly populated `sport` and `controlDeviceSport` capability declarations across all four platforms.
+
+## v1.0.3-beta.1 (2026-12-14)
+
+### Added & Aligned
+- **Smart ring workout history sync**: Integrated into `session.data.syncHealthData` (via the `onSportsReceived` callback) with incremental sync deduplication.
+- **External capability bit injection**: Supported passing device capabilities before connection and overriding them after connection.
+- **Improved concurrent write experience on rings**: Optimized throttling and timeout strategies for consecutive configuration writes to reduce blocking caused by low-power sleep windows.
+- **Real-time Bluetooth adapter state detection (Android)**: Added real-time reading and monitoring of the system Bluetooth switch state to improve reconnection experience after toggling Bluetooth.
+- **Unified multi-platform distribution**: Provided binary libraries and complete API documentation for Android, iOS, Mini Program (MP), and Flutter.
