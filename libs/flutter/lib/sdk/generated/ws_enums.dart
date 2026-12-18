@@ -2,7 +2,7 @@
 // ignore_for_file: constant_identifier_names, non_constant_identifier_names
 
 
-/// 平台厂家方案标识（JW=自研方案, CV=维亿魄方案, CM=魔样方案；同一厂家下的手表/戒指等通道变体由 SDK 内部自动路由）
+/// 设备协议类型标识（WS SDK 统一支持 CM、CV、JW 三种设备协议类型；手表、戒指等具体设备形态由 SDK 自动识别与适配）
 enum WSVendor {
   jw('jw'),
   cv('cv'),

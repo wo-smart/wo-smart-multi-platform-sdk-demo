@@ -2,6 +2,22 @@
 
 # Changelog
 
+## v1.0.4-beta.1 (2026-12-18)
+
+### Fixed & Improved
+- **Improved connection recovery & stability across Android / iOS / Flutter**: Fixed missing GATT channel recovery after restart, re-entrant connection stalls, and redundant device info reads during session setup.
+- **Refactored bilingual (EN / ZH) developer documentation & type declarations**: Fixed platform-specific type signatures in English API references for Flutter, iOS, and Mini Program, and cleaned up internal comments in generated declarations.
+
+## v1.0.3-beta.10 (2026-12-16)
+
+### Fixed
+- **Active off-wrist detection during CM smart ring spot measurement**: Proactively triggers `MEASURE_NOT_WORN (4011)` across all four platforms when an off-wrist event is reported during manual measurement.
+
+## v1.0.3-beta.9 (2026-12-16)
+
+### Fixed
+- **Expanded CM smart ring alarm slot limit**: Increased the supported alarm count on CM smart rings from 3 to 8 (slots `0..7`) across all four platforms.
+
 ## v1.0.3-beta.8 (2026-12-16)
 
 ### Added & Fixed

@@ -2,7 +2,7 @@
 
 # Data Models & Union Types (Mini Program / uni-app (JS / TypeScript))
 
-> **SDK Version**: `1.0.3-beta.10` | **Target Platform**: Mini Program / uni-app (JS / TypeScript)
+> **SDK Version**: `1.0.4-beta.1` | **Target Platform**: Mini Program / uni-app (JS / TypeScript)
 
 
 ## Table of Contents
@@ -21,8 +21,8 @@ Physical appearance and size metadata of the wearable device (such as color code
 
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `colorCode` | `Int?` | No | — | Appearance color code |
-| `sizeCode` | `Int?` | No | — | Physical size code (e.g., ring size 6..14) |
+| `colorCode` | `number | null` | No | — | Appearance color code |
+| `sizeCode` | `number | null` | No | — | Physical size code (e.g., ring size 6..14) |
 
 ### WSLogEntry
 
@@ -33,11 +33,11 @@ Unified structured SDK log and frame-level diagnostic entry
 | `timestampMs` | `number` | Yes | — | Unix timestamp in milliseconds |
 | `level` | `WSLogLevel` | Yes | — | Log level |
 | `tag` | `string` | Yes | — | Module tag (transport / channel / session / sync) |
-| `sessionKey` | `String?` | No | — | Associated device session identifier |
-| `generationId` | `Long?` | No | — | Internal physical connection generation ID |
+| `sessionKey` | `string | null` | No | — | Associated device session identifier |
+| `generationId` | `number | null` | No | — | Internal physical connection generation ID |
 | `message` | `string` | Yes | — | Log message body |
-| `frameHex` | `String?` | No | — | Optional raw frame hex string (for log troubleshooting and diagnostics) |
-| `direction` | `String?` | No | — | 'tx' \| 'rx' \| null |
+| `frameHex` | `string | null` | No | — | Optional raw frame hex string (for log troubleshooting and diagnostics) |
+| `direction` | `string | null` | No | — | 'tx' \| 'rx' \| null |
 
 ### WSClientConfig
 
@@ -47,7 +47,7 @@ WSBleClient initialization configuration
 | :--- | :--- | :---: | :--- | :--- |
 | `maxConnectedDevices` | `number` | No | `4` | Maximum number of simultaneously active connected devices |
 | `maxConcurrentBulkTasks` | `number` | No | `1` | Maximum number of concurrent bulk data sync tasks (recommended: 1..2) |
-| `databasePath` | `String?` | No | — | Custom `ws_watch.db` file path on Android/iOS/Flutter; defaults to app support directory if omitted; ignored on Mini Programs |
+| `databasePath` | `string | null` | No | — | Custom `ws_watch.db` file path on Android/iOS/Flutter; defaults to app support directory if omitted; ignored on Mini Programs |
 | `enableSimulation` | `boolean` | No | `false` | Whether to enable the in-memory virtual device transport backend |
 | `logLevel` | `WSLogLevel` | No | `"info"` | Minimum log output level |
 
@@ -58,8 +58,8 @@ Bluetooth scan parameters
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `timeoutMs` | `number` | No | `15000` | Auto-stop scan timeout in milliseconds; pass 0 to scan continuously until manual stopScan or connection pause |
-| `vendors` | `Set<WSVendor>?` | No | — | Optional filter for specific device protocol types (jw / cv / cm); recognizes all types if omitted |
-| `deviceTypes` | `Set<WSDeviceType>?` | No | — | Optional filter for specific device form factors (e.g., scan only ring or watch) |
+| `vendors` | `WSVendor[] | null` | No | — | Optional filter for specific device protocol types (jw / cv / cm); recognizes all types if omitted |
+| `deviceTypes` | `WSDeviceType[] | null` | No | — | Optional filter for specific device form factors (e.g., scan only ring or watch) |
 | `allowDuplicates` | `boolean` | No | `false` | Whether to allow duplicate reports for the same peripheral to refresh RSSI in real time |
 
 ### WSScanDevice
@@ -69,15 +69,15 @@ Candidate wearable device discovered during scanning
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `deviceId` | `string` | Yes | — | Platform Bluetooth connection handle (MAC on Android; peripheral UUID on iOS/Mini Program; simId in Simulation) |
-| `mac` | `String?` | No | — | Normalized hardware MAC (AA:BB:CC:DD:EE:FF) |
-| `name` | `String?` | No | — | Bluetooth advertised name |
+| `mac` | `string | null` | No | — | Normalized hardware MAC (AA:BB:CC:DD:EE:FF) |
+| `name` | `string | null` | No | — | Bluetooth advertised name |
 | `rssi` | `number` | Yes | — | Signal strength in dBm |
 | `vendor` | `WSVendor` | Yes | — | Device protocol type (jw / cv / cm) |
 | `deviceType` | `WSDeviceType` | Yes | — | Device form factor (watch / band / screenlessBand / ring / glasses / unknown) |
-| `appearance` | `WSDeviceAppearance?` | No | — | Appearance color and size metadata carried in advertisement (e.g., ring size) |
+| `appearance` | `WSDeviceAppearance | null` | No | — | Appearance color and size metadata carried in advertisement (e.g., ring size) |
 | `isSystemPaired` | `boolean` | No | `false` | Whether the device was recovered from system-connected/paired devices |
 | `isSimulated` | `boolean` | No | `false` | Whether this is a Simulation virtual device |
-| `manufacturerData` | `ByteArray?` | No | — | Raw manufacturer advertisement bytes |
+| `manufacturerData` | `Uint8Array | null` | No | — | Raw manufacturer advertisement bytes |
 
 ### WSSessionTarget
 
@@ -85,11 +85,11 @@ Dual-key addressing descriptor for creating or restoring a single-device session
 
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `mac` | `String?` | No | — | Persistent unique physical address (AA:BB:CC:DD:EE:FF) |
-| `deviceId` | `String?` | No | — | Platform Bluetooth connection handle (MAC on Android; peripheral UUID on iOS/Mini Program) |
-| `vendor` | `WSVendor?` | No | — | Known device protocol type (jw / cv / cm) |
-| `deviceType` | `WSDeviceType?` | No | — | Known device form factor (watch / band / screenlessBand / ring / glasses) |
-| `name` | `String?` | No | — | Cached device display name |
+| `mac` | `string | null` | No | — | Persistent unique physical address (AA:BB:CC:DD:EE:FF) |
+| `deviceId` | `string | null` | No | — | Platform Bluetooth connection handle (MAC on Android; peripheral UUID on iOS/Mini Program) |
+| `vendor` | `WSVendor | null` | No | — | Known device protocol type (jw / cv / cm) |
+| `deviceType` | `WSDeviceType | null` | No | — | Known device form factor (watch / band / screenlessBand / ring / glasses) |
+| `name` | `string | null` | No | — | Cached device display name |
 
 ### WSReconnectPolicy
 
@@ -100,7 +100,7 @@ Exponential backoff reconnection policy for autoReconnect mode
 | `initialDelayMs` | `number` | No | `2000` | Initial reconnect delay in milliseconds |
 | `maxDelayMs` | `number` | No | `30000` | Maximum backoff interval in milliseconds |
 | `backoffMultiplier` | `number` | No | `1.8` | Exponential backoff multiplier |
-| `maxAttempts` | `Int?` | No | `8` | Maximum reconnect attempts; defaults to 8; explicitly pass null for continuous managed reconnection until disconnect, cancelConnect, or unbind |
+| `maxAttempts` | `number | null` | No | `8` | Maximum reconnect attempts; defaults to 8; explicitly pass null for continuous managed reconnection until disconnect, cancelConnect, or unbind |
 
 ### WSConnectOptions
 
@@ -109,11 +109,11 @@ Session connection initiation configuration
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `userId` | `string` | Yes | — | Unique ID of the currently logged-in business user (used for JW login/binding and cross-platform database/sync cursor isolation) |
-| `password` | `String?` | No | — | Optional device connection password (used for authentication on some CV protocol devices; defaults to "0000" if omitted) |
+| `password` | `string | null` | No | — | Optional device connection password (used for authentication on some CV protocol devices; defaults to "0000" if omitted) |
 | `connectTimeoutMs` | `number` | No | `25000` | Timeout in milliseconds for a single physical connection and GATT service discovery |
 | `mode` | `WSConnectMode` | No | `"once"` | Single-shot connection or persistent managed auto-reconnection |
-| `reconnectPolicy` | `WSReconnectPolicy?` | No | — | Custom auto-reconnect backoff parameters |
-| `capabilitiesOverride` | `WSDeviceCapabilities?` | No | — | Preset device capabilities before connecting (optional; takes effect immediately upon connection, overriding device default/built-in capabilities) |
+| `reconnectPolicy` | `WSReconnectPolicy | null` | No | — | Custom auto-reconnect backoff parameters |
+| `capabilitiesOverride` | `WSDeviceCapabilities | null` | No | — | Preset device capabilities before connecting (optional; takes effect immediately upon connection, overriding device default/built-in capabilities) |
 
 ### WSAuthResult
 
@@ -140,16 +140,16 @@ Normalized basic hardware and firmware information of the device
 
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `name` | `String?` | No | — | Device Bluetooth name |
-| `mac` | `String?` | No | — | True hardware MAC address |
+| `name` | `string | null` | No | — | Device Bluetooth name |
+| `mac` | `string | null` | No | — | True hardware MAC address |
 | `deviceId` | `string` | Yes | — | Current platform connection handle |
 | `vendor` | `WSVendor` | Yes | — | Device protocol type (jw / cv / cm) |
 | `deviceType` | `WSDeviceType` | Yes | — | Device form factor (watch / band / screenlessBand / ring / glasses / unknown) |
-| `modelId` | `String?` | No | — | Model code or firmware model identifier |
-| `firmwareVersion` | `String?` | No | — | Firmware version |
-| `hardwareVersion` | `String?` | No | — | Hardware version |
-| `serialNumber` | `String?` | No | — | Device serial number (SN) |
-| `appearance` | `WSDeviceAppearance?` | No | — | Optional appearance color and size attributes |
+| `modelId` | `string | null` | No | — | Model code or firmware model identifier |
+| `firmwareVersion` | `string | null` | No | — | Firmware version |
+| `hardwareVersion` | `string | null` | No | — | Hardware version |
+| `serialNumber` | `string | null` | No | — | Device serial number (SN) |
+| `appearance` | `WSDeviceAppearance | null` | No | — | Optional appearance color and size attributes |
 
 ### WSBatteryInfo
 
@@ -159,7 +159,7 @@ Device battery level and charging state
 | :--- | :--- | :---: | :--- | :--- |
 | `percent` | `number` | Yes | — | Battery percentage 0..100 |
 | `chargingState` | `WSChargingState` | Yes | — | Charging state |
-| `voltageMv` | `Int?` | No | — | Optional battery voltage in millivolts |
+| `voltageMv` | `number | null` | No | — | Optional battery voltage in millivolts |
 | `updatedAtMs` | `number` | Yes | — | Timestamp of read or push update |
 
 ### WSFeatureAccess
@@ -247,16 +247,16 @@ Immutable state snapshot of a single-device session
 | `phase` | `WSSessionPhase` | Yes | — | Current lifecycle phase |
 | `connectMode` | `WSConnectMode` | Yes | — | Current managed connection mode |
 | `reconnectAttempt` | `number` | No | `0` | Current consecutive auto-reconnect attempt count |
-| `vendor` | `WSVendor?` | No | — | Device protocol type |
+| `vendor` | `WSVendor | null` | No | — | Device protocol type |
 | `deviceType` | `WSDeviceType` | No | `"unknown"` | Device form factor |
-| `authenticatedUserId` | `String?` | No | — | Currently authenticated and bound business userId |
-| `deviceInfo` | `WSDeviceInfo?` | No | — | Full device info snapshot |
-| `capabilities` | `WSDeviceCapabilities?` | No | — | Supported device capabilities |
-| `battery` | `WSBatteryInfo?` | No | — | Latest battery snapshot |
-| `isWearing` | `Boolean?` | No | — | Real-time wearing status (null if unsupported or unknown) |
-| `rssi` | `Int?` | No | — | Most recently read or updated connection signal strength in dBm |
+| `authenticatedUserId` | `string | null` | No | — | Currently authenticated and bound business userId |
+| `deviceInfo` | `WSDeviceInfo | null` | No | — | Full device info snapshot |
+| `capabilities` | `WSDeviceCapabilities | null` | No | — | Supported device capabilities |
+| `battery` | `WSBatteryInfo | null` | No | — | Latest battery snapshot |
+| `isWearing` | `boolean | null` | No | — | Real-time wearing status (null if unsupported or unknown) |
+| `rssi` | `number | null` | No | — | Most recently read or updated connection signal strength in dBm |
 | `isSyncingHealth` | `boolean` | No | `false` | Whether historical health data sync is currently in progress |
-| `lastError` | `WSError?` | No | — | Most recent failure or unexpected disconnection error |
+| `lastError` | `WSError | null` | No | — | Most recent failure or unexpected disconnection error |
 | `requiredAuthAction` | `WSAuthAction` | No | `"none"` | Interactive action the app must prompt the user to perform when phase == authRejected (confirmForceBind / inputPassword / confirmOnDevice) |
 
 ### WSSessionSnapshot
@@ -266,9 +266,9 @@ Summary view of a single session in the top-level session pool list
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `sessionKey` | `string` | Yes | — | Stable primary key of the session |
-| `mac` | `String?` | No | — | Hardware MAC |
+| `mac` | `string | null` | No | — | Hardware MAC |
 | `deviceId` | `string` | Yes | — | Current platform connection handle |
-| `vendor` | `WSVendor?` | No | — | Device protocol type |
+| `vendor` | `WSVendor | null` | No | — | Device protocol type |
 | `deviceType` | `WSDeviceType` | Yes | — | Device form factor |
 | `state` | `WSSessionState` | Yes | — | Current full session state |
 | `isClosing` | `boolean` | No | `false` | Whether closeSession cleanup and release is in progress |
@@ -303,7 +303,7 @@ Real-time cumulative daily activity overview from the device (all in SI units)
 | `steps` | `number` | Yes | — | Cumulative steps today |
 | `distanceMeters` | `number` | Yes | — | Cumulative distance today (m) |
 | `caloriesKcal` | `number` | Yes | — | Cumulative active calories burned today (kcal) |
-| `activeMinutes` | `Int?` | No | — | Exercise/active minutes today |
+| `activeMinutes` | `number | null` | No | — | Exercise/active minutes today |
 | `queriedAtSec` | `number` | Yes | — | Query timestamp |
 
 ### WSStepRecord
@@ -368,9 +368,9 @@ Complete single sleep session record (corresponds to `ws_sleep_sessions` table; 
 | `remMinutes` | `number` | No | `0` | REM sleep duration in minutes |
 | `awakeMinutes` | `number` | No | `0` | Total awake duration during sleep in minutes |
 | `awakeCount` | `number` | No | `0` | Number of awakenings during sleep |
-| `sleepQuality` | `Int?` | No | — | Optional sleep quality level (1..5) |
-| `sleepScore` | `Int?` | No | — | Optional overall sleep score (0..100) |
-| `sleepEfficiency` | `Int?` | No | — | Optional sleep efficiency percentage (0..100) |
+| `sleepQuality` | `number | null` | No | — | Optional sleep quality level (1..5) |
+| `sleepScore` | `number | null` | No | — | Optional overall sleep score (0..100) |
+| `sleepEfficiency` | `number | null` | No | — | Optional sleep efficiency percentage (0..100) |
 | `isPrecision` | `boolean` | No | `false` | Whether this is scientific/precision sleep (includes REM or minute-level staging; false with empty stages list for un-staged naps such as CM nap) |
 | `stages` | `WSSleepStageSegment[]` | Yes | — | Chronologically ordered sleep stage segments (may be empty for short un-staged naps) |
 | `sourceVendor` | `WSVendor` | Yes | — | Source device protocol type (jw / cv / cm) |
@@ -410,7 +410,7 @@ Blood pressure sample record (corresponds to `ws_blood_pressure_records` table, 
 | `timestampSec` | `number` | Yes | — | Sample Unix timestamp in seconds |
 | `systolicMmHg` | `number` | Yes | — | Systolic blood pressure (mmHg) |
 | `diastolicMmHg` | `number` | Yes | — | Diastolic blood pressure (mmHg) |
-| `pulseBpm` | `Int?` | No | — | Optional accompanying pulse rate (bpm) |
+| `pulseBpm` | `number | null` | No | — | Optional accompanying pulse rate (bpm) |
 | `isPrivateCalibrated` | `boolean` | No | `false` | Whether measured in private blood pressure calibration mode |
 | `measureMode` | `WSMeasureMode` | Yes | — | Sampling mode |
 
@@ -424,7 +424,7 @@ Blood oxygen saturation sample record (corresponds to `ws_spo2_records` table)
 | `deviceMac` | `string` | Yes | — | Normalized source device MAC |
 | `timestampSec` | `number` | Yes | — | Sample Unix timestamp in seconds |
 | `spo2Percent` | `number` | Yes | — | Blood oxygen saturation percentage 0..100 |
-| `apneaEvents` | `Int?` | No | — | Optional apnea/hypopnea event count |
+| `apneaEvents` | `number | null` | No | — | Optional apnea/hypopnea event count |
 | `measureMode` | `WSMeasureMode` | Yes | — | Sampling mode |
 
 ### WSBloodGlucoseRecord
@@ -451,7 +451,7 @@ Body/wrist temperature sample record (corresponds to `ws_temperature_records` ta
 | `deviceMac` | `string` | Yes | — | Normalized source device MAC |
 | `timestampSec` | `number` | Yes | — | Sample Unix timestamp in seconds |
 | `bodyCelsius` | `number` | Yes | — | Estimated core body temperature (°C) |
-| `skinCelsius` | `Double?` | No | — | Optional wrist skin surface temperature (°C) |
+| `skinCelsius` | `number | null` | No | — | Optional wrist skin surface temperature (°C) |
 | `measureMode` | `WSMeasureMode` | Yes | — | Sampling mode |
 
 ### WSPressureRecord
@@ -476,7 +476,7 @@ Heart rate variability (HRV) record (corresponds to `ws_hrv_records` table)
 | `deviceMac` | `string` | Yes | — | Normalized source device MAC |
 | `timestampSec` | `number` | Yes | — | Sample Unix timestamp in seconds |
 | `rmssdMs` | `number` | Yes | — | HRV RMSSD value in milliseconds |
-| `hrvScore` | `Int?` | No | — | Optional overall wellness index 0..100 |
+| `hrvScore` | `number | null` | No | — | Optional overall wellness index 0..100 |
 | `measureMode` | `WSMeasureMode` | Yes | — | Sampling mode |
 
 ### WSMetabolicRecord
@@ -489,11 +489,11 @@ Uric acid and blood lipid metabolic assessment record (corresponds to `ws_metabo
 | `deviceMac` | `string` | Yes | — | Normalized source device MAC |
 | `timestampSec` | `number` | Yes | — | Sample Unix timestamp in seconds |
 | `metricKind` | `WSMetricType` | Yes | — | uricAcid or bloodLipid |
-| `uricAcidUmolL` | `Int?` | No | — | Uric acid concentration (μmol/L) |
-| `totalCholesterolMmolL` | `Double?` | No | — | Total cholesterol (mmol/L) |
-| `triglyceridesMmolL` | `Double?` | No | — | Triglycerides (mmol/L) |
-| `hdlMmolL` | `Double?` | No | — | High-density lipoprotein (mmol/L) |
-| `ldlMmolL` | `Double?` | No | — | Low-density lipoprotein (mmol/L) |
+| `uricAcidUmolL` | `number | null` | No | — | Uric acid concentration (μmol/L) |
+| `totalCholesterolMmolL` | `number | null` | No | — | Total cholesterol (mmol/L) |
+| `triglyceridesMmolL` | `number | null` | No | — | Triglycerides (mmol/L) |
+| `hdlMmolL` | `number | null` | No | — | High-density lipoprotein (mmol/L) |
+| `ldlMmolL` | `number | null` | No | — | Low-density lipoprotein (mmol/L) |
 | `isCalibrated` | `boolean` | No | `false` | Whether privately calibrated |
 | `measureMode` | `WSMeasureMode` | Yes | — | Sampling mode |
 
@@ -580,10 +580,10 @@ Unified single workout record (strictly aligned with Android CSSportInfo and Min
 | `avgCadenceSpm` | `number` | No | `0` | Average cadence (steps/min) |
 | `avgStrideMeters` | `number` | No | `0.0` | Average stride length (m, corresponds to avgCadenceDistance) |
 | `avgHeartRateBpm` | `number` | No | `0` | Average heart rate (bpm) |
-| `maxHeartRateBpm` | `Int?` | No | — | Optional maximum heart rate (bpm) |
+| `maxHeartRateBpm` | `number | null` | No | — | Optional maximum heart rate (bpm) |
 | `recordList` | `WSSportSampleItem[]` | Yes | — | List of segmented time-series samples |
 | `paceList` | `WSSportPaceItem[]` | Yes | — | List of pace splits |
-| `gpsTrack` | `WSSportGpsTrack?` | No | — | Optional WGS84 GPS track |
+| `gpsTrack` | `WSSportGpsTrack | null` | No | — | Optional WGS84 GPS track |
 | `sourceVendor` | `WSVendor` | Yes | — | Source device protocol type (jw / cv / cm) |
 
 ### WSEcgSummary
@@ -597,7 +597,7 @@ Summary of an offline ECG record stored on the device
 | `avgBpm` | `number` | Yes | — | Average heart rate (bpm) |
 | `sampleRateHz` | `number` | Yes | — | Sampling rate in Hz (e.g., 125 / 250) |
 | `durationSec` | `number` | Yes | — | Recording duration in seconds |
-| `diagnosisCode` | `Int?` | No | — | Optional AFib/arrhythmia reference classification code |
+| `diagnosisCode` | `number | null` | No | — | Optional AFib/arrhythmia reference classification code |
 
 ### WSEcgWaveform
 
@@ -639,10 +639,10 @@ Top-level offline database history query criteria (aggregates across all devices
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `userId` | `string` | Yes | — | Business user ID |
-| `deviceMac` | `String?` | No | — | Optional filter for a specific device MAC; if omitted, merges records across all synced devices (e.g., watch + ring) for the user |
+| `deviceMac` | `string | null` | No | — | Optional filter for a specific device MAC; if omitted, merges records across all synced devices (e.g., watch + ring) for the user |
 | `startSec` | `number` | Yes | — | Start Unix timestamp in seconds (inclusive) |
 | `endSec` | `number` | Yes | — | End Unix timestamp in seconds (inclusive) |
-| `limit` | `Int?` | No | — | Optional maximum number of returned records |
+| `limit` | `number | null` | No | — | Optional maximum number of returned records |
 | `order` | `WSSortOrder` | No | `"asc"` | Time sort order |
 
 ### WSScopedHistoryFilter
@@ -662,7 +662,7 @@ Scope criteria for clearing local `ws_watch.db` data and sync cursors
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `userId` | `string` | Yes | — | Business user ID |
-| `deviceMac` | `String?` | No | — | Optional specific device MAC; if omitted, clears local historical data for all devices under this user |
+| `deviceMac` | `string | null` | No | — | Optional specific device MAC; if omitted, clears local historical data for all devices under this user |
 
 ### WSBodyEnergyRecord
 
@@ -686,7 +686,7 @@ Resting respiratory rate record (corresponds to `ws_respiratory_rate_records` ta
 | `deviceMac` | `string` | Yes | — | Normalized source device MAC |
 | `timestampSec` | `number` | Yes | — | Sample Unix timestamp in seconds |
 | `breathsPerMin` | `number` | Yes | — | Breaths per minute |
-| `highConfidence` | `Boolean?` | No | — | Optional confidence flag |
+| `highConfidence` | `boolean | null` | No | — | Optional confidence flag |
 | `measureMode` | `WSMeasureMode` | Yes | — | Sampling mode |
 
 ### WSSleepApneaRecord
@@ -699,10 +699,10 @@ Obstructive sleep apnea (OSA) assessment record (corresponds to `ws_sleep_apnea_
 | `deviceMac` | `string` | Yes | — | Normalized source device MAC |
 | `timestampSec` | `number` | Yes | — | Assessment generation timestamp |
 | `osaLevel` | `number` | Yes | — | OSA risk level |
-| `ahi` | `Double?` | No | — | Optional Apnea-Hypopnea Index (AHI) |
-| `odi` | `Double?` | No | — | Optional Oxygen Desaturation Index (ODI) |
-| `oxygenDropCount` | `Int?` | No | — | Optional blood oxygen desaturation count |
-| `signalQuality` | `Int?` | No | — | Optional signal quality score |
+| `ahi` | `number | null` | No | — | Optional Apnea-Hypopnea Index (AHI) |
+| `odi` | `number | null` | No | — | Optional Oxygen Desaturation Index (ODI) |
+| `oxygenDropCount` | `number | null` | No | — | Optional blood oxygen desaturation count |
+| `signalQuality` | `number | null` | No | — | Optional signal quality score |
 
 ### WSMetricRecord (Union Type)
 
@@ -745,7 +745,7 @@ Basic device display format settings
 | :--- | :--- | :---: | :--- | :--- |
 | `isMetric` | `boolean` | Yes | — | true for metric (km/kg), false for imperial (mile/lb) |
 | `is24Hour` | `boolean` | Yes | — | true for 24-hour clock, false for 12-hour clock |
-| `dateFormat` | `WSDateFormat?` | No | — | Optional date display format |
+| `dateFormat` | `WSDateFormat | null` | No | — | Optional date display format |
 
 ### WSMeasurementUnits
 
@@ -771,7 +771,7 @@ User physiological profile (used on-device for stride length, workout calorie bu
 | `birthDay` | `number` | No | `1` | Birth day 1..31 |
 | `heightCm` | `number` | Yes | — | Height (cm) |
 | `weightKg` | `number` | Yes | — | Weight (kg) |
-| `stepLengthCm` | `Int?` | No | — | Stride length (cm, optional; estimated from height by the device or driver if omitted) |
+| `stepLengthCm` | `number | null` | No | — | Stride length (cm, optional; estimated from height by the device or driver if omitted) |
 
 ### WSActivityGoals
 
@@ -780,9 +780,9 @@ Daily activity goal configuration
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `steps` | `number` | Yes | — | Step goal |
-| `caloriesKcal` | `Int?` | No | — | Active calorie burn goal (kcal) |
-| `distanceMeters` | `Int?` | No | — | Distance goal (m) |
-| `durationMinutes` | `Int?` | No | — | Moderate-to-vigorous exercise duration goal (minutes) |
+| `caloriesKcal` | `number | null` | No | — | Active calorie burn goal (kcal) |
+| `distanceMeters` | `number | null` | No | — | Distance goal (m) |
+| `durationMinutes` | `number | null` | No | — | Moderate-to-vigorous exercise duration goal (minutes) |
 
 ### WSFemaleHealthConfig
 
@@ -839,7 +839,7 @@ Single device alarm entity
 | `hour` | `number` | Yes | — | Hour 0..23 |
 | `minute` | `number` | Yes | — | Minute 0..59 |
 | `repeatDaysMask` | `number` | Yes | — | Weekday repeat bitmask (bit0=Sunday .. bit6=Saturday, 0 means ring once) |
-| `label` | `String?` | No | — | Optional alarm label text (automatically truncated for protocols supporting labels) |
+| `label` | `string | null` | No | — | Optional alarm label text (automatically truncated for protocols supporting labels) |
 
 ### WSAlarmList
 
@@ -875,8 +875,8 @@ Current manual measurement availability status of the device
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `isBusy` | `boolean` | Yes | — | Whether the device is currently performing another measurement or workout |
-| `isWearing` | `Boolean?` | No | — | Wear detection status (null if firmware does not support pre-check) |
-| `activeMetric` | `WSMetricType?` | No | — | Metric type currently being measured |
+| `isWearing` | `boolean | null` | No | — | Wear detection status (null if firmware does not support pre-check) |
+| `activeMetric` | `WSMetricType | null` | No | — | Metric type currently being measured |
 
 ### WSAutoMeasureConfig
 
@@ -888,13 +888,13 @@ Automatic physiological metric monitoring configuration and capability self-desc
 | `supported` | `boolean` | No | `true` | Whether the current device supports this automatic monitoring (hide UI entry if false) |
 | `enabled` | `boolean` | Yes | — | Current automatic monitoring toggle state |
 | `canModifyInterval` | `boolean` | No | `false` | Whether the device firmware supports modifying the monitoring interval (hide interval setting if false) |
-| `intervalMinutes` | `Int?` | No | — | Current automatic monitoring interval in minutes (null if the device has no interval concept) |
+| `intervalMinutes` | `number | null` | No | — | Current automatic monitoring interval in minutes (null if the device has no interval concept) |
 | `supportedIntervals` | `number[]` | Yes | — | List of selectable monitoring intervals allowed by the device (minutes, e.g., [5, 10, 15, 30, 60]; empty if not modifiable) |
 | `canModifyWindow` | `boolean` | No | `false` | Whether the device firmware supports modifying the active time window (true only on select models such as screenless bands) |
-| `startMinute` | `Int?` | No | — | Current active start minute (0..1439; null if time window is unsupported) |
-| `endMinute` | `Int?` | No | — | Current active end minute (0..1439; null if time window is unsupported) |
-| `minStartMinute` | `Int?` | No | — | Earliest start minute allowed by the device (0..1439) |
-| `maxEndMinute` | `Int?` | No | — | Latest end minute allowed by the device (0..1439) |
+| `startMinute` | `number | null` | No | — | Current active start minute (0..1439; null if time window is unsupported) |
+| `endMinute` | `number | null` | No | — | Current active end minute (0..1439; null if time window is unsupported) |
+| `minStartMinute` | `number | null` | No | — | Earliest start minute allowed by the device (0..1439) |
+| `maxEndMinute` | `number | null` | No | — | Latest end minute allowed by the device (0..1439) |
 
 ### WSAutoMeasureParams
 
@@ -903,9 +903,9 @@ Parameters for setting automatic physiological metric monitoring (enabled is req
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `enabled` | `boolean` | Yes | — | Automatic monitoring toggle |
-| `intervalMinutes` | `Int?` | No | — | Optional monitoring interval in minutes (effective only when canModifyInterval==true; keeps device current or default interval if omitted) |
-| `startMinute` | `Int?` | No | — | Optional active start minute 0..1439 (effective only when canModifyWindow==true) |
-| `endMinute` | `Int?` | No | — | Optional active end minute 0..1439 (effective only when canModifyWindow==true) |
+| `intervalMinutes` | `number | null` | No | — | Optional monitoring interval in minutes (effective only when canModifyInterval==true; keeps device current or default interval if omitted) |
+| `startMinute` | `number | null` | No | — | Optional active start minute 0..1439 (effective only when canModifyWindow==true) |
+| `endMinute` | `number | null` | No | — | Optional active end minute 0..1439 (effective only when canModifyWindow==true) |
 
 ### WSHeartRateAlertConfig
 
@@ -914,9 +914,9 @@ Abnormal heart rate alert configuration (including high/low alert capability sel
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `highEnabled` | `boolean` | No | `false` | High heart rate alert toggle |
-| `highBpm` | `Int?` | No | — | High heart rate alert threshold (bpm) |
+| `highBpm` | `number | null` | No | — | High heart rate alert threshold (bpm) |
 | `lowEnabled` | `boolean` | No | `false` | Low heart rate alert toggle |
-| `lowBpm` | `Int?` | No | — | Low heart rate alert threshold (bpm) |
+| `lowBpm` | `number | null` | No | — | Low heart rate alert threshold (bpm) |
 | `supportsHigh` | `boolean` | No | `true` | Whether the device supports high heart rate alert (UI self-description) |
 | `supportsLow` | `boolean` | No | `false` | Whether the device supports low heart rate alert (UI self-description) |
 
@@ -927,7 +927,7 @@ Low SpO2 alert configuration
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `enabled` | `boolean` | No | `false` | Low SpO2 alert toggle |
-| `lowPercent` | `Int?` | No | — | Low SpO2 alert threshold (%, e.g., 90) |
+| `lowPercent` | `number | null` | No | — | Low SpO2 alert threshold (%, e.g., 90) |
 | `supportsThreshold` | `boolean` | No | `false` | Whether the device supports custom thresholds (toggle-only if false) |
 
 ### WSTemperatureAlertConfig
@@ -937,7 +937,7 @@ High temperature alert configuration
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `enabled` | `boolean` | No | `false` | High temperature alert toggle |
-| `highCelsius` | `Double?` | No | — | High temperature alert threshold (°C) |
+| `highCelsius` | `number | null` | No | — | High temperature alert threshold (°C) |
 
 ### WSBloodPressureAlertConfig
 
@@ -946,10 +946,10 @@ Abnormal blood pressure alert configuration
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `enabled` | `boolean` | No | `false` | Abnormal blood pressure alert toggle |
-| `highSystolicMmHg` | `Int?` | No | — | Systolic upper threshold (mmHg) |
-| `highDiastolicMmHg` | `Int?` | No | — | Diastolic upper threshold (mmHg) |
-| `lowSystolicMmHg` | `Int?` | No | — | Systolic lower threshold (mmHg) |
-| `lowDiastolicMmHg` | `Int?` | No | — | Diastolic lower threshold (mmHg) |
+| `highSystolicMmHg` | `number | null` | No | — | Systolic upper threshold (mmHg) |
+| `highDiastolicMmHg` | `number | null` | No | — | Diastolic upper threshold (mmHg) |
+| `lowSystolicMmHg` | `number | null` | No | — | Systolic lower threshold (mmHg) |
+| `lowDiastolicMmHg` | `number | null` | No | — | Diastolic lower threshold (mmHg) |
 
 ### WSBpCalibration
 
@@ -969,7 +969,7 @@ Private blood glucose calibration parameters (SI base unit mmol/L)
 | :--- | :--- | :---: | :--- | :--- |
 | `enabled` | `boolean` | Yes | — | Whether to enable private blood glucose baseline |
 | `fastingMmolL` | `number` | Yes | — | Fasting blood glucose baseline (mmol/L) |
-| `postMealMmolL` | `Double?` | No | — | Optional 2-hour post-meal blood glucose baseline (mmol/L) |
+| `postMealMmolL` | `number | null` | No | — | Optional 2-hour post-meal blood glucose baseline (mmol/L) |
 
 ### WSUricAcidCalibration
 
@@ -988,7 +988,7 @@ Private blood lipid calibration parameters (SI base unit mmol/L)
 | :--- | :--- | :---: | :--- | :--- |
 | `enabled` | `boolean` | Yes | — | Whether to enable private blood lipid baseline |
 | `totalCholesterolMmolL` | `number` | Yes | — | Total cholesterol baseline (mmol/L) |
-| `triglyceridesMmolL` | `Double?` | No | — | Optional triglycerides baseline (mmol/L) |
+| `triglyceridesMmolL` | `number | null` | No | — | Optional triglycerides baseline (mmol/L) |
 
 ### WSSportSessionState
 
@@ -997,8 +997,8 @@ Current on-device workout session state (used for querying and reconnection reco
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `runState` | `WSSportRunState` | Yes | — | Run state (idle / running / paused / ended) |
-| `sportType` | `WSSportType?` | No | — | Current workout type (present when not idle) |
-| `startUnixSec` | `Long?` | No | — | Workout start timestamp |
+| `sportType` | `WSSportType | null` | No | — | Current workout type (present when not idle) |
+| `startUnixSec` | `number | null` | No | — | Workout start timestamp |
 | `activeDurationSec` | `number` | No | `0` | Cumulative active workout seconds |
 
 ### WSSportRealtimeData
@@ -1010,12 +1010,12 @@ Real-time metrics snapshot during an active on-device workout
 | `sportType` | `WSSportType` | Yes | — | Workout type |
 | `runState` | `WSSportRunState` | Yes | — | Current run state |
 | `durationSec` | `number` | Yes | — | Elapsed workout seconds |
-| `heartRateBpm` | `Int?` | No | — | Real-time heart rate (bpm) |
-| `steps` | `Int?` | No | — | Workout steps |
-| `distanceMeters` | `Int?` | No | — | Workout distance (m) |
-| `caloriesKcal` | `Double?` | No | — | Calories burned (kcal) |
-| `paceSecPerKm` | `Int?` | No | — | Real-time pace (s/km) |
-| `cadenceSpm` | `Int?` | No | — | Real-time cadence (steps/min) |
+| `heartRateBpm` | `number | null` | No | — | Real-time heart rate (bpm) |
+| `steps` | `number | null` | No | — | Workout steps |
+| `distanceMeters` | `number | null` | No | — | Workout distance (m) |
+| `caloriesKcal` | `number | null` | No | — | Calories burned (kcal) |
+| `paceSecPerKm` | `number | null` | No | — | Real-time pace (s/km) |
+| `cadenceSpm` | `number | null` | No | — | Real-time cadence (steps/min) |
 
 ### WSGpsPoint
 
@@ -1026,8 +1026,8 @@ Phone-assisted GPS real-time distance and pace parameters sent to the wearable
 | `latitude` | `number` | Yes | — | Latitude |
 | `longitude` | `number` | Yes | — | Longitude |
 | `totalDistanceMeters` | `number` | Yes | — | Cumulative GPS distance for this workout (m) |
-| `paceSecPerKm` | `Int?` | No | — | Current pace (s/km) |
-| `speedMps` | `Double?` | No | — | Current speed (m/s) |
+| `paceSecPerKm` | `number | null` | No | — | Current pace (s/km) |
+| `speedMps` | `number | null` | No | — | Current speed (m/s) |
 | `timestampSec` | `number` | Yes | — | Sample Unix timestamp in seconds |
 
 ### WSSportRealtimeUpdatedEvent
@@ -1061,7 +1061,7 @@ Incoming call information pushed to the wearable
 
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `callerName` | `String?` | No | — | Caller contact name |
+| `callerName` | `string | null` | No | — | Caller contact name |
 | `phoneNumber` | `string` | Yes | — | Caller phone number |
 
 ### WSAppMessage
@@ -1070,11 +1070,11 @@ App notification content pushed to the wearable (automatically and safely trunca
 
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `messageId` | `Int?` | No | — | Optional message ID (for subsequently dismissing/deleting a single notification) |
+| `messageId` | `number | null` | No | — | Optional message ID (for subsequently dismissing/deleting a single notification) |
 | `channel` | `WSAppChannel` | Yes | — | Source app channel |
 | `title` | `string` | Yes | — | Notification title or sender |
 | `body` | `string` | Yes | — | Notification body |
-| `timestampSec` | `Long?` | No | — | Message creation timestamp |
+| `timestampSec` | `number | null` | No | — | Message creation timestamp |
 
 ### WSMusicState
 
@@ -1083,8 +1083,8 @@ Current phone media playback state synced to the wearable display
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `playState` | `WSMusicPlayState` | Yes | — | Playback state |
-| `title` | `String?` | No | — | Track title |
-| `artist` | `String?` | No | — | Artist name |
+| `title` | `string | null` | No | — | Track title |
+| `artist` | `string | null` | No | — | Artist name |
 | `volumePercent` | `number` | No | `50` | Normalized volume percentage 0..100 (internally scaled, e.g., 0..63 on JW) |
 
 ### WSWeatherForecastDay
@@ -1109,9 +1109,9 @@ Complete real-time weather and multi-day forecast push payload (always input in 
 | `currentCelsius` | `number` | Yes | — | Current real-time temperature (°C) |
 | `minCelsius` | `number` | Yes | — | Today's minimum temperature (°C) |
 | `maxCelsius` | `number` | Yes | — | Today's maximum temperature (°C) |
-| `aqi` | `Int?` | No | — | Optional Air Quality Index (AQI) |
-| `uvIndex` | `Int?` | No | — | Optional UV index 0..15 |
-| `humidityPercent` | `Int?` | No | — | Optional relative humidity percentage 0..100 |
+| `aqi` | `number | null` | No | — | Optional Air Quality Index (AQI) |
+| `uvIndex` | `number | null` | No | — | Optional UV index 0..15 |
+| `humidityPercent` | `number | null` | No | — | Optional relative humidity percentage 0..100 |
 | `forecastDays` | `WSWeatherForecastDay[]` | Yes | — | Multi-day weather forecast list |
 
 ### WSCameraShutterEvent
@@ -1169,8 +1169,8 @@ Top-level wrapper aggregating device-initiated interaction events across multipl
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `sessionKey` | `string` | Yes | — | Unique session key of the device that triggered the event |
-| `mac` | `String?` | No | — | Triggering device MAC |
-| `vendor` | `WSVendor?` | No | — | Triggering device protocol type |
+| `mac` | `string | null` | No | — | Triggering device MAC |
+| `vendor` | `WSVendor | null` | No | — | Triggering device protocol type |
 | `deviceType` | `WSDeviceType` | Yes | — | Triggering device form factor (e.g., watch / ring / glasses) |
 | `event` | `WSInteractEvent` | Yes | — | Specific interaction event payload |
 
@@ -1190,9 +1190,9 @@ Phase 2 custom/marketplace watch face upload payload contract
 
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `faceId` | `String?` | No | — | Watch face resource ID |
+| `faceId` | `string | null` | No | — | Watch face resource ID |
 | `binaryData` | `Uint8Array` | Yes | — | Compiled or packaged watch face binary stream |
-| `slotIndex` | `Int?` | No | — | Target write slot index |
+| `slotIndex` | `number | null` | No | — | Target write slot index |
 
 ### WSOtaOptions
 
@@ -1200,7 +1200,7 @@ Phase 2 unified chip-level firmware OTA upgrade configuration contract
 
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `expectedVersion` | `String?` | No | — | Target firmware version |
+| `expectedVersion` | `string | null` | No | — | Target firmware version |
 | `verifyCrc` | `boolean` | No | `true` | Verify image integrity before transfer |
 
 ### WSTransferProgress
@@ -1210,8 +1210,8 @@ Generic progress structure for large file transfers (OTA / watch faces / long sy
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `percent` | `number` | Yes | — | Integer progress percentage 0..100 |
-| `transferredBytes` | `Long?` | No | — | Transferred bytes |
-| `totalBytes` | `Long?` | No | — | Total bytes |
+| `transferredBytes` | `number | null` | No | — | Transferred bytes |
+| `totalBytes` | `number | null` | No | — | Total bytes |
 
 ### WSIndicatorLightConfig
 
@@ -1221,9 +1221,9 @@ LED status indicator light configuration for rings, screenless bands, and smart 
 | :--- | :--- | :---: | :--- | :--- |
 | `enabled` | `boolean` | Yes | — | Indicator light master toggle |
 | `effect` | `WSLightEffect` | No | `"breathing"` | Lighting effect mode |
-| `brightnessPercent` | `Int?` | No | — | Optional brightness percentage 0..100 |
-| `flashCount` | `Int?` | No | — | Optional flash count |
-| `durationSec` | `Int?` | No | — | Optional duration in seconds |
+| `brightnessPercent` | `number | null` | No | — | Optional brightness percentage 0..100 |
+| `flashCount` | `number | null` | No | — | Optional flash count |
+| `durationSec` | `number | null` | No | — | Optional duration in seconds |
 
 ### WSTouchRemoteConfig
 
@@ -1233,10 +1233,10 @@ Touch or tap air-gesture remote phone control configuration for rings and smart 
 | :--- | :--- | :---: | :--- | :--- |
 | `enabled` | `boolean` | Yes | — | Remote control master toggle |
 | `target` | `WSRemoteControlTarget` | Yes | — | Target control scenario (camera / shortVideo / mediaPlayer / ebook / slides) |
-| `controlMode` | `WSTouchControlMode?` | No | — | Physical trigger mode (touch / tap) |
-| `screenWidthPx` | `Int?` | No | — | Optional host phone screen width in pixels (for HID swipe coordinate calibration) |
-| `screenHeightPx` | `Int?` | No | — | Optional host phone screen height in pixels |
-| `ebookDirection` | `WSEbookPageDirection?` | No | — | E-book page-turning direction preference |
+| `controlMode` | `WSTouchControlMode | null` | No | — | Physical trigger mode (touch / tap) |
+| `screenWidthPx` | `number | null` | No | — | Optional host phone screen width in pixels (for HID swipe coordinate calibration) |
+| `screenHeightPx` | `number | null` | No | — | Optional host phone screen height in pixels |
+| `ebookDirection` | `WSEbookPageDirection | null` | No | — | E-book page-turning direction preference |
 
 ### WSActivationInfo
 
@@ -1245,7 +1245,7 @@ Device factory activation status information
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `state` | `WSActivationState` | Yes | — | Current activation stage |
-| `activatedAtSec` | `Long?` | No | — | Activation timestamp (null if not activated) |
+| `activatedAtSec` | `number | null` | No | — | Activation timestamp (null if not activated) |
 
 ### WSAlgorithmLicenseInfo
 
@@ -1254,10 +1254,10 @@ On-device third-party health algorithm license information (e.g., GoMore EUID an
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `supported` | `boolean` | Yes | — | Whether the device supports this algorithm licensing module |
-| `licenseTier` | `Int?` | No | — | License tier (e.g., 0=standard, 1=lite) |
+| `licenseTier` | `number | null` | No | — | License tier (e.g., 0=standard, 1=lite) |
 | `isKeySaved` | `boolean` | No | `false` | Whether a valid license key has been written to the device |
-| `euid` | `String?` | No | — | Unique chip license identifier EUID (used to obtain a key from the cloud) |
-| `algorithmVersion` | `String?` | No | — | Algorithm library version |
+| `euid` | `string | null` | No | — | Unique chip license identifier EUID (used to obtain a key from the cloud) |
+| `algorithmVersion` | `string | null` | No | — | Algorithm library version |
 
 ### WSRecordingStatus
 
@@ -1267,7 +1267,7 @@ On-device voice recording status for wearables with a microphone (AI ring / smar
 | :--- | :--- | :---: | :--- | :--- |
 | `state` | `WSRecordingState` | Yes | — | Recording state (idle / recording / paused) |
 | `durationSec` | `number` | No | `0` | Recorded duration in seconds for the current session |
-| `startTimestampSec` | `Long?` | No | — | Start timestamp of the current recording |
+| `startTimestampSec` | `number | null` | No | — | Start timestamp of the current recording |
 
 ### WSRecordingConfig
 
@@ -1299,8 +1299,8 @@ Metadata for a single audio recording file stored on the device
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `fileName` | `string` | Yes | — | File name on the device |
-| `sizeBytes` | `Long?` | No | — | Optional file size in bytes |
-| `createdAtSec` | `Long?` | No | — | Optional creation timestamp |
+| `sizeBytes` | `number | null` | No | — | Optional file size in bytes |
+| `createdAtSec` | `number | null` | No | — | Optional creation timestamp |
 
 ### WSAudioFileData
 
@@ -1319,7 +1319,7 @@ On-device recording real-time translation display projection configuration (for 
 | Field | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `enabled` | `boolean` | Yes | — | Real-time translation toggle |
-| `maxScreenChars` | `Int?` | No | — | Maximum number of characters displayable per screen on the device |
+| `maxScreenChars` | `number | null` | No | — | Maximum number of characters displayable per screen on the device |
 
 ### WSAudioStreamChunkEvent
 

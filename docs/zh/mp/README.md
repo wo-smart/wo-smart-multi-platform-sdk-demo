@@ -2,14 +2,14 @@
 
 # Wo-Smart 统一蓝牙 SDK 开发文档（小程序 / uni-app (JS / TypeScript)）
 
-> **SDK 版本**：`1.0.3-beta.10` ｜ **目标平台**：小程序 / uni-app (JS / TypeScript)
+> **SDK 版本**：`1.0.4-beta.1` ｜ **目标平台**：小程序 / uni-app (JS / TypeScript)
 
 
 ## 基本信息
 
 | 项目 | 说明 |
 | :--- | :--- |
-| **SDK 版本** | `1.0.3-beta.10` |
+| **SDK 版本** | `1.0.4-beta.1` |
 | **目标语言** | TypeScript / ESM JavaScript |
 | **产物路径** | `mp/index.js (压缩单文件 ESM) + index.d.ts` |
 | **异步风格** | `Promise<T>` |

@@ -2,7 +2,7 @@
 
 export type UnsubscribeFn = () => void;
 
-/** 平台厂家方案标识（JW=自研方案, CV=维亿魄方案, CM=魔样方案；同一厂家下的手表/戒指等通道变体由 SDK 内部自动路由） */
+/** 设备协议类型标识（WS SDK 统一支持 CM、CV、JW 三种设备协议类型；手表、戒指等具体设备形态由 SDK 自动识别与适配） */
 export declare const WSVendor: Readonly<{
   readonly jw: "jw";
   readonly cv: "cv";
@@ -975,7 +975,7 @@ export interface WSLogEntry {
   generationId?: number | null;
   /** 日志正文 */
   message: string;
-  /** 可选原始帧十六进制串（用于导出 spec/vectors 复现用例） */
+  /** 可选原始帧十六进制串（用于日志排查与问题定位） */
   frameHex?: string | null;
   /** 'tx' | 'rx' | null */
   direction?: string | null;
@@ -985,7 +985,7 @@ export interface WSLogEntry {
 export interface WSClientConfig {
   /** 最大同时活跃连接设备数上限 */
   maxConnectedDevices?: number;
-  /** BleRadioScheduler 允许同时执行的大吞吐同步任务数（建议 1..2） */
+  /** 允许同时执行的大吞吐数据同步任务数（建议 1..2） */
   maxConcurrentBulkTasks?: number;
   /** Android/iOS/Flutter 自定义 ws_watch.db 文件路径；不传使用应用支持目录默认路径；小程序忽略 */
   databasePath?: string | null;
@@ -999,7 +999,7 @@ export interface WSClientConfig {
 export interface WSScanOptions {
   /** 扫描自动停止毫秒数；传 0 表示持续扫描直到手动 stopScan 或建连挂起 */
   timeoutMs?: number;
-  /** 可选仅筛选指定厂家方案（jw / cv / cm）；不传默认识别全部三家方案 */
+  /** 可选仅筛选指定设备协议类型（jw / cv / cm）；不传默认识别全部类型 */
   vendors?: ReadonlySet<WSVendor> | WSVendor[] | null;
   /** 可选仅筛选指定设备形态（如仅扫 ring 或 watch） */
   deviceTypes?: ReadonlySet<WSDeviceType> | WSDeviceType[] | null;
@@ -1017,7 +1017,7 @@ export interface WSScanDevice {
   name?: string | null;
   /** 信号强度 dBm */
   rssi: number;
-  /** 平台厂家方案（jw / cv / cm） */
+  /** 设备协议类型（jw / cv / cm） */
   vendor: WSVendor;
   /** 设备形态类型（watch / band / screenlessBand / ring / glasses / unknown） */
   deviceType: WSDeviceType;
@@ -1039,7 +1039,7 @@ export interface WSSessionTarget {
   mac?: string | null;
   /** 平台蓝牙连接句柄（Android 为 MAC；iOS/小程序为外设 UUID） */
   deviceId?: string | null;
-  /** 已知厂家方案（jw / cv / cm） */
+  /** 已知设备协议类型（jw / cv / cm） */
   vendor?: WSVendor | null;
   /** 已知设备形态类型（watch / band / screenlessBand / ring / glasses） */
   deviceType?: WSDeviceType | null;
@@ -1063,7 +1063,7 @@ export interface WSReconnectPolicy {
 export interface WSConnectOptions {
   /** 当前登录业务用户唯一 ID（用于 JW 登录/绑定及四端数据库/同步游标隔离） */
   userId: string;
-  /** 可选设备连接密码（CV/Veep 握手使用，不传默认 "0000"） */
+  /** 可选设备连接密码（部分 CV 协议设备鉴权使用，不传默认 "0000"） */
   password?: string | null;
   /** 单次物理连接与 GATT 服务准备超时毫秒数 */
   connectTimeoutMs?: number;
@@ -1101,7 +1101,7 @@ export interface WSDeviceInfo {
   mac?: string | null;
   /** 当前平台连接句柄 */
   deviceId: string;
-  /** 平台厂家方案（jw / cv / cm） */
+  /** 设备协议类型（jw / cv / cm） */
   vendor: WSVendor;
   /** 设备形态类型（watch / band / screenlessBand / ring / glasses / unknown） */
   deviceType: WSDeviceType;
@@ -1261,7 +1261,7 @@ export interface WSSessionState {
   connectMode: WSConnectMode;
   /** 当前连续自动重连尝试次数 */
   reconnectAttempt?: number;
-  /** 厂家方案 */
+  /** 设备协议类型 */
   vendor?: WSVendor | null;
   /** 设备形态类型 */
   deviceType?: WSDeviceType;
@@ -1293,7 +1293,7 @@ export interface WSSessionSnapshot {
   mac?: string | null;
   /** 当前平台连接句柄 */
   deviceId: string;
-  /** 厂家方案 */
+  /** 设备协议类型 */
   vendor?: WSVendor | null;
   /** 设备形态类型 */
   deviceType: WSDeviceType;
@@ -1795,7 +1795,7 @@ export interface WSDeviceInteractEnvelope {
   sessionKey: string;
   /** 触发设备 MAC */
   mac?: string | null;
-  /** 触发设备厂家方案 */
+  /** 触发设备协议类型 */
   vendor?: WSVendor | null;
   /** 触发设备形态类型（如 watch / ring / glasses） */
   deviceType: WSDeviceType;
@@ -2015,7 +2015,7 @@ export interface WSStepRecord {
   caloriesKcal: number;
   /** 该时间片距离 (m) */
   distanceMeters: number;
-  /** 来源厂家方案（jw / cv / cm） */
+  /** 来源设备协议类型（jw / cv / cm） */
   sourceVendor: WSVendor;
 }
 
@@ -2049,7 +2049,7 @@ export interface WSSleepStageSegment {
   endSec: number;
 }
 
-/** 完整单次睡眠会话记录（对应 ws_sleep_sessions 表；同一归属日 date 下可存在 1..N 段以覆盖夜间主睡与午间小睡。Android/iOS/Flutter 对三家方案统一产出本模型；小程序仅在 CV/CM 方案下产出本模型，JW 方案产出 WSSleepPoint） */
+/** 完整单次睡眠会话记录（对应 ws_sleep_sessions 表；同一归属日 date 下可存在 1..N 段以覆盖夜间主睡与午间小睡。Android/iOS/Flutter 对 CM/CV/JW 设备统一产出本模型；小程序仅在 CV/CM 设备下产出本模型，JW 设备产出 WSSleepPoint） */
 export interface WSSleepSession {
   /** 所属业务用户 ID */
   userId: string;
@@ -2083,7 +2083,7 @@ export interface WSSleepSession {
   isPrecision?: boolean;
   /** 按时间顺序排列的睡眠分期明细（无分期明细的短小睡可为空数组） */
   stages: WSSleepStageSegment[];
-  /** 来源厂家方案（jw / cv / cm） */
+  /** 来源设备协议类型（jw / cv / cm） */
   sourceVendor: WSVendor;
 }
 
@@ -2355,7 +2355,7 @@ export interface WSSportRecord {
   paceList: WSSportPaceItem[];
   /** 可选 WGS84 GPS 轨迹 */
   gpsTrack?: WSSportGpsTrack | null;
-  /** 来源厂家方案（jw / cv / cm） */
+  /** 来源设备协议类型（jw / cv / cm） */
   sourceVendor: WSVendor;
 }
 
@@ -2391,7 +2391,7 @@ export interface WSEcgWaveform {
 export interface WSHistoryBundle {
   /** 步数时间片列表 */
   steps: WSStepRecord[];
-  /** 完整睡眠会话列表（Android/iOS/Flutter 在 jw/cv/cm 三家方案下均产出完整会话；小程序仅在 cv/cm 下产出） */
+  /** 完整睡眠会话列表（Android/iOS/Flutter 在 jw/cv/cm 设备下均产出完整会话；小程序仅在 cv/cm 下产出） */
   sleeps: WSSleepSession[];
   /** JW 离散睡眠状态点列表（仅小程序端连接 jw 设备同步时产出供后端合并计算；Android/iOS/Flutter 恒为空列表） */
   sleepPoints: WSSleepPoint[];

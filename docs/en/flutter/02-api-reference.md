@@ -2,7 +2,7 @@
 
 # API Reference (Flutter (Dart))
 
-> **SDK Version**: `1.0.3-beta.10` | **Target Platform**: Flutter (Dart)
+> **SDK Version**: `1.0.4-beta.1` | **Target Platform**: Flutter (Dart)
 
 
 ## Table of Contents
@@ -60,21 +60,21 @@ void onSleepApneasReceived(List<WSSleepApneaRecord> records)
 
 | Method | Parameters | Return Type | Description |
 | :--- | :--- | :--- | :--- |
-| `onStepsReceived` | `records: List<WSStepRecord>` | `Unit` |  |
-| `onSleepsReceived` | `records: List<WSSleepSession>` | `Unit` |  |
-| `onSleepPointsReceived` | `records: List<WSSleepPoint>` | `Unit` |  |
-| `onHeartRatesReceived` | `records: List<WSHeartRateRecord>` | `Unit` |  |
-| `onBloodPressuresReceived` | `records: List<WSBloodPressureRecord>` | `Unit` |  |
-| `onSpO2sReceived` | `records: List<WSSpO2Record>` | `Unit` |  |
-| `onBloodGlucosesReceived` | `records: List<WSBloodGlucoseRecord>` | `Unit` |  |
-| `onTemperaturesReceived` | `records: List<WSTemperatureRecord>` | `Unit` |  |
-| `onPressuresReceived` | `records: List<WSPressureRecord>` | `Unit` |  |
-| `onHrvsReceived` | `records: List<WSHrvRecord>` | `Unit` |  |
-| `onMetabolicsReceived` | `records: List<WSMetabolicRecord>` | `Unit` |  |
-| `onSportsReceived` | `records: List<WSSportRecord>` | `Unit` |  |
-| `onBodyEnergiesReceived` | `records: List<WSBodyEnergyRecord>` | `Unit` |  |
-| `onRespiratoryRatesReceived` | `records: List<WSRespiratoryRateRecord>` | `Unit` |  |
-| `onSleepApneasReceived` | `records: List<WSSleepApneaRecord>` | `Unit` |  |
+| `onStepsReceived` | `records: List<WSStepRecord>` | `void` |  |
+| `onSleepsReceived` | `records: List<WSSleepSession>` | `void` |  |
+| `onSleepPointsReceived` | `records: List<WSSleepPoint>` | `void` |  |
+| `onHeartRatesReceived` | `records: List<WSHeartRateRecord>` | `void` |  |
+| `onBloodPressuresReceived` | `records: List<WSBloodPressureRecord>` | `void` |  |
+| `onSpO2sReceived` | `records: List<WSSpO2Record>` | `void` |  |
+| `onBloodGlucosesReceived` | `records: List<WSBloodGlucoseRecord>` | `void` |  |
+| `onTemperaturesReceived` | `records: List<WSTemperatureRecord>` | `void` |  |
+| `onPressuresReceived` | `records: List<WSPressureRecord>` | `void` |  |
+| `onHrvsReceived` | `records: List<WSHrvRecord>` | `void` |  |
+| `onMetabolicsReceived` | `records: List<WSMetabolicRecord>` | `void` |  |
+| `onSportsReceived` | `records: List<WSSportRecord>` | `void` |  |
+| `onBodyEnergiesReceived` | `records: List<WSBodyEnergyRecord>` | `void` |  |
+| `onRespiratoryRatesReceived` | `records: List<WSRespiratoryRateRecord>` | `void` |  |
+| `onSleepApneasReceived` | `records: List<WSSleepApneaRecord>` | `void` |  |
 
 ### WSSyncCommitHook
 
@@ -87,7 +87,7 @@ Future<void> commit()
 
 | Method | Parameters | Return Type | Description |
 | :--- | :--- | :--- | :--- |
-| `commit` | None | `Unit` |  |
+| `commit` | None | `void` |  |
 
 ### WSMeasureCallback
 
@@ -104,9 +104,9 @@ void onFailed(WSError error)
 
 | Method | Parameters | Return Type | Description |
 | :--- | :--- | :--- | :--- |
-| `onRealtimeValue` | `data: T` | `Unit` |  |
-| `onCompleted` | `data: T` | `Unit` |  |
-| `onFailed` | `error: WSError` | `Unit` |  |
+| `onRealtimeValue` | `data: T` | `void` |  |
+| `onCompleted` | `data: T` | `void` |  |
+| `onFailed` | `error: WSError` | `void` |  |
 
 ### WSProgressCallback
 
@@ -119,7 +119,7 @@ void onProgress(WSTransferProgress progress)
 
 | Method | Parameters | Return Type | Description |
 | :--- | :--- | :--- | :--- |
-| `onProgress` | `progress: WSTransferProgress` | `Unit` |  |
+| `onProgress` | `progress: WSTransferProgress` | `void` |  |
 
 ### WSLogSink
 
@@ -132,7 +132,7 @@ void onLog(WSLogEntry entry)
 
 | Method | Parameters | Return Type | Description |
 | :--- | :--- | :--- | :--- |
-| `onLog` | `entry: WSLogEntry` | `Unit` |  |
+| `onLog` | `entry: WSLogEntry` | `void` |  |
 
 ---
 
@@ -146,8 +146,8 @@ Top-level multi-device central entry point of the SDK: manages scanning and reco
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
-| `isInitialized` | `Boolean` | Whether the client and built-in database have finished initializing |
-| `isScanning` | `Boolean` | Whether an active scan is currently in progress |
+| `isInitialized` | `bool` | Whether the client and built-in database have finished initializing |
+| `isScanning` | `bool` | Whether an active scan is currently in progress |
 | `adapterState` | `WSBleAdapterState` | Current system Bluetooth adapter and permission state |
 | `sessions` | `List<WSSession>` | All device session handles currently registered in the session pool |
 | `connectedSessions` | `List<WSSession>` | List of sessions currently physically connected or in the ready state |
@@ -158,11 +158,11 @@ Top-level multi-device central entry point of the SDK: manages scanning and reco
 
 | Stream | Signature | Payload Type | Description |
 | :--- | :--- | :--- | :--- |
-| `onAdapterStateChanged` | `val onAdapterStateChanged: Flow<WSBleAdapterState>` | `WSBleAdapterState` | System Bluetooth adapter state change stream |
-| `onScanResults` | `val onScanResults: Flow<List<WSScanDevice>>` | `List<WSScanDevice>` | Stream of candidate devices identified across protocols |
-| `onScanError` | `val onScanError: Flow<WSError>` | `WSError` | Stream of system or permission errors occurring during scanning |
-| `onSessionsChanged` | `val onSessionsChanged: Flow<List<WSSessionSnapshot>>` | `List<WSSessionSnapshot>` | Aggregated stream of session pool additions/removals and per-session state changes |
-| `onAnyDeviceInteractEvent` | `val onAnyDeviceInteractEvent: Flow<WSDeviceInteractEnvelope>` | `WSDeviceInteractEnvelope` | Aggregated stream of active interaction events reported by all online devices (camera shutter, find phone, call/music control, etc.) |
+| `onAdapterStateChanged` | `Stream<WSBleAdapterState> get onAdapterStateChanged` | `WSBleAdapterState` | System Bluetooth adapter state change stream |
+| `onScanResults` | `Stream<List<WSScanDevice>> get onScanResults` | `List<WSScanDevice>` | Stream of candidate devices identified across protocols |
+| `onScanError` | `Stream<WSError> get onScanError` | `WSError` | Stream of system or permission errors occurring during scanning |
+| `onSessionsChanged` | `Stream<List<WSSessionSnapshot>> get onSessionsChanged` | `List<WSSessionSnapshot>` | Aggregated stream of session pool additions/removals and per-session state changes |
+| `onAnyDeviceInteractEvent` | `Stream<WSDeviceInteractEnvelope> get onAnyDeviceInteractEvent` | `WSDeviceInteractEnvelope` | Aggregated stream of active interaction events reported by all online devices (camera shutter, find phone, call/music control, etc.) |
 
 #### Methods
 
@@ -180,15 +180,15 @@ Future<void> dispose()
 
 | Method | Parameters | Return Type | Async | Description |
 | :--- | :--- | :--- | :---: | :--- |
-| `init` | `config: WSClientConfig?`, `logSink: WSLogSink?` | `Unit` | Yes | Initializes the SDK runtime and built-in database (idempotent and safe) |
-| `startScan` | `options: WSScanOptions?` | `Unit` | Yes | Starts multi-protocol advertisement scanning; automatically paused and resumed by the SDK when any session enters physical connection handshake |
-| `stopScan` | None | `Unit` | Yes | Stops scanning and releases the scan lease |
+| `init` | `config: WSClientConfig?`, `logSink: WSLogSink?` | `void` | Yes | Initializes the SDK runtime and built-in database (idempotent and safe) |
+| `startScan` | `options: WSScanOptions?` | `void` | Yes | Starts multi-protocol advertisement scanning; automatically paused and resumed by the SDK when any session enters physical connection handshake |
+| `stopScan` | None | `void` | Yes | Stops scanning and releases the scan lease |
 | `openSession` | `target: WSSessionTarget` | `WSSession` | Yes | Returns an existing active stable session handle for the same target, or waits for a closing handle to release before creating a new one |
 | `getSession` | `macOrDeviceId: String` | `WSSession?` | No | Synchronously looks up an active session handle by MAC address or deviceId |
 | `getSessionsByDeviceType` | `deviceType: WSDeviceType` | `List<WSSession>` | No | Filters devices in the current session pool by device form factor |
-| `closeSession` | `macOrDeviceId: String` | `Unit` | Yes | Actively disconnects, cancels reconnection, and permanently destroys the specified session handle |
-| `closeAllSessions` | None | `Unit` | Yes | Concurrently closes and destroys all sessions in the pool (a cleanup failure on one device does not block releasing others) |
-| `dispose` | None | `Unit` | Yes | Stops scanning, closes all sessions, and safely releases the database connection |
+| `closeSession` | `macOrDeviceId: String` | `void` | Yes | Actively disconnects, cancels reconnection, and permanently destroys the specified session handle |
+| `closeAllSessions` | None | `void` | Yes | Concurrently closes and destroys all sessions in the pool (a cleanup failure on one device does not block releasing others) |
+| `dispose` | None | `void` | Yes | Stops scanning, closes all sessions, and safely releases the database connection |
 
 ### WSBroadcastCoordinator
 
@@ -260,7 +260,7 @@ Future<void> deleteScopeData(WSDeleteScopeParams scope)
 | `queryBodyEnergies` | `query: WSHistoryQuery` | `List<WSBodyEnergyRecord>` | Yes | Queries body battery / physical recovery records |
 | `queryRespiratoryRates` | `query: WSHistoryQuery` | `List<WSRespiratoryRateRecord>` | Yes | Queries resting respiratory rate records |
 | `querySleepApneas` | `query: WSHistoryQuery` | `List<WSSleepApneaRecord>` | Yes | Queries OSA sleep apnea assessment records |
-| `deleteScopeData` | `scope: WSDeleteScopeParams` | `Unit` | Yes | Deletes local historical data and sync cursors for the specified user or device |
+| `deleteScopeData` | `scope: WSDeleteScopeParams` | `void` | Yes | Deletes local historical data and sync cursors for the specified user or device |
 
 ### WSSession
 
@@ -290,7 +290,7 @@ Long-lived stable single-device session handle (stable outer handle with swappab
 
 | Stream | Signature | Payload Type | Description |
 | :--- | :--- | :--- | :--- |
-| `onStateChanged` | `val onStateChanged: Flow<WSSessionState>` | `WSSessionState` | Stream of session phase, battery, capability, or error changes (uninterrupted during reconnection) |
+| `onStateChanged` | `Stream<WSSessionState> get onStateChanged` | `WSSessionState` | Stream of session phase, battery, capability, or error changes (uninterrupted during reconnection) |
 
 #### Methods
 
@@ -314,21 +314,21 @@ Future<int> readRssi()
 
 | Method | Parameters | Return Type | Async | Description |
 | :--- | :--- | :--- | :---: | :--- |
-| `connect` | `options: WSConnectOptions` | `Unit` | Yes | Initiates a physical connection and automatically runs a standard authentication pass (handshakes are serialized automatically by the SDK). Callers must check session.state.phase after connect() returns normally: if ready, read session.state.deviceInfo / battery / capabilities and proceed; if physical connection succeeded but authentication was rejected (e.g., bound to another account or wrong password), connect() still returns normally without throwing, keeps the physical connection open, pauses auto-reconnect, leaves the state machine at phase == authRejected, and sets session.state.requiredAuthAction (confirmForceBind / inputPassword / confirmOnDevice) so the upper layer can call forceBind / authenticate to retry or call disconnect. WSError is thrown only when the physical link itself fails (e.g., timeout or Bluetooth off; in autoReconnect mode, background backoff retries enter reconnecting automatically) |
-| `cancelConnect` | None | `Unit` | Yes | Cancels an in-progress connecting or reconnecting attempt and returns to idle without emitting an abnormal disconnect event |
+| `connect` | `options: WSConnectOptions` | `void` | Yes | Initiates a physical connection and automatically runs a standard authentication pass (handshakes are serialized automatically by the SDK). Callers must check session.state.phase after connect() returns normally: if ready, read session.state.deviceInfo / battery / capabilities and proceed; if physical connection succeeded but authentication was rejected (e.g., bound to another account or wrong password), connect() still returns normally without throwing, keeps the physical connection open, pauses auto-reconnect, leaves the state machine at phase == authRejected, and sets session.state.requiredAuthAction (confirmForceBind / inputPassword / confirmOnDevice) so the upper layer can call forceBind / authenticate to retry or call disconnect. WSError is thrown only when the physical link itself fails (e.g., timeout or Bluetooth off; in autoReconnect mode, background backoff retries enter reconnecting automatically) |
+| `cancelConnect` | None | `void` | Yes | Cancels an in-progress connecting or reconnecting attempt and returns to idle without emitting an abnormal disconnect event |
 | `authenticate` | `userId: String`, `password: String?` | `WSAuthResult` | Yes | Runs the unified login / first-time bind / scope initialization handshake and automatically syncs base parameters to enter ready; can be called in place with a new password while phase == authRejected. On rejection, the physical connection stays open and it returns isReady=false, phase=authRejected, and the specific requiredAction |
 | `forceBind` | `userId: String`, `options: WSConfirmOptions` | `WSAuthResult` | Yes | Force-binds the device (high-risk operation; requires confirmed=true): when the device is already bound to another account/PIN (phase == authRejected and requiredAuthAction == confirmForceBind) and the user confirms via a prompt, clears the existing binding/data over the current physical connection, rebinds to userId, and automatically fetches device info and capabilities to enter ready |
-| `unbind` | `options: WSConfirmOptions` | `Unit` | Yes | Unbinds the device and permanently closes and destroys the current session handle (requires confirmed=true) |
+| `unbind` | `options: WSConfirmOptions` | `void` | Yes | Unbinds the device and permanently closes and destroys the current session handle (requires confirmed=true) |
 | `factoryReset` | `options: WSConfirmOptions` | `WSOperationReceipt` | Yes | Performs a factory reset and erases device-side data (requires confirmed=true) |
-| `disconnect` | None | `Unit` | Yes | Actively disconnects the physical link and stops auto-reconnect (retains the WSSession handle for future connect calls) |
+| `disconnect` | None | `void` | Yes | Actively disconnects the physical link and stops auto-reconnect (retains the WSSession handle for future connect calls) |
 | `readDeviceInfo` | None | `WSDeviceInfo` | Yes | Actively reads firmware/hardware versions, serial number, and true MAC address, updating state.deviceInfo |
 | `readCapabilities` | None | `WSDeviceCapabilities` | Yes | Reads the device's supported capability flags and updates state.capabilities (returns the overridden value if preset/overridden) |
-| `overrideCapabilities` | `capabilities: WSDeviceCapabilities` | `Unit` | No | Explicitly overrides the capability flags for the current session (takes effect immediately and updates state.capabilities without hardware validation) |
+| `overrideCapabilities` | `capabilities: WSDeviceCapabilities` | `void` | No | Explicitly overrides the capability flags for the current session (takes effect immediately and updates state.capabilities without hardware validation) |
 | `readBattery` | None | `WSBatteryInfo` | Yes | Actively reads battery level and charging status, updating state.battery |
 | `shutdown` | `options: WSConfirmOptions` | `WSOperationReceipt` | Yes | Remotely powers off buttonless devices such as rings or screenless bands (requires confirmed=true) |
 | `reboot` | `options: WSConfirmOptions` | `WSOperationReceipt` | Yes | Remotely reboots the device (requires confirmed=true) |
 | `clearData` | `options: WSConfirmOptions` | `WSOperationReceipt` | Yes | Clears only cached health data on the device while preserving account binding and system settings (requires confirmed=true) |
-| `readRssi` | None | `Int` | Yes | Reads the current Bluetooth signal strength in dBm and updates state.rssi |
+| `readRssi` | None | `int` | Yes | Reads the current Bluetooth signal strength in dBm and updates state.rssi |
 
 ### WSSettingsModule
 
@@ -400,37 +400,37 @@ Future<WSOperationReceipt> writeAlgorithmLicenseKey(String licenseKey)
 | `setGoals` | `goals: WSActivityGoals` | `WSOperationReceipt` | Yes | Sets daily activity goals |
 | `readFemaleHealth` | None | `WSFemaleHealthConfig` | Yes | Reads female menstrual cycle configuration |
 | `setFemaleHealth` | `config: WSFemaleHealthConfig` | `WSOperationReceipt` | Yes | Sets female menstrual cycle and reminder settings |
-| `readBrightness` | None | `Int` | Yes | Reads screen brightness percentage (0..100) |
-| `setBrightness` | `percent: Int` | `WSOperationReceipt` | Yes | Sets screen brightness percentage (0..100) |
-| `readScreenDuration` | None | `Int` | Yes | Reads screen-on duration (seconds) |
-| `setScreenDuration` | `seconds: Int` | `WSOperationReceipt` | Yes | Sets screen-on duration (seconds) |
+| `readBrightness` | None | `int` | Yes | Reads screen brightness percentage (0..100) |
+| `setBrightness` | `percent: int` | `WSOperationReceipt` | Yes | Sets screen brightness percentage (0..100) |
+| `readScreenDuration` | None | `int` | Yes | Reads screen-on duration (seconds) |
+| `setScreenDuration` | `seconds: int` | `WSOperationReceipt` | Yes | Sets screen-on duration (seconds) |
 | `readRaiseToWake` | None | `WSTimeWindowConfig` | Yes | Reads raise-to-wake configuration |
 | `setRaiseToWake` | `config: WSTimeWindowConfig` | `WSOperationReceipt` | Yes | Sets raise-to-wake switch and active time window |
 | `readDoNotDisturb` | None | `WSTimeWindowConfig` | Yes | Reads Do Not Disturb configuration |
 | `setDoNotDisturb` | `config: WSTimeWindowConfig` | `WSOperationReceipt` | Yes | Sets Do Not Disturb switch and active time window |
 | `readWearingWrist` | None | `WSWearingWrist` | Yes | Reads left/right wrist wearing orientation |
 | `setWearingWrist` | `wrist: WSWearingWrist` | `WSOperationReceipt` | Yes | Sets left/right wrist wearing orientation |
-| `readPowerSaving` | None | `Boolean` | Yes | Reads power saving mode switch |
-| `setPowerSaving` | `enabled: Boolean` | `WSOperationReceipt` | Yes | Sets power saving mode switch |
+| `readPowerSaving` | None | `bool` | Yes | Reads power saving mode switch |
+| `setPowerSaving` | `enabled: bool` | `WSOperationReceipt` | Yes | Sets power saving mode switch |
 | `readIntervalReminder` | `type: WSReminderType` | `WSIntervalReminderConfig` | Yes | Reads sedentary / drink water / handwashing / medication interval reminder |
 | `setIntervalReminder` | `config: WSIntervalReminderConfig` | `WSOperationReceipt` | Yes | Sets sedentary / drink water / handwashing / medication interval reminder |
 | `readAlarms` | None | `WSAlarmList` | Yes | Reads the alarm list and slot capacity limit |
 | `addAlarm` | `alarm: WSAlarm` | `WSOperationReceipt` | Yes | Adds a single alarm (when enabled=true and the next trigger time is within 3 minutes of current local time, i.e., 0 <= diffMin < 3, including one-time alarms and repeating alarms covering today's weekday, uniformly intercepted with INVALID_ARGUMENT; one-time alarms earlier than current time roll over to the next day; enabled=false is allowed) |
 | `modifyAlarm` | `alarm: WSAlarm` | `WSOperationReceipt` | Yes | Modifies the alarm in the specified slot (applies the same 3-minute trigger guard as addAlarm; setting enabled=false is allowed) |
-| `deleteAlarm` | `alarmId: Int` | `WSOperationReceipt` | Yes | Deletes the alarm in the specified slot |
+| `deleteAlarm` | `alarmId: int` | `WSOperationReceipt` | Yes | Deletes the alarm in the specified slot |
 | `clearAlarms` | None | `WSOperationReceipt` | Yes | Clears all alarms |
 | `readContacts` | None | `WSContactList` | Yes | Reads favorite contacts stored on the device |
 | `syncContacts` | `contacts: List<WSContact>` | `WSOperationReceipt` | Yes | Overwrites and syncs the favorite contacts list |
 | `readSosContacts` | None | `WSContactList` | Yes | Reads emergency SOS contacts |
 | `setSosContacts` | `contacts: List<WSContact>` | `WSOperationReceipt` | Yes | Sets emergency SOS contacts |
-| `clearContacts` | `sosOnly: Boolean` | `WSOperationReceipt` | Yes | Clears the contacts list |
+| `clearContacts` | `sosOnly: bool` | `WSOperationReceipt` | Yes | Clears the contacts list |
 | `setDeviceName` | `name: String` | `WSOperationReceipt` | Yes | Changes the device's Bluetooth advertising name (requires renameDevice in capabilities) |
 | `readVibrationLevel` | None | `WSVibrationLevel` | Yes | Reads motor vibration intensity level |
 | `setVibrationLevel` | `level: WSVibrationLevel` | `WSOperationReceipt` | Yes | Sets motor vibration intensity level |
 | `readIndicatorLight` | None | `WSIndicatorLightConfig` | Yes | Reads LED indicator light configuration for rings / screenless bands / glasses |
 | `setIndicatorLight` | `config: WSIndicatorLightConfig` | `WSOperationReceipt` | Yes | Sets LED indicator light pattern and switch for rings / screenless bands / glasses |
 | `readActivationInfo` | None | `WSActivationInfo` | Yes | Reads factory activation status of the device |
-| `activateDevice` | `state: WSActivationState`, `activationCode: Long` | `WSOperationReceipt` | Yes | Sends the device activation command |
+| `activateDevice` | `state: WSActivationState`, `activationCode: int` | `WSOperationReceipt` | Yes | Sends the device activation command |
 | `readAlgorithmLicense` | None | `WSAlgorithmLicenseInfo` | Yes | Reads third-party health algorithm license info (such as GoMore EUID and storage status) |
 | `writeAlgorithmLicenseKey` | `licenseKey: String` | `WSOperationReceipt` | Yes | Writes the third-party algorithm license key |
 
@@ -494,7 +494,7 @@ Future<WSOperationReceipt> setCalibration(WSCalibrationConfig config)
 | `stopHeartRateMeasure` | None | `WSOperationReceipt` | Yes | Stops manual heart rate spot measurement and unbinds the callback |
 | `startSpO2Measure` | `callback: WSMeasureCallback<WSSpO2Record>` | `WSOperationReceipt` | Yes | Starts manual SpO2 spot measurement, delivering real-time values, final result, or failure reason via callback |
 | `stopSpO2Measure` | None | `WSOperationReceipt` | Yes | Stops manual SpO2 spot measurement and unbinds the callback |
-| `startBloodPressureMeasure` | `callback: WSMeasureCallback<WSBloodPressureRecord>`, `calibrationMode: Boolean?` | `WSOperationReceipt` | Yes | Starts manual blood pressure spot measurement (uses personal calibration mode when calibrationMode=true) |
+| `startBloodPressureMeasure` | `callback: WSMeasureCallback<WSBloodPressureRecord>`, `calibrationMode: bool?` | `WSOperationReceipt` | Yes | Starts manual blood pressure spot measurement (uses personal calibration mode when calibrationMode=true) |
 | `stopBloodPressureMeasure` | None | `WSOperationReceipt` | Yes | Stops manual blood pressure spot measurement and unbinds the callback |
 | `startTemperatureMeasure` | `callback: WSMeasureCallback<WSTemperatureRecord>` | `WSOperationReceipt` | Yes | Starts manual body temperature spot measurement |
 | `stopTemperatureMeasure` | None | `WSOperationReceipt` | Yes | Stops manual body temperature spot measurement and unbinds the callback |
@@ -504,7 +504,7 @@ Future<WSOperationReceipt> setCalibration(WSCalibrationConfig config)
 | `stopHrvMeasure` | None | `WSOperationReceipt` | Yes | Stops manual HRV spot measurement and unbinds the callback |
 | `startBloodGlucoseMeasure` | `callback: WSMeasureCallback<WSBloodGlucoseRecord>` | `WSOperationReceipt` | Yes | Starts manual blood glucose spot measurement |
 | `stopBloodGlucoseMeasure` | None | `WSOperationReceipt` | Yes | Stops manual blood glucose spot measurement and unbinds the callback |
-| `setContinuousHeartRate` | `enabled: Boolean` | `WSOperationReceipt` | Yes | Enables or disables the real-time continuous heart rate stream |
+| `setContinuousHeartRate` | `enabled: bool` | `WSOperationReceipt` | Yes | Enables or disables the real-time continuous heart rate stream |
 | `queryMeasureStatus` | None | `WSMeasureStatus` | Yes | Queries current device measurement status and wearing readiness |
 | `readAllAutoMeasures` | None | `List<WSAutoMeasureConfig>` | Yes | Batch-reads all supported auto-monitoring configurations and self-describing capabilities for the current device (enables zero-guesswork settings UI rendering) |
 | `readHeartRateAutoMeasure` | None | `WSAutoMeasureConfig` | Yes | Reads heart rate auto-monitoring configuration and interval/time-window capabilities |
@@ -544,7 +544,7 @@ session.sport: on-device workout start/stop control, state recovery after discon
 
 | Stream | Signature | Payload Type | Description |
 | :--- | :--- | :--- | :--- |
-| `onSportEvent` | `val onSportEvent: Flow<WSSportEvent>` | `WSSportEvent` | Stream of real-time workout metrics and device-initiated workout state changes |
+| `onSportEvent` | `Stream<WSSportEvent> get onSportEvent` | `WSSportEvent` | Stream of real-time workout metrics and device-initiated workout state changes |
 
 #### Methods
 
@@ -567,7 +567,7 @@ Future<WSOperationReceipt> pushPhoneGps(WSGpsPoint point)
 | `pauseSport` | None | `WSOperationReceipt` | Yes | Pauses the current workout |
 | `resumeSport` | None | `WSOperationReceipt` | Yes | Resumes the currently paused workout |
 | `stopSport` | None | `WSOperationReceipt` | Yes | Ends the current workout |
-| `setRealtimeSubscribed` | `enabled: Boolean` | `WSOperationReceipt` | Yes | Subscribes to or unsubscribes from real-time workout metric updates |
+| `setRealtimeSubscribed` | `enabled: bool` | `WSOperationReceipt` | Yes | Subscribes to or unsubscribes from real-time workout metric updates |
 | `pushPhoneGps` | `point: WSGpsPoint` | `WSOperationReceipt` | Yes | Sends real-time distance and pace from phone-assisted GPS positioning |
 
 ### WSInteractModule
@@ -578,7 +578,7 @@ session.interact: notifications, incoming calls, find device, remote camera, mus
 
 | Stream | Signature | Payload Type | Description |
 | :--- | :--- | :--- | :--- |
-| `onInteractEvent` | `val onInteractEvent: Flow<WSInteractEvent>` | `WSInteractEvent` | Stream of device-initiated interaction events (camera shutter, find phone, call answer/hangup, music track control, weather request) |
+| `onInteractEvent` | `Stream<WSInteractEvent> get onInteractEvent` | `WSInteractEvent` | Stream of device-initiated interaction events (camera shutter, find phone, call answer/hangup, music track control, weather request) |
 
 #### Methods
 
@@ -607,11 +607,11 @@ Future<WSOperationReceipt> setTouchRemoteControl(WSTouchRemoteConfig config)
 | `pushIncomingCall` | `call: WSIncomingCall` | `WSOperationReceipt` | Yes | Pushes incoming caller number and name |
 | `updateCallState` | `state: WSCallState` | `WSOperationReceipt` | Yes | Syncs call answered / ended / missed state |
 | `pushMessage` | `message: WSAppMessage` | `WSOperationReceipt` | Yes | Pushes social app or SMS notification (with UTF-8 safe truncation) |
-| `deleteMessage` | `messageId: Int` | `WSOperationReceipt` | Yes | Recalls a single notification by message ID |
+| `deleteMessage` | `messageId: int` | `WSOperationReceipt` | Yes | Recalls a single notification by message ID |
 | `clearMessages` | None | `WSOperationReceipt` | Yes | Clears the notification list on the device |
-| `findDevice` | `start: Boolean` | `WSOperationReceipt` | Yes | Starts or stops device vibration/ringing to locate it |
+| `findDevice` | `start: bool` | `WSOperationReceipt` | Yes | Starts or stops device vibration/ringing to locate it |
 | `ackFindPhoneStopped` | None | `WSOperationReceipt` | Yes | Notifies the device to exit Find Phone mode after the phone stops ringing |
-| `setCameraMode` | `open: Boolean` | `WSOperationReceipt` | Yes | Enters or exits the remote camera shutter screen |
+| `setCameraMode` | `open: bool` | `WSOperationReceipt` | Yes | Enters or exits the remote camera shutter screen |
 | `updateMusicState` | `state: WSMusicState` | `WSOperationReceipt` | Yes | Syncs phone playback state, track info, and normalized volume |
 | `pushWeather` | `weather: WSWeatherPayload` | `WSOperationReceipt` | Yes | Pushes real-time weather and multi-day forecast data |
 | `clearWeather` | None | `WSOperationReceipt` | Yes | Clears cached weather data on the device |
@@ -638,7 +638,7 @@ Future<WSOperationReceipt> pushSleepSummary(WSSleepSummarySyncPayload summary)
 | Method | Parameters | Return Type | Async | Description |
 | :--- | :--- | :--- | :---: | :--- |
 | `queryTodaySummary` | None | `WSTodaySummary` | Yes | Reads today's real-time cumulative steps, distance, calories, and active duration from the device |
-| `syncHealthData` | `listener: WSSyncDataListener?`, `commitHook: WSSyncCommitHook?` | `Unit` | Yes | Unified zero-parameter incremental sync entry point for historical health and workout data (dispatches received records by type to listener immediately and independently persists to built-in ws_watch.db; advances sync cursor or sends hardware ACK frame only after all data is received and commitHook succeeds without error) |
+| `syncHealthData` | `listener: WSSyncDataListener?`, `commitHook: WSSyncCommitHook?` | `void` | Yes | Unified zero-parameter incremental sync entry point for historical health and workout data (dispatches received records by type to listener immediately and independently persists to built-in ws_watch.db; advances sync cursor or sends hardware ACK frame only after all data is received and commitHook succeeds without error) |
 | `resetSyncCursor` | None | `WSOperationReceipt` | Yes | Resets sync cursors so the next syncHealthData() performs a full pull: clears local ws_sync_cursors across all protocol families, and additionally sends 05-FA to JW devices to reset the watch-side synced flag |
 | `fetchSportDetail` | `sportId: String` | `WSSportDetail` | Yes | On-demand fetch of high-frequency heart rate / pace trajectory points for a single workout record |
 | `fetchEcgRecords` | None | `List<WSEcgSummary>` | Yes | Reads the summary list of offline ECG records stored on the device |
@@ -654,7 +654,7 @@ session.audio: on-device recording control, file download, and real-time voice/t
 
 | Stream | Signature | Payload Type | Description |
 | :--- | :--- | :--- | :--- |
-| `onAudioEvent` | `val onAudioEvent: Flow<WSAudioEvent>` | `WSAudioEvent` | On-device recording status changes and real-time audio stream chunk events |
+| `onAudioEvent` | `Stream<WSAudioEvent> get onAudioEvent` | `WSAudioEvent` | On-device recording status changes and real-time audio stream chunk events |
 
 #### Methods
 
@@ -686,17 +686,17 @@ Future<WSOperationReceipt> pushTranslationPayload(Uint8List encodedPayload)
 | `startRecording` | None | `WSOperationReceipt` | Yes | Starts on-device microphone recording |
 | `pauseRecording` | None | `WSOperationReceipt` | Yes | Pauses the current recording |
 | `stopRecording` | None | `WSOperationReceipt` | Yes | Stops and saves the current recording |
-| `readRealtimeStreamEnabled` | None | `Boolean` | Yes | Queries the real-time audio byte stream push switch |
-| `setRealtimeStreamEnabled` | `enabled: Boolean` | `WSOperationReceipt` | Yes | Enables or disables real-time audio byte stream push (chunks are emitted via onAudioEvent) |
+| `readRealtimeStreamEnabled` | None | `bool` | Yes | Queries the real-time audio byte stream push switch |
+| `setRealtimeStreamEnabled` | `enabled: bool` | `WSOperationReceipt` | Yes | Enables or disables real-time audio byte stream push (chunks are emitted via onAudioEvent) |
 | `readStorageInfo` | None | `WSRecordingStorageInfo` | Yes | Queries on-device flash audio encoding parameters, file count, and remaining storage |
 | `listAudioFiles` | None | `List<WSAudioFileEntry>` | Yes | Lists audio recording files saved on the device |
 | `downloadAudioFile` | `fileName: String`, `onProgress: WSProgressCallback?` | `WSAudioFileData` | Yes | Downloads the specified audio file and verifies its CRC checksum |
-| `cancelDownload` | None | `Unit` | Yes | Cancels an in-progress audio file download |
+| `cancelDownload` | None | `void` | Yes | Cancels an in-progress audio file download |
 | `deleteAudioFile` | `fileName: String` | `WSOperationReceipt` | Yes | Deletes the specified audio file from the device |
 | `clearAudioFiles` | None | `WSOperationReceipt` | Yes | Deletes all audio files on the device |
 | `readRealtimeTranslationConfig` | None | `WSRealtimeTranslationConfig` | Yes | Queries the real-time translation display switch and max characters per screen |
-| `setRealtimeTranslationEnabled` | `enabled: Boolean` | `WSOperationReceipt` | Yes | Enables or disables real-time translation display mode |
-| `pushTranslationPayload` | `encodedPayload: ByteArray` | `WSOperationReceipt` | Yes | Pushes an encoded real-time translation text payload to the device |
+| `setRealtimeTranslationEnabled` | `enabled: bool` | `WSOperationReceipt` | Yes | Enables or disables real-time translation display mode |
+| `pushTranslationPayload` | `encodedPayload: Uint8List` | `WSOperationReceipt` | Yes | Pushes an encoded real-time translation text payload to the device |
 
 ### WSWatchFaceModule
 
@@ -713,8 +713,8 @@ Future<void> pushCustomWatchFace(WSCustomWatchFacePayload payload, [WSProgressCa
 | Method | Parameters | Return Type | Async | Description |
 | :--- | :--- | :--- | :---: | :--- |
 | `readWatchFaceState` | None | `WSWatchFaceState` | Yes | Reads the currently active watch face slot and total number of built-in watch faces |
-| `setBuiltInWatchFace` | `slotIndex: Int` | `WSOperationReceipt` | Yes | Switches to the built-in watch face at the specified slot index |
-| `pushCustomWatchFace` | `payload: WSCustomWatchFacePayload`, `onProgress: WSProgressCallback?` | `Unit` | Yes | Reserved for Phase 2: uploads a custom or marketplace watch face asset (throws SDK_NOT_IMPLEMENTED in Phase 1) |
+| `setBuiltInWatchFace` | `slotIndex: int` | `WSOperationReceipt` | Yes | Switches to the built-in watch face at the specified slot index |
+| `pushCustomWatchFace` | `payload: WSCustomWatchFacePayload`, `onProgress: WSProgressCallback?` | `void` | Yes | Reserved for Phase 2: uploads a custom or marketplace watch face asset (throws SDK_NOT_IMPLEMENTED in Phase 1) |
 
 ### WSOtaModule
 
@@ -729,8 +729,8 @@ Future<void> abortOta()
 
 | Method | Parameters | Return Type | Async | Description |
 | :--- | :--- | :--- | :---: | :--- |
-| `startOta` | `firmwareBytes: ByteArray`, `options: WSOtaOptions?`, `onProgress: WSProgressCallback?` | `Unit` | Yes | Reserved for Phase 2: initiates a firmware upgrade (automatically acquires an exclusive low-level device lease; throws SDK_NOT_IMPLEMENTED in Phase 1) |
-| `abortOta` | None | `Unit` | Yes | Aborts an ongoing firmware upgrade transaction |
+| `startOta` | `firmwareBytes: Uint8List`, `options: WSOtaOptions?`, `onProgress: WSProgressCallback?` | `void` | Yes | Reserved for Phase 2: initiates a firmware upgrade (automatically acquires an exclusive low-level device lease; throws SDK_NOT_IMPLEMENTED in Phase 1) |
+| `abortOta` | None | `void` | Yes | Aborts an ongoing firmware upgrade transaction |
 
 ### WSSleepCalculator
 

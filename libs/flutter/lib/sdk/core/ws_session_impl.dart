@@ -109,6 +109,7 @@ class WSSessionImpl implements WSSession {
   BaseVendorDriver? _driver;
   final List<StreamSubscription<dynamic>> _genSubs = [];
   int _activeGenerationId = 0;
+  int _cachedDeviceInfoGenerationId = -1;
 
   static const _defaultReconnectPolicy = WSReconnectPolicy(
     initialDelayMs: 2000,
@@ -250,7 +251,7 @@ class WSSessionImpl implements WSSession {
     if (sig.completed) cb.onCompleted(rec); else cb.onRealtimeValue(rec);
   }
 
-  void _teardownGeneration() {
+  TransportConnection? _teardownGeneration() {
     _failActiveSpotCallbacks(WSError(WSErrorCode.TRANSPORT_DISCONNECTED, 'Session disconnected during spot measurement', deviceId: sessionKey, vendor: _vendor));
     for (final s in _genSubs) {
       s.cancel();
@@ -260,7 +261,10 @@ class WSSessionImpl implements WSSession {
     _driver = null;
     _channel?.dispose();
     _channel = null;
+    final prevConn = _connection;
     _connection = null;
+    _cachedDeviceInfoGenerationId = -1;
+    return prevConn;
   }
 
   void _clearReconnectTimer() {
@@ -317,7 +321,10 @@ class WSSessionImpl implements WSSession {
 
   Future<void> _establishPhysicalAndAuth(WSConnectOptions options, {required bool isReconnect}) async {
     final timeoutMs = options.connectTimeoutMs;
-    _teardownGeneration();
+    final staleConn = _teardownGeneration();
+    if (staleConn != null) {
+      try { await staleConn.close(); } catch (_) {}
+    }
     try {
       final (connected, resolved) = await _transport.connect(
         deviceId,
@@ -563,6 +570,9 @@ class WSSessionImpl implements WSSession {
       try { caps = await drv.readCapabilities(); } catch (_) {}
     }
     if (info?.mac != null) _mac = info!.mac;
+    if (info != null && (info.firmwareVersion?.isNotEmpty ?? false)) {
+      _cachedDeviceInfoGenerationId = _activeGenerationId;
+    }
     _updateState(
       phase: WSSessionPhase.ready,
       reconnectAttempt: 0,
@@ -636,7 +646,17 @@ class WSSessionImpl implements WSSession {
 
   @override
   Future<WSDeviceInfo> readDeviceInfo() async {
-    final info = await _requireReady().readDeviceInfo();
+    final drv = _requireReady();
+    final cached = _state.deviceInfo;
+    if (cached != null &&
+        (cached.firmwareVersion?.isNotEmpty ?? false) &&
+        _cachedDeviceInfoGenerationId == _activeGenerationId) {
+      return cached;
+    }
+    final info = await drv.readDeviceInfo();
+    if (info.firmwareVersion?.isNotEmpty ?? false) {
+      _cachedDeviceInfoGenerationId = _activeGenerationId;
+    }
     _updateState(deviceInfo: info);
     return info;
   }

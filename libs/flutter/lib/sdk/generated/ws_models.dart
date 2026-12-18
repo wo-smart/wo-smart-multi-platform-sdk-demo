@@ -1358,7 +1358,7 @@ class WSSleepStageSegment {
   final int endSec;
 }
 
-/// 完整单次睡眠会话记录（对应 ws_sleep_sessions 表；同一归属日 date 下可存在 1..N 段以覆盖夜间主睡与午间小睡。Android/iOS/Flutter 对三家方案统一产出本模型；小程序仅在 CV/CM 方案下产出本模型，JW 方案产出 WSSleepPoint）
+/// 完整单次睡眠会话记录（对应 ws_sleep_sessions 表；同一归属日 date 下可存在 1..N 段以覆盖夜间主睡与午间小睡。Android/iOS/Flutter 对 CM/CV/JW 设备统一产出本模型；小程序仅在 CV/CM 设备下产出本模型，JW 设备产出 WSSleepPoint）
 class WSSleepSession {
   const WSSleepSession({
     required this.userId,

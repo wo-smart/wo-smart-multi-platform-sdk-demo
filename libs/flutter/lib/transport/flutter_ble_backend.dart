@@ -74,6 +74,39 @@ class _FlutterBleConnection implements TransportConnection {
     return completer.future;
   }
 
+  List<String> findMissingRequiredChannels(
+    List<BluetoothService> services,
+    Map<String, ChannelDescriptor> descriptors,
+  ) {
+    final missing = <String>[];
+    for (final entry in descriptors.entries) {
+      if (!entry.value.required) continue;
+      final desc = entry.value;
+      var matched = false;
+      for (final svc in services) {
+        final svcStr = svc.uuid.str128;
+        if (!desc.services.any((tok) => TransportUtils.uuidMatches(svcStr, tok))) continue;
+        final hasW = desc.writeToken != null &&
+            svc.characteristics.any((c) =>
+                TransportUtils.uuidMatches(c.uuid.str128, desc.writeToken) &&
+                (c.properties.write || c.properties.writeWithoutResponse));
+        final hasN = desc.notifyToken != null &&
+            svc.characteristics.any((c) =>
+                TransportUtils.uuidMatches(c.uuid.str128, desc.notifyToken) &&
+                (c.properties.notify || c.properties.indicate));
+        final hasR = desc.readToken != null &&
+            svc.characteristics.any((c) =>
+                TransportUtils.uuidMatches(c.uuid.str128, desc.readToken) && c.properties.read);
+        if (hasW || hasN || hasR) {
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) missing.add(entry.key);
+    }
+    return missing;
+  }
+
   Future<void> bindServices(
     List<BluetoothService> services,
     Map<String, ChannelDescriptor> descriptors,
@@ -133,16 +166,21 @@ class _FlutterBleConnection implements TransportConnection {
       );
 
       if (notifyChar != null) {
-        await notifyChar.setNotifyValue(true);
-        _subs.add(
-          notifyChar.onValueReceived.listen((raw) {
-            if (disposed || raw.isEmpty) return;
-            _receivedCtrl.add(
-              ReceivedPacket(channelId: channelId, bytes: Uint8List.fromList(raw), generationId: generationId),
-            );
-          }),
-        );
-        await Future<void>.delayed(const Duration(milliseconds: 120));
+        final timeoutSec = desc.required ? 20 : 5;
+        try {
+          await notifyChar.setNotifyValue(true).timeout(Duration(seconds: timeoutSec));
+          _subs.add(
+            notifyChar.onValueReceived.listen((raw) {
+              if (disposed || raw.isEmpty) return;
+              _receivedCtrl.add(
+                ReceivedPacket(channelId: channelId, bytes: Uint8List.fromList(raw), generationId: generationId),
+              );
+            }),
+          );
+          await Future<void>.delayed(const Duration(milliseconds: 120));
+        } catch (e) {
+          if (desc.required) rethrow;
+        }
       }
     }
 
@@ -315,32 +353,70 @@ class FlutterBleBackend implements BleTransportBackend {
     required Map<String, ChannelDescriptor> Function(List<String> serviceUuids) resolveChannels,
   }) async {
     final device = BluetoothDevice.fromId(endpointId);
-    final conn = _FlutterBleConnection(
-      device: device,
-      endpointId: endpointId,
-      generationId: generationId,
-      onClosed: () => _active.remove(endpointId),
-    );
-    _active[endpointId] = conn;
-    try {
-      await device.connect(license: License.nonprofit, timeout: Duration(milliseconds: connectTimeoutMs));
-      if (targetMtu > 23) {
+    const maxRebuildAttempts = 2;
+
+    for (var rebuildAttempt = 0; rebuildAttempt <= maxRebuildAttempts; rebuildAttempt++) {
+      final stale = _active.remove(endpointId);
+      if (stale != null) {
         try {
-          conn.mtu = await device.requestMtu(targetMtu);
-        } catch (_) {
-          conn.mtu = 23;
-        }
+          await stale.close();
+        } catch (_) {}
       }
-      final services = await device.discoverServices();
-      final uuids = services.map((s) => s.uuid.str128).toList();
-      final descriptors = resolveChannels(uuids);
-      await conn.bindServices(services, descriptors);
-      return ConnectedTransport(conn, uuids);
-    } catch (e) {
-      await conn.close();
-      if (e is TransportException) rethrow;
-      throw TransportException('CONNECT_TIMEOUT', 'Flutter BLE connect failed: $e', cause: e);
+      final conn = _FlutterBleConnection(
+        device: device,
+        endpointId: endpointId,
+        generationId: generationId,
+        onClosed: () => _active.remove(endpointId),
+      );
+      _active[endpointId] = conn;
+      try {
+        await device.connect(license: License.nonprofit, timeout: Duration(milliseconds: connectTimeoutMs));
+        if (targetMtu > 23) {
+          try {
+            conn.mtu = await device.requestMtu(targetMtu).timeout(const Duration(seconds: 2));
+          } catch (_) {
+            conn.mtu = 23;
+          }
+        }
+        var services = <BluetoothService>[];
+        var uuids = <String>[];
+        var descriptors = <String, ChannelDescriptor>{};
+        var missingRequired = <String>[];
+        const maxDiscoverRetries = 1;
+        for (var attempt = 0; attempt <= maxDiscoverRetries; attempt++) {
+          services = await device.discoverServices();
+          uuids = services.map((s) => s.uuid.str128).toList();
+          descriptors = resolveChannels(uuids);
+          missingRequired = conn.findMissingRequiredChannels(services, descriptors);
+          if (missingRequired.isEmpty) break;
+          if (attempt < maxDiscoverRetries) {
+            try {
+              await device.clearGattCache();
+            } catch (_) {}
+            await Future<void>.delayed(const Duration(milliseconds: 400));
+          }
+        }
+        if (missingRequired.isNotEmpty && rebuildAttempt < maxRebuildAttempts) {
+          await conn.close();
+          final waitMs = rebuildAttempt == 0 ? 1500 : 2500;
+          await Future<void>.delayed(Duration(milliseconds: waitMs));
+          continue;
+        }
+        await conn.bindServices(services, descriptors);
+        return ConnectedTransport(conn, uuids);
+      } catch (e) {
+        await conn.close();
+        final errLower = e.toString().toLowerCase();
+        if (rebuildAttempt < maxRebuildAttempts &&
+            (errLower.contains('disconnected') || errLower.contains('not connected'))) {
+          await Future<void>.delayed(const Duration(milliseconds: 600));
+          continue;
+        }
+        if (e is TransportException) rethrow;
+        throw TransportException('CONNECT_TIMEOUT', 'Flutter BLE connect failed: $e', cause: e);
+      }
     }
+    throw TransportException('GATT_SETUP_FAILED', 'Required GATT channel missing on $endpointId after rebuild');
   }
 
   @override
