@@ -1,4 +1,4 @@
-**简体中文** | [English](../../en/mp/03-models.md)
+[English](../../en/mp/03-models.md) | **简体中文**
 
 # 数据模型与联合类型（小程序 / uni-app (JS / TypeScript)）
 

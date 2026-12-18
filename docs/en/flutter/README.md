@@ -1,4 +1,4 @@
-[简体中文](../../zh/flutter/README.md) | **English**
+**English** | [简体中文](../../zh/flutter/README.md)
 
 # Wo-Smart Unified BLE SDK Developer Documentation (Flutter (Dart))
 
@@ -29,4 +29,4 @@
 
 1. First-time integration: Start with [01-quickstart.md](./01-quickstart.md) to set up imports, scanning, connection, and data sync;
 2. API & model details: Refer to [02-api-reference.md](./02-api-reference.md) and [03-models.md](./03-models.md);
-3. Enums & error codes: Refer to [04-enums-and-errors.md](./04-enums-and-errors.md); see [CHANGELOG.en.md](../../../CHANGELOG.en.md) for release notes.
+3. Enums & error codes: Refer to [04-enums-and-errors.md](./04-enums-and-errors.md); see [CHANGELOG.md](../../../CHANGELOG.md) for release notes.

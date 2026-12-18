@@ -1,4 +1,4 @@
-**简体中文** | [English](../../en/android/01-quickstart.md)
+[English](../../en/android/01-quickstart.md) | **简体中文**
 
 # Android（Kotlin）快速接入指南
 

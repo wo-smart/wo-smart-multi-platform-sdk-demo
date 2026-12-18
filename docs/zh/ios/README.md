@@ -1,4 +1,4 @@
-**简体中文** | [English](../../en/ios/README.md)
+[English](../../en/ios/README.md) | **简体中文**
 
 # Wo-Smart 统一蓝牙 SDK 开发文档（iOS (Swift)）
 
@@ -29,4 +29,4 @@
 
 1. 首次接入：先看 [01-quickstart.md](./01-quickstart.md) 跑通导入、扫描、建连与同步；
 2. 查接口与字段细节：查阅 [02-api-reference.md](./02-api-reference.md) 与 [03-models.md](./03-models.md)；
-3. 查枚举与错误码：查阅 [04-enums-and-errors.md](./04-enums-and-errors.md)；版本更新见根目录 [CHANGELOG.md](../../../CHANGELOG.md)。
+3. 查枚举与错误码：查阅 [04-enums-and-errors.md](./04-enums-and-errors.md)；版本更新见根目录 [CHANGELOG.zh-CN.md](../../../CHANGELOG.zh-CN.md)。

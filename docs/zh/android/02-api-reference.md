@@ -1,4 +1,4 @@
-**简体中文** | [English](../../en/android/02-api-reference.md)
+[English](../../en/android/02-api-reference.md) | **简体中文**
 
 # API 参考（Android (Kotlin)）
 

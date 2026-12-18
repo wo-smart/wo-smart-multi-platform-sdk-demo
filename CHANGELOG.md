@@ -1,61 +1,61 @@
-**简体中文** | [English](./CHANGELOG.en.md)
+**English** | [简体中文](./CHANGELOG.zh-CN.md)
 
 # Changelog
 
 ## v1.0.3-beta.8 (2026-12-16)
 
-### 新增与修复
-- **四端统一连接鉴权交互模型（`authRejected` 不断链 + `WSAuthAction` + `forceBind`）**：
-  - 新增 `WSAuthAction` 枚举（`none` / `confirmForceBind` / `inputPassword` / `confirmOnDevice`），`WSAuthResult.requiredAction`、`WSSessionState.requiredAuthAction` 与高危方法 `WSSession.forceBind(userId, WSConfirmOptions(confirmed = true))`。
-  - `connect()` / `authenticate()` 遇鉴权被拒时保持物理连接不断开、停止自动重连并停在 `phase == authRejected`，由上层引导用户决策；`phase != ready` 时业务域接口统一拦截返回 `NOT_READY (1006)`。
-  - CM / CV / JW 设备绑定与解绑鉴权流程四端对齐。
-- **闹钟校验与跨天修复**：`addAlarm` / `modifyAlarm` 在 `enabled == true` 且触发时间在当前本地时间 3 分钟以内时统一拦截并抛出 `INVALID_ARGUMENT (4001)`；修复单次闹钟早于当前时间时未自动顺延至次日的问题。
+### Added & Fixed
+- **Unified connection authentication interaction model across all four platforms (`authRejected` keeps link alive + `WSAuthAction` + `forceBind`)**:
+  - Added the `WSAuthAction` enum (`none` / `confirmForceBind` / `inputPassword` / `confirmOnDevice`), `WSAuthResult.requiredAction`, `WSSessionState.requiredAuthAction`, and the high-risk method `WSSession.forceBind(userId, WSConfirmOptions(confirmed = true))`.
+  - When `connect()` / `authenticate()` encounters authentication rejection, the physical BLE connection remains open, automatic reconnection stops, and the session stays in `phase == authRejected` so the upper layer can prompt the user for a decision. All business-domain APIs uniformly intercept calls and return `NOT_READY (1006)` when `phase != ready`.
+  - Aligned binding and unbinding authentication flows for CM / CV / JW devices across all four platforms.
+- **Alarm validation & cross-day fix**: `addAlarm` / `modifyAlarm` now uniformly reject and throw `INVALID_ARGUMENT (4001)` when `enabled == true` and the trigger time is within 3 minutes of the current local time. Fixed an issue where a one-time alarm earlier than the current time did not automatically roll over to the next day.
 
 ## v1.0.3-beta.7 (2026-12-15)
 
-### 修复与优化
-- **修正 CM 运动类型映射双向一致性**：统一 CM 运动类型映射（`outdoorRunning`），与 JW / CV 行为对齐。
-- **统一 `startSport` 未映射类型校验**：Android / iOS / Flutter 与小程序端保持一致，传入设备不支持的运动类型时统一抛出 `INVALID_ARGUMENT`。
+### Fixed & Improved
+- **Fixed bidirectional consistency of CM sport type mapping**: Unified the CM sport type mapping (`outdoorRunning`) to align with JW / CV behavior.
+- **Unified validation for unmapped types in `startSport`**: Aligned Android / iOS / Flutter with Mini Program to uniformly throw `INVALID_ARGUMENT` when a sport type unsupported by the device is passed.
 
 ## v1.0.3-beta.6 (2026-12-15)
 
-### 修复与优化
-- **四端运动类型双向转换一致性优化**：优化 CM / CV / JW 设备发起运动与实时数据回调中的运动类型还原逻辑，确保实时运动状态与历史记录类型一致。
+### Fixed & Improved
+- **Improved bidirectional sport type conversion consistency across all four platforms**: Refined sport type restoration logic when starting workouts and receiving real-time data callbacks on CM / CV / JW devices, ensuring real-time workout states match historical records.
 
 ## v1.0.3-beta.5 (2026-12-15)
 
-### 修复与优化
-- **修复 Android / iOS 会话并发清理稳定性问题**：加固重连、鉴权与被动断连并发发生时的资源清理同步锁，消除潜在并发崩溃风险。
+### Fixed & Improved
+- **Fixed Android / iOS session concurrent cleanup stability**: Hardened synchronization locks during resource cleanup when reconnection, authentication, and passive disconnection occur concurrently, eliminating potential concurrency crash risks.
 
 ## v1.0.3-beta.4 (2026-12-15)
 
-### 修复与优化
-- **增强智能戒指固件版本读取兼容性**：在标准设备信息特征缺失时自动兼容读取固件版本。
-- **`readDeviceInfo()` 状态流同步对齐**：Android / iOS / Flutter 调用 `readDeviceInfo()` 完成后同步推送 `stateStream` 更新，与 `readBattery` / `readCapabilities` 行为一致。
+### Fixed & Improved
+- **Enhanced smart ring firmware version read compatibility**: Added fallback compatibility to read the firmware version when the standard Device Information characteristic is missing.
+- **Aligned `readDeviceInfo()` state stream updates**: Android / iOS / Flutter now push a `stateStream` update upon completing `readDeviceInfo()`, matching the behavior of `readBattery` / `readCapabilities`.
 
 ## v1.0.3-beta.3 (2026-12-14)
 
-### 接口升级与能力位优化
-- **新增 `WSFeatureAccess` 读写能力模型（Breaking Change）**：引入 `{ enabled, read, write }` 描述单项功能的支持、可读与可写状态。
-  - `WSHealthMetricCapability` 的 `autoMeasure` / `highAlert` / `lowAlert` 升级为 `WSFeatureAccess`。
-  - `WSDeviceCapabilities` 的 13 项读写设置（`sedentaryReminder` / `drinkWaterReminder` / `doNotDisturb` / `raiseToWake` / `alarm` / `femaleHealth` / `language` / `displayFormat` / `units` / `screenDuration` / `brightness` / `wearDetection` / `touchRemoteControl`）升级为 `WSFeatureAccess`。
-  - Native 端模型默认初始化为 `WSFeatureAccess()`（全 `false`），调用方无需逐个传参。
-- **能力位声明与只写读取拦截优化**：
-  - 完善智能戒指默认能力声明（含 `findDevice` / `reset` 及只写项标注）。
-  - 对于声明为不可读的设置项，调用读取接口时立即返回 `FEATURE_NOT_SUPPORTED (4002)`，避免无效等待超时。
-  - `overrideCapabilities` 完整生效调用方传入配置。
+### API Upgrades & Capability Bit Optimizations
+- **Added `WSFeatureAccess` read/write capability model (Breaking Change)**: Introduced `{ enabled, read, write }` to describe whether an individual feature is supported, readable, and writable.
+  - Upgraded `autoMeasure` / `highAlert` / `lowAlert` in `WSHealthMetricCapability` to `WSFeatureAccess`.
+  - Upgraded 13 read/write settings in `WSDeviceCapabilities` (`sedentaryReminder` / `drinkWaterReminder` / `doNotDisturb` / `raiseToWake` / `alarm` / `femaleHealth` / `language` / `displayFormat` / `units` / `screenDuration` / `brightness` / `wearDetection` / `touchRemoteControl`) to `WSFeatureAccess`.
+  - Native models default-initialize to `WSFeatureAccess()` (all `false`), so callers do not need to pass every parameter explicitly.
+- **Capability declarations & write-only read interception**:
+  - Completed default capability declarations for smart rings (including `findDevice` / `reset` and write-only annotations).
+  - Calling a read API on a setting declared as unreadable now immediately returns `FEATURE_NOT_SUPPORTED (4002)`, avoiding unnecessary timeout waits.
+  - `overrideCapabilities` now fully applies caller-supplied configurations.
 
 ## v1.0.3-beta.2 (2026-12-14)
 
-### 修复与优化
-- **修复 iOS 蓝牙读写并发与断连保护问题**：优化 iOS 端超时、取消与断连时的回调清理逻辑，消除并发读写或断连后可能触发的异步异常。
-- **补齐 CM 设备运动能力位**：四端统一补齐 `sport` 与 `controlDeviceSport` 能力声明。
+### Fixed & Improved
+- **Fixed iOS BLE read/write concurrency and disconnect protection**: Improved callback cleanup logic on iOS during timeouts, cancellations, and disconnections, eliminating potential asynchronous exceptions triggered by concurrent read/write operations or disconnections.
+- **Completed CM device sport capability bits**: Uniformly populated `sport` and `controlDeviceSport` capability declarations across all four platforms.
 
 ## v1.0.3-beta.1 (2026-12-14)
 
-### 新增与对齐
-- **智能戒指运动历史同步**：并入 `session.data.syncHealthData`（通过 `onSportsReceived` 回调），支持增量同步去重。
-- **外部能力位注入机制**：支持连接前透传与连接后覆盖设备能力位配置。
-- **戒指并发写入体验优化**：优化连续配置写入的节流与超时策略，减少低功耗休眠窗口导致的阻塞。
-- **蓝牙适配器状态实时检测（Android）**：实时读取并监听系统蓝牙开关状态，优化开关蓝牙后的重连体验。
-- **多端统一分发**：提供 Android、iOS、小程序（MP）与 Flutter 四端二进制库与完整 API 文档。
+### Added & Aligned
+- **Smart ring workout history sync**: Integrated into `session.data.syncHealthData` (via the `onSportsReceived` callback) with incremental sync deduplication.
+- **External capability bit injection**: Supported passing device capabilities before connection and overriding them after connection.
+- **Improved concurrent write experience on rings**: Optimized throttling and timeout strategies for consecutive configuration writes to reduce blocking caused by low-power sleep windows.
+- **Real-time Bluetooth adapter state detection (Android)**: Added real-time reading and monitoring of the system Bluetooth switch state to improve reconnection experience after toggling Bluetooth.
+- **Unified multi-platform distribution**: Provided binary libraries and complete API documentation for Android, iOS, Mini Program (MP), and Flutter.

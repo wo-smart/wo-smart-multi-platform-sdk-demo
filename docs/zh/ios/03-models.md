@@ -1,4 +1,4 @@
-**简体中文** | [English](../../en/ios/03-models.md)
+[English](../../en/ios/03-models.md) | **简体中文**
 
 # 数据模型与联合类型（iOS (Swift)）
 

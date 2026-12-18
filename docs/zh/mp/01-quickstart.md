@@ -1,4 +1,4 @@
-**简体中文** | [English](../../en/mp/01-quickstart.md)
+[English](../../en/mp/01-quickstart.md) | **简体中文**
 
 # 小程序 / uni-app（JS / TypeScript）快速接入指南
 

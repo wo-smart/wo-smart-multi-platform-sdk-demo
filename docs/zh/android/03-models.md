@@ -1,4 +1,4 @@
-**简体中文** | [English](../../en/android/03-models.md)
+[English](../../en/android/03-models.md) | **简体中文**
 
 # 数据模型与联合类型（Android (Kotlin)）
 

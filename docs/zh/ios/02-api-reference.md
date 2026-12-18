@@ -1,4 +1,4 @@
-**简体中文** | [English](../../en/ios/02-api-reference.md)
+[English](../../en/ios/02-api-reference.md) | **简体中文**
 
 # API 参考（iOS (Swift)）
 

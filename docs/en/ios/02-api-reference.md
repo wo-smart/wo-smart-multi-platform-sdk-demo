@@ -1,4 +1,4 @@
-[简体中文](../../zh/ios/02-api-reference.md) | **English**
+**English** | [简体中文](../../zh/ios/02-api-reference.md)
 
 # API Reference (iOS (Swift))
 

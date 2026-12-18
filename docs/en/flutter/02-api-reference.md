@@ -1,4 +1,4 @@
-[简体中文](../../zh/flutter/02-api-reference.md) | **English**
+**English** | [简体中文](../../zh/flutter/02-api-reference.md)
 
 # API Reference (Flutter (Dart))
 

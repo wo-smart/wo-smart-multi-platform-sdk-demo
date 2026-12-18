@@ -1,4 +1,4 @@
-**简体中文** | [English](../../en/android/04-enums-and-errors.md)
+[English](../../en/android/04-enums-and-errors.md) | **简体中文**
 
 # 枚举与错误码（Android (Kotlin)）
 

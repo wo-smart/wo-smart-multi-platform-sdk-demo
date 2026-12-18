@@ -1,4 +1,4 @@
-[简体中文](../../zh/android/03-models.md) | **English**
+**English** | [简体中文](../../zh/android/03-models.md)
 
 # Data Models & Union Types (Android (Kotlin))
 

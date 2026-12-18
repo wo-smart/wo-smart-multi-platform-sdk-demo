@@ -1,4 +1,4 @@
-[简体中文](../../zh/mp/01-quickstart.md) | **English**
+**English** | [简体中文](../../zh/mp/01-quickstart.md)
 
 # Mini Program / uni-app (JS / TypeScript) Quickstart Guide
 

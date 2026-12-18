@@ -1,4 +1,4 @@
-[简体中文](../../zh/mp/02-api-reference.md) | **English**
+**English** | [简体中文](../../zh/mp/02-api-reference.md)
 
 # API Reference (Mini Program / uni-app (JS / TypeScript))
 

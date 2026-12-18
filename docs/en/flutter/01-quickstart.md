@@ -1,4 +1,4 @@
-[简体中文](../../zh/flutter/01-quickstart.md) | **English**
+**English** | [简体中文](../../zh/flutter/01-quickstart.md)
 
 # Flutter (Dart) Quickstart Guide
 

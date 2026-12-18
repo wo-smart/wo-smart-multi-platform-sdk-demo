@@ -1,4 +1,4 @@
-**简体中文** | [English](../../en/mp/04-enums-and-errors.md)
+[English](../../en/mp/04-enums-and-errors.md) | **简体中文**
 
 # 枚举与错误码（小程序 / uni-app (JS / TypeScript)）
 

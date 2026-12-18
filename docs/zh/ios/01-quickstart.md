@@ -1,4 +1,4 @@
-**简体中文** | [English](../../en/ios/01-quickstart.md)
+[English](../../en/ios/01-quickstart.md) | **简体中文**
 
 # iOS（Swift）快速接入指南
 

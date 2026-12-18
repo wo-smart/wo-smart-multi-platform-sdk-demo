@@ -1,41 +1,41 @@
-**简体中文** | [English](./README.en.md)
+**English** | [简体中文](./README.zh-CN.md)
 
-# WS Multi-Platform BLE SDK（分发与接入指南）
+# WS Multi-Platform BLE SDK (Distribution & Integration Guide)
 
-当前版本：**`v1.0.3-beta.10`**
+Current Version: **`v1.0.3-beta.10`**
 
-本仓库为 **WoSmart 统一多端蓝牙 SDK（WS BLE SDK）** 的官方分发与接入仓库，面向 Android、iOS、小程序（MP）与 Flutter 提供统一 API 的二进制库与完整开发文档，统一支持 **CM / CV / JW** 三类设备接入。
+This repository is the official distribution and integration hub for the **WoSmart Unified Multi-Platform BLE SDK (WS BLE SDK)**. It provides binary packages and complete developer documentation with a unified API across Android, iOS, Mini Program (MP), and Flutter, supporting **CM / CV / JW** device families.
 
-> 历史版本独立压缩包请前往 **GitHub Releases** 下载：
+> For standalone archives of previous releases, visit **GitHub Releases**:
 > https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo/releases
-> （国内镜像 Gitee Releases：https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo/releases）
+> (China mirror on Gitee Releases: https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo/releases)
 
 ---
 
-## 目录结构
+## Directory Structure
 
 ```text
 wo-smart-multi-platform-sdk-demo/
-├── README.md                  # 总览与四端接入说明（简体中文）
+├── README.md                  # Overview & Integration Guide (Simplified Chinese)
 ├── README.en.md               # Overview & Integration Guide (English)
-├── CHANGELOG.md               # 版本变更日志（简体中文）
-├── CHANGELOG.en.md            # Changelog (English)
-├── Package.swift              # iOS SwiftPM 入口（指向 libs/ios/WSBleSDK.xcframework）
-├── libs/                      # 当前版本四端 SDK 库产物
+├── CHANGELOG.md               # Changelog (Simplified Chinese)
+├── CHANGELOG.md            # Changelog (English)
+├── Package.swift              # iOS SwiftPM entry point (pointing to libs/ios/WSBleSDK.xcframework)
+├── libs/                      # SDK binaries & packages for the current release
 │   ├── android/
 │   │   └── ws-ble-sdk-android.aar
 │   ├── ios/
 │   │   ├── Package.swift
 │   │   └── WSBleSDK.xcframework/
 │   ├── mp/
-│   │   ├── index.js           # esbuild 单文件压缩 ESM 产物
-│   │   ├── index.d.ts         # TypeScript 类型声明
+│   │   ├── index.js           # Minified single-file ESM bundle built with esbuild
+│   │   ├── index.d.ts         # TypeScript type declarations
 │   │   └── package.json
 │   └── flutter/
 │       ├── pubspec.yaml
 │       └── lib/
-└── docs/                      # 当前版本四端 API 文档（中英文）
-    ├── zh/                    # 简体中文文档
+└── docs/                      # API documentation for all four platforms (ZH / EN)
+    ├── zh/                    # Simplified Chinese documentation
     │   ├── android/
     │   ├── ios/
     │   ├── mp/
@@ -49,32 +49,32 @@ wo-smart-multi-platform-sdk-demo/
 
 ---
 
-## 快速接入
+## Quick Integration
 
-### 1. Android（AAR）
-- 产物路径：[`libs/android/ws-ble-sdk-android.aar`](libs/android/ws-ble-sdk-android.aar)
-- 接入文档：[`docs/zh/android/README.md`](docs/zh/android/README.md) · [`01-quickstart.md`](docs/zh/android/01-quickstart.md)
-- 接入方式：将 `ws-ble-sdk-android.aar` 放入业务模块 `libs/` 目录，在 `build.gradle` 中添加 `implementation files('libs/ws-ble-sdk-android.aar')`（或从 GitHub / Gitee Releases 下载指定版本 `.aar`）。
+### 1. Android (AAR)
+- Artifact path: [`libs/android/ws-ble-sdk-android.aar`](libs/android/ws-ble-sdk-android.aar)
+- Documentation: [`docs/en/android/README.md`](docs/en/android/README.md) · [`01-quickstart.md`](docs/en/android/01-quickstart.md)
+- Integration: Place `ws-ble-sdk-android.aar` in your module's `libs/` directory and add `implementation files('libs/ws-ble-sdk-android.aar')` in `build.gradle` (or download a specific `.aar` version from GitHub / Gitee Releases).
 
-### 2. iOS（XCFramework / SwiftPM）
-- 产物路径：[`libs/ios/WSBleSDK.xcframework`](libs/ios/WSBleSDK.xcframework)
-- 接入文档：[`docs/zh/ios/README.md`](docs/zh/ios/README.md) · [`01-quickstart.md`](docs/zh/ios/01-quickstart.md)
-- 接入方式（二选一）：
-  - **Swift Package Manager（推荐）**：在 Xcode 中添加本仓库 URL `https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git`（国内镜像：`https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git`），按 Tag 锁定版本（如 `v1.0.3-beta.10`）。
-  - **手动集成**：从 GitHub / Gitee Releases 下载 `ws-ble-sdk-ios-<version>.xcframework.zip`，解压后拖入 Xcode 工程（Embed & Sign）。
+### 2. iOS (XCFramework / SwiftPM)
+- Artifact path: [`libs/ios/WSBleSDK.xcframework`](libs/ios/WSBleSDK.xcframework)
+- Documentation: [`docs/en/ios/README.md`](docs/en/ios/README.md) · [`01-quickstart.md`](docs/en/ios/01-quickstart.md)
+- Integration (choose one):
+  - **Swift Package Manager (Recommended)**: Add this repository URL in Xcode: `https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git` (China mirror: `https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git`), and pin the version by Tag (e.g., `v1.0.3-beta.10`).
+  - **Manual Integration**: Download `ws-ble-sdk-ios-<version>.xcframework.zip` from GitHub / Gitee Releases, unzip it, and drag it into your Xcode project (**Embed & Sign**).
 
-### 3. 小程序 MP（ESM 压缩包）
-- 产物路径：[`libs/mp/`](libs/mp/)（单文件压缩 `index.js` + `index.d.ts`）
-- 接入文档：[`docs/zh/mp/README.md`](docs/zh/mp/README.md) · [`01-quickstart.md`](docs/zh/mp/01-quickstart.md)
-- 接入方式：复制 `libs/mp/`（或解压 Release 中的 `ws-ble-sdk-mp-<version>.zip`）到项目依赖目录并 `import` 使用。
+### 3. Mini Program / MP (Minified ESM Bundle)
+- Artifact path: [`libs/mp/`](libs/mp/) (minified single-file `index.js` + `index.d.ts`)
+- Documentation: [`docs/en/mp/README.md`](docs/en/mp/README.md) · [`01-quickstart.md`](docs/en/mp/01-quickstart.md)
+- Integration: Copy `libs/mp/` (or extract `ws-ble-sdk-mp-<version>.zip` from Releases) into your project's dependencies directory and `import` it.
 
 ### 4. Flutter
-- 产物路径：[`libs/flutter/`](libs/flutter/)
-- 接入文档：[`docs/zh/flutter/README.md`](docs/zh/flutter/README.md) · [`01-quickstart.md`](docs/zh/flutter/01-quickstart.md)
-- 接入方式：在 `pubspec.yaml` 中通过 `path` 或 `git`（`ref: v1.0.3-beta.10`, `path: libs/flutter`）引用。
+- Artifact path: [`libs/flutter/`](libs/flutter/)
+- Documentation: [`docs/en/flutter/README.md`](docs/en/flutter/README.md) · [`01-quickstart.md`](docs/en/flutter/01-quickstart.md)
+- Integration: Reference the package in `pubspec.yaml` via `path` or `git` (`ref: v1.0.3-beta.10`, `path: libs/flutter`).
 
 ---
 
-## 变更记录
+## Changelog
 
-详见 [`CHANGELOG.md`](CHANGELOG.md)。
+See [`CHANGELOG.md`](CHANGELOG.md) for details.
