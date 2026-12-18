@@ -16,10 +16,10 @@ This repository is the official distribution and integration hub for the **WoSma
 
 ```text
 wo-smart-multi-platform-sdk-demo/
-├── README.md                  # Overview & Integration Guide (Simplified Chinese)
-├── README.en.md               # Overview & Integration Guide (English)
-├── CHANGELOG.md               # Changelog (Simplified Chinese)
-├── CHANGELOG.md            # Changelog (English)
+├── README.md                  # Overview & Integration Guide (English)
+├── README.zh-CN.md            # Overview & Integration Guide (Simplified Chinese)
+├── CHANGELOG.md               # Changelog (English)
+├── CHANGELOG.zh-CN.md         # Changelog (Simplified Chinese)
 ├── Package.swift              # iOS SwiftPM entry point (pointing to libs/ios/WSBleSDK.xcframework)
 ├── libs/                      # SDK binaries & packages for the current release
 │   ├── android/
