@@ -2,6 +2,16 @@
 
 # Changelog
 
+## v1.0.6-beta.1 (2026-12-19)
+
+### 分发与构建优化
+- **四端远程依赖与 SDK 包全流程自动化发版验证通过**：
+  - **Android**：`maven` 静态仓库分支支持固定版本与动态版本拉取（`1.0.6-beta.1` / `+` / `1.0.+`）。
+  - **iOS**：支持 SwiftPM（`exact` / `branch: "master"`）与独立 XCFramework 压缩包。
+  - **小程序（MP）**：自动维护 `npm` 分支与 `mp-v1.0.6-beta.1` tag，支持 `npm install git+...`。
+  - **Flutter**：发版自动同步 `libs/flutter/pubspec.yaml` 版本号至 `1.0.6-beta.1`。
+- **发版脚本完善**：发版自动同步中英文 README 的 `v` 前缀与裸版本号、同步 Flutter `pubspec.yaml` 版本号，并支持自动回退读取 `gh auth token` 创建 GitHub Release。
+
 ## v1.0.5-beta.1 (2026-12-19)
 
 ### 新增与优化

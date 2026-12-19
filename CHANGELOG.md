@@ -2,6 +2,16 @@
 
 # Changelog
 
+## v1.0.6-beta.1 (2026-12-19)
+
+### Distribution & Packaging
+- **End-to-end automated distribution verified across all four platforms**:
+  - **Android**: Automated static Maven repository (`maven` branch) with versioned & dynamic Gradle resolution (`1.0.6-beta.1` / `+` / `1.0.+`).
+  - **iOS**: SwiftPM (`Package.swift`, `exact` & `branch: "master"`) and standalone XCFramework archive.
+  - **Mini Program (MP)**: Automated static `npm` branch and `mp-v1.0.6-beta.1` tag for `npm install git+...`.
+  - **Flutter**: Synchronized `pubspec.yaml` version (`1.0.6-beta.1`) for `git:` and local `path:` integration.
+- **Release tooling**: Updated release automation to sync both `v`-prefixed and bare version strings in bilingual READMEs, sync Flutter `pubspec.yaml` version, and fall back to `gh auth token` when creating GitHub Releases.
+
 ## v1.0.5-beta.1 (2026-12-19)
 
 ### Added & Improved

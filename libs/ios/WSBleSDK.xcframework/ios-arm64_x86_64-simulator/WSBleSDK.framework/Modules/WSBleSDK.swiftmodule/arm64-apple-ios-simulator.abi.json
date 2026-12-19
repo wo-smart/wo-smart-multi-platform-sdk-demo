@@ -109610,7 +109610,7 @@
       "kind": "StringLiteral",
       "offset": 147,
       "length": 23,
-      "value": "\"1.0.5+20261219.142505\""
+      "value": "\"1.0.6+20261219.152358\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSMappings.swift",
