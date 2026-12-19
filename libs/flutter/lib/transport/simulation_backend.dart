@@ -84,6 +84,19 @@ class SimulatedTransportConnection implements TransportConnection {
     return spec.rssi;
   }
 
+  void simulateDisconnect(String reason) {
+    if (disposed) return;
+    disposed = true;
+    _disconnectedCtrl.add(DisconnectedEvent(
+      endpointId: endpointId,
+      generationId: generationId,
+      reason: reason,
+      byRemote: true,
+    ));
+    _receivedCtrl.close();
+    _disconnectedCtrl.close();
+  }
+
   @override
   Future<void> close() async {
     if (disposed) return;
@@ -109,6 +122,18 @@ class SimulationBackend implements BleTransportBackend {
   Stream<RawAdvertisement> get rawAdvertisements => _advCtrl.stream;
 
   void registerDevice(SimulatedDeviceSpec spec) => _devices[spec.endpointId] = spec;
+
+  void setAdapterState(TransportAdapterState state) {
+    adapterState = state;
+    if (state != TransportAdapterState.poweredOn) {
+      final conns = _active.values.toList();
+      _active.clear();
+      for (final c in conns) {
+        c.simulateDisconnect('Bluetooth adapter unavailable (${state.name})');
+      }
+    }
+    _adapterCtrl.add(state);
+  }
 
   @override
   Future<void> init() async {
@@ -143,6 +168,10 @@ class SimulationBackend implements BleTransportBackend {
     int targetMtu = 247,
     required Map<String, ChannelDescriptor> Function(List<String> serviceUuids) resolveChannels,
   }) async {
+    if (adapterState != TransportAdapterState.poweredOn) {
+      final code = adapterState == TransportAdapterState.unauthorized ? 'BLE_UNAUTHORIZED' : 'BLE_POWERED_OFF';
+      throw TransportException(code, 'Bluetooth adapter unavailable (${adapterState.name})');
+    }
     final spec = _devices[endpointId];
     if (spec == null) throw TransportException('CONNECT_TIMEOUT', 'Simulated device $endpointId not found');
     final descriptors = resolveChannels(spec.serviceUuids);

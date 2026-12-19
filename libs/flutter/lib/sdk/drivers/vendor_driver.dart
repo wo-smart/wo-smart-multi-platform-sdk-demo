@@ -63,6 +63,7 @@ abstract class BaseVendorDriver {
   final sportEventsCtrl = StreamController<WSSportEvent>.broadcast();
   final interactEventsCtrl = StreamController<WSInteractEvent>.broadcast();
   final audioEventsCtrl = StreamController<WSAudioEvent>.broadcast();
+  final batteryUpdatesCtrl = StreamController<WSBatteryInfo>.broadcast();
 
   WSError unsupported(String feature) => WSError(
         WSErrorCode.FEATURE_NOT_SUPPORTED,
@@ -259,6 +260,7 @@ abstract class BaseVendorDriver {
     sportEventsCtrl.close();
     interactEventsCtrl.close();
     audioEventsCtrl.close();
+    batteryUpdatesCtrl.close();
   }
 
   WSHistoryBundle emptyBundle({

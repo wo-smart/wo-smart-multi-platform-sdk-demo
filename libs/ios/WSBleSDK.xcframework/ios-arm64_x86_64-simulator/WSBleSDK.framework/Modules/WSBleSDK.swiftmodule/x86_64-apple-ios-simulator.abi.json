@@ -13592,6 +13592,71 @@
             ]
           },
           {
+            "kind": "Var",
+            "name": "batteryUpdatesBus",
+            "printedName": "batteryUpdatesBus",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "AsyncBroadcast",
+                "printedName": "WSBleSDK.AsyncBroadcast<WSBleSDK.WSBatteryInfo>",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "WSBatteryInfo",
+                    "printedName": "WSBleSDK.WSBatteryInfo",
+                    "usr": "s:8WSBleSDK13WSBatteryInfoV"
+                  }
+                ],
+                "usr": "s:8WSBleSDK14AsyncBroadcastC"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:8WSBleSDK16BaseVendorDriverC17batteryUpdatesBusAA14AsyncBroadcastCyAA13WSBatteryInfoVGvp",
+            "mangledName": "$s8WSBleSDK16BaseVendorDriverC17batteryUpdatesBusAA14AsyncBroadcastCyAA13WSBatteryInfoVGvp",
+            "moduleName": "WSBleSDK",
+            "declAttributes": [
+              "HasInitialValue",
+              "HasStorage",
+              "Final",
+              "AccessControl"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "AsyncBroadcast",
+                    "printedName": "WSBleSDK.AsyncBroadcast<WSBleSDK.WSBatteryInfo>",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "WSBatteryInfo",
+                        "printedName": "WSBleSDK.WSBatteryInfo",
+                        "usr": "s:8WSBleSDK13WSBatteryInfoV"
+                      }
+                    ],
+                    "usr": "s:8WSBleSDK14AsyncBroadcastC"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:8WSBleSDK16BaseVendorDriverC17batteryUpdatesBusAA14AsyncBroadcastCyAA13WSBatteryInfoVGvg",
+                "mangledName": "$s8WSBleSDK16BaseVendorDriverC17batteryUpdatesBusAA14AsyncBroadcastCyAA13WSBatteryInfoVGvg",
+                "moduleName": "WSBleSDK",
+                "implicit": true,
+                "declAttributes": [
+                  "Final"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
             "kind": "Constructor",
             "name": "init",
             "printedName": "init(ctx:)",
@@ -98535,7 +98600,7 @@
           {
             "kind": "Function",
             "name": "connect",
-            "printedName": "connect(endpointId:nameHint:channels:timeoutMs:preferFreshScan:)",
+            "printedName": "connect(endpointId:nameHint:channels:timeoutMs:preferFreshScan:resolveChannels:)",
             "children": [
               {
                 "kind": "TypeNominal",
@@ -98595,11 +98660,61 @@
                 "printedName": "Swift.Bool",
                 "hasDefaultArg": true,
                 "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "(([Swift.String]) -> [Swift.String : WSBleSDK.ChannelDescriptor])?",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "([Swift.String]) -> [Swift.String : WSBleSDK.ChannelDescriptor]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Dictionary",
+                        "printedName": "[Swift.String : WSBleSDK.ChannelDescriptor]",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "ChannelDescriptor",
+                            "printedName": "WSBleSDK.ChannelDescriptor",
+                            "usr": "s:8WSBleSDK17ChannelDescriptorV"
+                          }
+                        ],
+                        "usr": "s:SD"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Array",
+                        "printedName": "[Swift.String]",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "usr": "s:Sa"
+                      }
+                    ]
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
               }
             ],
             "declKind": "Func",
-            "usr": "s:8WSBleSDK20CoreBluetoothBackendC7connect10endpointId8nameHint8channels9timeoutMs15preferFreshScanAA18ConnectedTransportVSS_SSSgSDySSAA17ChannelDescriptorVGSiSbtYaKF",
-            "mangledName": "$s8WSBleSDK20CoreBluetoothBackendC7connect10endpointId8nameHint8channels9timeoutMs15preferFreshScanAA18ConnectedTransportVSS_SSSgSDySSAA17ChannelDescriptorVGSiSbtYaKF",
+            "usr": "s:8WSBleSDK20CoreBluetoothBackendC7connect10endpointId8nameHint8channels9timeoutMs15preferFreshScan15resolveChannelsAA18ConnectedTransportVSS_SSSgSDySSAA17ChannelDescriptorVGSiSbAPSaySSGcSgtYaKF",
+            "mangledName": "$s8WSBleSDK20CoreBluetoothBackendC7connect10endpointId8nameHint8channels9timeoutMs15preferFreshScan15resolveChannelsAA18ConnectedTransportVSS_SSSgSDySSAA17ChannelDescriptorVGSiSbAPSaySSGcSgtYaKF",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "Final",
@@ -99913,6 +100028,33 @@
           },
           {
             "kind": "Function",
+            "name": "setAdapterState",
+            "printedName": "setAdapterState(_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "TransportAdapterState",
+                "printedName": "WSBleSDK.TransportAdapterState",
+                "usr": "s:8WSBleSDK21TransportAdapterStateO"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:8WSBleSDK17SimulationBackendC15setAdapterStateyyAA09TransportfG0OF",
+            "mangledName": "$s8WSBleSDK17SimulationBackendC15setAdapterStateyyAA09TransportfG0OF",
+            "moduleName": "WSBleSDK",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
             "name": "registerDevice",
             "printedName": "registerDevice(_:)",
             "children": [
@@ -100012,7 +100154,7 @@
           {
             "kind": "Function",
             "name": "connect",
-            "printedName": "connect(endpointId:nameHint:channels:timeoutMs:preferFreshScan:)",
+            "printedName": "connect(endpointId:nameHint:channels:timeoutMs:preferFreshScan:resolveChannels:)",
             "children": [
               {
                 "kind": "TypeNominal",
@@ -100071,11 +100213,61 @@
                 "name": "Bool",
                 "printedName": "Swift.Bool",
                 "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "(([Swift.String]) -> [Swift.String : WSBleSDK.ChannelDescriptor])?",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "([Swift.String]) -> [Swift.String : WSBleSDK.ChannelDescriptor]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Dictionary",
+                        "printedName": "[Swift.String : WSBleSDK.ChannelDescriptor]",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "ChannelDescriptor",
+                            "printedName": "WSBleSDK.ChannelDescriptor",
+                            "usr": "s:8WSBleSDK17ChannelDescriptorV"
+                          }
+                        ],
+                        "usr": "s:SD"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Array",
+                        "printedName": "[Swift.String]",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "usr": "s:Sa"
+                      }
+                    ]
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
               }
             ],
             "declKind": "Func",
-            "usr": "s:8WSBleSDK17SimulationBackendC7connect10endpointId8nameHint8channels9timeoutMs15preferFreshScanAA18ConnectedTransportVSS_SSSgSDySSAA17ChannelDescriptorVGSiSbtYaKF",
-            "mangledName": "$s8WSBleSDK17SimulationBackendC7connect10endpointId8nameHint8channels9timeoutMs15preferFreshScanAA18ConnectedTransportVSS_SSSgSDySSAA17ChannelDescriptorVGSiSbtYaKF",
+            "usr": "s:8WSBleSDK17SimulationBackendC7connect10endpointId8nameHint8channels9timeoutMs15preferFreshScan15resolveChannelsAA18ConnectedTransportVSS_SSSgSDySSAA17ChannelDescriptorVGSiSbAPSaySSGcSgtYaKF",
+            "mangledName": "$s8WSBleSDK17SimulationBackendC7connect10endpointId8nameHint8channels9timeoutMs15preferFreshScan15resolveChannelsAA18ConnectedTransportVSS_SSSgSDySSAA17ChannelDescriptorVGSiSbAPSaySSGcSgtYaKF",
             "moduleName": "WSBleSDK",
             "declAttributes": [
               "Final",
@@ -104282,6 +104474,151 @@
           {
             "kind": "Function",
             "name": "connect",
+            "printedName": "connect(endpointId:nameHint:channels:timeoutMs:preferFreshScan:resolveChannels:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "ConnectedTransport",
+                "printedName": "WSBleSDK.ConnectedTransport",
+                "usr": "s:8WSBleSDK18ConnectedTransportV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Dictionary",
+                "printedName": "[Swift.String : WSBleSDK.ChannelDescriptor]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ChannelDescriptor",
+                    "printedName": "WSBleSDK.ChannelDescriptor",
+                    "usr": "s:8WSBleSDK17ChannelDescriptorV"
+                  }
+                ],
+                "usr": "s:SD"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "(([Swift.String]) -> [Swift.String : WSBleSDK.ChannelDescriptor])?",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "([Swift.String]) -> [Swift.String : WSBleSDK.ChannelDescriptor]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Dictionary",
+                        "printedName": "[Swift.String : WSBleSDK.ChannelDescriptor]",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "ChannelDescriptor",
+                            "printedName": "WSBleSDK.ChannelDescriptor",
+                            "usr": "s:8WSBleSDK17ChannelDescriptorV"
+                          }
+                        ],
+                        "usr": "s:SD"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Array",
+                        "printedName": "[Swift.String]",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "usr": "s:Sa"
+                      }
+                    ]
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:8WSBleSDK19BleTransportBackendP7connect10endpointId8nameHint8channels9timeoutMs15preferFreshScan15resolveChannelsAA09ConnectedD0VSS_SSSgSDySSAA17ChannelDescriptorVGSiSbAPSaySSGcSgtYaKF",
+            "mangledName": "$s8WSBleSDK19BleTransportBackendP7connect10endpointId8nameHint8channels9timeoutMs15preferFreshScan15resolveChannelsAA09ConnectedD0VSS_SSSgSDySSAA17ChannelDescriptorVGSiSbAPSaySSGcSgtYaKF",
+            "moduleName": "WSBleSDK",
+            "genericSig": "<τ_0_0 where τ_0_0 : WSBleSDK.BleTransportBackend>",
+            "sugared_genericSig": "<Self where Self : WSBleSDK.BleTransportBackend>",
+            "protocolReq": true,
+            "throwing": true,
+            "reqNewWitnessTableEntry": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "dispose",
+            "printedName": "dispose()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:8WSBleSDK19BleTransportBackendP7disposeyyYaF",
+            "mangledName": "$s8WSBleSDK19BleTransportBackendP7disposeyyYaF",
+            "moduleName": "WSBleSDK",
+            "genericSig": "<τ_0_0 where τ_0_0 : WSBleSDK.BleTransportBackend>",
+            "sugared_genericSig": "<Self where Self : WSBleSDK.BleTransportBackend>",
+            "protocolReq": true,
+            "reqNewWitnessTableEntry": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "connect",
             "printedName": "connect(endpointId:nameHint:channels:timeoutMs:preferFreshScan:)",
             "children": [
               {
@@ -104344,35 +104681,13 @@
               }
             ],
             "declKind": "Func",
-            "usr": "s:8WSBleSDK19BleTransportBackendP7connect10endpointId8nameHint8channels9timeoutMs15preferFreshScanAA09ConnectedD0VSS_SSSgSDySSAA17ChannelDescriptorVGSiSbtYaKF",
-            "mangledName": "$s8WSBleSDK19BleTransportBackendP7connect10endpointId8nameHint8channels9timeoutMs15preferFreshScanAA09ConnectedD0VSS_SSSgSDySSAA17ChannelDescriptorVGSiSbtYaKF",
+            "usr": "s:8WSBleSDK19BleTransportBackendPAAE7connect10endpointId8nameHint8channels9timeoutMs15preferFreshScanAA09ConnectedD0VSS_SSSgSDySSAA17ChannelDescriptorVGSiSbtYaKF",
+            "mangledName": "$s8WSBleSDK19BleTransportBackendPAAE7connect10endpointId8nameHint8channels9timeoutMs15preferFreshScanAA09ConnectedD0VSS_SSSgSDySSAA17ChannelDescriptorVGSiSbtYaKF",
             "moduleName": "WSBleSDK",
             "genericSig": "<τ_0_0 where τ_0_0 : WSBleSDK.BleTransportBackend>",
             "sugared_genericSig": "<Self where Self : WSBleSDK.BleTransportBackend>",
-            "protocolReq": true,
+            "isFromExtension": true,
             "throwing": true,
-            "reqNewWitnessTableEntry": true,
-            "funcSelfKind": "NonMutating"
-          },
-          {
-            "kind": "Function",
-            "name": "dispose",
-            "printedName": "dispose()",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Void",
-                "printedName": "()"
-              }
-            ],
-            "declKind": "Func",
-            "usr": "s:8WSBleSDK19BleTransportBackendP7disposeyyYaF",
-            "mangledName": "$s8WSBleSDK19BleTransportBackendP7disposeyyYaF",
-            "moduleName": "WSBleSDK",
-            "genericSig": "<τ_0_0 where τ_0_0 : WSBleSDK.BleTransportBackend>",
-            "sugared_genericSig": "<Self where Self : WSBleSDK.BleTransportBackend>",
-            "protocolReq": true,
-            "reqNewWitnessTableEntry": true,
             "funcSelfKind": "NonMutating"
           }
         ],
@@ -105400,15 +105715,22 @@
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Channel\/FramePipelines.swift",
+      "kind": "IntegerLiteral",
+      "offset": 11443,
+      "length": 4,
+      "value": "0x07"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Channel\/FramePipelines.swift",
       "kind": "BooleanLiteral",
-      "offset": 11720,
+      "offset": 11771,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Channel\/FramePipelines.swift",
       "kind": "IntegerLiteral",
-      "offset": 13518,
+      "offset": 13592,
       "length": 2,
       "value": "-1"
     },
@@ -105478,70 +105800,84 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "IntegerLiteral",
-      "offset": 2043,
+      "offset": 2003,
+      "length": 2,
+      "value": "-1"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2098,
       "length": 4,
       "value": "2000"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "IntegerLiteral",
-      "offset": 2069,
+      "offset": 2124,
       "length": 5,
       "value": "30000"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "FloatLiteral",
-      "offset": 2103,
+      "offset": 2158,
       "length": 3,
       "value": "1.8"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "IntegerLiteral",
-      "offset": 2129,
+      "offset": 2184,
       "length": 1,
       "value": "8"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "BooleanLiteral",
-      "offset": 2373,
+      "offset": 2428,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "BooleanLiteral",
-      "offset": 2420,
+      "offset": 2475,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "BooleanLiteral",
-      "offset": 2472,
+      "offset": 2527,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "Dictionary",
-      "offset": 2712,
+      "offset": 2810,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "BooleanLiteral",
-      "offset": 5293,
+      "offset": 5391,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
+      "kind": "IntegerLiteral",
+      "offset": 14084,
+      "length": 13,
+      "value": "2000000000"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Core\/WSSessionImpl.swift",
       "kind": "BooleanLiteral",
-      "offset": 38830,
+      "offset": 44621,
       "length": 5,
       "value": "false"
     },
@@ -105597,23 +105933,44 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 19562,
+      "offset": 19837,
       "length": 2,
       "value": "50"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 38000,
+      "offset": 38275,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 56942,
+      "offset": 57382,
       "length": 5,
       "value": "false"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 76990,
+      "length": 6,
+      "value": "10000"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 77027,
+      "length": 5,
+      "value": "2000"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 77064,
+      "length": 6,
+      "value": "18000"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
@@ -105744,182 +106101,182 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 18412,
+      "offset": 19302,
       "length": 4,
       "value": "5000"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 26982,
+      "offset": 27872,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 27178,
+      "offset": 28068,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "Array",
-      "offset": 27311,
+      "offset": 28201,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 27352,
+      "offset": 28242,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 37894,
+      "offset": 38784,
       "length": 1,
       "value": "2"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 37911,
+      "offset": 38801,
       "length": 1,
       "value": "3"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 37922,
+      "offset": 38812,
       "length": 1,
       "value": "4"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 37936,
+      "offset": 38826,
       "length": 1,
       "value": "5"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 37946,
+      "offset": 38836,
       "length": 1,
       "value": "7"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 37970,
+      "offset": 38860,
       "length": 1,
       "value": "8"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 37985,
+      "offset": 38875,
       "length": 2,
       "value": "10"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 38002,
+      "offset": 38892,
       "length": 2,
       "value": "11"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 38019,
+      "offset": 38909,
       "length": 2,
       "value": "12"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 38032,
+      "offset": 38922,
       "length": 2,
       "value": "13"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 38058,
+      "offset": 38948,
       "length": 2,
       "value": "14"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 38075,
+      "offset": 38965,
       "length": 2,
       "value": "15"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 38089,
+      "offset": 38979,
       "length": 2,
       "value": "16"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 38103,
+      "offset": 38993,
       "length": 2,
       "value": "17"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 38120,
+      "offset": 39010,
       "length": 2,
       "value": "18"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 38142,
+      "offset": 39032,
       "length": 2,
       "value": "19"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 38232,
+      "offset": 39122,
       "length": 1,
       "value": "2"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 38246,
+      "offset": 39136,
       "length": 1,
       "value": "3"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 38262,
+      "offset": 39152,
       "length": 1,
       "value": "5"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 38279,
+      "offset": 39169,
       "length": 1,
       "value": "7"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 47652,
+      "offset": 48542,
       "length": 5,
       "value": "false"
     },
@@ -105933,21 +106290,21 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/JWDriver.swift",
       "kind": "Dictionary",
-      "offset": 29699,
+      "offset": 30130,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/JWDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 29739,
+      "offset": 30170,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/JWDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 42229,
+      "offset": 42660,
       "length": 5,
       "value": "false"
     },
@@ -105961,133 +106318,119 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "Array",
-      "offset": 3411,
+      "offset": 3478,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "Array",
-      "offset": 3450,
+      "offset": 3517,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "Array",
-      "offset": 3492,
+      "offset": 3559,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "Array",
-      "offset": 3538,
+      "offset": 3605,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "Array",
-      "offset": 3592,
+      "offset": 3659,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "Array",
-      "offset": 3628,
+      "offset": 3695,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "Array",
-      "offset": 3678,
+      "offset": 3745,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "Array",
-      "offset": 3722,
+      "offset": 3789,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "Array",
-      "offset": 3756,
+      "offset": 3823,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "Array",
-      "offset": 3794,
+      "offset": 3861,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "Array",
-      "offset": 3843,
+      "offset": 3910,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "Array",
-      "offset": 3901,
+      "offset": 3968,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "Array",
-      "offset": 3949,
+      "offset": 4016,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 5420,
+      "offset": 5487,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 5635,
+      "offset": 5702,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 5666,
+      "offset": 5733,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 5701,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
-      "kind": "BooleanLiteral",
-      "offset": 5734,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
-      "kind": "BooleanLiteral",
-      "offset": 5766,
+      "offset": 5768,
       "length": 5,
       "value": "false"
     },
@@ -106101,7 +106444,21 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 10749,
+      "offset": 5833,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
+      "kind": "BooleanLiteral",
+      "offset": 5868,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/VendorDriver.swift",
+      "kind": "BooleanLiteral",
+      "offset": 10816,
       "length": 5,
       "value": "false"
     },
@@ -109610,7 +109967,7 @@
       "kind": "StringLiteral",
       "offset": 147,
       "length": 23,
-      "value": "\"1.0.6+20261219.152358\""
+      "value": "\"1.0.7+20261219.173809\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSMappings.swift",
@@ -111785,77 +112142,84 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
       "kind": "Array",
-      "offset": 8795,
+      "offset": 9565,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
       "kind": "BooleanLiteral",
-      "offset": 13284,
+      "offset": 15263,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
       "kind": "Array",
-      "offset": 13325,
+      "offset": 15304,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
       "kind": "BooleanLiteral",
-      "offset": 27725,
+      "offset": 31085,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
       "kind": "Dictionary",
-      "offset": 28066,
+      "offset": 31426,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
       "kind": "Dictionary",
-      "offset": 28126,
+      "offset": 31486,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
       "kind": "Dictionary",
-      "offset": 28188,
+      "offset": 31548,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
       "kind": "IntegerLiteral",
-      "offset": 28351,
+      "offset": 31711,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
       "kind": "Dictionary",
-      "offset": 28426,
+      "offset": 31786,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
       "kind": "Array",
-      "offset": 28481,
+      "offset": 31926,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
       "kind": "Dictionary",
-      "offset": 28602,
+      "offset": 31992,
+      "length": 3,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/CoreBluetoothBackend.swift",
+      "kind": "Dictionary",
+      "offset": 32114,
       "length": 3,
       "value": "[]"
     },
@@ -111882,22 +112246,29 @@
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/SimulationBackend.swift",
+      "kind": "Array",
+      "offset": 1394,
+      "length": 2,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/SimulationBackend.swift",
       "kind": "IntegerLiteral",
-      "offset": 1362,
+      "offset": 1433,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/SimulationBackend.swift",
       "kind": "Array",
-      "offset": 1682,
+      "offset": 1753,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/SimulationBackend.swift",
       "kind": "BooleanLiteral",
-      "offset": 3783,
+      "offset": 4723,
       "length": 4,
       "value": "true"
     },
@@ -112023,574 +112394,574 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 5973,
+      "offset": 6559,
       "length": 32,
       "value": "\"^([0-9A-F]{2}:){5}[0-9A-F]{2}$\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 8724,
+      "offset": 9310,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 10781,
+      "offset": 11367,
       "length": 4,
       "value": "\"jw\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 10801,
+      "offset": 11387,
       "length": 6,
       "value": "\"main\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 10854,
+      "offset": 11440,
       "length": 80,
       "value": "[\"000001ff-3c17-d293-8e48-14fe2e4da212\", \"0000fd50-0000-1000-8000-00805f9b34fb\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 10964,
+      "offset": 11550,
       "length": 6,
       "value": "\"ff02\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 11001,
+      "offset": 11587,
       "length": 6,
       "value": "\"ff03\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "BooleanLiteral",
-      "offset": 11035,
+      "offset": 11621,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 11067,
+      "offset": 11653,
       "length": 9,
       "value": "\"battery\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 11106,
+      "offset": 11692,
       "length": 8,
       "value": "[\"180f\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 11129,
+      "offset": 11715,
       "length": 6,
       "value": "\"2a19\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 11148,
+      "offset": 11734,
       "length": 6,
       "value": "\"2a19\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 11169,
+      "offset": 11755,
       "length": 7,
       "value": "\"alert\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 11206,
+      "offset": 11792,
       "length": 8,
       "value": "[\"1802\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 11228,
+      "offset": 11814,
       "length": 6,
       "value": "\"2a06\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 11256,
+      "offset": 11842,
       "length": 4,
       "value": "\"cv\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 11276,
+      "offset": 11862,
       "length": 9,
       "value": "\"control\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 11332,
+      "offset": 11918,
       "length": 40,
       "value": "[\"f0080001-0451-4000-b000-000000000000\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 11402,
+      "offset": 11988,
       "length": 38,
       "value": "\"f0080003-0451-4000-b000-000000000000\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 11471,
+      "offset": 12057,
       "length": 38,
       "value": "\"f0080002-0451-4000-b000-000000000000\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "BooleanLiteral",
-      "offset": 11537,
+      "offset": 12123,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 11569,
+      "offset": 12155,
       "length": 5,
       "value": "\"ecg\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 11621,
+      "offset": 12207,
       "length": 40,
       "value": "[\"f0020001-0451-4000-b000-000000000000\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 11691,
+      "offset": 12277,
       "length": 38,
       "value": "\"f0020003-0451-4000-b000-000000000000\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 11760,
+      "offset": 12346,
       "length": 38,
       "value": "\"f0020002-0451-4000-b000-000000000000\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 11826,
+      "offset": 12412,
       "length": 10,
       "value": "\"resource\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 11883,
+      "offset": 12469,
       "length": 40,
       "value": "[\"f0030001-0451-4000-b000-000000000000\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 11953,
+      "offset": 12539,
       "length": 38,
       "value": "\"f0030003-0451-4000-b000-000000000000\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12022,
+      "offset": 12608,
       "length": 38,
       "value": "\"f0030002-0451-4000-b000-000000000000\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12095,
+      "offset": 12681,
       "length": 10,
       "value": "\"cm-watch\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12121,
+      "offset": 12707,
       "length": 6,
       "value": "\"main\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 12157,
+      "offset": 12743,
       "length": 8,
       "value": "[\"feea\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12179,
+      "offset": 12765,
       "length": 6,
       "value": "\"fee2\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12200,
+      "offset": 12786,
       "length": 6,
       "value": "\"fee3\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "BooleanLiteral",
-      "offset": 12218,
+      "offset": 12804,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12237,
+      "offset": 12823,
       "length": 6,
       "value": "\"step\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 12273,
+      "offset": 12859,
       "length": 8,
       "value": "[\"feea\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12296,
+      "offset": 12882,
       "length": 6,
       "value": "\"fee1\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12315,
+      "offset": 12901,
       "length": 6,
       "value": "\"fee1\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12336,
+      "offset": 12922,
       "length": 9,
       "value": "\"battery\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 12375,
+      "offset": 12961,
       "length": 8,
       "value": "[\"180f\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12398,
+      "offset": 12984,
       "length": 6,
       "value": "\"2a19\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12417,
+      "offset": 13003,
       "length": 6,
       "value": "\"2a19\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12438,
+      "offset": 13024,
       "length": 10,
       "value": "\"firmware\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 12478,
+      "offset": 13064,
       "length": 8,
       "value": "[\"180a\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12499,
+      "offset": 13085,
       "length": 6,
       "value": "\"2a28\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12520,
+      "offset": 13106,
       "length": 11,
       "value": "\"heartRate\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 12561,
+      "offset": 13147,
       "length": 8,
       "value": "[\"180d\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12584,
+      "offset": 13170,
       "length": 6,
       "value": "\"2a37\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12612,
+      "offset": 13198,
       "length": 9,
       "value": "\"cm-ring\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12637,
+      "offset": 13223,
       "length": 6,
       "value": "\"main\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 12673,
+      "offset": 13259,
       "length": 8,
       "value": "[\"fdda\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12695,
+      "offset": 13281,
       "length": 6,
       "value": "\"fdd2\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12716,
+      "offset": 13302,
       "length": 6,
       "value": "\"fdd3\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "BooleanLiteral",
-      "offset": 12734,
+      "offset": 13320,
       "length": 4,
       "value": "true"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12753,
+      "offset": 13339,
       "length": 6,
       "value": "\"step\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 12789,
+      "offset": 13375,
       "length": 8,
       "value": "[\"fdda\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12812,
+      "offset": 13398,
       "length": 6,
       "value": "\"fdd1\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12831,
+      "offset": 13417,
       "length": 6,
       "value": "\"fdd1\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12852,
+      "offset": 13438,
       "length": 7,
       "value": "\"audio\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 12889,
+      "offset": 13475,
       "length": 8,
       "value": "[\"fdda\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12911,
+      "offset": 13497,
       "length": 6,
       "value": "\"fdd5\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12932,
+      "offset": 13518,
       "length": 6,
       "value": "\"fdd6\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 12953,
+      "offset": 13539,
       "length": 9,
       "value": "\"battery\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 12992,
+      "offset": 13578,
       "length": 8,
       "value": "[\"180f\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 13015,
+      "offset": 13601,
       "length": 6,
       "value": "\"2a19\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 13034,
+      "offset": 13620,
       "length": 6,
       "value": "\"2a19\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 13055,
+      "offset": 13641,
       "length": 10,
       "value": "\"firmware\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 13095,
+      "offset": 13681,
       "length": 8,
       "value": "[\"180a\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 13116,
+      "offset": 13702,
       "length": 6,
       "value": "\"2a28\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 13137,
+      "offset": 13723,
       "length": 11,
       "value": "\"heartRate\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Array",
-      "offset": 13178,
+      "offset": 13764,
       "length": 8,
       "value": "[\"180d\"]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 13201,
+      "offset": 13787,
       "length": 6,
       "value": "\"2a37\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 13305,
+      "offset": 13891,
       "length": 138,
       "value": "\"(^|[\\s_-])jw($|[\\s_-])|jwatch|j-watch|^v\\d{1,4}[a-z0-9-]*$|^tk\\d{1,4}[a-z0-9-]*$|^w\\d{1,4}[a-z0-9-]*$|^2616_|otralife|betterme|s100\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 13527,
+      "offset": 14113,
       "length": 74,
       "value": "\"(^|[\\s_-])vp($|[\\s_-])|veepoo|维亿魄|v-watch|^et\\d{2,4}[a-z0-9-]*$\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 13685,
+      "offset": 14271,
       "length": 51,
       "value": "\"moyoung|crp|my[\\s_-]?ring|^jx\\d{2,4}[a-z0-9-]*$\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 13941,
+      "offset": 14527,
       "length": 13,
       "value": "\"ring|戒指\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 14026,
+      "offset": 14612,
       "length": 29,
       "value": "\"ring|戒指|\\br\\d{1,3}\\b\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 14128,
+      "offset": 14714,
       "length": 14,
       "value": "\"glass|眼镜\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 14220,
+      "offset": 14806,
       "length": 17,
       "value": "\"s100|screenless\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "StringLiteral",
-      "offset": 14309,
+      "offset": 14895,
       "length": 13,
       "value": "\"band|手环\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/Transport\/TransportTypes.swift",
       "kind": "Dictionary",
-      "offset": 14416,
+      "offset": 15002,
       "length": 3,
       "value": "[]"
     }

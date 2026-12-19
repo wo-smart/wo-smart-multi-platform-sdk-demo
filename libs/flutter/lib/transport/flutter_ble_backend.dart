@@ -305,6 +305,13 @@ class FlutterBleBackend implements BleTransportBackend {
     _adapterCtrl.add(adapterState);
     _adapterSub ??= FlutterBluePlus.adapterState.listen((s) {
       adapterState = _mapState(s);
+      if (adapterState != TransportAdapterState.poweredOn) {
+        final conns = _active.values.toList();
+        _active.clear();
+        for (final c in conns) {
+          unawaited(c.close());
+        }
+      }
       _adapterCtrl.add(adapterState);
     });
   }

@@ -479,6 +479,7 @@ open class BaseVendorDriver {
   final public let sportEventsBus: WSBleSDK::AsyncBroadcast<any WSBleSDK::WSSportEvent>
   final public let interactEventsBus: WSBleSDK::AsyncBroadcast<any WSBleSDK::WSInteractEvent>
   final public let audioEventsBus: WSBleSDK::AsyncBroadcast<any WSBleSDK::WSAudioEvent>
+  final public let batteryUpdatesBus: WSBleSDK::AsyncBroadcast<WSBleSDK::WSBatteryInfo>
   public init(ctx: WSBleSDK::DriverContext)
   public func receipt(_ level: WSBleSDK::WSConfirmationLevel) -> WSBleSDK::WSOperationReceipt
   public func unsupported(_ op: Swift::String) -> WSBleSDK::WSError
@@ -2982,7 +2983,7 @@ public struct WSSleepApneaRecord : WSBleSDK::WSMetricRecord {
   final public func initBackend() async throws
   final public func startScan(allowDuplicates: Swift::Bool) async throws
   final public func stopScan() async
-  final public func connect(endpointId: Swift::String, nameHint: Swift::String?, channels: [Swift::String : WSBleSDK::ChannelDescriptor], timeoutMs: Swift::Int, preferFreshScan: Swift::Bool = false) async throws -> WSBleSDK::ConnectedTransport
+  final public func connect(endpointId: Swift::String, nameHint: Swift::String?, channels: [Swift::String : WSBleSDK::ChannelDescriptor], timeoutMs: Swift::Int, preferFreshScan: Swift::Bool = false, resolveChannels: (([Swift::String]) -> [Swift::String : WSBleSDK::ChannelDescriptor])? = nil) async throws -> WSBleSDK::ConnectedTransport
   final public func dispose() async
   @objc final public func centralManagerDidUpdateState(_ central: CoreBluetooth::CBCentralManager)
   @objc final public func centralManager(_ central: CoreBluetooth::CBCentralManager, didDiscover peripheral: CoreBluetooth::CBPeripheral, advertisementData: [Swift::String : Any], rssi RSSI: Foundation::NSNumber)
@@ -3015,11 +3016,12 @@ final public class SimulationBackend : WSBleSDK::BleTransportBackend {
     get
   }
   public init(initialDevices: [WSBleSDK::SimulatedDeviceSpec] = [])
+  final public func setAdapterState(_ state: WSBleSDK::TransportAdapterState)
   final public func registerDevice(_ spec: WSBleSDK::SimulatedDeviceSpec)
   final public func initBackend() async throws
   final public func startScan(allowDuplicates: Swift::Bool) async throws
   final public func stopScan() async
-  final public func connect(endpointId: Swift::String, nameHint: Swift::String?, channels: [Swift::String : WSBleSDK::ChannelDescriptor], timeoutMs: Swift::Int, preferFreshScan: Swift::Bool) async throws -> WSBleSDK::ConnectedTransport
+  final public func connect(endpointId: Swift::String, nameHint: Swift::String?, channels: [Swift::String : WSBleSDK::ChannelDescriptor], timeoutMs: Swift::Int, preferFreshScan: Swift::Bool, resolveChannels: (([Swift::String]) -> [Swift::String : WSBleSDK::ChannelDescriptor])? = nil) async throws -> WSBleSDK::ConnectedTransport
   final public func dispose() async
   @objc deinit
 }
@@ -3146,8 +3148,11 @@ public protocol BleTransportBackend : AnyObject {
   func initBackend() async throws
   func startScan(allowDuplicates: Swift::Bool) async throws
   func stopScan() async
-  func connect(endpointId: Swift::String, nameHint: Swift::String?, channels: [Swift::String : WSBleSDK::ChannelDescriptor], timeoutMs: Swift::Int, preferFreshScan: Swift::Bool) async throws -> WSBleSDK::ConnectedTransport
+  func connect(endpointId: Swift::String, nameHint: Swift::String?, channels: [Swift::String : WSBleSDK::ChannelDescriptor], timeoutMs: Swift::Int, preferFreshScan: Swift::Bool, resolveChannels: (([Swift::String]) -> [Swift::String : WSBleSDK::ChannelDescriptor])?) async throws -> WSBleSDK::ConnectedTransport
   func dispose() async
+}
+extension WSBleSDK::BleTransportBackend {
+  public func connect(endpointId: Swift::String, nameHint: Swift::String?, channels: [Swift::String : WSBleSDK::ChannelDescriptor], timeoutMs: Swift::Int, preferFreshScan: Swift::Bool) async throws -> WSBleSDK::ConnectedTransport
 }
 public enum TransportUtils {
   public static func normalizeMac(_ input: Swift::String?) -> Swift::String?

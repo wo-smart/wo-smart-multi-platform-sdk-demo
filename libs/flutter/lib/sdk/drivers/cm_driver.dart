@@ -256,17 +256,33 @@ class CMDriver extends BaseVendorDriver {
     );
   }
 
+  WSBatteryInfo _parseBatteryBytes(Uint8List b) {
+    final raw = b[0] & 0xFF;
+    final WSChargingState charging;
+    final int pct;
+    if (raw > 100) {
+      charging = WSChargingState.charging;
+      pct = (raw - 100).clamp(0, 100);
+    } else {
+      pct = raw.clamp(0, 100);
+      charging = (b.length >= 2 && (b[1] & 0xFF) == 1)
+          ? WSChargingState.charging
+          : WSChargingState.notCharging;
+    }
+    return WSBatteryInfo(
+      percent: pct,
+      chargingState: charging,
+      updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+    );
+  }
+
   @override
   Future<WSBatteryInfo> readBattery() async {
     if (ctx.channel.connection.hasChannel('battery')) {
       try {
         final b = await ctx.channel.connection.read('battery', timeoutMs: _ringReadTimeoutMs);
         if (b.isNotEmpty) {
-          return WSBatteryInfo(
-            percent: b[0].clamp(0, 100),
-            chargingState: WSChargingState.notCharging,
-            updatedAtMs: DateTime.now().millisecondsSinceEpoch,
-          );
+          return _parseBatteryBytes(b);
         }
       } catch (_) {}
     }
@@ -1069,6 +1085,10 @@ class CMDriver extends BaseVendorDriver {
   @override
   void handleUnsolicitedFrame(ProtocolFrame frame) {
     if (frame.vendorId != 'cm') return;
+    if (frame.channelId == 'battery' && frame.payload.isNotEmpty) {
+      batteryUpdatesCtrl.add(_parseBatteryBytes(frame.payload));
+      return;
+    }
     if (frame.channelId == 'step' && frame.payload.length >= 9) {
       final snap = _RingStepSnapshot(
         _readLeU24(frame.payload, 0),

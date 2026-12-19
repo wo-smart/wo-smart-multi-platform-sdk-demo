@@ -173,6 +173,17 @@ class WSSessionImpl implements WSSession {
   }
 
   BaseVendorDriver _requireReady() {
+    if (_transport.adapterState != TransportAdapterState.poweredOn) {
+      final code = _transport.adapterState == TransportAdapterState.unauthorized
+          ? WSErrorCode.BLE_UNAUTHORIZED
+          : WSErrorCode.BLE_POWERED_OFF;
+      throw WSError(
+        code,
+        'Bluetooth adapter unavailable (${_transport.adapterState.name})',
+        deviceId: sessionKey,
+        vendor: _vendor,
+      );
+    }
     final d = _driver;
     if (d == null) {
       throw WSError(WSErrorCode.NOT_CONNECTED, 'Session $sessionKey not connected (${_state.phase.wireValue})', deviceId: sessionKey, vendor: _vendor);
@@ -393,6 +404,14 @@ class WSSessionImpl implements WSSession {
           _onAnyInteract(WSDeviceInteractEnvelope(sessionKey: sessionKey, deviceType: _deviceType, event: ev));
         }),
         drv.audioEventsCtrl.stream.listen(_audioCtrl.add),
+        drv.batteryUpdatesCtrl.stream.listen((bat) {
+          if (_activeGenerationId != genId ||
+              _state.phase != WSSessionPhase.ready ||
+              _transport.adapterState != TransportAdapterState.poweredOn) {
+            return;
+          }
+          _updateState(battery: bat);
+        }),
         connected.connection.disconnected.listen((ev) {
           if (_activeGenerationId != genId) return;
           _handleUnexpectedDisconnect(ev.reason);
@@ -443,12 +462,18 @@ class WSSessionImpl implements WSSession {
   void _handleUnexpectedDisconnect(String? reason) {
     _teardownGeneration();
     if (_state.phase == WSSessionPhase.disposed || _userDisconnected || _connectCancelled) return;
-    final wsErr = WSError(WSErrorCode.TRANSPORT_DISCONNECTED, reason ?? 'Transport disconnected', deviceId: sessionKey, vendor: _vendor);
-    if (_transport.adapterState == TransportAdapterState.poweredOff) {
+    if (_transport.adapterState != TransportAdapterState.poweredOn) {
+      final code = _transport.adapterState == TransportAdapterState.unauthorized
+          ? WSErrorCode.BLE_UNAUTHORIZED
+          : WSErrorCode.BLE_POWERED_OFF;
+      final btErr = WSError(code, reason ?? 'Bluetooth adapter unavailable (${_transport.adapterState.name})', deviceId: sessionKey, vendor: _vendor);
       if (_connectMode == WSConnectMode.autoReconnect) _pausedForBluetoothOff = true;
-      _updateState(phase: WSSessionPhase.disconnected, lastError: wsErr);
+      if (_state.phase != WSSessionPhase.disconnected) {
+        _updateState(phase: WSSessionPhase.disconnected, lastError: btErr);
+      }
       return;
     }
+    final wsErr = WSError(WSErrorCode.TRANSPORT_DISCONNECTED, reason ?? 'Transport disconnected', deviceId: sessionKey, vendor: _vendor);
     if (_connectMode == WSConnectMode.autoReconnect && _state.phase != WSSessionPhase.authRejected) {
       _scheduleReconnect(wsErr);
     } else {
@@ -483,16 +508,39 @@ class WSSessionImpl implements WSSession {
 
   void onAdapterStateChanged(WSBleAdapterState adapterState) {
     if (_state.phase == WSSessionPhase.disposed) return;
-    if (adapterState == WSBleAdapterState.poweredOff) {
+    if (adapterState != WSBleAdapterState.poweredOn) {
+      final wasActive = _state.phase == WSSessionPhase.reconnecting ||
+          _state.phase == WSSessionPhase.connecting ||
+          _state.phase == WSSessionPhase.connected ||
+          _state.phase == WSSessionPhase.authenticating ||
+          _state.phase == WSSessionPhase.ready;
       if (_connectMode == WSConnectMode.autoReconnect &&
           !_connectCancelled &&
           !_userDisconnected &&
-          (_state.phase == WSSessionPhase.reconnecting ||
-              _state.phase == WSSessionPhase.connecting ||
-              _state.phase == WSSessionPhase.ready)) {
+          wasActive) {
         _pausedForBluetoothOff = true;
       }
       _clearReconnectTimer();
+      final code = adapterState == WSBleAdapterState.unauthorized
+          ? WSErrorCode.BLE_UNAUTHORIZED
+          : WSErrorCode.BLE_POWERED_OFF;
+      final wsErr = WSError(
+        code,
+        'Bluetooth adapter unavailable (${adapterState.wireValue})',
+        deviceId: sessionKey,
+        vendor: _vendor,
+      );
+      if (_activeConnectCancel != null && !_activeConnectCancel!.isCompleted) {
+        _activeConnectCancel!.completeError(wsErr);
+      }
+      final prevConn = _connection;
+      _teardownGeneration();
+      if (prevConn != null) {
+        unawaited(prevConn.close().catchError((_) {}));
+      }
+      if (wasActive) {
+        _updateState(phase: WSSessionPhase.disconnected, lastError: wsErr, requiredAuthAction: WSAuthAction.none);
+      }
     } else if (adapterState == WSBleAdapterState.poweredOn && _pausedForBluetoothOff) {
       _pausedForBluetoothOff = false;
       if (_connectMode == WSConnectMode.autoReconnect && !_connectCancelled && !_userDisconnected) {
@@ -531,7 +579,19 @@ class WSSessionImpl implements WSSession {
       return await _finalizeAuthResult(drv, userId, res);
     } catch (e) {
       final wsErr = _mapError(e, WSErrorCode.AUTH_REJECTED);
-      _updateState(phase: wsErr.code == WSErrorCode.AUTH_REJECTED ? WSSessionPhase.authRejected : WSSessionPhase.failed, lastError: wsErr);
+      if (_transport.adapterState != TransportAdapterState.poweredOn) {
+        final code = _transport.adapterState == TransportAdapterState.unauthorized
+            ? WSErrorCode.BLE_UNAUTHORIZED
+            : WSErrorCode.BLE_POWERED_OFF;
+        final btErr = WSError(code, 'Bluetooth adapter unavailable (${_transport.adapterState.name})', deviceId: sessionKey, vendor: _vendor);
+        if (_state.phase != WSSessionPhase.disconnected && _state.phase != WSSessionPhase.disposed) {
+          _updateState(phase: WSSessionPhase.disconnected, lastError: btErr);
+        }
+        throw btErr;
+      }
+      if (_state.phase != WSSessionPhase.disconnected && _state.phase != WSSessionPhase.disposed) {
+        _updateState(phase: wsErr.code == WSErrorCode.AUTH_REJECTED ? WSSessionPhase.authRejected : WSSessionPhase.failed, lastError: wsErr);
+      }
       throw wsErr;
     }
   }
@@ -549,6 +609,19 @@ class WSSessionImpl implements WSSession {
   }
 
   Future<WSAuthResult> _finalizeAuthResult(BaseVendorDriver drv, String userId, WSAuthResult res) async {
+    final genId = _activeGenerationId;
+    if (_transport.adapterState != TransportAdapterState.poweredOn) {
+      final code = _transport.adapterState == TransportAdapterState.unauthorized
+          ? WSErrorCode.BLE_UNAUTHORIZED
+          : WSErrorCode.BLE_POWERED_OFF;
+      throw WSError(code, 'Bluetooth adapter unavailable (${_transport.adapterState.name})', deviceId: sessionKey, vendor: _vendor);
+    }
+    if (!identical(_driver, drv) ||
+        _activeGenerationId != genId ||
+        _state.phase == WSSessionPhase.disconnected ||
+        _state.phase == WSSessionPhase.disposed) {
+      throw WSError(WSErrorCode.TRANSPORT_DISCONNECTED, 'Session disconnected during authentication', deviceId: sessionKey, vendor: _vendor);
+    }
     if (!res.isReady) {
       _clearReconnectTimer();
       final action = res.requiredAction != WSAuthAction.none ? res.requiredAction : WSAuthAction.confirmForceBind;
@@ -568,6 +641,18 @@ class WSSessionImpl implements WSSession {
     WSDeviceCapabilities? caps = _capabilitiesOverride;
     if (caps == null) {
       try { caps = await drv.readCapabilities(); } catch (_) {}
+    }
+    if (_transport.adapterState != TransportAdapterState.poweredOn) {
+      final code = _transport.adapterState == TransportAdapterState.unauthorized
+          ? WSErrorCode.BLE_UNAUTHORIZED
+          : WSErrorCode.BLE_POWERED_OFF;
+      throw WSError(code, 'Bluetooth adapter unavailable (${_transport.adapterState.name})', deviceId: sessionKey, vendor: _vendor);
+    }
+    if (!identical(_driver, drv) ||
+        _activeGenerationId != genId ||
+        _state.phase == WSSessionPhase.disconnected ||
+        _state.phase == WSSessionPhase.disposed) {
+      throw WSError(WSErrorCode.TRANSPORT_DISCONNECTED, 'Session disconnected before ready', deviceId: sessionKey, vendor: _vendor);
     }
     if (info?.mac != null) _mac = info!.mac;
     if (info != null && (info.firmwareVersion?.isNotEmpty ?? false)) {
@@ -647,28 +732,42 @@ class WSSessionImpl implements WSSession {
   @override
   Future<WSDeviceInfo> readDeviceInfo() async {
     final drv = _requireReady();
+    final genId = _activeGenerationId;
     final cached = _state.deviceInfo;
     if (cached != null &&
         (cached.firmwareVersion?.isNotEmpty ?? false) &&
-        _cachedDeviceInfoGenerationId == _activeGenerationId) {
+        _cachedDeviceInfoGenerationId == genId) {
       return cached;
     }
     final info = await drv.readDeviceInfo();
-    if (info.firmwareVersion?.isNotEmpty ?? false) {
-      _cachedDeviceInfoGenerationId = _activeGenerationId;
+    if (_activeGenerationId == genId &&
+        _state.phase == WSSessionPhase.ready &&
+        _transport.adapterState == TransportAdapterState.poweredOn) {
+      if (info.firmwareVersion?.isNotEmpty ?? false) {
+        _cachedDeviceInfoGenerationId = genId;
+      }
+      _updateState(deviceInfo: info);
     }
-    _updateState(deviceInfo: info);
     return info;
   }
   @override
   Future<WSDeviceCapabilities> readCapabilities() async {
     final ov = _capabilitiesOverride;
     if (ov != null) {
-      _updateState(capabilities: ov);
+      if (_state.phase == WSSessionPhase.ready &&
+          _transport.adapterState == TransportAdapterState.poweredOn) {
+        _updateState(capabilities: ov);
+      }
       return ov;
     }
-    final c = await _requireReady().readCapabilities();
-    _updateState(capabilities: c);
+    final drv = _requireReady();
+    final genId = _activeGenerationId;
+    final c = await drv.readCapabilities();
+    if (_activeGenerationId == genId &&
+        _state.phase == WSSessionPhase.ready &&
+        _transport.adapterState == TransportAdapterState.poweredOn) {
+      _updateState(capabilities: c);
+    }
     return c;
   }
   @override
@@ -678,8 +777,14 @@ class WSSessionImpl implements WSSession {
   }
   @override
   Future<WSBatteryInfo> readBattery() async {
-    final b = await _requireReady().readBattery();
-    _updateState(battery: b);
+    final drv = _requireReady();
+    final genId = _activeGenerationId;
+    final b = await drv.readBattery();
+    if (_activeGenerationId == genId &&
+        _state.phase == WSSessionPhase.ready &&
+        _transport.adapterState == TransportAdapterState.poweredOn) {
+      _updateState(battery: b);
+    }
     return b;
   }
 

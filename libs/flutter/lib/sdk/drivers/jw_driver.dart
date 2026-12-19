@@ -120,21 +120,38 @@ class JWDriver extends BaseVendorDriver {
     );
   }
 
+  int? _lastBatteryPercent;
+  WSChargingState _lastChargeState = WSChargingState.notCharging;
+
+  WSBatteryInfo _parseBatteryBytes(Uint8List b) {
+    final pct = (b[0] & 0xFF).clamp(0, 100);
+    final charging = (b.length >= 2 && (b[1] & 0xFF) == 1)
+        ? WSChargingState.charging
+        : _lastChargeState;
+    _lastBatteryPercent = pct;
+    _lastChargeState = charging;
+    return WSBatteryInfo(
+      percent: pct,
+      chargingState: charging,
+      updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+    );
+  }
+
   @override
   Future<WSBatteryInfo> readBattery() async {
     if (ctx.channel.connection.hasChannel('battery')) {
       try {
         final b = await ctx.channel.connection.read('battery', timeoutMs: 4000);
         if (b.isNotEmpty) {
-          return WSBatteryInfo(
-            percent: b[0].clamp(0, 100),
-            chargingState: WSChargingState.notCharging,
-            updatedAtMs: DateTime.now().millisecondsSinceEpoch,
-          );
+          return _parseBatteryBytes(b);
         }
       } catch (_) {}
     }
-    return WSBatteryInfo(percent: 100, chargingState: WSChargingState.notCharging, updatedAtMs: DateTime.now().millisecondsSinceEpoch);
+    return WSBatteryInfo(
+      percent: _lastBatteryPercent ?? 100,
+      chargingState: _lastChargeState,
+      updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+    );
   }
 
   @override
@@ -1174,6 +1191,25 @@ class JWDriver extends BaseVendorDriver {
   @override
   void handleUnsolicitedFrame(ProtocolFrame frame) {
     if (frame.vendorId != 'jw') return;
+    if (frame.channelId == 'battery' && frame.payload.isNotEmpty) {
+      batteryUpdatesCtrl.add(_parseBatteryBytes(frame.payload));
+      return;
+    }
+    if (frame.opcode == 0x04) {
+      for (final item in frame.items) {
+        if (item.key == 0x06 && item.value.isNotEmpty) {
+          _lastChargeState = (item.value[0] & 0xFF) == 1
+              ? WSChargingState.charging
+              : WSChargingState.notCharging;
+          batteryUpdatesCtrl.add(WSBatteryInfo(
+            percent: _lastBatteryPercent ?? 0,
+            chargingState: _lastChargeState,
+            updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+          ));
+        }
+      }
+      return;
+    }
     if (frame.opcode == 0x07) {
       for (final item in frame.items) {
         if (item.key == 0x1D) _parseSyncSwitchPayload(item.value);

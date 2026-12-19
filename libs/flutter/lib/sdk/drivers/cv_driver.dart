@@ -141,15 +141,40 @@ class CVDriver extends BaseVendorDriver {
         firmwareVersion: _authFw,
       );
 
+  WSBatteryInfo _parseBatteryPayload(Uint8List b) {
+    final model = b.length >= 2 ? (b[1] & 0xFF) : 0;
+    final state = b.length >= 4 ? (b[3] & 0xFF) : 0;
+    final WSChargingState charging;
+    if (model == 1 || state == 1) {
+      charging = WSChargingState.charging;
+    } else if (model == 3 || state == 3) {
+      charging = WSChargingState.full;
+    } else {
+      charging = WSChargingState.notCharging;
+    }
+    final int pct;
+    if (b.length >= 7 && (b[5] & 0xFF) == 1) {
+      pct = (b[6] & 0xFF).clamp(0, 100);
+    } else if (b.length >= 5 && (b[4] & 0xFF) > 4) {
+      pct = (b[4] & 0xFF).clamp(0, 100);
+    } else if (b.length >= 5 && (b[4] & 0xFF) >= 1 && (b[4] & 0xFF) <= 4) {
+      pct = ((b[4] & 0xFF) * 25).clamp(0, 100);
+    } else if (b.length >= 3 && (b[2] & 0xFF) > 0) {
+      pct = (b[2] & 0xFF).clamp(0, 100);
+    } else {
+      pct = 100;
+    }
+    return WSBatteryInfo(
+      percent: pct,
+      chargingState: charging,
+      updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+    );
+  }
+
   @override
   Future<WSBatteryInfo> readBattery() async {
     final f = await _reqCtrl(const [0xA0], 0xA0, timeoutMs: 4000);
-    final b = f.payload;
-    return WSBatteryInfo(
-      percent: b.length >= 5 ? b[4].clamp(0, 100) : 100,
-      chargingState: b.length >= 2 && b[1] == 1 ? WSChargingState.charging : WSChargingState.notCharging,
-      updatedAtMs: DateTime.now().millisecondsSinceEpoch,
-    );
+    return _parseBatteryPayload(f.payload);
   }
 
   @override
@@ -1248,6 +1273,22 @@ class CVDriver extends BaseVendorDriver {
   void handleUnsolicitedFrame(ProtocolFrame frame) {
     if (frame.vendorId != 'cv') return;
     final b = frame.payload;
+    if (frame.channelId == 'battery' && b.isNotEmpty) {
+      final pct = (b[0] & 0xFF).clamp(0, 100);
+      final charging = (b.length >= 2 && (b[1] & 0xFF) == 1)
+          ? WSChargingState.charging
+          : WSChargingState.notCharging;
+      batteryUpdatesCtrl.add(WSBatteryInfo(
+        percent: pct,
+        chargingState: charging,
+        updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+      ));
+      return;
+    }
+    if (frame.opcode == 0xA0 && b.length >= 5) {
+      batteryUpdatesCtrl.add(_parseBatteryPayload(b));
+      return;
+    }
     if (frame.opcode == 0xA7 && b.length >= 20 && (b[19] & 0xFF) == 4) {
       _supportsB3AutoMeasure = (b[12] & 0xFF) == 1;
       _supportsDaSport = (b[13] & 0xFF) != 0;

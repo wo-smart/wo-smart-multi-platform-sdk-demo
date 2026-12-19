@@ -2,14 +2,14 @@
 
 # Wo-Smart 统一蓝牙 SDK 开发文档（iOS (Swift)）
 
-> **SDK 版本**：`1.0.6-beta.1` ｜ **目标平台**：iOS (Swift)
+> **SDK 版本**：`1.0.7` ｜ **目标平台**：iOS (Swift)
 
 
 ## 基本信息
 
 | 项目 | 说明 |
 | :--- | :--- |
-| **SDK 版本** | `1.0.6-beta.1` |
+| **SDK 版本** | `1.0.7` |
 | **目标语言** | Swift |
 | **产物路径** | `WSBleSDK/WSBleSDK.xcframework (+ Package.swift)` |
 | **异步风格** | `async throws -> T` |
