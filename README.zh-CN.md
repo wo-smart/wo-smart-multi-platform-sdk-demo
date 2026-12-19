@@ -78,12 +78,28 @@ wo-smart-multi-platform-sdk-demo/
     > 提示：Gradle 默认缓存动态版本 24 小时。如需立刻拉取新发布版本，构建时可加 `--refresh-dependencies`，或配置 `resolutionStrategy.cacheDynamicVersionsFor 0, 'seconds'`。
   - **本地 AAR**：将 `ws-ble-sdk-android.aar` 放入业务模块 `libs/` 目录，在 `build.gradle` 中添加 `implementation files('libs/ws-ble-sdk-android.aar')`（或从 GitHub / Gitee Releases 下载指定版本 `.aar`）。
 
-### 2. iOS（XCFramework / SwiftPM）
-- 产物路径：[`libs/ios/WSBleSDK.xcframework`](libs/ios/WSBleSDK.xcframework)
+### 2. iOS（SwiftPM / XCFramework）
+- 产物路径：[`libs/ios/WSBleSDK.xcframework`](libs/ios/WSBleSDK.xcframework)（`iOS 15.0+`，含真机 `arm64` + 模拟器 `arm64/x86_64`）
 - 接入文档：[`docs/zh/ios/README.md`](docs/zh/ios/README.md) · [`01-quickstart.md`](docs/zh/ios/01-quickstart.md)
-- 接入方式（二选一）：
-  - **Swift Package Manager（推荐）**：在 Xcode 中添加本仓库 URL `https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git`（国内镜像：`https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git`），按 Tag 锁定版本（如 `v1.0.5-beta.1`）。
-  - **手动集成**：从 GitHub / Gitee Releases 下载 `ws-ble-sdk-ios-<version>.xcframework.zip`，解压后拖入 Xcode 工程（Embed & Sign）。
+- 接入方式（在你的**业务 iOS App 工程**中二选一）：
+  - **Swift Package Manager（推荐）**：
+    - **Xcode 界面添加**：打开业务 App 的 `.xcodeproj` → `PROJECT` → **Package Dependencies** → 点 `+`，填入下方仓库地址，规则选 **Exact Version**（`1.0.5-beta.1`，对应 tag `v1.0.5-beta.1`）或 **Branch**（`master`，跟进最新），勾选 Target 添加 `WSBleSDK`：
+      - GitHub：`https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git`
+      - 国内镜像（Gitee）：`https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git`
+    - **`Package.swift` 声明**：
+      ```swift
+      dependencies: [
+          // 固定版本（正式发版推荐）
+          .package(url: "https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git", exact: "1.0.5-beta.1"),
+          // 国内镜像（Gitee）：
+          // .package(url: "https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git", exact: "1.0.5-beta.1"),
+
+          // 跟进最新（开发联调可选）：
+          // .package(url: "https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git", branch: "master"),
+      ]
+      ```
+    > 提示：由于当前为 `beta` 预发布 tag，使用 **Up to Next Major** 不会自动升级到后续 `-beta.x`；联调跟进最新请用 `branch: "master"`，正式发版切到 `exact`。
+  - **手动集成（XCFramework）**：从 GitHub / Gitee Releases 下载 `ws-ble-sdk-ios-1.0.5-beta.1.xcframework.zip`（或取仓库 `libs/ios/WSBleSDK.xcframework`），解压后拖入 Xcode 工程，在 **Frameworks, Libraries, and Embedded Content** 中设为 **Embed & Sign**，并在 `Info.plist` 配置 `NSBluetoothAlwaysUsageDescription`。
 
 ### 3. 小程序 MP（ESM 压缩包）
 - 产物路径：[`libs/mp/`](libs/mp/)（单文件压缩 `index.js` + `index.d.ts`）

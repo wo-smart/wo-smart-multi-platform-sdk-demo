@@ -78,12 +78,28 @@ wo-smart-multi-platform-sdk-demo/
     > Note: Gradle caches dynamic versions for 24 hours by default. Pass `--refresh-dependencies` or configure `resolutionStrategy.cacheDynamicVersionsFor 0, 'seconds'` when pulling a newly published version immediately.
   - **Local AAR**: Place `ws-ble-sdk-android.aar` in your module's `libs/` directory and add `implementation files('libs/ws-ble-sdk-android.aar')` in `build.gradle` (or download a specific `.aar` version from GitHub / Gitee Releases).
 
-### 2. iOS (XCFramework / SwiftPM)
-- Artifact path: [`libs/ios/WSBleSDK.xcframework`](libs/ios/WSBleSDK.xcframework)
+### 2. iOS (SwiftPM / XCFramework)
+- Artifact path: [`libs/ios/WSBleSDK.xcframework`](libs/ios/WSBleSDK.xcframework) (`iOS 15.0+`, `arm64` device + `arm64/x86_64` simulator)
 - Documentation: [`docs/en/ios/README.md`](docs/en/ios/README.md) · [`01-quickstart.md`](docs/en/ios/01-quickstart.md)
-- Integration (choose one):
-  - **Swift Package Manager (Recommended)**: Add this repository URL in Xcode: `https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git` (China mirror: `https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git`), and pin the version by Tag (e.g., `v1.0.5-beta.1`).
-  - **Manual Integration**: Download `ws-ble-sdk-ios-<version>.xcframework.zip` from GitHub / Gitee Releases, unzip it, and drag it into your Xcode project (**Embed & Sign**).
+- Integration (choose one in your **iOS App project**):
+  - **Swift Package Manager (Recommended)**:
+    - **Xcode UI**: Open your app's `.xcodeproj` → `PROJECT` → **Package Dependencies** → `+`, enter the repository URL below, choose **Exact Version** (`1.0.5-beta.1`, matching tag `v1.0.5-beta.1`) or **Branch** (`master` to track the latest), and add `WSBleSDK` to your target:
+      - GitHub: `https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git`
+      - China mirror (Gitee): `https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git`
+    - **`Package.swift`**:
+      ```swift
+      dependencies: [
+          // Pinned version (recommended for production)
+          .package(url: "https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git", exact: "1.0.5-beta.1"),
+          // China mirror (Gitee):
+          // .package(url: "https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git", exact: "1.0.5-beta.1"),
+
+          // Track latest (optional for dev):
+          // .package(url: "https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git", branch: "master"),
+      ]
+      ```
+    > Note: Because prerelease tags (e.g., `-beta.1`) do not auto-advance under **Up to Next Major**, use `branch: "master"` during active development and switch to `exact` for releases.
+  - **Manual Integration (XCFramework)**: Download `ws-ble-sdk-ios-1.0.5-beta.1.xcframework.zip` from GitHub / Gitee Releases (or copy `libs/ios/WSBleSDK.xcframework`), unzip and drag into your Xcode project, set **Embed & Sign** under **Frameworks, Libraries, and Embedded Content**, and add `NSBluetoothAlwaysUsageDescription` to `Info.plist`.
 
 ### 3. Mini Program / MP (Minified ESM Bundle)
 - Artifact path: [`libs/mp/`](libs/mp/) (minified single-file `index.js` + `index.d.ts`)
