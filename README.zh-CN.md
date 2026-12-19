@@ -106,10 +106,29 @@ wo-smart-multi-platform-sdk-demo/
 - 接入文档：[`docs/zh/mp/README.md`](docs/zh/mp/README.md) · [`01-quickstart.md`](docs/zh/mp/01-quickstart.md)
 - 接入方式：复制 `libs/mp/`（或解压 Release 中的 `ws-ble-sdk-mp-<version>.zip`）到项目依赖目录并 `import` 使用。
 
-### 4. Flutter
-- 产物路径：[`libs/flutter/`](libs/flutter/)
+### 4. Flutter（`ws_ble_sdk`）
+- 产物路径：[`libs/flutter/`](libs/flutter/)（Dart `>=3.5.0 <4.0.0`，Flutter `>=3.24.0`）
 - 接入文档：[`docs/zh/flutter/README.md`](docs/zh/flutter/README.md) · [`01-quickstart.md`](docs/zh/flutter/01-quickstart.md)
-- 接入方式：在 `pubspec.yaml` 中通过 `path` 或 `git`（`ref: v1.0.5-beta.1`, `path: libs/flutter`）引用。
+- 接入方式（在你的**业务 Flutter App 工程** `pubspec.yaml` 中二选一）：
+  - **Git 远程依赖（推荐）**：
+    ```yaml
+    dependencies:
+      ws_ble_sdk:
+        git:
+          url: https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git
+          # 国内镜像（Gitee）：
+          # url: https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git
+          ref: v1.0.5-beta.1   # 固定版本（正式发版推荐）
+          # ref: master        # 跟进最新（开发联调可选）
+          path: libs/flutter
+    ```
+    执行 `flutter pub get`（如使用 `ref: master` 需拉取最新提交，执行 `flutter pub upgrade ws_ble_sdk`）。
+  - **本地 SDK 包**：从 GitHub / Gitee Releases 下载 `ws-ble-sdk-flutter-1.0.5-beta.1.zip` 解压到本地目录（例如 `packages/ws_ble_sdk`），再通过 `path` 引用：
+    ```yaml
+    dependencies:
+      ws_ble_sdk:
+        path: packages/ws_ble_sdk
+    ```
 
 ---
 

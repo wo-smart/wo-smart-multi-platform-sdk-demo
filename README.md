@@ -106,10 +106,29 @@ wo-smart-multi-platform-sdk-demo/
 - Documentation: [`docs/en/mp/README.md`](docs/en/mp/README.md) · [`01-quickstart.md`](docs/en/mp/01-quickstart.md)
 - Integration: Copy `libs/mp/` (or extract `ws-ble-sdk-mp-<version>.zip` from Releases) into your project's dependencies directory and `import` it.
 
-### 4. Flutter
-- Artifact path: [`libs/flutter/`](libs/flutter/)
+### 4. Flutter (`ws_ble_sdk`)
+- Artifact path: [`libs/flutter/`](libs/flutter/) (Dart `>=3.5.0 <4.0.0`, Flutter `>=3.24.0`)
 - Documentation: [`docs/en/flutter/README.md`](docs/en/flutter/README.md) · [`01-quickstart.md`](docs/en/flutter/01-quickstart.md)
-- Integration: Reference the package in `pubspec.yaml` via `path` or `git` (`ref: v1.0.5-beta.1`, `path: libs/flutter`).
+- Integration (choose one in your **Flutter App project**'s `pubspec.yaml`):
+  - **Git Remote Dependency (Recommended)**:
+    ```yaml
+    dependencies:
+      ws_ble_sdk:
+        git:
+          url: https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git
+          # China mirror (Gitee):
+          # url: https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git
+          ref: v1.0.5-beta.1   # Pinned version (recommended for production)
+          # ref: master        # Track latest (optional for dev)
+          path: libs/flutter
+    ```
+    Run `flutter pub get` (or `flutter pub upgrade ws_ble_sdk` when tracking `master`).
+  - **Local SDK Package**: Download and extract `ws-ble-sdk-flutter-1.0.5-beta.1.zip` from GitHub / Gitee Releases (e.g., to `packages/ws_ble_sdk`), then reference it via `path`:
+    ```yaml
+    dependencies:
+      ws_ble_sdk:
+        path: packages/ws_ble_sdk
+    ```
 
 ---
 
