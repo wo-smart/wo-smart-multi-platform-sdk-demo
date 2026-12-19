@@ -233,6 +233,9 @@ abstract class BaseVendorDriver {
   Future<WSOperationReceipt> resumeSport() => Future.error(unsupported('resumeSport'));
   Future<WSOperationReceipt> stopSport() => Future.error(unsupported('stopSport'));
 
+  Future<Set<WSAppChannel>> readSupportedMessageChannels() => Future.error(unsupported('readSupportedMessageChannels'));
+  Future<WSNotificationConfig> readNotificationConfig() => Future.error(unsupported('readNotificationConfig'));
+  Future<WSOperationReceipt> setNotificationConfig(WSNotificationConfig config) => Future.error(unsupported('setNotificationConfig'));
   Future<WSOperationReceipt> findDevice(bool start) => Future.error(unsupported('findDevice'));
   Future<WSOperationReceipt> setCameraMode(bool enabled) => Future.error(unsupported('setCameraMode'));
   Future<WSOperationReceipt> pushMessage(WSAppMessage message) => Future.error(unsupported('pushMessage'));

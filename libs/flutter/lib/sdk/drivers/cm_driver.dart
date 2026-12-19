@@ -114,7 +114,7 @@ class CMDriver extends BaseVendorDriver {
       final credBytes = truncateUtf8(cred, 32);
 
       // 1. 探测 0x29 PIN Code（如 B25 MOY-XHC2-1.0.0）
-      final pinState = await _reqRingAuth(0x29, const [0x00], 0x00, 500);
+      final pinState = await _reqRingAuth(0x29, const [0x00], 0x00, 1500);
       if (pinState != null && pinState.payload.length >= 2) {
         _ringAuthMode = 'pin';
         final hasPin = (pinState.payload[1] & 0xFF) > 0;
@@ -141,7 +141,7 @@ class CMDriver extends BaseVendorDriver {
       }
 
       // 2. 探测 0x28 User ID 绑定
-      final uidState = await _reqRingAuth(0x28, const [0x00], 0x00, 500);
+      final uidState = await _reqRingAuth(0x28, const [0x00], 0x00, 1500);
       if (uidState != null && uidState.payload.length >= 2) {
         _ringAuthMode = 'userId';
         final bound = (uidState.payload[1] & 0xFF) > 0;
@@ -1456,6 +1456,81 @@ class CMDriver extends BaseVendorDriver {
   Future<WSOperationReceipt> setCameraMode(bool enabled) => _isRing
       ? _sendCmd(0x21, [enabled ? 1 : 0], 0x01)
       : (enabled ? _sendCmd(0x66, const []) : _sendCmd(0x53, const [0x0E]));
+  int _mapWatchMessageChannel(WSAppChannel ch) {
+    if (ch == WSAppChannel.dingTalk) return 47;
+    if (ch == WSAppChannel.tiktok) return 48;
+    if (ch == WSAppChannel.feishu) return 59;
+    return _mapRingMessageChannel(ch);
+  }
+
+  WSAppChannel? _mapCmMessageCodeToChannel(int code) {
+    switch (code & 0xFF) {
+      case 0: return WSAppChannel.phoneCall;
+      case 1: return WSAppChannel.sms;
+      case 2:
+      case 5: return WSAppChannel.wechat;
+      case 3: return WSAppChannel.qq;
+      case 4:
+      case 46: return WSAppChannel.whatsapp;
+      case 6: return WSAppChannel.instagram;
+      case 7: return WSAppChannel.skype;
+      case 8: return WSAppChannel.kakaoTalk;
+      case 9: return WSAppChannel.line;
+      case 11:
+      case 17:
+      case 50: return WSAppChannel.gmail;
+      case 12: return WSAppChannel.messenger;
+      case 14: return WSAppChannel.telegram;
+      case 18:
+      case 57: return WSAppChannel.calendar;
+      case 20: return WSAppChannel.outlook;
+      case 31: return WSAppChannel.snapchat;
+      case 33: return WSAppChannel.youtube;
+      case 34: return WSAppChannel.linkedin;
+      case 47: return WSAppChannel.dingTalk;
+      case 48: return WSAppChannel.tiktok;
+      case 59: return WSAppChannel.feishu;
+      case 128: return WSAppChannel.other;
+      case 130: return WSAppChannel.facebook;
+      case 131: return WSAppChannel.twitter;
+      default: return null;
+    }
+  }
+
+  @override
+  Future<Set<WSAppChannel>> readSupportedMessageChannels() async {
+    final out = <WSAppChannel>{};
+    if (_isRing) {
+      ProtocolFrame f;
+      try {
+        final res = await ctx.channel.request(
+          OutboundFrameSpec(channelId: 'main', opcode: 0x1D, payload: Uint8List(0), ringMsgType: 0x02),
+          (fr) => fr.vendorId == 'cm' && fr.channelId == 'main' && fr.opcode == 0x1D,
+          timeoutMs: 6000,
+        );
+        f = res.$1;
+      } on TransportException catch (e) {
+        if (e.transportCode == 'REPLY_TIMEOUT') throw unsupported('readSupportedMessageChannels');
+        rethrow;
+      }
+      for (final b in f.payload) {
+        final ch = _mapCmMessageCodeToChannel(b & 0xFF);
+        if (ch != null) out.add(ch);
+      }
+      return out;
+    }
+    final (f, _) = await ctx.channel.request(
+      OutboundFrameSpec(channelId: 'main', opcode: 0xB9, payload: Uint8List.fromList(const [0x14, 0x00])),
+      (fr) => fr.vendorId == 'cm' && fr.channelId == 'main' && fr.opcode == 0xB9 && fr.payload.length >= 3 && (fr.payload[0] & 0xFF) == 0x14,
+      timeoutMs: 4000,
+    );
+    for (var i = 3; i < f.payload.length; i++) {
+      final ch = _mapCmMessageCodeToChannel(f.payload[i] & 0xFF);
+      if (ch != null) out.add(ch);
+    }
+    return out;
+  }
+
   @override
   Future<WSOperationReceipt> pushMessage(WSAppMessage message) {
     if (_isRing) {
@@ -1463,7 +1538,7 @@ class CMDriver extends BaseVendorDriver {
     }
     final text = utf8.encode('${message.title}: ${message.body}');
     final truncated = text.length > 120 ? text.sublist(0, 120) : text;
-    return _sendCmd(0x41, [0x01, ...truncated]);
+    return _sendCmd(0x41, [_mapWatchMessageChannel(message.channel), ...truncated]);
   }
 
   @override

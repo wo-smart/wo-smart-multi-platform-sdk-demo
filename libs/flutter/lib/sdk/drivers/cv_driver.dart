@@ -65,6 +65,8 @@ class CVDriver extends BaseVendorDriver {
   bool _supportsDaSport = false;
   Uint8List? _customSettingPkg0;
   Uint8List? _customSettingPkg1;
+  Uint8List? _socialMsgPkt1;
+  Uint8List? _socialMsgPkt2;
   final Map<int, _CvB3AutoItem> _b3AutoItems = <int, _CvB3AutoItem>{};
   int _b3ReadExpectedPkgs = 0;
   List<Uint8List> _b3ReadChunks = <Uint8List>[];
@@ -961,6 +963,107 @@ class CVDriver extends BaseVendorDriver {
   @override
   Future<WSOperationReceipt> setCameraMode(bool enabled) => _sendCtrl([0xB6, enabled ? 0x01 : 0x00]);
 
+  static const List<MapEntry<int, WSAppChannel>> _cvSocialPkt1Slots = [
+    MapEntry(2, WSAppChannel.phoneCall),
+    MapEntry(3, WSAppChannel.sms),
+    MapEntry(4, WSAppChannel.wechat),
+    MapEntry(5, WSAppChannel.qq),
+    MapEntry(7, WSAppChannel.facebook),
+    MapEntry(8, WSAppChannel.twitter),
+    MapEntry(10, WSAppChannel.linkedin),
+    MapEntry(11, WSAppChannel.whatsapp),
+    MapEntry(12, WSAppChannel.line),
+    MapEntry(13, WSAppChannel.instagram),
+    MapEntry(14, WSAppChannel.snapchat),
+    MapEntry(15, WSAppChannel.skype),
+    MapEntry(16, WSAppChannel.gmail),
+    MapEntry(17, WSAppChannel.dingTalk),
+    MapEntry(18, WSAppChannel.wecom),
+    MapEntry(19, WSAppChannel.other),
+  ];
+
+  static const List<MapEntry<int, WSAppChannel>> _cvSocialPkt2Slots = [
+    MapEntry(2, WSAppChannel.tiktok),
+    MapEntry(3, WSAppChannel.telegram),
+    MapEntry(5, WSAppChannel.kakaoTalk),
+    MapEntry(7, WSAppChannel.messenger),
+  ];
+
+  Future<(Uint8List, Uint8List?)> _readCvSocialMsgPackets() async {
+    _socialMsgPkt2 = null;
+    final f = await _reqCtrl(const [0xAD, 0x02], 0xAD, timeoutMs: 4000);
+    final raw = Uint8List(20);
+    final copyLen = f.payload.length < 20 ? f.payload.length : 20;
+    raw.setRange(0, copyLen, f.payload);
+    if ((raw[19] & 0xFF) == 0x10) {
+      _socialMsgPkt2 = raw;
+    } else {
+      _socialMsgPkt1 = raw;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    return (_socialMsgPkt1 ?? raw, _socialMsgPkt2);
+  }
+
+  @override
+  Future<Set<WSAppChannel>> readSupportedMessageChannels() async {
+    final (p1, p2) = await _readCvSocialMsgPackets();
+    final out = <WSAppChannel>{};
+    for (final e in _cvSocialPkt1Slots) {
+      if ((p1[e.key] & 0xFF) != 0) out.add(e.value);
+    }
+    if (p2 != null) {
+      for (final e in _cvSocialPkt2Slots) {
+        if ((p2[e.key] & 0xFF) != 0) out.add(e.value);
+      }
+    }
+    return out;
+  }
+
+  @override
+  Future<WSNotificationConfig> readNotificationConfig() async {
+    final (p1, p2) = await _readCvSocialMsgPackets();
+    final enabled = <WSAppChannel>{};
+    for (final e in _cvSocialPkt1Slots) {
+      if ((p1[e.key] & 0xFF) == 1) enabled.add(e.value);
+    }
+    if (p2 != null) {
+      for (final e in _cvSocialPkt2Slots) {
+        if ((p2[e.key] & 0xFF) == 1) enabled.add(e.value);
+      }
+    }
+    return WSNotificationConfig(masterEnabled: enabled.isNotEmpty, enabledChannels: enabled);
+  }
+
+  @override
+  Future<WSOperationReceipt> setNotificationConfig(WSNotificationConfig config) async {
+    final (p1, p2) = _socialMsgPkt1 != null ? (_socialMsgPkt1!, _socialMsgPkt2) : await _readCvSocialMsgPackets();
+    final out1 = Uint8List.fromList(p1);
+    out1[0] = 0xAD;
+    out1[1] = 0x01;
+    for (final e in _cvSocialPkt1Slots) {
+      if ((p1[e.key] & 0xFF) != 0) {
+        final on = config.masterEnabled && config.enabledChannels.contains(e.value);
+        out1[e.key] = on ? 0x01 : 0x02;
+      }
+    }
+    final r = await _sendCtrl(out1);
+    if (p2 != null) {
+      final out2 = Uint8List.fromList(p2);
+      out2[0] = 0xAD;
+      out2[1] = 0x01;
+      out2[19] = 0x10;
+      for (final e in _cvSocialPkt2Slots) {
+        if ((p2[e.key] & 0xFF) != 0) {
+          final on = config.masterEnabled && config.enabledChannels.contains(e.value);
+          out2[e.key] = on ? 0x01 : 0x02;
+        }
+      }
+      await _sendCtrl(out2);
+    }
+    _socialMsgPkt1 = out1;
+    return r;
+  }
+
   @override
   Future<WSOperationReceipt> pushMessage(WSAppMessage message) {
     final raw = utf8.encode('${message.title}: ${message.body}');
@@ -1154,6 +1257,11 @@ class CVDriver extends BaseVendorDriver {
       final pkg = b[19] & 0xFF;
       if (pkg == 0) _customSettingPkg0 = Uint8List(20)..setRange(0, 20, b);
       else if (pkg == 1) _customSettingPkg1 = Uint8List(20)..setRange(0, 20, b);
+      return;
+    }
+    if (frame.opcode == 0xAD && b.length >= 20) {
+      if ((b[19] & 0xFF) == 0x10) _socialMsgPkt2 = Uint8List(20)..setRange(0, 20, b);
+      else _socialMsgPkt1 = Uint8List(20)..setRange(0, 20, b);
       return;
     }
     if (frame.opcode == 0xDA && b.length > 4) {

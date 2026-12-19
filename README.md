@@ -2,7 +2,7 @@
 
 # WS Multi-Platform BLE SDK (Distribution & Integration Guide)
 
-Current Version: **`v1.0.4-beta.1`**
+Current Version: **`v1.0.5-beta.1`**
 
 This repository is the official distribution and integration hub for the **WoSmart Unified Multi-Platform BLE SDK (WS BLE SDK)**. It provides binary packages and complete developer documentation with a unified API across Android, iOS, Mini Program (MP), and Flutter, supporting **CM / CV / JW** device families.
 
@@ -60,7 +60,7 @@ wo-smart-multi-platform-sdk-demo/
 - Artifact path: [`libs/ios/WSBleSDK.xcframework`](libs/ios/WSBleSDK.xcframework)
 - Documentation: [`docs/en/ios/README.md`](docs/en/ios/README.md) · [`01-quickstart.md`](docs/en/ios/01-quickstart.md)
 - Integration (choose one):
-  - **Swift Package Manager (Recommended)**: Add this repository URL in Xcode: `https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git` (China mirror: `https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git`), and pin the version by Tag (e.g., `v1.0.4-beta.1`).
+  - **Swift Package Manager (Recommended)**: Add this repository URL in Xcode: `https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git` (China mirror: `https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git`), and pin the version by Tag (e.g., `v1.0.5-beta.1`).
   - **Manual Integration**: Download `ws-ble-sdk-ios-<version>.xcframework.zip` from GitHub / Gitee Releases, unzip it, and drag it into your Xcode project (**Embed & Sign**).
 
 ### 3. Mini Program / MP (Minified ESM Bundle)
@@ -71,7 +71,7 @@ wo-smart-multi-platform-sdk-demo/
 ### 4. Flutter
 - Artifact path: [`libs/flutter/`](libs/flutter/)
 - Documentation: [`docs/en/flutter/README.md`](docs/en/flutter/README.md) · [`01-quickstart.md`](docs/en/flutter/01-quickstart.md)
-- Integration: Reference the package in `pubspec.yaml` via `path` or `git` (`ref: v1.0.4-beta.1`, `path: libs/flutter`).
+- Integration: Reference the package in `pubspec.yaml` via `path` or `git` (`ref: v1.0.5-beta.1`, `path: libs/flutter`).
 
 ---
 

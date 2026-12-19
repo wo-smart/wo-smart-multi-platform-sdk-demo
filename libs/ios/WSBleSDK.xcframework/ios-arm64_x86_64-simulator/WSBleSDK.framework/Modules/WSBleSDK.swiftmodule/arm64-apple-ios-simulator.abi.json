@@ -8612,6 +8612,39 @@
           },
           {
             "kind": "Function",
+            "name": "readSupportedMessageChannels",
+            "printedName": "readSupportedMessageChannels()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Set",
+                "printedName": "Swift.Set<WSBleSDK.WSAppChannel>",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "WSAppChannel",
+                    "printedName": "WSBleSDK.WSAppChannel",
+                    "usr": "s:8WSBleSDK12WSAppChannelO"
+                  }
+                ],
+                "usr": "s:Sh"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:8WSBleSDK8CMDriverC28readSupportedMessageChannelsShyAA12WSAppChannelOGyYaKF",
+            "mangledName": "$s8WSBleSDK8CMDriverC28readSupportedMessageChannelsShyAA12WSAppChannelOGyYaKF",
+            "moduleName": "WSBleSDK",
+            "overriding": true,
+            "declAttributes": [
+              "Final",
+              "Override",
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
             "name": "pushMessage",
             "printedName": "pushMessage(_:)",
             "children": [
@@ -9788,6 +9821,95 @@
             "declKind": "Func",
             "usr": "s:8WSBleSDK8CVDriverC13setCameraModeyAA18WSOperationReceiptVSbYaKF",
             "mangledName": "$s8WSBleSDK8CVDriverC13setCameraModeyAA18WSOperationReceiptVSbYaKF",
+            "moduleName": "WSBleSDK",
+            "overriding": true,
+            "declAttributes": [
+              "Final",
+              "Override",
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "readSupportedMessageChannels",
+            "printedName": "readSupportedMessageChannels()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Set",
+                "printedName": "Swift.Set<WSBleSDK.WSAppChannel>",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "WSAppChannel",
+                    "printedName": "WSBleSDK.WSAppChannel",
+                    "usr": "s:8WSBleSDK12WSAppChannelO"
+                  }
+                ],
+                "usr": "s:Sh"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:8WSBleSDK8CVDriverC28readSupportedMessageChannelsShyAA12WSAppChannelOGyYaKF",
+            "mangledName": "$s8WSBleSDK8CVDriverC28readSupportedMessageChannelsShyAA12WSAppChannelOGyYaKF",
+            "moduleName": "WSBleSDK",
+            "overriding": true,
+            "declAttributes": [
+              "Final",
+              "Override",
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "readNotificationConfig",
+            "printedName": "readNotificationConfig()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "WSNotificationConfig",
+                "printedName": "WSBleSDK.WSNotificationConfig",
+                "usr": "s:8WSBleSDK20WSNotificationConfigV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:8WSBleSDK8CVDriverC22readNotificationConfigAA014WSNotificationF0VyYaKF",
+            "mangledName": "$s8WSBleSDK8CVDriverC22readNotificationConfigAA014WSNotificationF0VyYaKF",
+            "moduleName": "WSBleSDK",
+            "overriding": true,
+            "declAttributes": [
+              "Final",
+              "Override",
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "setNotificationConfig",
+            "printedName": "setNotificationConfig(_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "WSOperationReceipt",
+                "printedName": "WSBleSDK.WSOperationReceipt",
+                "usr": "s:8WSBleSDK18WSOperationReceiptV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "WSNotificationConfig",
+                "printedName": "WSBleSDK.WSNotificationConfig",
+                "usr": "s:8WSBleSDK20WSNotificationConfigV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:8WSBleSDK8CVDriverC21setNotificationConfigyAA18WSOperationReceiptVAA014WSNotificationF0VYaKF",
+            "mangledName": "$s8WSBleSDK8CVDriverC21setNotificationConfigyAA18WSOperationReceiptVAA014WSNotificationF0VYaKF",
             "moduleName": "WSBleSDK",
             "overriding": true,
             "declAttributes": [
@@ -11396,6 +11518,95 @@
             "declKind": "Func",
             "usr": "s:8WSBleSDK8JWDriverC13setCameraModeyAA18WSOperationReceiptVSbYaKF",
             "mangledName": "$s8WSBleSDK8JWDriverC13setCameraModeyAA18WSOperationReceiptVSbYaKF",
+            "moduleName": "WSBleSDK",
+            "overriding": true,
+            "declAttributes": [
+              "Final",
+              "Override",
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "readSupportedMessageChannels",
+            "printedName": "readSupportedMessageChannels()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Set",
+                "printedName": "Swift.Set<WSBleSDK.WSAppChannel>",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "WSAppChannel",
+                    "printedName": "WSBleSDK.WSAppChannel",
+                    "usr": "s:8WSBleSDK12WSAppChannelO"
+                  }
+                ],
+                "usr": "s:Sh"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:8WSBleSDK8JWDriverC28readSupportedMessageChannelsShyAA12WSAppChannelOGyYaKF",
+            "mangledName": "$s8WSBleSDK8JWDriverC28readSupportedMessageChannelsShyAA12WSAppChannelOGyYaKF",
+            "moduleName": "WSBleSDK",
+            "overriding": true,
+            "declAttributes": [
+              "Final",
+              "Override",
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "readNotificationConfig",
+            "printedName": "readNotificationConfig()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "WSNotificationConfig",
+                "printedName": "WSBleSDK.WSNotificationConfig",
+                "usr": "s:8WSBleSDK20WSNotificationConfigV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:8WSBleSDK8JWDriverC22readNotificationConfigAA014WSNotificationF0VyYaKF",
+            "mangledName": "$s8WSBleSDK8JWDriverC22readNotificationConfigAA014WSNotificationF0VyYaKF",
+            "moduleName": "WSBleSDK",
+            "overriding": true,
+            "declAttributes": [
+              "Final",
+              "Override",
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "setNotificationConfig",
+            "printedName": "setNotificationConfig(_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "WSOperationReceipt",
+                "printedName": "WSBleSDK.WSOperationReceipt",
+                "usr": "s:8WSBleSDK18WSOperationReceiptV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "WSNotificationConfig",
+                "printedName": "WSBleSDK.WSNotificationConfig",
+                "usr": "s:8WSBleSDK20WSNotificationConfigV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:8WSBleSDK8JWDriverC21setNotificationConfigyAA18WSOperationReceiptVAA014WSNotificationF0VYaKF",
+            "mangledName": "$s8WSBleSDK8JWDriverC21setNotificationConfigyAA18WSOperationReceiptVAA014WSNotificationF0VYaKF",
             "moduleName": "WSBleSDK",
             "overriding": true,
             "declAttributes": [
@@ -15338,6 +15549,89 @@
             "declKind": "Func",
             "usr": "s:8WSBleSDK16BaseVendorDriverC9stopSportAA18WSOperationReceiptVyYaKF",
             "mangledName": "$s8WSBleSDK16BaseVendorDriverC9stopSportAA18WSOperationReceiptVyYaKF",
+            "moduleName": "WSBleSDK",
+            "isOpen": true,
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "readSupportedMessageChannels",
+            "printedName": "readSupportedMessageChannels()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Set",
+                "printedName": "Swift.Set<WSBleSDK.WSAppChannel>",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "WSAppChannel",
+                    "printedName": "WSBleSDK.WSAppChannel",
+                    "usr": "s:8WSBleSDK12WSAppChannelO"
+                  }
+                ],
+                "usr": "s:Sh"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:8WSBleSDK16BaseVendorDriverC28readSupportedMessageChannelsShyAA12WSAppChannelOGyYaKF",
+            "mangledName": "$s8WSBleSDK16BaseVendorDriverC28readSupportedMessageChannelsShyAA12WSAppChannelOGyYaKF",
+            "moduleName": "WSBleSDK",
+            "isOpen": true,
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "readNotificationConfig",
+            "printedName": "readNotificationConfig()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "WSNotificationConfig",
+                "printedName": "WSBleSDK.WSNotificationConfig",
+                "usr": "s:8WSBleSDK20WSNotificationConfigV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:8WSBleSDK16BaseVendorDriverC22readNotificationConfigAA014WSNotificationH0VyYaKF",
+            "mangledName": "$s8WSBleSDK16BaseVendorDriverC22readNotificationConfigAA014WSNotificationH0VyYaKF",
+            "moduleName": "WSBleSDK",
+            "isOpen": true,
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "setNotificationConfig",
+            "printedName": "setNotificationConfig(_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "WSOperationReceipt",
+                "printedName": "WSBleSDK.WSOperationReceipt",
+                "usr": "s:8WSBleSDK18WSOperationReceiptV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "WSNotificationConfig",
+                "printedName": "WSBleSDK.WSNotificationConfig",
+                "usr": "s:8WSBleSDK20WSNotificationConfigV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:8WSBleSDK16BaseVendorDriverC21setNotificationConfigyAA18WSOperationReceiptVAA014WSNotificationH0VYaKF",
+            "mangledName": "$s8WSBleSDK16BaseVendorDriverC21setNotificationConfigyAA18WSOperationReceiptVAA014WSNotificationH0VYaKF",
             "moduleName": "WSBleSDK",
             "isOpen": true,
             "declAttributes": [
@@ -57182,6 +57476,37 @@
                 "accessorKind": "get"
               }
             ]
+          },
+          {
+            "kind": "Function",
+            "name": "readSupportedMessageChannels",
+            "printedName": "readSupportedMessageChannels()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Set",
+                "printedName": "Swift.Set<WSBleSDK.WSAppChannel>",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "WSAppChannel",
+                    "printedName": "WSBleSDK.WSAppChannel",
+                    "usr": "s:8WSBleSDK12WSAppChannelO"
+                  }
+                ],
+                "usr": "s:Sh"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:8WSBleSDK16WSInteractModuleP28readSupportedMessageChannelsShyAA12WSAppChannelOGyYaKF",
+            "mangledName": "$s8WSBleSDK16WSInteractModuleP28readSupportedMessageChannelsShyAA12WSAppChannelOGyYaKF",
+            "moduleName": "WSBleSDK",
+            "genericSig": "<τ_0_0 where τ_0_0 : WSBleSDK.WSInteractModule>",
+            "sugared_genericSig": "<Self where Self : WSBleSDK.WSInteractModule>",
+            "protocolReq": true,
+            "throwing": true,
+            "reqNewWitnessTableEntry": true,
+            "funcSelfKind": "NonMutating"
           },
           {
             "kind": "Function",
@@ -105272,21 +105597,21 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 19560,
+      "offset": 19562,
       "length": 2,
       "value": "50"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 37998,
+      "offset": 38000,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 56940,
+      "offset": 56942,
       "length": 5,
       "value": "false"
     },
@@ -105391,70 +105716,210 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "Dictionary",
-      "offset": 947,
+      "offset": 1039,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 1025,
+      "offset": 1117,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "Array",
-      "offset": 1066,
+      "offset": 1158,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 1486,
+      "offset": 1578,
       "length": 4,
       "value": "4500"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 18320,
+      "offset": 18412,
       "length": 4,
       "value": "5000"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 26890,
+      "offset": 26982,
       "length": 1,
       "value": "1"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 27086,
+      "offset": 27178,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "Array",
-      "offset": 27219,
+      "offset": 27311,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 27260,
+      "offset": 27352,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 37894,
+      "length": 1,
+      "value": "2"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 37911,
+      "length": 1,
+      "value": "3"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 37922,
+      "length": 1,
+      "value": "4"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 37936,
+      "length": 1,
+      "value": "5"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 37946,
+      "length": 1,
+      "value": "7"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 37970,
+      "length": 1,
+      "value": "8"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 37985,
+      "length": 2,
+      "value": "10"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 38002,
+      "length": 2,
+      "value": "11"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 38019,
+      "length": 2,
+      "value": "12"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 38032,
+      "length": 2,
+      "value": "13"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 38058,
+      "length": 2,
+      "value": "14"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 38075,
+      "length": 2,
+      "value": "15"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 38089,
+      "length": 2,
+      "value": "16"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 38103,
+      "length": 2,
+      "value": "17"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 38120,
+      "length": 2,
+      "value": "18"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 38142,
+      "length": 2,
+      "value": "19"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 38232,
+      "length": 1,
+      "value": "2"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 38246,
+      "length": 1,
+      "value": "3"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 38262,
+      "length": 1,
+      "value": "5"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
+      "kind": "IntegerLiteral",
+      "offset": 38279,
+      "length": 1,
+      "value": "7"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CVDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 44172,
+      "offset": 47652,
       "length": 5,
       "value": "false"
     },
@@ -105468,21 +105933,21 @@
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/JWDriver.swift",
       "kind": "Dictionary",
-      "offset": 26257,
+      "offset": 29699,
       "length": 3,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/JWDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 26297,
+      "offset": 29739,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/JWDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 38787,
+      "offset": 42229,
       "length": 5,
       "value": "false"
     },
@@ -109145,7 +109610,7 @@
       "kind": "StringLiteral",
       "offset": 147,
       "length": 23,
-      "value": "\"1.0.4+20261218.160552\""
+      "value": "\"1.0.5+20261219.142505\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSMappings.swift",

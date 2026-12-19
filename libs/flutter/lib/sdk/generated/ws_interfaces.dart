@@ -7,7 +7,7 @@ import 'ws_enums.dart';
 import 'ws_errors.dart';
 import 'ws_models.dart';
 
-const String wsSdkVersion = '1.0.4+20261218.160552';
+const String wsSdkVersion = '1.0.5+20261219.142505';
 
 /// 历史数据同步按数据类型分发的实时回调接口（各端均提供默认空实现，按需覆写；空列表不回调）
 abstract class WSSyncDataListener {
@@ -257,6 +257,7 @@ abstract interface class WSSportModule {
 /// session.interact：消息来电、查找设备、遥控拍照、音乐控制与天气双向联动
 abstract interface class WSInteractModule {
   Stream<WSInteractEvent> get onInteractEvent;
+  Future<Set<WSAppChannel>> readSupportedMessageChannels();
   Future<WSNotificationConfig> readNotificationConfig();
   Future<WSOperationReceipt> setNotificationConfig(WSNotificationConfig config);
   Future<WSOperationReceipt> pushIncomingCall(WSIncomingCall call);

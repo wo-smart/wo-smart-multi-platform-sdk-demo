@@ -2751,6 +2751,7 @@ export interface WSSportModule {
 /** session.interact：消息来电、查找设备、遥控拍照、音乐控制与天气双向联动 */
 export interface WSInteractModule {
   onInteractEvent(listener: (event: WSInteractEvent) => void): UnsubscribeFn;
+  readSupportedMessageChannels(): Promise<ReadonlySet<WSAppChannel> | WSAppChannel[]>;
   readNotificationConfig(): Promise<WSNotificationConfig>;
   setNotificationConfig(config: WSNotificationConfig): Promise<WSOperationReceipt>;
   pushIncomingCall(call: WSIncomingCall): Promise<WSOperationReceipt>;

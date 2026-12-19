@@ -2,7 +2,7 @@
 
 # API 参考（Android (Kotlin)）
 
-> **SDK 版本**：`1.0.4-beta.1` ｜ **目标平台**：Android (Kotlin)
+> **SDK 版本**：`1.0.5-beta.1` ｜ **目标平台**：Android (Kotlin)
 
 
 ## 目录
@@ -583,6 +583,7 @@ session.interact：消息来电、查找设备、遥控拍照、音乐控制与�
 #### 方法
 
 ```kotlin
+suspend fun readSupportedMessageChannels(): Set<WSAppChannel>
 suspend fun readNotificationConfig(): WSNotificationConfig
 suspend fun setNotificationConfig(config: WSNotificationConfig): WSOperationReceipt
 suspend fun pushIncomingCall(call: WSIncomingCall): WSOperationReceipt
@@ -602,6 +603,7 @@ suspend fun setTouchRemoteControl(config: WSTouchRemoteConfig): WSOperationRecei
 
 | 方法 | 参数 | 返回值 | 异步 | 说明 |
 | :--- | :--- | :--- | :---: | :--- |
+| `readSupportedMessageChannels` | 无 | `Set<WSAppChannel>` | 是 | 读取设备支持的消息通知应用通道集合（含 other 通用通道；JW 返回固定支持集，MY/CV 查固件返回） |
 | `readNotificationConfig` | 无 | `WSNotificationConfig` | 是 | 读取通知总开关与各应用通道开关集合 |
 | `setNotificationConfig` | `config: WSNotificationConfig` | `WSOperationReceipt` | 是 | 设置通知总开关与各应用通道开关集合 |
 | `pushIncomingCall` | `call: WSIncomingCall` | `WSOperationReceipt` | 是 | 推送来电号码与姓名 |

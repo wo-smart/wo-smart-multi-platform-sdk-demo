@@ -2,6 +2,17 @@
 
 # Changelog
 
+## v1.0.5-beta.1 (2026-12-19)
+
+### Added & Improved
+- **Added `session.interact.readSupportedMessageChannels()` across all four platforms**: Returns the `Set<WSAppChannel>` of message notification channels supported by the connected device (including the `other` fallback channel where available). Throws `FEATURE_NOT_SUPPORTED (4002)` on devices that do not support querying this list.
+- **Aligned notification switch R/W and message pushing across all four platforms**:
+  - `readNotificationConfig()` and `setNotificationConfig()` are supported on compatible watch models; devices without device-side per-app notification switches explicitly throw `FEATURE_NOT_SUPPORTED (4002)` (apps should persist per-app switches locally for those devices).
+  - Aligned `pushMessage()` channel mapping across Android, iOS, Flutter, and Mini Program (including incoming call alerts via `WSAppChannel.phoneCall` and fallback to `other` when supported).
+- **Improved connection & authentication stability**:
+  - Fixed Android GATT connection setup ordering by requesting MTU after service discovery completes.
+  - Increased the authentication probe timeout (`500ms` → `1500ms`) for smart rings across all four platforms to prevent missed authentication responses under low-power timing.
+
 ## v1.0.4-beta.1 (2026-12-18)
 
 ### Fixed & Improved

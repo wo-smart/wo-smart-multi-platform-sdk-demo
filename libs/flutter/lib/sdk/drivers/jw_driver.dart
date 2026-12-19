@@ -464,14 +464,118 @@ class JWDriver extends BaseVendorDriver {
   Future<WSOperationReceipt> setCameraMode(bool enabled) =>
       _sendL2(0x07, 0x01, value: Uint8List.fromList([enabled ? 0x01 : 0x00]));
 
+  Set<WSAppChannel> _jwSupportedMessageChannels() => <WSAppChannel>{
+        WSAppChannel.phoneCall,
+        WSAppChannel.qq,
+        WSAppChannel.wechat,
+        WSAppChannel.sms,
+        WSAppChannel.line,
+        WSAppChannel.twitter,
+        WSAppChannel.facebook,
+        WSAppChannel.messenger,
+        WSAppChannel.whatsapp,
+        WSAppChannel.linkedin,
+        WSAppChannel.instagram,
+        WSAppChannel.skype,
+        WSAppChannel.kakaoTalk,
+        WSAppChannel.gmail,
+        WSAppChannel.calendar,
+        WSAppChannel.dingTalk,
+        WSAppChannel.wecom,
+        WSAppChannel.other,
+      };
+
+  int _jwChannelBitMasks(WSAppChannel ch) {
+    switch (ch) {
+      case WSAppChannel.phoneCall: return 1 << 0;
+      case WSAppChannel.qq: return 1 << 1;
+      case WSAppChannel.wechat: return 1 << 2;
+      case WSAppChannel.sms: return 1 << 3;
+      case WSAppChannel.line: return 1 << 4;
+      case WSAppChannel.twitter: return 1 << 5;
+      case WSAppChannel.facebook: return 1 << 6;
+      case WSAppChannel.messenger: return 1 << 7;
+      case WSAppChannel.whatsapp: return 1 << 8;
+      case WSAppChannel.linkedin: return 1 << 9;
+      case WSAppChannel.instagram: return 1 << 10;
+      case WSAppChannel.skype: return 1 << 11;
+      case WSAppChannel.kakaoTalk: return 1 << 13;
+      case WSAppChannel.gmail: return (1 << 15) | (1 << 19);
+      case WSAppChannel.calendar: return 1 << 16;
+      case WSAppChannel.dingTalk: return 1 << 20;
+      case WSAppChannel.wecom: return 1 << 21;
+      case WSAppChannel.other: return 0x80000000;
+      default: return 0;
+    }
+  }
+
+  int _mapJwPushMessageType(WSAppChannel ch) {
+    switch (ch) {
+      case WSAppChannel.qq: return 0x01;
+      case WSAppChannel.wechat: return 0x02;
+      case WSAppChannel.sms: return 0x04;
+      case WSAppChannel.gmail: return 0x05;
+      case WSAppChannel.dingTalk: return 0x06;
+      case WSAppChannel.wecom: return 0x07;
+      case WSAppChannel.line: return 0x08;
+      case WSAppChannel.twitter: return 0x09;
+      case WSAppChannel.facebook: return 0x0A;
+      case WSAppChannel.messenger: return 0x0B;
+      case WSAppChannel.whatsapp: return 0x0C;
+      case WSAppChannel.linkedin: return 0x0D;
+      case WSAppChannel.instagram: return 0x0E;
+      case WSAppChannel.skype: return 0x0F;
+      case WSAppChannel.kakaoTalk: return 0x11;
+      case WSAppChannel.calendar: return 0x18;
+      default: return 0x00;
+    }
+  }
+
+  @override
+  Future<Set<WSAppChannel>> readSupportedMessageChannels() async => _jwSupportedMessageChannels();
+
+  @override
+  Future<WSNotificationConfig> readNotificationConfig() async {
+    final f = await _reqL2(0x02, 0x28, replyKey: 0x29, timeoutMs: 4000);
+    final v = f.items.where((i) => i.key == 0x29).map((i) => i.value).firstOrNull ?? f.payload;
+    var mask = 0;
+    if (v.length >= 4) {
+      mask = ((v[0] & 0xFF) << 24) | ((v[1] & 0xFF) << 16) | ((v[2] & 0xFF) << 8) | (v[3] & 0xFF);
+    } else if (v.length >= 2) {
+      mask = ((v[0] & 0xFF) << 8) | (v[1] & 0xFF);
+    }
+    final enabled = <WSAppChannel>{};
+    for (final ch in _jwSupportedMessageChannels()) {
+      if ((mask & _jwChannelBitMasks(ch)) != 0) enabled.add(ch);
+    }
+    return WSNotificationConfig(masterEnabled: enabled.isNotEmpty, enabledChannels: enabled);
+  }
+
+  @override
+  Future<WSOperationReceipt> setNotificationConfig(WSNotificationConfig config) {
+    var mask = 0;
+    if (config.masterEnabled) {
+      for (final ch in config.enabledChannels) {
+        mask |= _jwChannelBitMasks(ch);
+      }
+    }
+    return _sendL2(
+      0x02,
+      0x2D,
+      value: Uint8List.fromList([(mask >> 24) & 0xFF, (mask >> 16) & 0xFF, (mask >> 8) & 0xFF, mask & 0xFF]),
+    );
+  }
+
   @override
   Future<WSOperationReceipt> pushMessage(WSAppMessage message) {
-    final titleRaw = utf8.encode(message.title);
-    final titleBytes = titleRaw.length > 32 ? titleRaw.sublist(0, 32) : titleRaw;
-    final bodyRaw = utf8.encode(message.body);
-    final bodyBytes = bodyRaw.length > 96 ? bodyRaw.sublist(0, 96) : bodyRaw;
-    final out = Uint8List.fromList([0x01, titleBytes.length & 0xFF, ...titleBytes, ...bodyBytes]);
-    return _sendL2(0x04, 0x03, value: out);
+    if (message.channel == WSAppChannel.phoneCall) {
+      final callerRaw = utf8.encode(message.title.isNotEmpty ? message.title : message.body);
+      final caller = callerRaw.length > 32 ? callerRaw.sublist(0, 32) : callerRaw;
+      return _sendL2(0x04, 0x01, value: Uint8List.fromList(caller));
+    }
+    final textRaw = utf8.encode('${message.title}: ${message.body}');
+    final text = textRaw.length > 120 ? textRaw.sublist(0, 120) : textRaw;
+    return _sendL2(0x04, 0x04, value: Uint8List.fromList([_mapJwPushMessageType(message.channel), ...text]));
   }
 
   @override

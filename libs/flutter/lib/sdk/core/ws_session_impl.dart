@@ -1004,9 +1004,11 @@ class _InteractModuleImpl implements WSInteractModule {
   @override
   Stream<WSInteractEvent> get onInteractEvent => s._interactCtrl.stream;
   @override
-  Future<WSNotificationConfig> readNotificationConfig() async => s._unsupported('readNotificationConfig');
+  Future<Set<WSAppChannel>> readSupportedMessageChannels() => s._requireReady().readSupportedMessageChannels();
   @override
-  Future<WSOperationReceipt> setNotificationConfig(WSNotificationConfig config) async => s._unsupported('setNotificationConfig');
+  Future<WSNotificationConfig> readNotificationConfig() => s._requireReady().readNotificationConfig();
+  @override
+  Future<WSOperationReceipt> setNotificationConfig(WSNotificationConfig config) => s._requireReady().setNotificationConfig(config);
   @override
   Future<WSOperationReceipt> pushIncomingCall(WSIncomingCall call) async => s._unsupported('pushIncomingCall');
   @override

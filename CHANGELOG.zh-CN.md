@@ -2,6 +2,17 @@
 
 # Changelog
 
+## v1.0.5-beta.1 (2026-12-19)
+
+### 新增与优化
+- **四端新增 `session.interact.readSupportedMessageChannels()`**：查询当前设备支持的消息通知渠道集合 `Set<WSAppChannel>`（含 `other` 兜底渠道）；对于不支持查询的设备，显式抛出 `FEATURE_NOT_SUPPORTED (4002)`。
+- **四端对齐消息通知开关读写与消息推送**：
+  - 支持设备端通知开关的机型已完整支持 `readNotificationConfig()` / `setNotificationConfig()`；设备端不保存应用通知开关的机型会显式抛出 `FEATURE_NOT_SUPPORTED (4002)`（由 App 本地保存开关状态）。
+  - 对齐 Android、iOS、Flutter 与小程序端的 `pushMessage()` 渠道映射（含通过 `WSAppChannel.phoneCall` 推送来电提醒，以及对支持 `other` 渠道设备的兜底映射）。
+- **提升连接与鉴权稳定性**：
+  - 修复 Android 端 GATT 建连时序问题，将 MTU 协商移至服务发现完成后执行。
+  - 四端统一放宽智能戒指鉴权探测超时（`500ms` → `1500ms`），避免低功耗响应窗口导致的鉴权探测超时。
+
 ## v1.0.4-beta.1 (2026-12-18)
 
 ### 修复与优化

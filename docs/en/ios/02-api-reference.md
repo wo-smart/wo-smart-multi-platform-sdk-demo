@@ -2,7 +2,7 @@
 
 # API Reference (iOS (Swift))
 
-> **SDK Version**: `1.0.4-beta.1` | **Target Platform**: iOS (Swift)
+> **SDK Version**: `1.0.5-beta.1` | **Target Platform**: iOS (Swift)
 
 
 ## Table of Contents
@@ -583,6 +583,7 @@ session.interact: notifications, incoming calls, find device, remote camera, mus
 #### Methods
 
 ```swift
+func readSupportedMessageChannels() async throws -> Set<WSAppChannel>
 func readNotificationConfig() async throws -> WSNotificationConfig
 func setNotificationConfig(config: WSNotificationConfig) async throws -> WSOperationReceipt
 func pushIncomingCall(call: WSIncomingCall) async throws -> WSOperationReceipt
@@ -602,6 +603,7 @@ func setTouchRemoteControl(config: WSTouchRemoteConfig) async throws -> WSOperat
 
 | Method | Parameters | Return Type | Async | Description |
 | :--- | :--- | :--- | :---: | :--- |
+| `readSupportedMessageChannels` | None | `Set<WSAppChannel>` | Yes | Reads the set of app notification channels supported by the device (including other; JW returns its fixed set, MY/CV query firmware) |
 | `readNotificationConfig` | None | `WSNotificationConfig` | Yes | Reads the master notification switch and per-app channel switches |
 | `setNotificationConfig` | `config: WSNotificationConfig` | `WSOperationReceipt` | Yes | Sets the master notification switch and per-app channel switches |
 | `pushIncomingCall` | `call: WSIncomingCall` | `WSOperationReceipt` | Yes | Pushes incoming caller number and name |

@@ -2,7 +2,7 @@
 
 # API Reference (Flutter (Dart))
 
-> **SDK Version**: `1.0.4-beta.1` | **Target Platform**: Flutter (Dart)
+> **SDK Version**: `1.0.5-beta.1` | **Target Platform**: Flutter (Dart)
 
 
 ## Table of Contents
@@ -583,6 +583,7 @@ session.interact: notifications, incoming calls, find device, remote camera, mus
 #### Methods
 
 ```dart
+Future<Set<WSAppChannel>> readSupportedMessageChannels()
 Future<WSNotificationConfig> readNotificationConfig()
 Future<WSOperationReceipt> setNotificationConfig(WSNotificationConfig config)
 Future<WSOperationReceipt> pushIncomingCall(WSIncomingCall call)
@@ -602,6 +603,7 @@ Future<WSOperationReceipt> setTouchRemoteControl(WSTouchRemoteConfig config)
 
 | Method | Parameters | Return Type | Async | Description |
 | :--- | :--- | :--- | :---: | :--- |
+| `readSupportedMessageChannels` | None | `Set<WSAppChannel>` | Yes | Reads the set of app notification channels supported by the device (including other; JW returns its fixed set, MY/CV query firmware) |
 | `readNotificationConfig` | None | `WSNotificationConfig` | Yes | Reads the master notification switch and per-app channel switches |
 | `setNotificationConfig` | `config: WSNotificationConfig` | `WSOperationReceipt` | Yes | Sets the master notification switch and per-app channel switches |
 | `pushIncomingCall` | `call: WSIncomingCall` | `WSOperationReceipt` | Yes | Pushes incoming caller number and name |

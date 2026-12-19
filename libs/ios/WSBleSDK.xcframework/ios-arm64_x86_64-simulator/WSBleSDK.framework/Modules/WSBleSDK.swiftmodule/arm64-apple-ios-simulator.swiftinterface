@@ -326,6 +326,7 @@ final public class WSHistoryRepositoryImpl : WSBleSDK::WSHistoryRepository {
   override final public func stopSport() async throws -> WSBleSDK::WSOperationReceipt
   override final public func findDevice(_ start: Swift::Bool) async throws -> WSBleSDK::WSOperationReceipt
   override final public func setCameraMode(_ enabled: Swift::Bool) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func readSupportedMessageChannels() async throws -> Swift::Set<WSBleSDK::WSAppChannel>
   override final public func pushMessage(_ message: WSBleSDK::WSAppMessage) async throws -> WSBleSDK::WSOperationReceipt
   override final public func readWatchFaceState() async throws -> WSBleSDK::WSWatchFaceState
   override final public func factoryReset() async throws -> WSBleSDK::WSOperationReceipt
@@ -367,6 +368,9 @@ final public class WSHistoryRepositoryImpl : WSBleSDK::WSHistoryRepository {
   override final public func stopSport() async throws -> WSBleSDK::WSOperationReceipt
   override final public func findDevice(_ start: Swift::Bool) async throws -> WSBleSDK::WSOperationReceipt
   override final public func setCameraMode(_ enabled: Swift::Bool) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func readSupportedMessageChannels() async throws -> Swift::Set<WSBleSDK::WSAppChannel>
+  override final public func readNotificationConfig() async throws -> WSBleSDK::WSNotificationConfig
+  override final public func setNotificationConfig(_ config: WSBleSDK::WSNotificationConfig) async throws -> WSBleSDK::WSOperationReceipt
   override final public func pushMessage(_ message: WSBleSDK::WSAppMessage) async throws -> WSBleSDK::WSOperationReceipt
   override final public func readHeartRateAlert() async throws -> WSBleSDK::WSHeartRateAlertConfig
   override final public func setHeartRateAlert(_ config: WSBleSDK::WSHeartRateAlertConfig) async throws -> WSBleSDK::WSOperationReceipt
@@ -423,6 +427,9 @@ final public class WSHistoryRepositoryImpl : WSBleSDK::WSHistoryRepository {
   override final public func stopSport() async throws -> WSBleSDK::WSOperationReceipt
   override final public func findDevice(_ start: Swift::Bool) async throws -> WSBleSDK::WSOperationReceipt
   override final public func setCameraMode(_ enabled: Swift::Bool) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func readSupportedMessageChannels() async throws -> Swift::Set<WSBleSDK::WSAppChannel>
+  override final public func readNotificationConfig() async throws -> WSBleSDK::WSNotificationConfig
+  override final public func setNotificationConfig(_ config: WSBleSDK::WSNotificationConfig) async throws -> WSBleSDK::WSOperationReceipt
   override final public func pushMessage(_ message: WSBleSDK::WSAppMessage) async throws -> WSBleSDK::WSOperationReceipt
   override final public func readHeartRateAlert() async throws -> WSBleSDK::WSHeartRateAlertConfig
   override final public func setHeartRateAlert(_ config: WSBleSDK::WSHeartRateAlertConfig) async throws -> WSBleSDK::WSOperationReceipt
@@ -533,6 +540,9 @@ open class BaseVendorDriver {
   open func pauseSport() async throws -> WSBleSDK::WSOperationReceipt
   open func resumeSport() async throws -> WSBleSDK::WSOperationReceipt
   open func stopSport() async throws -> WSBleSDK::WSOperationReceipt
+  open func readSupportedMessageChannels() async throws -> Swift::Set<WSBleSDK::WSAppChannel>
+  open func readNotificationConfig() async throws -> WSBleSDK::WSNotificationConfig
+  open func setNotificationConfig(_ config: WSBleSDK::WSNotificationConfig) async throws -> WSBleSDK::WSOperationReceipt
   open func findDevice(_ start: Swift::Bool) async throws -> WSBleSDK::WSOperationReceipt
   open func setCameraMode(_ enabled: Swift::Bool) async throws -> WSBleSDK::WSOperationReceipt
   open func pushMessage(_ message: WSBleSDK::WSAppMessage) async throws -> WSBleSDK::WSOperationReceipt
@@ -1995,6 +2005,7 @@ public protocol WSSportModule : AnyObject {
 }
 public protocol WSInteractModule : AnyObject {
   var onInteractEvent: _Concurrency::AsyncStream<any WSBleSDK::WSInteractEvent> { get }
+  func readSupportedMessageChannels() async throws -> Swift::Set<WSBleSDK::WSAppChannel>
   func readNotificationConfig() async throws -> WSBleSDK::WSNotificationConfig
   func setNotificationConfig(config: WSBleSDK::WSNotificationConfig) async throws -> WSBleSDK::WSOperationReceipt
   func pushIncomingCall(call: WSBleSDK::WSIncomingCall) async throws -> WSBleSDK::WSOperationReceipt
