@@ -2,6 +2,17 @@
 
 # Changelog
 
+## v1.0.7 (2026-12-19)
+
+### 新增
+- **四端电量与充电状态实时推送监听**：Android、iOS、Flutter 与小程序四端统一支持设备电量及充电状态主动推送；设备放上/取下充电座或电量变化时自动更新 `session.state.battery` 并通过 `session.onStateChanged` 实时回调。
+
+### 修复
+- **智能戒指充电电量与状态解析（Android / Flutter）**：修复智能戒指充电期间 `readBattery()` 电量恒显示 `100%` 且 `chargingState` 恒为 `notCharging` 的问题，并同步对齐四端充电/充满状态解析。
+- **iOS 睡眠数据同步**：补齐 iOS 端智能戒指与手表的完整分段睡眠同步能力，并对浮点指标增加合法性校验以防固件异常字节导致崩溃。
+- **iOS 动态 GATT 通道解析与重入连接防护**：修复 iOS 端连接无屏手环时因静态预判服务导致 `GATT_SETUP_FAILED (Required channel 'main' not found)` 的问题，改为按实际发现的 GATT 服务表动态绑定通道并补充失败诊断日志；同步补齐 iOS 重入 `connect()` 等待与旧连接清理防护。
+- **四端系统蓝牙关闭后立即拆链与防伪 Ready**：修复系统蓝牙关闭后活跃会话未及时进入 `disconnected` 终态、滞后回调 `ready` 并继续下发 GATT 指令的问题；关蓝牙后会话将立即拆链并进入 `disconnected`（`BLE_POWERED_OFF` / `BLE_UNAUTHORIZED`），拒绝后续指令，且重新打开蓝牙时不自发产生伪 `ready`。
+
 ## v1.0.6-beta.1 (2026-12-19)
 
 ### 分发与构建优化

@@ -2,6 +2,17 @@
 
 # Changelog
 
+## v1.0.7 (2026-12-19)
+
+### Added
+- **Real-time battery & charging state notifications across all four platforms**: Android, iOS, Flutter, and Mini Program now listen for device battery and charging state pushes, automatically updating `session.state.battery` and emitting `session.onStateChanged` whenever the device is placed on/removed from the charger or its battery level changes.
+
+### Fixed
+- **Smart ring battery percentage & charging state parsing (Android / Flutter)**: Fixed `readBattery()` reporting `100%` and `notCharging` while charging on smart rings, and aligned charging/full state parsing across all four platforms.
+- **iOS sleep data synchronization**: Added full multi-stage sleep synchronization support on iOS for smart rings and watches, with finite-value validation on floating-point metrics to prevent crashes on malformed device frames.
+- **iOS dynamic GATT channel resolution & re-entrant connect protection**: Fixed iOS `GATT_SETUP_FAILED (Required channel 'main' not found)` on screenless bands by dynamically resolving GATT channel profiles from discovered services, added detailed diagnostic logs on channel setup failure, and aligned re-entrant `connect()` cancellation and cleanup protection.
+- **Session teardown when system Bluetooth turns off (all four platforms)**: Fixed an issue where turning off system Bluetooth left active sessions stuck in `ready` or emitting stale `ready` callbacks and continuing GATT writes. Sessions now immediately tear down the transport, transition to `disconnected` (`BLE_POWERED_OFF` / `BLE_UNAUTHORIZED`), reject subsequent commands, and avoid emitting spurious `ready` events when Bluetooth is turned back on.
+
 ## v1.0.6-beta.1 (2026-12-19)
 
 ### Distribution & Packaging
