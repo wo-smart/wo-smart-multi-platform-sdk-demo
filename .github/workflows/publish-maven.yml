@@ -1,0 +1,220 @@
+name: Publish Android Maven Repository
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to publish (e.g. v1.0.5-beta.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: publish-maven
+  cancel-in-progress: false
+
+env:
+  GROUP_ID: com.wosmart
+  ARTIFACT_ID: ws-ble-sdk-android
+  MAVEN_BRANCH: maven
+
+jobs:
+  publish-maven:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve target tag and version
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          case "$TAG" in
+            v*) VERSION="${TAG#v}" ;;
+            *)
+              echo "Error: tag '$TAG' must start with 'v'" >&2
+              exit 1
+              ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Publishing ${GROUP_ID}:${ARTIFACT_ID}:${VERSION} from tag ${TAG}"
+
+      - name: Checkout target tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.tag }}
+          path: src
+
+      - name: Checkout or initialize maven branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          REMOTE_URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          mkdir -p maven-repo
+          cd maven-repo
+          git init
+          git remote add origin "$REMOTE_URL"
+          if git ls-remote --exit-code --heads origin "$MAVEN_BRANCH" >/dev/null 2>&1; then
+            git fetch --depth 1 origin "$MAVEN_BRANCH"
+            git checkout -B "$MAVEN_BRANCH" FETCH_HEAD
+            echo "Checked out existing '$MAVEN_BRANCH' branch."
+          else
+            git checkout --orphan "$MAVEN_BRANCH"
+            echo "Initialized new orphan '$MAVEN_BRANCH' branch."
+          fi
+
+      - name: Generate Maven artifacts and metadata
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          AAR_SRC="src/libs/android/ws-ble-sdk-android.aar"
+          if [ ! -f "$AAR_SRC" ]; then
+            echo "Error: $AAR_SRC not found in tag $TAG" >&2
+            exit 1
+          fi
+
+          GROUP_PATH="$(echo "$GROUP_ID" | tr '.' '/')"
+          ARTIFACT_DIR="maven-repo/${GROUP_PATH}/${ARTIFACT_ID}"
+          VER_DIR="${ARTIFACT_DIR}/${VERSION}"
+          mkdir -p "$VER_DIR"
+
+          AAR_DST="${VER_DIR}/${ARTIFACT_ID}-${VERSION}.aar"
+          POM_DST="${VER_DIR}/${ARTIFACT_ID}-${VERSION}.pom"
+
+          cp "$AAR_SRC" "$AAR_DST"
+
+          cat > "$POM_DST" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"
+                   xmlns="http://maven.apache.org/POM/4.0.0"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+            <modelVersion>4.0.0</modelVersion>
+            <groupId>${GROUP_ID}</groupId>
+            <artifactId>${ARTIFACT_ID}</artifactId>
+            <version>${VERSION}</version>
+            <packaging>aar</packaging>
+            <name>WS BLE SDK for Android</name>
+            <description>Unified multi-platform BLE SDK for Android</description>
+            <dependencies>
+              <dependency>
+                <groupId>org.jetbrains.kotlinx</groupId>
+                <artifactId>kotlinx-coroutines-core</artifactId>
+                <version>1.9.0</version>
+                <scope>compile</scope>
+              </dependency>
+              <dependency>
+                <groupId>org.jetbrains.kotlinx</groupId>
+                <artifactId>kotlinx-coroutines-android</artifactId>
+                <version>1.9.0</version>
+                <scope>compile</scope>
+              </dependency>
+            </dependencies>
+          </project>
+          EOF
+
+          write_checksums() {
+            local file="$1"
+            sha1sum "$file" | awk '{print $1}' > "${file}.sha1"
+            md5sum "$file" | awk '{print $1}' > "${file}.md5"
+          }
+
+          write_checksums "$AAR_DST"
+          write_checksums "$POM_DST"
+
+          python3 - "$ARTIFACT_DIR" "$GROUP_ID" "$ARTIFACT_ID" <<'PY'
+          import datetime, pathlib, re, sys
+
+          artifact_dir = pathlib.Path(sys.argv[1])
+          group_id, artifact_id = sys.argv[2], sys.argv[3]
+
+          def ver_key(v: str):
+              m = re.match(r'^(\d+)\.(\d+)\.(\d+)(?:-(.+))?$', v)
+              if not m:
+                  return (0, 0, 0, 0, v)
+              major, minor, patch, pre = int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4)
+              return (major, minor, patch, 1 if pre is None else 0, pre or "")
+
+          versions = sorted(
+              [p.name for p in artifact_dir.iterdir() if p.is_dir()],
+              key=ver_key,
+          )
+          latest = versions[-1]
+          stable = [v for v in versions if "-" not in v]
+          release = stable[-1] if stable else latest
+          last_updated = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S")
+
+          versions_xml = "\n".join(f"      <version>{v}</version>" for v in versions)
+          xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+          <metadata>
+            <groupId>{group_id}</groupId>
+            <artifactId>{artifact_id}</artifactId>
+            <versioning>
+              <latest>{latest}</latest>
+              <release>{release}</release>
+              <versions>
+          {versions_xml}
+              </versions>
+              <lastUpdated>{last_updated}</lastUpdated>
+            </versioning>
+          </metadata>
+          """
+          meta = artifact_dir / "maven-metadata.xml"
+          meta.write_text(xml, encoding="utf-8")
+          PY
+
+          write_checksums "${ARTIFACT_DIR}/maven-metadata.xml"
+
+          cat > maven-repo/README.md <<EOF
+          # WS BLE SDK Static Maven Repository
+
+          This branch is automatically generated by \`.github/workflows/publish-maven.yml\`.
+          Do not edit manually.
+
+          ## Gradle Usage
+
+          \`\`\`groovy
+          repositories {
+              maven { url 'https://raw.githubusercontent.com/wo-smart/wo-smart-multi-platform-sdk-demo/maven' }
+              // China mirror (Gitee):
+              // maven { url 'https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo/raw/maven' }
+          }
+
+          dependencies {
+              implementation '${GROUP_ID}:${ARTIFACT_ID}:${VERSION}'
+          }
+          \`\`\`
+          EOF
+
+      - name: Commit and push maven branch
+        id: push
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          cd maven-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes for ${VERSION}; skipping push."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "chore(maven): publish ${GROUP_ID}:${ARTIFACT_ID}:${VERSION}"
+            git push origin "$MAVEN_BRANCH"
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger Gitee mirror sync
+        if: steps.push.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run sync-gitee.yml --ref master
