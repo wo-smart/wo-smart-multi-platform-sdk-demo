@@ -51,10 +51,32 @@ wo-smart-multi-platform-sdk-demo/
 
 ## 快速接入
 
-### 1. Android（AAR）
+### 1. Android（Maven / AAR）
 - 产物路径：[`libs/android/ws-ble-sdk-android.aar`](libs/android/ws-ble-sdk-android.aar)
 - 接入文档：[`docs/zh/android/README.md`](docs/zh/android/README.md) · [`01-quickstart.md`](docs/zh/android/01-quickstart.md)
-- 接入方式：将 `ws-ble-sdk-android.aar` 放入业务模块 `libs/` 目录，在 `build.gradle` 中添加 `implementation files('libs/ws-ble-sdk-android.aar')`（或从 GitHub / Gitee Releases 下载指定版本 `.aar`）。
+- 接入方式（二选一）：
+  - **远程 Maven 依赖（推荐）**：
+    ```gradle
+    // build.gradle / settings.gradle
+    repositories {
+        maven { url 'https://raw.githubusercontent.com/wo-smart/wo-smart-multi-platform-sdk-demo/maven' }
+        // 国内镜像（Gitee）：
+        // maven { url 'https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo/raw/maven' }
+    }
+
+    // app/build.gradle
+    dependencies {
+        // 固定版本（正式发版推荐）
+        implementation 'com.wosmart:ws-ble-sdk-android:1.0.5-beta.1'
+
+        // 动态拉取最新版（开发联调可选）：
+        // implementation 'com.wosmart:ws-ble-sdk-android:+'       // 最新版（含 beta）
+        // implementation 'com.wosmart:ws-ble-sdk-android:1.0.+'   // 1.0.x 系列最新
+        // implementation 'com.wosmart:ws-ble-sdk-android:latest.release'
+    }
+    ```
+    > 提示：Gradle 默认缓存动态版本 24 小时。如需立刻拉取新发布版本，构建时可加 `--refresh-dependencies`，或配置 `resolutionStrategy.cacheDynamicVersionsFor 0, 'seconds'`。
+  - **本地 AAR**：将 `ws-ble-sdk-android.aar` 放入业务模块 `libs/` 目录，在 `build.gradle` 中添加 `implementation files('libs/ws-ble-sdk-android.aar')`（或从 GitHub / Gitee Releases 下载指定版本 `.aar`）。
 
 ### 2. iOS（XCFramework / SwiftPM）
 - 产物路径：[`libs/ios/WSBleSDK.xcframework`](libs/ios/WSBleSDK.xcframework)

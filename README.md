@@ -51,10 +51,32 @@ wo-smart-multi-platform-sdk-demo/
 
 ## Quick Integration
 
-### 1. Android (AAR)
+### 1. Android (Maven / AAR)
 - Artifact path: [`libs/android/ws-ble-sdk-android.aar`](libs/android/ws-ble-sdk-android.aar)
 - Documentation: [`docs/en/android/README.md`](docs/en/android/README.md) · [`01-quickstart.md`](docs/en/android/01-quickstart.md)
-- Integration: Place `ws-ble-sdk-android.aar` in your module's `libs/` directory and add `implementation files('libs/ws-ble-sdk-android.aar')` in `build.gradle` (or download a specific `.aar` version from GitHub / Gitee Releases).
+- Integration (choose one):
+  - **Remote Maven (Recommended)**:
+    ```gradle
+    // build.gradle / settings.gradle
+    repositories {
+        maven { url 'https://raw.githubusercontent.com/wo-smart/wo-smart-multi-platform-sdk-demo/maven' }
+        // China mirror (Gitee):
+        // maven { url 'https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo/raw/maven' }
+    }
+
+    // app/build.gradle
+    dependencies {
+        // Pinned version (recommended for production)
+        implementation 'com.wosmart:ws-ble-sdk-android:1.0.5-beta.1'
+
+        // Dynamic latest version (optional for dev):
+        // implementation 'com.wosmart:ws-ble-sdk-android:+'       // latest (incl. beta)
+        // implementation 'com.wosmart:ws-ble-sdk-android:1.0.+'   // latest in 1.0.x
+        // implementation 'com.wosmart:ws-ble-sdk-android:latest.release'
+    }
+    ```
+    > Note: Gradle caches dynamic versions for 24 hours by default. Pass `--refresh-dependencies` or configure `resolutionStrategy.cacheDynamicVersionsFor 0, 'seconds'` when pulling a newly published version immediately.
+  - **Local AAR**: Place `ws-ble-sdk-android.aar` in your module's `libs/` directory and add `implementation files('libs/ws-ble-sdk-android.aar')` in `build.gradle` (or download a specific `.aar` version from GitHub / Gitee Releases).
 
 ### 2. iOS (XCFramework / SwiftPM)
 - Artifact path: [`libs/ios/WSBleSDK.xcframework`](libs/ios/WSBleSDK.xcframework)
