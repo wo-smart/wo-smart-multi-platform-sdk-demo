@@ -101,10 +101,22 @@ wo-smart-multi-platform-sdk-demo/
     > 提示：由于当前为 `beta` 预发布 tag，使用 **Up to Next Major** 不会自动升级到后续 `-beta.x`；联调跟进最新请用 `branch: "master"`，正式发版切到 `exact`。
   - **手动集成（XCFramework）**：从 GitHub / Gitee Releases 下载 `ws-ble-sdk-ios-1.0.5-beta.1.xcframework.zip`（或取仓库 `libs/ios/WSBleSDK.xcframework`），解压后拖入 Xcode 工程，在 **Frameworks, Libraries, and Embedded Content** 中设为 **Embed & Sign**，并在 `Info.plist` 配置 `NSBluetoothAlwaysUsageDescription`。
 
-### 3. 小程序 MP（ESM 压缩包）
+### 3. 小程序 MP（`@wo-smart/mp-ble-sdk`）
 - 产物路径：[`libs/mp/`](libs/mp/)（单文件压缩 `index.js` + `index.d.ts`）
 - 接入文档：[`docs/zh/mp/README.md`](docs/zh/mp/README.md) · [`01-quickstart.md`](docs/zh/mp/01-quickstart.md)
-- 接入方式：复制 `libs/mp/`（或解压 Release 中的 `ws-ble-sdk-mp-<version>.zip`）到项目依赖目录并 `import` 使用。
+- 接入方式（在你的**小程序 / uni-app 业务项目**中二选一）：
+  - **npm Git 远程依赖（推荐）**：
+    ```bash
+    # 固定版本（正式发版推荐）
+    npm install git+https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.5-beta.1
+
+    # 国内镜像（Gitee）：
+    # npm install git+https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.5-beta.1
+
+    # 跟进最新（开发联调可选）：
+    # npm install git+https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git#npm
+    ```
+  - **手动集成**：复制 `libs/mp/`（或解压 GitHub / Gitee Release 中的 `ws-ble-sdk-mp-1.0.5-beta.1.zip`）到项目依赖目录并 `import` 使用。
 
 ### 4. Flutter（`ws_ble_sdk`）
 - 产物路径：[`libs/flutter/`](libs/flutter/)（Dart `>=3.5.0 <4.0.0`，Flutter `>=3.24.0`）

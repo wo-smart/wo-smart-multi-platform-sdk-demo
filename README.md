@@ -101,10 +101,22 @@ wo-smart-multi-platform-sdk-demo/
     > Note: Because prerelease tags (e.g., `-beta.1`) do not auto-advance under **Up to Next Major**, use `branch: "master"` during active development and switch to `exact` for releases.
   - **Manual Integration (XCFramework)**: Download `ws-ble-sdk-ios-1.0.5-beta.1.xcframework.zip` from GitHub / Gitee Releases (or copy `libs/ios/WSBleSDK.xcframework`), unzip and drag into your Xcode project, set **Embed & Sign** under **Frameworks, Libraries, and Embedded Content**, and add `NSBluetoothAlwaysUsageDescription` to `Info.plist`.
 
-### 3. Mini Program / MP (Minified ESM Bundle)
+### 3. Mini Program / MP (`@wo-smart/mp-ble-sdk`)
 - Artifact path: [`libs/mp/`](libs/mp/) (minified single-file `index.js` + `index.d.ts`)
 - Documentation: [`docs/en/mp/README.md`](docs/en/mp/README.md) · [`01-quickstart.md`](docs/en/mp/01-quickstart.md)
-- Integration: Copy `libs/mp/` (or extract `ws-ble-sdk-mp-<version>.zip` from Releases) into your project's dependencies directory and `import` it.
+- Integration (choose one in your **Mini Program / uni-app project**):
+  - **npm Git Remote Dependency (Recommended)**:
+    ```bash
+    # Pinned version (recommended for production)
+    npm install git+https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.5-beta.1
+
+    # China mirror (Gitee):
+    # npm install git+https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.5-beta.1
+
+    # Track latest (optional for dev):
+    # npm install git+https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git#npm
+    ```
+  - **Manual Integration**: Copy `libs/mp/` (or extract `ws-ble-sdk-mp-1.0.5-beta.1.zip` from GitHub / Gitee Releases) into your project's dependencies directory and `import` it.
 
 ### 4. Flutter (`ws_ble_sdk`)
 - Artifact path: [`libs/flutter/`](libs/flutter/) (Dart `>=3.5.0 <4.0.0`, Flutter `>=3.24.0`)
