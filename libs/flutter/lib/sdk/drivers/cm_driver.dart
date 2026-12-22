@@ -224,6 +224,49 @@ class CMDriver extends BaseVendorDriver {
     }
   }
 
+  static final _standardMacRe = RegExp(r'^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$');
+
+  String? _formatMacBytes(Uint8List raw) {
+    if (raw.length < 6) return null;
+    final slice = raw.sublist(0, 6);
+    if (slice.every((b) => b == 0x00) || slice.every((b) => b == 0xFF)) return null;
+    return slice.map((b) => (b & 0xFF).toRadixString(16).padLeft(2, '0').toUpperCase()).join(':');
+  }
+
+  Future<String?> _resolvePhysicalMac() async {
+    final existing = ctx.mac?.trim();
+    if (existing != null && _standardMacRe.hasMatch(existing)) {
+      return existing.toUpperCase();
+    }
+    // 1. MY 原厂优先读取 GATT 特征 FEE7/FEC9（微信硬件 MAC 特征）
+    if (ctx.channel.connection.hasChannel('mac')) {
+      try {
+        final parsed = _formatMacBytes(await ctx.channel.connection.read('mac', timeoutMs: 3000));
+        if (parsed != null) return parsed;
+      } catch (_) {}
+    }
+    // 2. MY 戒指次优读取 GATT 特征 FDDA/FDD4（enMacCharacteristicUUID）
+    if (_isRing && ctx.channel.connection.hasChannel('macRing')) {
+      try {
+        final parsed = _formatMacBytes(await ctx.channel.connection.read('macRing', timeoutMs: 3000));
+        if (parsed != null) return parsed;
+      } catch (_) {}
+    }
+    // 3. MY 戒指私有命令兜底（CRPSmartRing readMacByCommand）：`FD DA 10 06 05 10` -> `FD DA 10 0C 05 10 <6B MAC>`
+    if (_isRing) {
+      try {
+        final (frame, _) = await ctx.channel.request(
+          OutboundFrameSpec(channelId: 'main', opcode: 0x10, payload: Uint8List(0), ringMsgType: 0x05),
+          (f) => f.vendorId == 'cm' && f.channelId == 'main' && f.opcode == 0x10 && (f.raw.length < 5 || (f.raw[4] & 0xff) == 0x05),
+          timeoutMs: 3000,
+        );
+        final parsed = _formatMacBytes(frame.payload);
+        if (parsed != null) return parsed;
+      } catch (_) {}
+    }
+    return null;
+  }
+
   @override
   Future<WSDeviceInfo> readDeviceInfo() async {
     String? fw;
@@ -246,9 +289,10 @@ class CMDriver extends BaseVendorDriver {
         if (s.isNotEmpty) fw = s;
       } catch (_) {}
     }
+    final resolvedMac = await _resolvePhysicalMac();
     return WSDeviceInfo(
       name: ctx.name,
-      mac: ctx.mac,
+      mac: resolvedMac,
       deviceId: ctx.endpointId,
       vendor: WSVendor.cm,
       deviceType: ctx.deviceType,
@@ -297,7 +341,10 @@ class CMDriver extends BaseVendorDriver {
         : DateTime.now().timeZoneOffset.inHours;
     if (_isRing) {
       // MY Ring SDK 1.2.0 (`com.crrepa.f.e0.a`): `fd da 10 0b 01 01 <unixLE4B> <tz=0x08>`
-      final ringSec = sec + (tz - 8) * 3600;
+      final tzOffsetSec = params?.tzOffsetMinutes != null
+          ? params!.tzOffsetMinutes! * 60
+          : DateTime.fromMillisecondsSinceEpoch(sec * 1000).timeZoneOffset.inSeconds;
+      final ringSec = sec + (tzOffsetSec - 8 * 3600);
       return _sendCmd(
         0x01,
         [ringSec & 0xFF, (ringSec >> 8) & 0xFF, (ringSec >> 16) & 0xFF, (ringSec >> 24) & 0xFF, 0x08],
@@ -1794,6 +1841,12 @@ class CMDriver extends BaseVendorDriver {
       }
     }
 
+    int ringTsToUnixSec(int rawSec) {
+      if (rawSec <= 0) return 0;
+      final localOffset = DateTime.fromMillisecondsSinceEpoch(rawSec * 1000).timeZoneOffset.inSeconds;
+      return rawSec - (localOffset - 8 * 3600);
+    }
+
     // 1. Spot HR history (0x09)
     final f09 = replies['${0x09}'];
     if (f09 != null) {
@@ -1802,7 +1855,7 @@ class CMDriver extends BaseVendorDriver {
         for (var i = 1; i + 5 <= b.length; i += 5) {
           final bpm = b[i] & 0xff;
           final rawTs = readLeU32(b, i + 1);
-          final ts = rawTs > 0 ? rawTs : nowSec;
+          final ts = rawTs > 0 ? ringTsToUnixSec(rawTs) : nowSec;
           if (bpm >= 40 && bpm <= 220) {
             heartRates.add(WSHeartRateRecord(userId: userId, deviceMac: mac, timestampSec: ts, bpm: bpm, measureMode: WSMeasureMode.spot));
           }
@@ -1832,7 +1885,7 @@ class CMDriver extends BaseVendorDriver {
         for (var i = 1; i + 5 <= b.length; i += 5) {
           final pct = b[i] & 0xff;
           final rawTs = readLeU32(b, i + 1);
-          final ts = rawTs > 0 ? rawTs : nowSec;
+          final ts = rawTs > 0 ? ringTsToUnixSec(rawTs) : nowSec;
           if (pct >= 70 && pct <= 100) {
             spo2s.add(WSSpO2Record(userId: userId, deviceMac: mac, timestampSec: ts, spo2Percent: pct, measureMode: WSMeasureMode.spot));
           }
@@ -1862,7 +1915,7 @@ class CMDriver extends BaseVendorDriver {
         for (var i = 1; i + 6 <= b.length; i += 6) {
           final rmssd = (b[i] & 0xff) | ((b[i + 1] & 0xff) << 8);
           final rawTs = readLeU32(b, i + 2);
-          final ts = rawTs > 0 ? rawTs : nowSec;
+          final ts = rawTs > 0 ? ringTsToUnixSec(rawTs) : nowSec;
           if (rmssd >= 1 && rmssd <= 250) {
             hrvs.add(WSHrvRecord(userId: userId, deviceMac: mac, timestampSec: ts, rmssdMs: rmssd, measureMode: WSMeasureMode.spot));
           }
@@ -1892,7 +1945,7 @@ class CMDriver extends BaseVendorDriver {
         for (var i = 1; i + 5 <= b.length; i += 5) {
           final score = b[i] & 0xff;
           final rawTs = readLeU32(b, i + 1);
-          final ts = rawTs > 0 ? rawTs : nowSec;
+          final ts = rawTs > 0 ? ringTsToUnixSec(rawTs) : nowSec;
           if (score >= 1 && score <= 100) {
             pressures.add(WSPressureRecord(userId: userId, deviceMac: mac, timestampSec: ts, stressScore: score, measureMode: WSMeasureMode.spot));
           }
@@ -1915,12 +1968,6 @@ class CMDriver extends BaseVendorDriver {
     }
 
     // 9. MY Ring active training history (`02 14 00` -> `02 14 02 <slot>` -> `02 14 04 <slot> <off>`)
-    int ringTsToUnixSec(int rawSec) {
-      if (rawSec <= 0) return 0;
-      final localOffset = DateTime.fromMillisecondsSinceEpoch(rawSec * 1000).timeZoneOffset.inSeconds;
-      return rawSec - (localOffset - 8 * 3600);
-    }
-
     final listPayload = replies['${0x14}:0']?.payload;
     if (listPayload != null &&
         listPayload.length >= 6 &&

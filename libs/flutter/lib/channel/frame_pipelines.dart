@@ -293,7 +293,7 @@ class CMCodec {
   static ({int opcode, Uint8List payload}) parseMainFrame(Uint8List full, {required bool isRing}) {
     if (isRing && full.length >= 6 && full[2] == 0x10) {
       final mt = full[4];
-      if (mt == _ringMsgMeasure || mt == _ringMsgMeasureAck || mt == 0x03 || mt == 0x09) {
+      if (mt == _ringMsgMeasure || mt == _ringMsgMeasureAck || mt == 0x03 || mt == 0x05 || mt == 0x09) {
         final op = full[5];
         final pl = full.length > 6 ? Uint8List.sublistView(full, 6) : Uint8List(0);
         return (opcode: op, payload: pl);

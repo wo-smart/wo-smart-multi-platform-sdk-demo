@@ -2,14 +2,14 @@
 
 # Wo-Smart Unified BLE SDK Developer Documentation (Android (Kotlin))
 
-> **SDK Version**: `1.0.7` | **Target Platform**: Android (Kotlin)
+> **SDK Version**: `1.0.8` | **Target Platform**: Android (Kotlin)
 
 
 ## Basic Information
 
 | Item | Description |
 | :--- | :--- |
-| **SDK Version** | `1.0.7` |
+| **SDK Version** | `1.0.8` |
 | **Target Language** | Kotlin (with Java Callback overloads) |
 | **Artifact Path** | `ws-ble-sdk-android.aar` |
 | **Async Style** | `suspend fun + WSBleCallback<T>` |

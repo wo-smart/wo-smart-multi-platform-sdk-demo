@@ -2,7 +2,7 @@
 
 # API Reference (Mini Program / uni-app (JS / TypeScript))
 
-> **SDK Version**: `1.0.7` | **Target Platform**: Mini Program / uni-app (JS / TypeScript)
+> **SDK Version**: `1.0.8` | **Target Platform**: Mini Program / uni-app (JS / TypeScript)
 
 
 ## Table of Contents

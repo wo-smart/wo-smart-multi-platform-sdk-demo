@@ -2,7 +2,7 @@
 
 # WS Multi-Platform BLE SDK (Distribution & Integration Guide)
 
-Current Version: **`v1.0.7`**
+Current Version: **`v1.0.8`**
 
 This repository is the official distribution and integration hub for the **WoSmart Unified Multi-Platform BLE SDK (WS BLE SDK)**. It provides binary packages and complete developer documentation with a unified API across Android, iOS, Mini Program (MP), and Flutter, supporting **CM / CV / JW** device families.
 
@@ -67,7 +67,7 @@ wo-smart-multi-platform-sdk-demo/
     // app/build.gradle
     dependencies {
         // Pinned version (recommended for production)
-        implementation 'com.wosmart:ws-ble-sdk-android:1.0.7'
+        implementation 'com.wosmart:ws-ble-sdk-android:1.0.8'
 
         // Dynamic latest version (optional for dev):
         // implementation 'com.wosmart:ws-ble-sdk-android:+'       // latest (incl. beta)
@@ -83,23 +83,23 @@ wo-smart-multi-platform-sdk-demo/
 - Documentation: [`docs/en/ios/README.md`](docs/en/ios/README.md) · [`01-quickstart.md`](docs/en/ios/01-quickstart.md)
 - Integration (choose one in your **iOS App project**):
   - **Swift Package Manager (Recommended)**:
-    - **Xcode UI**: Open your app's `.xcodeproj` → `PROJECT` → **Package Dependencies** → `+`, enter the repository URL below, choose **Exact Version** (`1.0.7`, matching tag `v1.0.7`) or **Branch** (`master` to track the latest), and add `WSBleSDK` to your target:
+    - **Xcode UI**: Open your app's `.xcodeproj` → `PROJECT` → **Package Dependencies** → `+`, enter the repository URL below, choose **Exact Version** (`1.0.8`, matching tag `v1.0.8`) or **Branch** (`master` to track the latest), and add `WSBleSDK` to your target:
       - GitHub: `https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git`
       - China mirror (Gitee): `https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git`
     - **`Package.swift`**:
       ```swift
       dependencies: [
           // Pinned version (recommended for production)
-          .package(url: "https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git", exact: "1.0.7"),
+          .package(url: "https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git", exact: "1.0.8"),
           // China mirror (Gitee):
-          // .package(url: "https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git", exact: "1.0.7"),
+          // .package(url: "https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git", exact: "1.0.8"),
 
           // Track latest (optional for dev):
           // .package(url: "https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git", branch: "master"),
       ]
       ```
     > Note: Because prerelease tags (e.g., `-beta.1`) do not auto-advance under **Up to Next Major**, use `branch: "master"` during active development and switch to `exact` for releases.
-  - **Manual Integration (XCFramework)**: Download `ws-ble-sdk-ios-1.0.7.xcframework.zip` from GitHub / Gitee Releases (or copy `libs/ios/WSBleSDK.xcframework`), unzip and drag into your Xcode project, set **Embed & Sign** under **Frameworks, Libraries, and Embedded Content**, and add `NSBluetoothAlwaysUsageDescription` to `Info.plist`.
+  - **Manual Integration (XCFramework)**: Download `ws-ble-sdk-ios-1.0.8.xcframework.zip` from GitHub / Gitee Releases (or copy `libs/ios/WSBleSDK.xcframework`), unzip and drag into your Xcode project, set **Embed & Sign** under **Frameworks, Libraries, and Embedded Content**, and add `NSBluetoothAlwaysUsageDescription` to `Info.plist`.
 
 ### 3. Mini Program / MP (`@wo-smart/mp-ble-sdk`)
 - Artifact path: [`libs/mp/`](libs/mp/) (minified single-file `index.js` + `index.d.ts`)
@@ -108,18 +108,18 @@ wo-smart-multi-platform-sdk-demo/
   - **npm Git Remote Dependency (Recommended)**:
     ```bash
     # Pinned version (recommended for production)
-    npm install git+https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.7
+    npm install git+https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.8
 
     # China mirror (Gitee):
-    # npm install git+https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.7
+    # npm install git+https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.8
 
     # Track latest (optional for dev):
     # npm install git+https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git#npm
     ```
-  - **Manual Integration**: Copy `libs/mp/` (or extract `ws-ble-sdk-mp-1.0.7.zip` from GitHub / Gitee Releases) into your project's dependencies directory and `import` it.
+  - **Manual Integration**: Copy `libs/mp/` (or extract `ws-ble-sdk-mp-1.0.8.zip` from GitHub / Gitee Releases) into your project's dependencies directory and `import` it.
 
 ### 4. Flutter (`ws_ble_sdk`)
-- Artifact path: [`libs/flutter/`](libs/flutter/) (Dart `>=1.0.7 <1.0.7`, Flutter `>=1.0.7`)
+- Artifact path: [`libs/flutter/`](libs/flutter/) (Dart `>=1.0.8 <1.0.8`, Flutter `>=1.0.8`)
 - Documentation: [`docs/en/flutter/README.md`](docs/en/flutter/README.md) · [`01-quickstart.md`](docs/en/flutter/01-quickstart.md)
 - Integration (choose one in your **Flutter App project**'s `pubspec.yaml`):
   - **Git Remote Dependency (Recommended)**:
@@ -130,12 +130,12 @@ wo-smart-multi-platform-sdk-demo/
           url: https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git
           # China mirror (Gitee):
           # url: https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git
-          ref: v1.0.7   # Pinned version (recommended for production)
+          ref: v1.0.8   # Pinned version (recommended for production)
           # ref: master        # Track latest (optional for dev)
           path: libs/flutter
     ```
     Run `flutter pub get` (or `flutter pub upgrade ws_ble_sdk` when tracking `master`).
-  - **Local SDK Package**: Download and extract `ws-ble-sdk-flutter-1.0.7.zip` from GitHub / Gitee Releases (e.g., to `packages/ws_ble_sdk`), then reference it via `path`:
+  - **Local SDK Package**: Download and extract `ws-ble-sdk-flutter-1.0.8.zip` from GitHub / Gitee Releases (e.g., to `packages/ws_ble_sdk`), then reference it via `path`:
     ```yaml
     dependencies:
       ws_ble_sdk:

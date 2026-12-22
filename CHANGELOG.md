@@ -2,6 +2,12 @@
 
 # Changelog
 
+## v1.0.8 (2026-12-22)
+
+### Fixed
+- **CM smart ring spot-history timestamp offset in non-GMT+8 time zones (all four platforms)**: Fixed missing local time-zone conversion when parsing smart ring spot measurement histories (heart rate, SpO2, HRV, stress), and calibrated `syncTime` offset calculation to accurately handle daylight saving time and half-hour time zones (no change in GMT+8).
+- **Automatic physical MAC retrieval in `readDeviceInfo()` when reconnecting without advertised MAC (all four platforms)**: Fixed an issue where reconnecting to smart rings or screenless bands without an advertised MAC (e.g. iOS system-retained links or WeChat Mini Program on iOS) left `WSDeviceInfo.mac` empty. All four platforms now automatically read the physical MAC using the three-level fallback chain (`FEE7/FEC9` → `FDDA/FDD4` → private command) and populate `WSDeviceInfo.mac` and `session.mac` without adding connection latency when a standard MAC is already provided.
+
 ## v1.0.7 (2026-12-19)
 
 ### Added

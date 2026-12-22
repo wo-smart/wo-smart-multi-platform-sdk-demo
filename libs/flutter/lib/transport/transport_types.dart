@@ -235,6 +235,7 @@ class ProtocolDetectorRegistry {
       'step': ChannelDescriptor(services: ['feea'], readToken: 'fee1', notifyToken: 'fee1'),
       'battery': ChannelDescriptor(services: ['180f'], readToken: '2a19', notifyToken: '2a19'),
       'firmware': ChannelDescriptor(services: ['180a'], readToken: '2a28'),
+      'mac': ChannelDescriptor(services: ['fee7'], readToken: 'fec9'),
       'heartRate': ChannelDescriptor(services: ['180d'], notifyToken: '2a37'),
     },
     'cm-ring': {
@@ -243,6 +244,8 @@ class ProtocolDetectorRegistry {
       'audio': ChannelDescriptor(services: ['fdda'], writeToken: 'fdd5', notifyToken: 'fdd6'),
       'battery': ChannelDescriptor(services: ['180f'], readToken: '2a19', notifyToken: '2a19'),
       'firmware': ChannelDescriptor(services: ['180a'], readToken: '2a28'),
+      'mac': ChannelDescriptor(services: ['fee7'], readToken: 'fec9'),
+      'macRing': ChannelDescriptor(services: ['fdda'], readToken: 'fdd4'),
       'heartRate': ChannelDescriptor(services: ['180d'], notifyToken: '2a37'),
     },
   };

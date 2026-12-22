@@ -2,14 +2,14 @@
 
 # Wo-Smart Unified BLE SDK Developer Documentation (Mini Program / uni-app (JS / TypeScript))
 
-> **SDK Version**: `1.0.7` | **Target Platform**: Mini Program / uni-app (JS / TypeScript)
+> **SDK Version**: `1.0.8` | **Target Platform**: Mini Program / uni-app (JS / TypeScript)
 
 
 ## Basic Information
 
 | Item | Description |
 | :--- | :--- |
-| **SDK Version** | `1.0.7` |
+| **SDK Version** | `1.0.8` |
 | **Target Language** | TypeScript / ESM JavaScript |
 | **Artifact Path** | `mp/index.js (minified single-file ESM) + index.d.ts` |
 | **Async Style** | `Promise<T>` |

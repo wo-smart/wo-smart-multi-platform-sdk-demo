@@ -2,7 +2,7 @@
 
 # Data Models & Union Types (Flutter (Dart))
 
-> **SDK Version**: `1.0.7` | **Target Platform**: Flutter (Dart)
+> **SDK Version**: `1.0.8` | **Target Platform**: Flutter (Dart)
 
 
 ## Table of Contents
