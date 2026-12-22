@@ -23,6 +23,8 @@ wo-smart-multi-platform-sdk-demo/
 ├── CHANGELOG.md               # Release Changelog (English)
 ├── CHANGELOG.zh-CN.md         # 版本变更日志（简体中文）
 ├── Package.swift              # iOS SwiftPM 入口（指向 libs/ios/WSBleSDK.xcframework）
+├── assets/                    # 品牌 Logo、对外分享二维码卡片与自托管双语选择页
+├── tools/                     # 分享资源生成脚本（二维码卡片 + 双语选择页）
 ├── libs/                      # 当前版本四端 SDK 库产物
 │   ├── android/
 │   │   └── ws-ble-sdk-android.aar
@@ -157,3 +159,13 @@ wo-smart-multi-platform-sdk-demo/
 ## 变更记录
 
 详见 [`CHANGELOG.zh-CN.md`](CHANGELOG.zh-CN.md)。
+
+---
+
+## 分享二维码
+
+扫码可在 **Gitee（国内推荐）** 与 **GitHub（海外）** 之间自由选择仓库：
+
+<p align="left">
+  <img src="assets/wo-smart-ble-sdk-qr-card.png" alt="WO-SMART BLE SDK 分享二维码" width="260" />
+</p>

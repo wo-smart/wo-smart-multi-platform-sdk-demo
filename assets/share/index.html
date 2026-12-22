@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>WO-SMART BLE SDK</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #F5F7FA;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: #FFFFFF;
+      border-radius: 18px;
+      border: 1px solid #E5E7EB;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+      padding: 32px 22px 24px 22px;
+    }
+    .title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: 0.4px;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .pill {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .intro {
+      background: #F8FAFC;
+      border: 1px solid #F1F5F9;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 16px;
+    }
+    .intro-zh { font-size: 13px; color: #334155; line-height: 1.6; }
+    .intro-en { font-size: 12px; color: #64748B; line-height: 1.5; margin-top: 4px; }
+    .prompt {
+      font-size: 12px;
+      color: #64748B;
+      text-align: center;
+      margin: 20px 0 12px 0;
+    }
+    .btn {
+      display: block;
+      text-decoration: none;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      padding: 13px 16px;
+      border-radius: 10px;
+      transition: opacity 0.15s ease;
+    }
+    .btn:active { opacity: 0.88; }
+    .btn-primary { background: #2563EB; margin-bottom: 10px; }
+    .btn-secondary { background: #24292F; }
+    details {
+      margin-top: 14px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #475569;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #334155;
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: "▸ "; color: #64748B; }
+    details[open] summary::before { content: "▾ "; }
+    .cmd-group { margin-top: 10px; }
+    .cmd-label { font-weight: 600; color: #334155; margin-bottom: 4px; }
+    code {
+      display: block;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: #0F172A;
+      word-break: break-all;
+      user-select: all;
+    }
+    .footer {
+      font-size: 11px;
+      color: #94A3B8;
+      text-align: center;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1 class="title">WO-SMART BLE SDK</h1>
+    <div class="pills">
+      <span class="pill">MP</span>
+        <span class="pill">Android</span>
+        <span class="pill">iOS</span>
+        <span class="pill">Flutter</span>
+    </div>
+    <section class="intro">
+      <p class="intro-zh">智能穿戴多端蓝牙 SDK 官方示例，提供开箱即用的接入参考代码。</p>
+      <p class="intro-en">Official BLE wearable SDK demos for quick multi-platform integration.</p>
+    </section>
+    <p class="prompt">选择代码仓库 · Select Repository</p>
+    <a class="btn btn-primary" href="https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo" target="_blank" rel="noopener noreferrer">Gitee · 国内推荐 (China)</a>
+    <a class="btn btn-secondary" href="https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo" target="_blank" rel="noopener noreferrer">GitHub · 海外 (Global)</a>
+    <details>
+      <summary>Git Clone 命令 / Commands</summary>
+      <div class="cmd-group">
+        <div class="cmd-label">Gitee</div>
+        <code>git clone https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git</code>
+      </div>
+      <div class="cmd-group">
+        <div class="cmd-label">GitHub</div>
+        <code>git clone https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git</code>
+      </div>
+    </details>
+    <p class="footer">国内与海外仓库保持同步 · Synced Mirrors</p>
+  </main>
+</body>
+</html>

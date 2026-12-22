@@ -23,6 +23,8 @@ wo-smart-multi-platform-sdk-demo/
 ├── CHANGELOG.md               # Changelog (English)
 ├── CHANGELOG.zh-CN.md         # Changelog (Simplified Chinese)
 ├── Package.swift              # iOS SwiftPM entry point (pointing to libs/ios/WSBleSDK.xcframework)
+├── assets/                    # Brand logo, share QR card PNG & self-hostable selector HTML
+├── tools/                     # Share assets generator script (QR card + bilingual selector page)
 ├── libs/                      # SDK binaries & packages for the current release
 │   ├── android/
 │   │   └── ws-ble-sdk-android.aar
@@ -157,3 +159,13 @@ wo-smart-multi-platform-sdk-demo/
 ## Changelog
 
 See [`CHANGELOG.md`](CHANGELOG.md) for details.
+
+---
+
+## Share QR Code
+
+Scan to choose between **GitHub (Global)** and **Gitee (China Mirror)**:
+
+<p align="left">
+  <img src="assets/wo-smart-ble-sdk-qr-card.png" alt="WO-SMART BLE SDK QR Card" width="260" />
+</p>
