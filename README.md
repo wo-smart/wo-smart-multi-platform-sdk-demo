@@ -7,10 +7,10 @@ Do not edit manually.
 
 ```bash
 # Pinned version (recommended for production)
-npm install git+https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.10
+npm install git+https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.11
 
 # China mirror (Gitee):
-# npm install git+https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.10
+# npm install git+https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.11
 
 # Track latest (optional for dev):
 # npm install git+https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git#npm
