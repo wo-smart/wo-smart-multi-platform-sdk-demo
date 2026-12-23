@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import '../../channel/frame_pipelines.dart';
@@ -11,7 +12,9 @@ import 'vendor_driver.dart';
 class CMDriver extends BaseVendorDriver {
   CMDriver(super.ctx);
 
-  bool get _isRing => ctx.deviceType == WSDeviceType.ring || ctx.variant == 'cm-ring';
+  bool get _isRing =>
+      ctx.variant == 'cm-ring' ||
+      (ctx.variant != 'cm-watch' && (ctx.deviceType == WSDeviceType.ring || ctx.deviceType == WSDeviceType.screenlessBand));
 
   void _requireWatchOnlySettings(String feature) {
     if (_isRing) throw unsupported(feature);
@@ -43,6 +46,7 @@ class CMDriver extends BaseVendorDriver {
         sport: true,
         controlDeviceSport: _isRing,
         sedentaryReminder: _isRing ? access(true, false, true) : access(true),
+        doNotDisturb: _isRing ? access(false) : access(true),
         findDevice: _isRing,
         reset: true,
       );
@@ -85,6 +89,14 @@ class CMDriver extends BaseVendorDriver {
   String _ringAuthMode = 'none'; // 'none' | 'pin' | 'userId'
   String _ringAuthCredential = '';
 
+  bool _isAbortError(Object e) {
+    if (e is TransportException && e.transportCode == 'TRANSPORT_DISCONNECTED') return true;
+    if (e is WSError && (e.code == WSErrorCode.TRANSPORT_DISCONNECTED || e.code == WSErrorCode.CONNECT_CANCELLED)) {
+      return true;
+    }
+    return false;
+  }
+
   Future<ProtocolFrame?> _reqRingAuth(int cmd, List<int> payload, int expectSub, int timeoutMs) async {
     try {
       final (frame, _) = await ctx.channel.request(
@@ -98,9 +110,36 @@ class CMDriver extends BaseVendorDriver {
         timeoutMs: timeoutMs,
       );
       return frame;
-    } catch (_) {
+    } catch (e) {
+      if (_isAbortError(e)) rethrow;
       return null;
     }
+  }
+
+  Future<(String, ProtocolFrame)?> _probeRingAuthMode({int timeoutMs = 3000}) {
+    final completer = Completer<(String, ProtocolFrame)?>();
+    var remaining = 2;
+    void runProbe(String mode, int cmd) {
+      unawaited(_reqRingAuth(cmd, const [0x00], 0x00, timeoutMs).then((f) {
+        if (completer.isCompleted) return;
+        if (f != null && f.payload.length >= 2) {
+          completer.complete((mode, f));
+        } else if (--remaining == 0) {
+          completer.complete(null);
+        }
+      }, onError: (Object e, StackTrace st) {
+        if (completer.isCompleted) return;
+        if (_isAbortError(e)) {
+          completer.completeError(e, st);
+        } else if (--remaining == 0) {
+          completer.complete(null);
+        }
+      }));
+    }
+
+    runProbe('pin', 0x29);
+    runProbe('userId', 0x28);
+    return completer.future;
   }
 
   @override
@@ -108,17 +147,58 @@ class CMDriver extends BaseVendorDriver {
     if (_isRing) {
       try {
         await _sendCmd(0x0a, [0x0b]);
-      } catch (_) {}
+      } catch (e) {
+        if (_isAbortError(e)) rethrow;
+      }
 
       final cred = (password != null && password.isNotEmpty) ? password : userId;
       final credBytes = truncateUtf8(cred, 32);
 
-      // 1. 探测 0x29 PIN Code（如 B25 MOY-XHC2-1.0.0）
-      final pinState = await _reqRingAuth(0x29, const [0x00], 0x00, 1500);
-      if (pinState != null && pinState.payload.length >= 2) {
-        _ringAuthMode = 'pin';
-        final hasPin = (pinState.payload[1] & 0xFF) > 0;
-        if (credBytes.isEmpty) {
+      // 并发探测 0x29 PIN Code（如 B25 MOY-XHC2-1.0.0）与 0x28 User ID 绑定，任一先回即停止等待
+      final probed = await _probeRingAuthMode(timeoutMs: 3000);
+      if (probed != null) {
+        final (mode, stateFrame) = probed;
+        if (mode == 'pin') {
+          _ringAuthMode = 'pin';
+          final hasPin = (stateFrame.payload[1] & 0xFF) > 0;
+          if (credBytes.isEmpty) {
+            return const WSAuthResult(
+              isReady: false,
+              isFirstBind: false,
+              phase: WSSessionPhase.authRejected,
+              requiredAction: WSAuthAction.confirmForceBind,
+            );
+          }
+          final authFrame = await _reqRingAuth(0x29, [0x01, credBytes.length, ...credBytes], 0x01, 3000);
+          final ok = authFrame != null && authFrame.payload.length >= 2 && (authFrame.payload[1] & 0xFF) == 0;
+          if (ok) {
+            _ringAuthCredential = cred;
+            return WSAuthResult(isReady: true, isFirstBind: !hasPin, phase: WSSessionPhase.ready);
+          }
+          return const WSAuthResult(
+            isReady: false,
+            isFirstBind: false,
+            phase: WSSessionPhase.authRejected,
+            requiredAction: WSAuthAction.confirmForceBind,
+          );
+        } else {
+          _ringAuthMode = 'userId';
+          final bound = (stateFrame.payload[1] & 0xFF) > 0;
+          final uidBytes = truncateUtf8(userId, 32);
+          if (uidBytes.isEmpty) {
+            return const WSAuthResult(
+              isReady: false,
+              isFirstBind: false,
+              phase: WSSessionPhase.authRejected,
+              requiredAction: WSAuthAction.confirmForceBind,
+            );
+          }
+          final authFrame = await _reqRingAuth(0x28, [0x01, uidBytes.length, ...uidBytes], 0x01, 3000);
+          final ok = authFrame != null && authFrame.payload.length >= 2 && (authFrame.payload[1] & 0xFF) == 0;
+          if (ok) {
+            _ringAuthCredential = userId;
+            return WSAuthResult(isReady: true, isFirstBind: !bound, phase: WSSessionPhase.ready);
+          }
           return const WSAuthResult(
             isReady: false,
             isFirstBind: false,
@@ -126,46 +206,6 @@ class CMDriver extends BaseVendorDriver {
             requiredAction: WSAuthAction.confirmForceBind,
           );
         }
-        final authFrame = await _reqRingAuth(0x29, [0x01, credBytes.length, ...credBytes], 0x01, 3000);
-        final ok = authFrame != null && authFrame.payload.length >= 2 && (authFrame.payload[1] & 0xFF) == 0;
-        if (ok) {
-          _ringAuthCredential = cred;
-          return WSAuthResult(isReady: true, isFirstBind: !hasPin, phase: WSSessionPhase.ready);
-        }
-        return const WSAuthResult(
-          isReady: false,
-          isFirstBind: false,
-          phase: WSSessionPhase.authRejected,
-          requiredAction: WSAuthAction.confirmForceBind,
-        );
-      }
-
-      // 2. 探测 0x28 User ID 绑定
-      final uidState = await _reqRingAuth(0x28, const [0x00], 0x00, 1500);
-      if (uidState != null && uidState.payload.length >= 2) {
-        _ringAuthMode = 'userId';
-        final bound = (uidState.payload[1] & 0xFF) > 0;
-        final uidBytes = truncateUtf8(userId, 32);
-        if (uidBytes.isEmpty) {
-          return const WSAuthResult(
-            isReady: false,
-            isFirstBind: false,
-            phase: WSSessionPhase.authRejected,
-            requiredAction: WSAuthAction.confirmForceBind,
-          );
-        }
-        final authFrame = await _reqRingAuth(0x28, [0x01, uidBytes.length, ...uidBytes], 0x01, 3000);
-        final ok = authFrame != null && authFrame.payload.length >= 2 && (authFrame.payload[1] & 0xFF) == 0;
-        if (ok) {
-          _ringAuthCredential = userId;
-          return WSAuthResult(isReady: true, isFirstBind: !bound, phase: WSSessionPhase.ready);
-        }
-        return const WSAuthResult(
-          isReady: false,
-          isFirstBind: false,
-          phase: WSSessionPhase.authRejected,
-          requiredAction: WSAuthAction.confirmForceBind,
-        );
       }
     }
     return const WSAuthResult(isReady: true, isFirstBind: false, phase: WSSessionPhase.ready);
@@ -243,14 +283,18 @@ class CMDriver extends BaseVendorDriver {
       try {
         final parsed = _formatMacBytes(await ctx.channel.connection.read('mac', timeoutMs: 3000));
         if (parsed != null) return parsed;
-      } catch (_) {}
+      } catch (e) {
+        if (_isAbortError(e)) rethrow;
+      }
     }
     // 2. MY 戒指次优读取 GATT 特征 FDDA/FDD4（enMacCharacteristicUUID）
     if (_isRing && ctx.channel.connection.hasChannel('macRing')) {
       try {
         final parsed = _formatMacBytes(await ctx.channel.connection.read('macRing', timeoutMs: 3000));
         if (parsed != null) return parsed;
-      } catch (_) {}
+      } catch (e) {
+        if (_isAbortError(e)) rethrow;
+      }
     }
     // 3. MY 戒指私有命令兜底（CRPSmartRing readMacByCommand）：`FD DA 10 06 05 10` -> `FD DA 10 0C 05 10 <6B MAC>`
     if (_isRing) {
@@ -262,7 +306,9 @@ class CMDriver extends BaseVendorDriver {
         );
         final parsed = _formatMacBytes(frame.payload);
         if (parsed != null) return parsed;
-      } catch (_) {}
+      } catch (e) {
+        if (_isAbortError(e)) rethrow;
+      }
     }
     return null;
   }
@@ -272,10 +318,12 @@ class CMDriver extends BaseVendorDriver {
     String? fw;
     if (ctx.channel.connection.hasChannel('firmware')) {
       try {
-        final b = await ctx.channel.connection.read('firmware', timeoutMs: _ringReadTimeoutMs);
+        final b = await ctx.channel.connection.read('firmware', timeoutMs: 3000);
         final s = utf8.decode(b, allowMalformed: true).replaceAll('\u0000', '').trim();
         if (s.isNotEmpty) fw = s;
-      } catch (_) {}
+      } catch (e) {
+        if (_isAbortError(e)) rethrow;
+      }
     }
     if (_isRing && fw == null) {
       // MY Ring SDK 1.2.0 (`com.crrepa.f.f.g` -> `k0.a(3, 3)`): `fd da 10 06 03 03` -> `fd da 10 <len> 03 03 <utf8>`
@@ -283,11 +331,13 @@ class CMDriver extends BaseVendorDriver {
         final (frame, _) = await ctx.channel.request(
           OutboundFrameSpec(channelId: 'main', opcode: 0x03, payload: Uint8List(0), ringMsgType: 0x03),
           (f) => f.vendorId == 'cm' && f.channelId == 'main' && f.opcode == 0x03 && (f.raw.length < 5 || (f.raw[4] & 0xff) == 0x03),
-          timeoutMs: _ringReadTimeoutMs,
+          timeoutMs: 3000,
         );
         final s = utf8.decode(frame.payload, allowMalformed: true).replaceAll('\u0000', '').trim();
         if (s.isNotEmpty) fw = s;
-      } catch (_) {}
+      } catch (e) {
+        if (_isAbortError(e)) rethrow;
+      }
     }
     final resolvedMac = await _resolvePhysicalMac();
     return WSDeviceInfo(
@@ -415,6 +465,7 @@ class CMDriver extends BaseVendorDriver {
   Future<WSOperationReceipt> setUserProfile(WSUserProfile profile) {
     final gender = profile.gender == WSGender.female ? 1 : 0;
     final age = (DateTime.now().year - profile.birthYear).clamp(1, 120);
+    _cacheRingSportUserProfile(profile.weightKg, age, profile.gender);
     final heightCm = profile.heightCm.round().clamp(50, 250);
     final weightKg = profile.weightKg.round().clamp(20, 250);
     if (_isRing) {
@@ -488,26 +539,33 @@ class CMDriver extends BaseVendorDriver {
     _requireWatchOnlySettings('readDoNotDisturb');
     final f = await _reqCmd(0x81);
     final b = f.payload;
-    final allZero = b.length >= 4 && b[0] == 0 && b[1] == 0 && b[2] == 0 && b[3] == 0;
+    if (b.length < 4) {
+      return const WSTimeWindowConfig(enabled: false, startHour: 0, startMinute: 0, endHour: 0, endMinute: 0);
+    }
+    final startTotalMin = (b[0] & 0xFF) | ((b[1] & 0xFF) << 8);
+    final endTotalMin = (b[2] & 0xFF) | ((b[3] & 0xFF) << 8);
     return WSTimeWindowConfig(
-      enabled: !allZero,
-      startHour: b.isNotEmpty ? b[0] : 22,
-      startMinute: b.length > 1 ? b[1] : 0,
-      endHour: b.length > 2 ? b[2] : 7,
-      endMinute: b.length > 3 ? b[3] : 0,
+      enabled: !(startTotalMin == 0 && endTotalMin == 0),
+      startHour: startTotalMin ~/ 60,
+      startMinute: startTotalMin % 60,
+      endHour: endTotalMin ~/ 60,
+      endMinute: endTotalMin % 60,
     );
   }
 
   @override
-  Future<WSOperationReceipt> setDoNotDisturb(WSTimeWindowConfig config) => _sendCmd(
-        0x71,
-        [
-          config.enabled ? config.startHour : 0,
-          config.enabled ? config.startMinute : 0,
-          config.enabled ? config.endHour : 0,
-          config.enabled ? config.endMinute : 0,
-        ],
-      );
+  Future<WSOperationReceipt> setDoNotDisturb(WSTimeWindowConfig config) async {
+    _requireWatchOnlySettings('setDoNotDisturb');
+    return _sendCmd(
+      0x71,
+      [
+        config.enabled ? config.startHour : 0,
+        config.enabled ? config.startMinute : 0,
+        config.enabled ? config.endHour : 0,
+        config.enabled ? config.endMinute : 0,
+      ],
+    );
+  }
 
   int _lastRingSedentarySteps = 50;
 
@@ -1269,6 +1327,12 @@ class CMDriver extends BaseVendorDriver {
   _RingSportBaseline? _ringSportBaseline;
   _RingStepSnapshot? _lastRingStepSnapshot;
   int? _lastRingSportHr;
+  double _cachedUserWeightKg = 65.0;
+  int _cachedUserAge = 30;
+  WSGender _cachedUserGender = WSGender.other;
+  double _estimatedSportCal = 0.0;
+  int? _lastEstimatedHrAtSec;
+  bool _hasDeviceStepCalDelta = false;
 
   void _saveRingSportBaseline(_RingSportBaseline? b) {
     _ringSportBaseline = b;
@@ -1289,7 +1353,7 @@ class CMDriver extends BaseVendorDriver {
           (b[off] & 0xFF) | ((b[off + 1] & 0xFF) << 8) | ((b[off + 2] & 0xFF) << 16) | ((b[off + 3] & 0xFF) << 24);
       final steps = u32le(1).clamp(0, 1 << 30);
       final rawCal = u32le(5);
-      final cal = rawCal > 10000 ? rawCal / 10000.0 : rawCal.toDouble();
+      final cal = rawCal / 10000.0;
       final dist = (u32le(13) ~/ 100).clamp(0, 1 << 30);
       return _RingStepSnapshot(steps, dist, cal);
     }
@@ -1329,15 +1393,76 @@ class CMDriver extends BaseVendorDriver {
       _saveRingSportBaseline(initialized);
       return _RingStepSnapshot(initialized.frozenSteps, initialized.frozenDist, initialized.frozenCal);
     }
-    final rollover = cur.steps < base.baseSteps;
-    final dSteps = rollover ? cur.steps : cur.steps - base.baseSteps;
-    final dDist = rollover ? cur.dist : (cur.dist - base.baseDist).clamp(0, 1 << 30);
-    final dCal = rollover ? cur.cal : ((cur.cal - base.baseCal) < 0 ? 0.0 : (cur.cal - base.baseCal));
+    var working = base;
+    final rollover = cur.steps < working.baseSteps;
+    if (!rollover && cur.cal < working.baseCal) {
+      working = _RingSportBaseline(
+        sportTypeWire: working.sportTypeWire, startSec: working.startSec,
+        baseSteps: working.baseSteps, baseDist: working.baseDist, baseCal: cur.cal,
+        frozenSteps: working.frozenSteps, frozenDist: working.frozenDist, frozenCal: working.frozenCal,
+        paused: working.paused, baseInitialized: working.baseInitialized,
+      );
+      _saveRingSportBaseline(working);
+    }
+    final dSteps = rollover ? cur.steps : cur.steps - working.baseSteps;
+    final dDist = rollover ? cur.dist : (cur.dist - working.baseDist).clamp(0, 1 << 30);
+    final dCal = rollover ? cur.cal : ((cur.cal - working.baseCal) < 0 ? 0.0 : (cur.cal - working.baseCal));
     return _RingStepSnapshot(
-      (base.frozenSteps + dSteps).clamp(0, 1 << 30),
-      (base.frozenDist + dDist).clamp(0, 1 << 30),
-      (base.frozenCal + dCal) < 0 ? 0.0 : (base.frozenCal + dCal),
+      (working.frozenSteps + dSteps).clamp(0, 1 << 30),
+      (working.frozenDist + dDist).clamp(0, 1 << 30),
+      (working.frozenCal + dCal) < 0 ? 0.0 : (working.frozenCal + dCal),
     );
+  }
+
+  void _cacheRingSportUserProfile(double weightKg, int age, WSGender gender) {
+    _cachedUserWeightKg = weightKg > 0 ? weightKg : 65.0;
+    _cachedUserAge = age.clamp(1, 120);
+    _cachedUserGender = gender;
+  }
+
+  void _resetRingSportCalorieEstimate() {
+    _estimatedSportCal = 0.0;
+    _lastEstimatedHrAtSec = null;
+    _hasDeviceStepCalDelta = false;
+  }
+
+  double _roundCaloriesKcal(double v) => (v * 100).round() / 100.0;
+
+  double _keytelKcalPerSec(int hr) {
+    final w = _cachedUserWeightKg;
+    final a = _cachedUserAge.toDouble();
+    final h = hr.toDouble();
+    final male = (-55.0969 + 0.6309 * h + 0.1988 * w + 0.2017 * a) / 4.184 / 60.0;
+    final female = (-20.4022 + 0.4472 * h - 0.1263 * w + 0.074 * a) / 4.184 / 60.0;
+    if (_cachedUserGender == WSGender.male) return male;
+    if (_cachedUserGender == WSGender.female) return female;
+    return (male + female) / 2.0;
+  }
+
+  void _accumulateEstimatedSportCal(int hr) {
+    if (!_isRing || _activeSportRunState != WSSportRunState.running) return;
+    final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final last = _lastEstimatedHrAtSec;
+    if (last != null) {
+      final dtSec = (nowSec - last).clamp(0, 30);
+      _estimatedSportCal += (_keytelKcalPerSec(hr) * dtSec) < 0 ? 0.0 : (_keytelKcalPerSec(hr) * dtSec);
+    }
+    _lastEstimatedHrAtSec = nowSec;
+  }
+
+  double? _resolveRingSportCaloriesKcal(_RingStepSnapshot? totals) {
+    double? calories = totals?.cal;
+    if (_isRing) {
+      final deviceCal = totals?.cal;
+      if (deviceCal != null && deviceCal > 0.0) {
+        _hasDeviceStepCalDelta = true;
+        calories = deviceCal;
+      } else if (!_hasDeviceStepCalDelta && (totals?.cal ?? 0.0) <= 0.0 && _estimatedSportCal > 0.0) {
+        calories = _estimatedSportCal;
+      }
+      if (calories != null) calories = _roundCaloriesKcal(calories);
+    }
+    return calories;
   }
 
   void _emitRingSportRealtime({int? bpmOverride, _RingStepSnapshot? stepSnap}) {
@@ -1358,7 +1483,7 @@ class CMDriver extends BaseVendorDriver {
           heartRateBpm: hr,
           steps: totals?.steps,
           distanceMeters: totals?.dist,
-          caloriesKcal: totals?.cal,
+          caloriesKcal: _resolveRingSportCaloriesKcal(totals),
         ),
       ),
     );
@@ -1367,6 +1492,7 @@ class CMDriver extends BaseVendorDriver {
   void _emitCmRealtimeHrIfInSport(int bpm) {
     if (_activeSportRunState != WSSportRunState.running) return;
     _lastRingSportHr = bpm;
+    _accumulateEstimatedSportCal(bpm);
     _emitRingSportRealtime(bpmOverride: bpm);
   }
 
@@ -1415,6 +1541,7 @@ class CMDriver extends BaseVendorDriver {
       } else {
         _saveRingSportBaseline(null);
         _lastRingSportHr = null;
+        _resetRingSportCalorieEstimate();
         _updateCmSportState(runState, wsType);
       }
     }
@@ -1439,6 +1566,7 @@ class CMDriver extends BaseVendorDriver {
     if (_isRing) {
       final base = await _readRingTodaySteps(preferCache: true);
       _lastRingSportHr = null;
+      _resetRingSportCalorieEstimate();
       _saveRingSportBaseline(_RingSportBaseline(
         sportTypeWire: sportType.wireValue,
         startSec: nowSec,
@@ -1478,6 +1606,7 @@ class CMDriver extends BaseVendorDriver {
     final rc = _isRing
         ? await _sendCmd(0x0C, const [0xFE, 0xFF, 0, 0, 0, 0], 0x01)
         : await _sendCmd(0x68, const [0xFE]);
+    _lastEstimatedHrAtSec = null;
     _updateCmSportState(WSSportRunState.paused);
     return rc;
   }
@@ -1499,6 +1628,7 @@ class CMDriver extends BaseVendorDriver {
     final rc = _isRing
         ? await _sendCmd(0x0C, const [0xFD, 0xFF, 0, 0, 0, 0], 0x01)
         : await _sendCmd(0x68, const [0xFD]);
+    _lastEstimatedHrAtSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     _updateCmSportState(WSSportRunState.running);
     return rc;
   }
@@ -1512,10 +1642,11 @@ class CMDriver extends BaseVendorDriver {
       _saveRingSportBaseline(null);
       _lastRingSportHr = null;
     }
+    _resetRingSportCalorieEstimate();
     _updateCmSportState(WSSportRunState.ended);
     return rc;
   }
-  @override
+
   @override
   Future<WSOperationReceipt> findDevice(bool start) =>
       _isRing ? _sendCmd(0x02, [start ? 1 : 0], 0x09) : _sendCmd(0x61, start ? const [] : const [0x00]);

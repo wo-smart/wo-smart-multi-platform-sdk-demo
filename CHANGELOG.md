@@ -2,6 +2,13 @@
 
 # Changelog
 
+## v1.0.10 (2026-12-23)
+
+### Fixed
+- **Real-time workout calories on smart rings & screenless bands (all four platforms)**: Fixed an issue where `WSSportRealtimeData.caloriesKcal` stayed at `0` during outdoor running or yoga on smart rings and screenless bands. Corrected the 17-byte daily-step calorie unit parsing (`0.0001 kcal`), added automatic baseline re-anchoring to recover from stale baselines, added heart-rate-based calorie estimation fallback for stationary workouts when no step-channel calorie increment is reported (strictly preferring device values once reported), and mapped `screenlessBand` to the ring/screenless profile when GATT service discovery fallback is used.
+- **System-retained link reconnection latency & post-`disconnect()` command leak (all four platforms)**: Fixed an issue where calling `session.disconnect()` or `cancelConnect()` mid-connect/auth could still issue follow-up GATT commands; optimized low-power reconnection by deferring optional characteristic notifications until `ready`, enabling concurrent authentication probing, and tightening slow-link `readDeviceInfo()` timeouts.
+- **Do Not Disturb (DND) schedule codec alignment (all four platforms)**: Fixed DND time-window bit-packing and minute-offset decoding across compatible watch protocols, while consistently throwing `FEATURE_NOT_SUPPORTED (4002)` on devices without DND support.
+
 ## v1.0.8 (2026-12-22)
 
 ### Fixed

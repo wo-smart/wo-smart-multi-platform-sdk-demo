@@ -2,7 +2,7 @@
 
 # API Reference (Flutter (Dart))
 
-> **SDK Version**: `1.0.8` | **Target Platform**: Flutter (Dart)
+> **SDK Version**: `1.0.10` | **Target Platform**: Flutter (Dart)
 
 
 ## Table of Contents

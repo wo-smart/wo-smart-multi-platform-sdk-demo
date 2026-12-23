@@ -608,8 +608,18 @@ class WSSessionImpl implements WSSession {
     return _finalizeAuthResult(drv, userId, res);
   }
 
-  Future<WSAuthResult> _finalizeAuthResult(BaseVendorDriver drv, String userId, WSAuthResult res) async {
-    final genId = _activeGenerationId;
+  bool _isAbortError(Object e) {
+    if (e is TransportException && e.transportCode == 'TRANSPORT_DISCONNECTED') return true;
+    if (e is WSError && (e.code == WSErrorCode.TRANSPORT_DISCONNECTED || e.code == WSErrorCode.CONNECT_CANCELLED)) {
+      return true;
+    }
+    return false;
+  }
+
+  void _assertActiveForAuth(BaseVendorDriver drv, int genId, String stage) {
+    if (_connectCancelled || _userDisconnected) {
+      throw WSError(WSErrorCode.CONNECT_CANCELLED, 'Connection cancelled $stage', deviceId: sessionKey, vendor: _vendor);
+    }
     if (_transport.adapterState != TransportAdapterState.poweredOn) {
       final code = _transport.adapterState == TransportAdapterState.unauthorized
           ? WSErrorCode.BLE_UNAUTHORIZED
@@ -620,8 +630,13 @@ class WSSessionImpl implements WSSession {
         _activeGenerationId != genId ||
         _state.phase == WSSessionPhase.disconnected ||
         _state.phase == WSSessionPhase.disposed) {
-      throw WSError(WSErrorCode.TRANSPORT_DISCONNECTED, 'Session disconnected during authentication', deviceId: sessionKey, vendor: _vendor);
+      throw WSError(WSErrorCode.TRANSPORT_DISCONNECTED, 'Session disconnected $stage', deviceId: sessionKey, vendor: _vendor);
     }
+  }
+
+  Future<WSAuthResult> _finalizeAuthResult(BaseVendorDriver drv, String userId, WSAuthResult res) async {
+    final genId = _activeGenerationId;
+    _assertActiveForAuth(drv, genId, 'during authentication');
     if (!res.isReady) {
       _clearReconnectTimer();
       final action = res.requiredAction != WSAuthAction.none ? res.requiredAction : WSAuthAction.confirmForceBind;
@@ -636,24 +651,27 @@ class WSSessionImpl implements WSSession {
     }
     WSDeviceInfo? info;
     WSBatteryInfo? bat;
-    try { info = await drv.readDeviceInfo(); } catch (_) {}
-    try { bat = await drv.readBattery(); } catch (_) {}
+    try {
+      info = await drv.readDeviceInfo();
+    } catch (e) {
+      if (_isAbortError(e)) rethrow;
+    }
+    _assertActiveForAuth(drv, genId, 'before ready');
+    try {
+      bat = await drv.readBattery();
+    } catch (e) {
+      if (_isAbortError(e)) rethrow;
+    }
+    _assertActiveForAuth(drv, genId, 'before ready');
     WSDeviceCapabilities? caps = _capabilitiesOverride;
     if (caps == null) {
-      try { caps = await drv.readCapabilities(); } catch (_) {}
+      try {
+        caps = await drv.readCapabilities();
+      } catch (e) {
+        if (_isAbortError(e)) rethrow;
+      }
     }
-    if (_transport.adapterState != TransportAdapterState.poweredOn) {
-      final code = _transport.adapterState == TransportAdapterState.unauthorized
-          ? WSErrorCode.BLE_UNAUTHORIZED
-          : WSErrorCode.BLE_POWERED_OFF;
-      throw WSError(code, 'Bluetooth adapter unavailable (${_transport.adapterState.name})', deviceId: sessionKey, vendor: _vendor);
-    }
-    if (!identical(_driver, drv) ||
-        _activeGenerationId != genId ||
-        _state.phase == WSSessionPhase.disconnected ||
-        _state.phase == WSSessionPhase.disposed) {
-      throw WSError(WSErrorCode.TRANSPORT_DISCONNECTED, 'Session disconnected before ready', deviceId: sessionKey, vendor: _vendor);
-    }
+    _assertActiveForAuth(drv, genId, 'before ready');
     if (info?.mac != null) _mac = info!.mac;
     if (info != null && (info.firmwareVersion?.isNotEmpty ?? false)) {
       _cachedDeviceInfoGenerationId = _activeGenerationId;

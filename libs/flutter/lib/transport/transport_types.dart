@@ -371,7 +371,7 @@ class ProtocolDetectorRegistry {
       return ResolvedVariant('jw', deviceTypeHint ?? 'watch', 'jw');
     }
     if (vendorHint == 'cm') {
-      final isRing = deviceTypeHint == 'ring' || deviceTypeHint == 'glasses';
+      final isRing = deviceTypeHint == 'ring' || deviceTypeHint == 'glasses' || deviceTypeHint == 'screenlessBand';
       return ResolvedVariant('cm', deviceTypeHint ?? 'watch', isRing ? 'cm-ring' : 'cm-watch');
     }
     if (vendorHint == 'cv') return ResolvedVariant('cv', deviceTypeHint ?? 'watch', 'cv');

@@ -10,8 +10,8 @@ class CommandChannel {
     this.concurrentWritePacingMs = 0,
   }) {
     _sub = pipeline.frames.listen((frame) {
-      for (final h in List<bool Function(ProtocolFrame)>.of(_pendingHandlers)) {
-        if (h(frame)) return;
+      for (final h in List<_PendingEntry>.of(_pendingHandlers)) {
+        if (h.handle(frame)) return;
       }
       _unsolicitedCtrl.add(frame);
     });
@@ -25,7 +25,8 @@ class CommandChannel {
   Future<void> _queueTail = Future.value();
   Future<void> _sendTail = Future.value();
   int _lastSendAtMs = 0;
-  final List<bool Function(ProtocolFrame)> _pendingHandlers = <bool Function(ProtocolFrame)>[];
+  bool _disposed = false;
+  final List<_PendingEntry> _pendingHandlers = <_PendingEntry>[];
 
   final _unsolicitedCtrl = StreamController<ProtocolFrame>.broadcast();
   Stream<ProtocolFrame> get unsolicitedFrames => _unsolicitedCtrl.stream;
@@ -35,6 +36,9 @@ class CommandChannel {
     final completer = Completer<T>();
     _queueTail = _queueTail.then((_) async {
       try {
+        if (_disposed) {
+          throw TransportException('TRANSPORT_DISCONNECTED', 'CommandChannel disposed');
+        }
         completer.complete(await task());
       } catch (e, st) {
         completer.completeError(e, st);
@@ -47,12 +51,18 @@ class CommandChannel {
     final completer = Completer<String>();
     _sendTail = _sendTail.then((_) async {
       try {
+        if (_disposed) {
+          throw TransportException('TRANSPORT_DISCONNECTED', 'CommandChannel disposed');
+        }
         if (concurrentWritePacingMs > 0) {
           final elapsed = DateTime.now().millisecondsSinceEpoch - _lastSendAtMs;
           final wait = concurrentWritePacingMs - elapsed;
           if (wait > 0) {
             await Future<void>.delayed(Duration(milliseconds: wait));
           }
+        }
+        if (_disposed) {
+          throw TransportException('TRANSPORT_DISCONNECTED', 'CommandChannel disposed');
         }
         final level = await pipeline.send(spec);
         _lastSendAtMs = DateTime.now().millisecondsSinceEpoch;
@@ -77,16 +87,26 @@ class CommandChannel {
     int timeoutMs = 6000,
   }) {
     Future<(ProtocolFrame, String)> exec() async {
-      final completer = Completer<ProtocolFrame>();
-      bool handler(ProtocolFrame frame) {
-        if (!completer.isCompleted && matcher(frame)) {
-          completer.complete(frame);
-          return true;
-        }
-        return false;
+      if (_disposed) {
+        throw TransportException('TRANSPORT_DISCONNECTED', 'CommandChannel disposed');
       }
+      final completer = Completer<ProtocolFrame>();
+      final entry = _PendingEntry(
+        handle: (frame) {
+          if (!completer.isCompleted && matcher(frame)) {
+            completer.complete(frame);
+            return true;
+          }
+          return false;
+        },
+        fail: (err) {
+          if (!completer.isCompleted) {
+            completer.completeError(err);
+          }
+        },
+      );
 
-      _pendingHandlers.add(handler);
+      _pendingHandlers.add(entry);
       try {
         final level = await _sendSerialized(spec);
         final reply = await completer.future.timeout(
@@ -95,7 +115,7 @@ class CommandChannel {
         );
         return (reply, level);
       } finally {
-        _pendingHandlers.remove(handler);
+        _pendingHandlers.remove(entry);
       }
     }
 
@@ -121,27 +141,32 @@ class CommandChannel {
           });
         }
 
-        bool handler(ProtocolFrame frame) {
-          if (isComplete(frame)) {
-            if (!done.isCompleted) done.complete();
-            return true;
-          }
-          if (isItem(frame)) {
-            collected.add(frame);
-            resetIdle();
-            return true;
-          }
-          return false;
-        }
+        final entry = _PendingEntry(
+          handle: (frame) {
+            if (isComplete(frame)) {
+              if (!done.isCompleted) done.complete();
+              return true;
+            }
+            if (isItem(frame)) {
+              collected.add(frame);
+              resetIdle();
+              return true;
+            }
+            return false;
+          },
+          fail: (err) {
+            if (!done.isCompleted) done.completeError(err);
+          },
+        );
 
-        _pendingHandlers.add(handler);
+        _pendingHandlers.add(entry);
         try {
           await _sendSerialized(spec);
           resetIdle();
           await done.future.timeout(Duration(milliseconds: totalTimeoutMs), onTimeout: () {});
         } finally {
           idleTimer?.cancel();
-          _pendingHandlers.remove(handler);
+          _pendingHandlers.remove(entry);
         }
         return collected;
       });
@@ -169,23 +194,28 @@ class CommandChannel {
           });
         }
 
-        bool handler(ProtocolFrame frame) {
-          if (isItem(frame)) {
-            collected.add(frame);
-            if (isDone(collected)) {
-              if (!done.isCompleted) done.complete();
-            } else {
-              scheduleTimeout(idleTimeoutMs);
+        final entry = _PendingEntry(
+          handle: (frame) {
+            if (isItem(frame)) {
+              collected.add(frame);
+              if (isDone(collected)) {
+                if (!done.isCompleted) done.complete();
+              } else {
+                scheduleTimeout(idleTimeoutMs);
+              }
+              return true;
             }
-            return true;
-          }
-          return false;
-        }
+            return false;
+          },
+          fail: (err) {
+            if (!done.isCompleted) done.completeError(err);
+          },
+        );
 
-        _pendingHandlers.add(handler);
+        _pendingHandlers.add(entry);
         try {
           for (var i = 0; i < specs.length; i++) {
-            if (done.isCompleted) break;
+            if (done.isCompleted || _disposed) break;
             await _sendSerialized(specs[i]);
             if (interSendDelayMs > 0 && i + 1 < specs.length) {
               await Future<void>.delayed(Duration(milliseconds: interSendDelayMs));
@@ -197,13 +227,20 @@ class CommandChannel {
           }
         } finally {
           timer?.cancel();
-          _pendingHandlers.remove(handler);
+          _pendingHandlers.remove(entry);
         }
         return collected;
       });
 
   void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    final err = TransportException('TRANSPORT_DISCONNECTED', 'CommandChannel disposed');
+    final snapshot = List<_PendingEntry>.of(_pendingHandlers);
     _pendingHandlers.clear();
+    for (final entry in snapshot) {
+      entry.fail(err);
+    }
     _sub?.cancel();
     pipeline.dispose();
     _unsolicitedCtrl.close();
@@ -223,4 +260,10 @@ class CommandChannel {
       concurrentWritePacingMs: isCmRing ? 60 : 0,
     );
   }
+}
+
+class _PendingEntry {
+  _PendingEntry({required this.handle, required this.fail});
+  final bool Function(ProtocolFrame) handle;
+  final void Function(Object) fail;
 }

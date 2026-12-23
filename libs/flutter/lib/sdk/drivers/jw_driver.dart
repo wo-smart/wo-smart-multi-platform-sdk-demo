@@ -33,6 +33,30 @@ class JWDriver extends BaseVendorDriver {
     return Uint8List.fromList([(packed >> 24) & 0xFF, (packed >> 16) & 0xFF, (packed >> 8) & 0xFF, packed & 0xFF]);
   }
 
+  /// JW 0x47/0x49：24-bit 大端位打包（bit23 reserve=0, bit22 enabled）。
+  Uint8List _packJwDoNotDisturb(WSTimeWindowConfig config) {
+    final v = ((config.enabled ? 1 : 0) << 22) |
+        ((config.startHour & 0x1F) << 17) |
+        ((config.startMinute & 0x3F) << 11) |
+        ((config.endHour & 0x1F) << 6) |
+        (config.endMinute & 0x3F);
+    return Uint8List.fromList([(v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF]);
+  }
+
+  WSTimeWindowConfig _unpackJwDoNotDisturb(Uint8List b) {
+    if (b.length < 3) {
+      return const WSTimeWindowConfig(enabled: false, startHour: 22, startMinute: 0, endHour: 7, endMinute: 0);
+    }
+    final v = ((b[0] & 0xFF) << 16) | ((b[1] & 0xFF) << 8) | (b[2] & 0xFF);
+    return WSTimeWindowConfig(
+      enabled: ((v >> 22) & 0x01) == 1,
+      startHour: (v >> 17) & 0x1F,
+      startMinute: (v >> 11) & 0x3F,
+      endHour: (v >> 6) & 0x1F,
+      endMinute: v & 0x3F,
+    );
+  }
+
   Uint8List _buildJWUserIdBytes(String userId) {
     final raw = truncateUtf8(userId.isEmpty ? 'lab_user_001' : userId, 32);
     final out = Uint8List(32);
@@ -325,26 +349,14 @@ class JWDriver extends BaseVendorDriver {
   Future<WSTimeWindowConfig> readDoNotDisturb() async {
     final f = await _reqL2(0x02, 0x48, replyKey: 0x49, timeoutMs: 4000);
     final b = f.items.where((i) => i.key == 0x49).firstOrNull?.value ?? Uint8List(0);
-    return WSTimeWindowConfig(
-      enabled: b.isNotEmpty && b[0] == 1,
-      startHour: b.length > 1 ? b[1] : 22,
-      startMinute: b.length > 2 ? b[2] : 0,
-      endHour: b.length > 3 ? b[3] : 7,
-      endMinute: b.length > 4 ? b[4] : 0,
-    );
+    return _unpackJwDoNotDisturb(b);
   }
 
   @override
   Future<WSOperationReceipt> setDoNotDisturb(WSTimeWindowConfig config) => _sendL2(
         0x02,
         0x47,
-        value: Uint8List.fromList([
-          config.enabled ? 1 : 0,
-          config.startHour,
-          config.startMinute,
-          config.endHour,
-          config.endMinute,
-        ]),
+        value: _packJwDoNotDisturb(config),
       );
 
   @override

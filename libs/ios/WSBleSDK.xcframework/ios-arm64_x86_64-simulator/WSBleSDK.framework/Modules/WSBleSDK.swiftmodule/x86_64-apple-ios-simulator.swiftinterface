@@ -3131,9 +3131,11 @@ public protocol TransportConnection : AnyObject {
   func write(_ bytes: Foundation::Data, channelId: Swift::String, pacingMs: Swift::Int) async throws
   func read(channelId: Swift::String, timeoutMs: Swift::Int) async throws -> Foundation::Data
   func readRssi() async throws -> Swift::Int
+  func enableDeferredNotifications() async
   func close() async
 }
 extension WSBleSDK::TransportConnection {
+  public func enableDeferredNotifications() async
   public func write(_ bytes: Foundation::Data, channelId: Swift::String = "main", pacingMs: Swift::Int = 12) async throws
   public func read(channelId: Swift::String, timeoutMs: Swift::Int = 4000) async throws -> Foundation::Data
 }
