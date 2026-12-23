@@ -2,7 +2,7 @@
 
 # Enums & Error Codes (Mini Program / uni-app (JS / TypeScript))
 
-> **SDK Version**: `1.0.10` | **Target Platform**: Mini Program / uni-app (JS / TypeScript)
+> **SDK Version**: `1.0.11` | **Target Platform**: Mini Program / uni-app (JS / TypeScript)
 
 
 ## 1. Unified Error Codes (`WSErrorCode`)

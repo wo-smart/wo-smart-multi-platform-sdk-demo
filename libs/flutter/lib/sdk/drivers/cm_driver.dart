@@ -1327,12 +1327,13 @@ class CMDriver extends BaseVendorDriver {
   _RingSportBaseline? _ringSportBaseline;
   _RingStepSnapshot? _lastRingStepSnapshot;
   int? _lastRingSportHr;
-  double _cachedUserWeightKg = 65.0;
+  double _cachedUserWeightKg = 70.0;
   int _cachedUserAge = 30;
-  WSGender _cachedUserGender = WSGender.other;
+  WSGender _cachedUserGender = WSGender.male;
+  bool _userProfileLoaded = false;
   double _estimatedSportCal = 0.0;
   int? _lastEstimatedHrAtSec;
-  bool _hasDeviceStepCalDelta = false;
+  double _maxEmittedSportCal = 0.0;
 
   void _saveRingSportBaseline(_RingSportBaseline? b) {
     _ringSportBaseline = b;
@@ -1415,28 +1416,50 @@ class CMDriver extends BaseVendorDriver {
   }
 
   void _cacheRingSportUserProfile(double weightKg, int age, WSGender gender) {
-    _cachedUserWeightKg = weightKg > 0 ? weightKg : 65.0;
+    _cachedUserWeightKg = weightKg > 0 ? weightKg : 70.0;
     _cachedUserAge = age.clamp(1, 120);
     _cachedUserGender = gender;
+    _userProfileLoaded = true;
+    ctx.saveState?.call('cm_ring_user_profile', '$_cachedUserWeightKg|$_cachedUserAge|${_cachedUserGender.wireValue}');
+  }
+
+  void _loadRingSportUserProfileIfNeeded() {
+    if (_userProfileLoaded) return;
+    _userProfileLoaded = true;
+    final raw = ctx.loadState?.call('cm_ring_user_profile');
+    if (raw == null || raw.isEmpty) return;
+    final p = raw.split('|');
+    if (p.length < 3) return;
+    final w = double.tryParse(p[0]);
+    final a = int.tryParse(p[1]);
+    if (w == null || w <= 0 || a == null) return;
+    _cachedUserWeightKg = w;
+    _cachedUserAge = a.clamp(1, 120);
+    _cachedUserGender = WSGender.fromWireValue(p[2]) ?? WSGender.male;
   }
 
   void _resetRingSportCalorieEstimate() {
     _estimatedSportCal = 0.0;
     _lastEstimatedHrAtSec = null;
-    _hasDeviceStepCalDelta = false;
+    _maxEmittedSportCal = 0.0;
   }
 
   double _roundCaloriesKcal(double v) => (v * 100).round() / 100.0;
 
   double _keytelKcalPerSec(int hr) {
+    _loadRingSportUserProfileIfNeeded();
     final w = _cachedUserWeightKg;
     final a = _cachedUserAge.toDouble();
     final h = hr.toDouble();
-    final male = (-55.0969 + 0.6309 * h + 0.1988 * w + 0.2017 * a) / 4.184 / 60.0;
-    final female = (-20.4022 + 0.4472 * h - 0.1263 * w + 0.074 * a) / 4.184 / 60.0;
-    if (_cachedUserGender == WSGender.male) return male;
-    if (_cachedUserGender == WSGender.female) return female;
-    return (male + female) / 2.0;
+    final malePerMin = (-55.0969 + 0.6309 * h + 0.1988 * w + 0.2017 * a) / 4.184;
+    final femalePerMin = (-20.4022 + 0.4472 * h - 0.1263 * w + 0.074 * a) / 4.184;
+    final totalPerMin = _cachedUserGender == WSGender.male
+        ? malePerMin
+        : (_cachedUserGender == WSGender.female ? femalePerMin : (malePerMin + femalePerMin) / 2.0);
+    final bmrPerMin = w / 60.0;
+    final netPerMin = (totalPerMin - bmrPerMin) < 0 ? 0.0 : (totalPerMin - bmrPerMin);
+    final factor = h < 110.0 ? (0.55 + 0.45 * (((h - 75.0) / 35.0) < 0 ? 0.0 : ((h - 75.0) / 35.0))) : 1.0;
+    return (netPerMin * factor) / 60.0;
   }
 
   void _accumulateEstimatedSportCal(int hr) {
@@ -1445,24 +1468,23 @@ class CMDriver extends BaseVendorDriver {
     final last = _lastEstimatedHrAtSec;
     if (last != null) {
       final dtSec = (nowSec - last).clamp(0, 30);
-      _estimatedSportCal += (_keytelKcalPerSec(hr) * dtSec) < 0 ? 0.0 : (_keytelKcalPerSec(hr) * dtSec);
+      final delta = _keytelKcalPerSec(hr) * dtSec;
+      _estimatedSportCal += delta < 0 ? 0.0 : delta;
     }
     _lastEstimatedHrAtSec = nowSec;
   }
 
   double? _resolveRingSportCaloriesKcal(_RingStepSnapshot? totals) {
-    double? calories = totals?.cal;
-    if (_isRing) {
-      final deviceCal = totals?.cal;
-      if (deviceCal != null && deviceCal > 0.0) {
-        _hasDeviceStepCalDelta = true;
-        calories = deviceCal;
-      } else if (!_hasDeviceStepCalDelta && (totals?.cal ?? 0.0) <= 0.0 && _estimatedSportCal > 0.0) {
-        calories = _estimatedSportCal;
-      }
-      if (calories != null) calories = _roundCaloriesKcal(calories);
+    if (!_isRing) return totals?.cal;
+    final deviceCal = totals?.cal;
+    if (deviceCal == null && _estimatedSportCal <= 0.0 && _maxEmittedSportCal <= 0.0) {
+      return null;
     }
-    return calories;
+    var best = deviceCal ?? 0.0;
+    if (_estimatedSportCal > best) best = _estimatedSportCal;
+    if (_maxEmittedSportCal > best) best = _maxEmittedSportCal;
+    _maxEmittedSportCal = best;
+    return _roundCaloriesKcal(best);
   }
 
   void _emitRingSportRealtime({int? bpmOverride, _RingStepSnapshot? stepSnap}) {

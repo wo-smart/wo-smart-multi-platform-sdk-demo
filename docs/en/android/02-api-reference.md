@@ -2,7 +2,7 @@
 
 # API Reference (Android (Kotlin))
 
-> **SDK Version**: `1.0.10` | **Target Platform**: Android (Kotlin)
+> **SDK Version**: `1.0.11` | **Target Platform**: Android (Kotlin)
 
 
 ## Table of Contents

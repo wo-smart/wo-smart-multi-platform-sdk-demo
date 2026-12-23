@@ -2,14 +2,14 @@
 
 # Wo-Smart 统一蓝牙 SDK 开发文档（Flutter (Dart)）
 
-> **SDK 版本**：`1.0.10` ｜ **目标平台**：Flutter (Dart)
+> **SDK 版本**：`1.0.11` ｜ **目标平台**：Flutter (Dart)
 
 
 ## 基本信息
 
 | 项目 | 说明 |
 | :--- | :--- |
-| **SDK 版本** | `1.0.10` |
+| **SDK 版本** | `1.0.11` |
 | **目标语言** | Dart |
 | **产物路径** | `flutter/ (Dart Package)` |
 | **异步风格** | `Future<T>` |

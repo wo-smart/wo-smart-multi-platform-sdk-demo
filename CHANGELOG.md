@@ -2,6 +2,11 @@
 
 # Changelog
 
+## v1.0.11 (2026-12-23)
+
+### Fixed
+- **Calibrated heart-rate workout calorie fallback & monotonic non-decreasing guard (all four platforms)**: Persistently caches user profile (`weightKg`, `age`, `gender`) passed via `setUserProfile()` across reconnects/restarts (defaults to male, 70 kg, age 30 when unset); subtracts resting BMR and applies a low-heart-rate taper (`< 110 bpm`) to avoid overestimation during stationary yoga; takes `max(deviceDelta, estimatedCalories, lastEmitted)` when both device increments and estimates exist so real-time calories never drop backwards.
+
 ## v1.0.10 (2026-12-23)
 
 ### Fixed

@@ -3,7 +3,7 @@
 # WS Multi-Platform BLE SDK（分发与接入指南）
 
 <!-- WS_SDK_VERSION:START -->
-当前版本：**`v1.0.10`**
+当前版本：**`v1.0.11`**
 <!-- WS_SDK_VERSION:END -->
 
 本仓库为 **WoSmart 统一多端蓝牙 SDK（WS BLE SDK）** 的官方分发与接入仓库，面向 Android、iOS、小程序（MP）与 Flutter 提供统一 API 的二进制库与完整开发文档，统一支持 **CM / CV / JW** 三类设备接入。
@@ -72,7 +72,7 @@ wo-smart-multi-platform-sdk-demo/
     // app/build.gradle
     dependencies {
         // 固定版本（正式发版推荐）
-        implementation 'com.wosmart:ws-ble-sdk-android:1.0.10'
+        implementation 'com.wosmart:ws-ble-sdk-android:1.0.11'
 
         // 动态拉取最新版（开发联调可选）：
         // implementation 'com.wosmart:ws-ble-sdk-android:+'       // 最新版（含 beta）
@@ -90,23 +90,23 @@ wo-smart-multi-platform-sdk-demo/
 - 接入方式（在你的**业务 iOS App 工程**中二选一）：
   - **Swift Package Manager（推荐）**：
     <!-- WS_SDK_VERSION:START -->
-    - **Xcode 界面添加**：打开业务 App 的 `.xcodeproj` → `PROJECT` → **Package Dependencies** → 点 `+`，填入下方仓库地址，规则选 **Exact Version**（`1.0.10`，对应 tag `v1.0.10`）或 **Branch**（`master`，跟进最新），勾选 Target 添加 `WSBleSDK`：
+    - **Xcode 界面添加**：打开业务 App 的 `.xcodeproj` → `PROJECT` → **Package Dependencies** → 点 `+`，填入下方仓库地址，规则选 **Exact Version**（`1.0.11`，对应 tag `v1.0.11`）或 **Branch**（`master`，跟进最新），勾选 Target 添加 `WSBleSDK`：
       - GitHub：`https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git`
       - 国内镜像（Gitee）：`https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git`
     - **`Package.swift` 声明**：
       ```swift
       dependencies: [
           // 固定版本（正式发版推荐）
-          .package(url: "https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git", exact: "1.0.10"),
+          .package(url: "https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git", exact: "1.0.11"),
           // 国内镜像（Gitee）：
-          // .package(url: "https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git", exact: "1.0.10"),
+          // .package(url: "https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git", exact: "1.0.11"),
 
           // 跟进最新（开发联调可选）：
           // .package(url: "https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git", branch: "master"),
       ]
       ```
     > 提示：由于当前为 `beta` 预发布 tag，使用 **Up to Next Major** 不会自动升级到后续 `-beta.x`；联调跟进最新请用 `branch: "master"`，正式发版切到 `exact`。
-  - **手动集成（XCFramework）**：从 GitHub / Gitee Releases 下载 `ws-ble-sdk-ios-1.0.10.xcframework.zip`（或取仓库 `libs/ios/WSBleSDK.xcframework`），解压后拖入 Xcode 工程，在 **Frameworks, Libraries, and Embedded Content** 中设为 **Embed & Sign**，并在 `Info.plist` 配置 `NSBluetoothAlwaysUsageDescription`。
+  - **手动集成（XCFramework）**：从 GitHub / Gitee Releases 下载 `ws-ble-sdk-ios-1.0.11.xcframework.zip`（或取仓库 `libs/ios/WSBleSDK.xcframework`），解压后拖入 Xcode 工程，在 **Frameworks, Libraries, and Embedded Content** 中设为 **Embed & Sign**，并在 `Info.plist` 配置 `NSBluetoothAlwaysUsageDescription`。
     <!-- WS_SDK_VERSION:END -->
 
 ### 3. 小程序 MP（`@wo-smart/mp-ble-sdk`）
@@ -117,15 +117,15 @@ wo-smart-multi-platform-sdk-demo/
     <!-- WS_SDK_VERSION:START -->
     ```bash
     # 固定版本（正式发版推荐）
-    npm install git+https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.10
+    npm install git+https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.11
 
     # 国内镜像（Gitee）：
-    # npm install git+https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.10
+    # npm install git+https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git#mp-v1.0.11
 
     # 跟进最新（开发联调可选）：
     # npm install git+https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git#npm
     ```
-  - **手动集成**：复制 `libs/mp/`（或解压 GitHub / Gitee Release 中的 `ws-ble-sdk-mp-1.0.10.zip`）到项目依赖目录并 `import` 使用。
+  - **手动集成**：复制 `libs/mp/`（或解压 GitHub / Gitee Release 中的 `ws-ble-sdk-mp-1.0.11.zip`）到项目依赖目录并 `import` 使用。
     <!-- WS_SDK_VERSION:END -->
 
 ### 4. Flutter（`ws_ble_sdk`）
@@ -141,12 +141,12 @@ wo-smart-multi-platform-sdk-demo/
           url: https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo.git
           # 国内镜像（Gitee）：
           # url: https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo.git
-          ref: v1.0.10   # 固定版本（正式发版推荐）
+          ref: v1.0.11   # 固定版本（正式发版推荐）
           # ref: master        # 跟进最新（开发联调可选）
           path: libs/flutter
     ```
     执行 `flutter pub get`（如使用 `ref: master` 需拉取最新提交，执行 `flutter pub upgrade ws_ble_sdk`）。
-  - **本地 SDK 包**：从 GitHub / Gitee Releases 下载 `ws-ble-sdk-flutter-1.0.10.zip` 解压到本地目录（例如 `packages/ws_ble_sdk`），再通过 `path` 引用：
+  - **本地 SDK 包**：从 GitHub / Gitee Releases 下载 `ws-ble-sdk-flutter-1.0.11.zip` 解压到本地目录（例如 `packages/ws_ble_sdk`），再通过 `path` 引用：
     <!-- WS_SDK_VERSION:END -->
     ```yaml
     dependencies:

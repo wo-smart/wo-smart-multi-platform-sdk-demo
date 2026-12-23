@@ -106004,7 +106004,7 @@
       "kind": "FloatLiteral",
       "offset": 61728,
       "length": 4,
-      "value": "65.0"
+      "value": "70.0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
@@ -106015,43 +106015,50 @@
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
+      "kind": "BooleanLiteral",
+      "offset": 61866,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "FloatLiteral",
-      "offset": 61869,
+      "offset": 61916,
+      "length": 3,
+      "value": "0.0"
+    },
+    {
+      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
+      "kind": "FloatLiteral",
+      "offset": 62010,
       "length": 3,
       "value": "0.0"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "BooleanLiteral",
-      "offset": 61964,
-      "length": 5,
-      "value": "false"
-    },
-    {
-      "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
-      "kind": "BooleanLiteral",
-      "offset": 63510,
+      "offset": 63692,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 85997,
+      "offset": 87101,
       "length": 6,
       "value": "10000"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 86034,
+      "offset": 87138,
       "length": 5,
       "value": "2000"
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Drivers\/CMDriver.swift",
       "kind": "IntegerLiteral",
-      "offset": 86071,
+      "offset": 87175,
       "length": 6,
       "value": "18000"
     },
@@ -110050,7 +110057,7 @@
       "kind": "StringLiteral",
       "offset": 147,
       "length": 24,
-      "value": "\"1.0.10+20261223.102143\""
+      "value": "\"1.0.11+20261223.143432\""
     },
     {
       "filePath": "\/Users\/yigenchai\/WorkSpace\/wo-smart\/multi-platform-sdk\/wo-smart-multi-platform-sdk\/packages\/ios\/Sources\/WSBleSDK\/SDK\/Generated\/WSMappings.swift",

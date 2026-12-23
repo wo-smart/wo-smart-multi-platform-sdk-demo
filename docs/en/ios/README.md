@@ -2,14 +2,14 @@
 
 # Wo-Smart Unified BLE SDK Developer Documentation (iOS (Swift))
 
-> **SDK Version**: `1.0.10` | **Target Platform**: iOS (Swift)
+> **SDK Version**: `1.0.11` | **Target Platform**: iOS (Swift)
 
 
 ## Basic Information
 
 | Item | Description |
 | :--- | :--- |
-| **SDK Version** | `1.0.10` |
+| **SDK Version** | `1.0.11` |
 | **Target Language** | Swift |
 | **Artifact Path** | `WSBleSDK/WSBleSDK.xcframework (+ Package.swift)` |
 | **Async Style** | `async throws -> T` |
