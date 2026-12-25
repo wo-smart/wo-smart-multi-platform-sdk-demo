@@ -302,8 +302,9 @@ class WSBleDemoController extends ChangeNotifier {
     if (!confirmed) return;
     final session = _requireReadySession();
     if (session == null) return;
-    await _logged('resetSyncCursor', session.data.resetSyncCursor);
-    toast('同步游标已重置，下次同步将全量拉取');
+    if (await _logged('resetSyncCursor', session.data.resetSyncCursor) != null) {
+      toast('同步游标已重置，下次同步将全量拉取');
+    }
   }
 
   void setHistoryKind(HistoryKind kind) {
@@ -626,8 +627,9 @@ class WSBleDemoController extends ChangeNotifier {
   Future<void> syncTime() async {
     final session = _requireReadySession();
     if (session == null) return;
-    await _logged('syncTime', session.settings.syncTime);
-    toast('已同步设备时间');
+    if (await _logged('syncTime', session.settings.syncTime) != null) {
+      toast('已同步设备时间');
+    }
   }
 
   Future<void> loadSettings({bool notifyIfMissing = true}) async {
@@ -798,8 +800,9 @@ class WSBleDemoController extends ChangeNotifier {
       heightCm: 175,
       weightKg: 70,
     );
-    await _logged('setUserProfile', () => session.settings.setUserProfile(profile));
-    toast('已写入示例用户资料');
+    if (await _logged('setUserProfile', () => session.settings.setUserProfile(profile)) != null) {
+      toast('已写入示例用户资料');
+    }
   }
 
   Future<void> saveDemoGoals() async {
@@ -962,8 +965,9 @@ class WSBleDemoController extends ChangeNotifier {
       body: '这是一条官方 Demo 测试通知',
       timestampSec: DateTime.now().millisecondsSinceEpoch ~/ 1000,
     );
-    await _logged('pushMessage', () => session.interact.pushMessage(message));
-    toast('已推送测试通知');
+    if (await _logged('pushMessage', () => session.interact.pushMessage(message)) != null) {
+      toast('已推送测试通知');
+    }
   }
 
   Future<void> setFindDevice(bool start) async {
