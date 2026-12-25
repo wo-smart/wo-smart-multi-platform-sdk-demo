@@ -3,6 +3,7 @@ import WSBleSDK
 
 struct HomeView: View {
     @EnvironmentObject private var controller: DemoController
+    @State private var isEnglish: Bool = false
 
     var body: some View {
         let palette = controller.ui.darkTheme ? WSPalette.dark : WSPalette.light
@@ -66,13 +67,13 @@ struct HomeView: View {
     private func header(palette: WSPalette, online: Int) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(controller.selectedTab.title)
+                Text(tabTitle(controller.selectedTab))
                     .font(.system(size: 26, weight: .heavy))
                     .foregroundColor(palette.text1)
                 Button {
-                    controller.toast("\(DisplayLabels.adapter(controller.ui.adapterState)) · 在线 \(online) 台")
+                    controller.toast("\(DisplayLabels.adapter(controller.ui.adapterState)) · \(DisplayLabels.t("在线 \(online) 台", "\(online) Online"))")
                 } label: {
-                    Text("\(DisplayLabels.adapter(controller.ui.adapterState)) · \(online) 在线")
+                    Text("\(DisplayLabels.adapter(controller.ui.adapterState)) · \(online) \(DisplayLabels.t("在线", "Online"))")
                         .font(.system(size: 12, weight: .bold))
                         .foregroundColor(controller.ui.adapterState == .poweredOn ? palette.emerald : palette.amber)
                         .padding(.horizontal, 10)
@@ -83,16 +84,32 @@ struct HomeView: View {
                 .accessibilityIdentifier("bluetooth_status_capsule")
             }
             Spacer()
-            Button {
-                controller.toggleDarkTheme()
-            } label: {
-                Image(systemName: controller.ui.darkTheme ? "sun.max" : "moon")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(palette.text1)
-                    .frame(width: 36, height: 36)
+            HStack(spacing: 8) {
+                Button {
+                    isEnglish.toggle()
+                    DisplayLabels.isEnglish = isEnglish
+                } label: {
+                    Text(isEnglish ? "中" : "EN")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(palette.primary)
+                        .padding(.horizontal, 10)
+                        .frame(height: 36)
+                        .background(palette.card)
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(palette.border, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+                .accessibilityIdentifier("locale_toggle_button")
+                Button {
+                    controller.toggleDarkTheme()
+                } label: {
+                    Image(systemName: controller.ui.darkTheme ? "sun.max" : "moon")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(palette.text1)
+                        .frame(width: 36, height: 36)
+                }
+                .accessibilityLabel(DisplayLabels.t("切换深浅色", "Toggle Theme"))
+                .accessibilityIdentifier("theme_toggle_button")
             }
-            .accessibilityLabel("切换深浅色")
-            .accessibilityIdentifier("theme_toggle_button")
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
@@ -105,7 +122,7 @@ struct HomeView: View {
                 Button {
                     Task { await controller.selectTab(tab) }
                 } label: {
-                    Text(tab.tabLabel)
+                    Text(tabLabel(tab))
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(controller.selectedTab == tab ? palette.primary : palette.text2)
                         .frame(maxWidth: .infinity)
@@ -123,6 +140,24 @@ struct HomeView: View {
         .shadow(color: Color.black.opacity(controller.ui.darkTheme ? 0.35 : 0.08), radius: 16, y: 8)
         .padding(.horizontal, 16)
         .padding(.bottom, 16)
+    }
+
+    private func tabTitle(_ tab: DemoTab) -> String {
+        switch tab {
+        case .device: return isEnglish ? "Device & Connection" : "设备与连接"
+        case .health: return isEnglish ? "Health & Sync" : "健康与同步"
+        case .measure: return isEnglish ? "Measure & Sport" : "点测与运动"
+        case .settings: return isEnglish ? "Settings & Interact" : "设置与交互"
+        }
+    }
+
+    private func tabLabel(_ tab: DemoTab) -> String {
+        switch tab {
+        case .device: return isEnglish ? "Devices" : "设备"
+        case .health: return isEnglish ? "Health" : "健康"
+        case .measure: return isEnglish ? "Measure" : "点测运动"
+        case .settings: return isEnglish ? "Settings" : "设置交互"
+        }
     }
 
     @ViewBuilder

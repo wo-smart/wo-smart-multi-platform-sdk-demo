@@ -1,0 +1,145 @@
+<view class="page-root {{vm.theme === 'dark' ? 'dark' : ''}}">
+  <view class="top-bar">
+    <view>
+      <view class="top-title">{{vm.t.navMeasure}}</view>
+      <view class="top-sub">
+        <view class="pill pill-blue">{{vm.currentSession ? vm.currentSession.name : vm.t.noSelectedDevice}}</view>
+      </view>
+    </view>
+    <view class="top-actions">
+      <view class="lang-btn" bindtap="onToggleLocale">{{vm.t.langSwitch}}</view>
+      <view class="theme-btn" bindtap="onToggleTheme">{{vm.theme === 'dark' ? '☀' : '☾'}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{vm.toastMessage}}" class="toast-banner toast-{{vm.toastTone}}">
+    {{vm.toastMessage}}
+  </view>
+
+  <!-- 二级分段切换 -->
+  <view class="seg-bar">
+    <view class="seg-item {{vm.measureSubTab === 'spot' ? 'active' : ''}}" data-tab="spot" bindtap="onSwitchSubTab">{{vm.t.subSpot}}</view>
+    <view class="seg-item {{vm.measureSubTab === 'sport' ? 'active' : ''}}" data-tab="sport" bindtap="onSwitchSubTab">{{vm.t.subSport}}</view>
+    <view class="seg-item {{vm.measureSubTab === 'auto' ? 'active' : ''}}" data-tab="auto" bindtap="onSwitchSubTab">{{vm.t.subAuto}}</view>
+  </view>
+
+  <!-- 1. 单次点测 -->
+  <view wx:if="{{vm.measureSubTab === 'spot'}}">
+    <scroll-view scroll-x="true" class="chip-strip">
+      <view class="chip-row">
+        <view
+          wx:for="{{vm.spotMetrics}}"
+          wx:key="metric"
+          class="metric-chip {{item.metric === vm.selectedMetric ? 'selected' : ''}} {{!item.supported ? 'unsupported' : ''}}"
+          data-metric="{{item.metric}}"
+          bindtap="onSelectMetric"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="card measure-stage">
+      <view class="pulse-ring {{vm.measuring ? 'pulsing' : ''}}">
+        <view class="pulse-inner">
+          <view class="pulse-val">{{vm.measureValueText}}</view>
+          <view class="pulse-unit">{{vm.measureUnitText}}</view>
+        </view>
+      </view>
+      <view class="measure-status">{{vm.measureStatusText}}</view>
+      <view wx:if="{{vm.measureErrorText}}" class="measure-err">{{vm.measureErrorText}}</view>
+
+      <view class="btn-row" style="width: 100%; margin-top: 28rpx;">
+        <view wx:if="{{!vm.measuring}}" class="btn btn-primary" bindtap="onStartMeasure">{{vm.t.btnStartMeasure}}</view>
+        <view wx:else class="btn btn-danger" bindtap="onStopMeasure">{{vm.t.btnStopMeasure}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 实时运动 -->
+  <view wx:if="{{vm.measureSubTab === 'sport'}}">
+    <view class="sport-dash">
+      <view class="sport-dash-top">
+        <view class="pill pill-emerald">{{vm.sportRunLabel}}</view>
+        <view class="sport-cap">{{vm.canControlSport ? vm.t.sportCapYes : vm.t.sportCapNo}}</view>
+      </view>
+      <view class="sport-timer mono">{{vm.sportDurationText}}</view>
+      <view class="sport-grid">
+        <view class="sport-cell">
+          <text class="sport-cell-val">{{vm.sportHr}}</text>
+          <text class="sport-cell-k">{{vm.t.sportHr}}</text>
+        </view>
+        <view class="sport-cell">
+          <text class="sport-cell-val">{{vm.sportDistanceKm}}</text>
+          <text class="sport-cell-k">{{vm.t.sportDist}}</text>
+        </view>
+        <view class="sport-cell">
+          <text class="sport-cell-val">{{vm.sportSteps}}</text>
+          <text class="sport-cell-k">{{vm.t.sportSteps}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-head">
+        <view class="section-title">{{vm.t.sportTypeTitle}}</view>
+        <view class="pill pill-muted">WSSportType</view>
+      </view>
+      <scroll-view scroll-y="true" class="sport-tag-scroll">
+        <view class="sport-tag-wrap">
+          <view
+            wx:for="{{vm.sportChips}}"
+            wx:key="type"
+            class="metric-chip {{item.type === vm.selectedSport ? 'selected' : ''}}"
+            data-type="{{item.type}}"
+            bindtap="onSelectSport"
+          >
+            {{item.label}}
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="btn-row">
+        <view wx:if="{{vm.sportRunState === 'idle' || vm.sportRunState === 'ended'}}" class="btn btn-emerald {{!vm.canControlSport ? 'btn-disabled' : ''}}" bindtap="onStartSport">{{vm.t.btnStartSport}}</view>
+        <view wx:if="{{vm.sportRunState === 'running'}}" class="btn btn-subtle" bindtap="onPauseSport">{{vm.t.btnPauseSport}}</view>
+        <view wx:if="{{vm.sportRunState === 'paused'}}" class="btn btn-emerald" bindtap="onResumeSport">{{vm.t.btnResumeSport}}</view>
+        <view wx:if="{{vm.sportRunState === 'running' || vm.sportRunState === 'paused'}}" class="btn btn-danger" bindtap="onStopSport">{{vm.t.btnStopSport}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 3. 自动监测与预警 -->
+  <view wx:if="{{vm.measureSubTab === 'auto'}}">
+    <view class="card">
+      <view class="section-head">
+        <view>
+          <view class="section-title">{{vm.t.autoTitle}}</view>
+          <view class="section-sub">readAllAutoMeasures / readHeartRateAlert</view>
+        </view>
+        <view class="pill pill-blue" bindtap="onLoadAuto">{{vm.t.btnRefresh}}</view>
+      </view>
+
+      <view wx:if="{{!vm.autoMeasures || vm.autoMeasures.length === 0}}" class="hint-text">
+        {{vm.t.autoEmpty}}
+      </view>
+
+      <view wx:for="{{vm.autoMeasures}}" wx:key="metric" class="auto-row">
+        <view>
+          <view class="auto-name">{{item.label}}{{vm.t.autoSuffix}}</view>
+          <view class="auto-sub">{{vm.t.intervalPrefix}} {{item.intervalText}} {{vm.t.minuteUnit}}</view>
+        </view>
+        <switch
+          checked="{{item.enabled}}"
+          color="#10B981"
+          data-metric="{{item.metric}}"
+          data-interval="{{item.intervalMinutes || 30}}"
+          bindchange="onToggleAuto"
+        />
+      </view>
+
+      <view wx:if="{{vm.hrAlertText}}" class="alert-box">
+        <text class="hint-text">{{vm.hrAlertText}}</text>
+      </view>
+    </view>
+  </view>
+</view>

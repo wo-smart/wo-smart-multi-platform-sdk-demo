@@ -225,7 +225,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                 .filter { it.deviceId !in seen }
                 .sortedByDescending { it.rssi }
             result.addAll(newlyFound)
-            return result
+            return result.take(40)
         }
     }
 

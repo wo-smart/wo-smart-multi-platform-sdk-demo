@@ -1132,7 +1132,7 @@ final class DemoController: ObservableObject {
             .filter { !seen.contains($0.deviceId) }
             .sorted { $0.rssi > $1.rssi }
         result.append(contentsOf: newlyFound)
-        return result
+        return Array(result.prefix(40))
     }
 
     private func publishScan(_ devices: [WSScanDevice]) {

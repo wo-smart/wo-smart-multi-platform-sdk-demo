@@ -1,0 +1,109 @@
+<view class="page-root {{vm.theme === 'dark' ? 'dark' : ''}}">
+  <view class="top-bar">
+    <view>
+      <view class="top-title">{{vm.t.navSettings}}</view>
+      <view class="top-sub">
+        <view class="pill pill-blue">{{vm.currentSession ? vm.currentSession.name : vm.t.noSelectedDevice}}</view>
+      </view>
+    </view>
+    <view class="top-actions">
+      <view class="lang-btn" bindtap="onToggleLocale">{{vm.t.langSwitch}}</view>
+      <view class="theme-btn" bindtap="onToggleTheme">{{vm.theme === 'dark' ? '☀' : '☾'}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{vm.toastMessage}}" class="toast-banner toast-{{vm.toastTone}}">
+    {{vm.toastMessage}}
+  </view>
+
+  <view wx:if="{{vm.lastInteractNotice}}" class="toast-banner toast-success">
+    {{vm.lastInteractNotice}}
+  </view>
+
+  <!-- 2x2 快捷交互 Bento 磁贴 -->
+  <view class="bento-grid">
+    <view class="tile" bindtap="onSyncTime">
+      <view class="tile-badge pill-blue">{{vm.t.tileTimeBadge}}</view>
+      <view class="tile-title">{{vm.t.tileTimeTitle}}</view>
+      <view class="tile-sub">settings.syncTime</view>
+    </view>
+    <view class="tile {{!vm.canFindDevice ? 'disabled' : ''}}" bindtap="onToggleFind">
+      <view class="tile-badge {{vm.findingDevice ? 'pill-emerald' : 'pill-muted'}}">{{vm.findingDevice ? vm.t.tileFindActive : vm.t.tileFindBadge}}</view>
+      <view class="tile-title">{{vm.findingDevice ? vm.t.tileFindStop : vm.t.tileFindTitle}}</view>
+      <view class="tile-sub">interact.findDevice</view>
+    </view>
+    <view class="tile {{!vm.canCamera ? 'disabled' : ''}}" bindtap="onToggleCamera">
+      <view class="tile-badge {{vm.cameraModeOpen ? 'pill-emerald' : 'pill-muted'}}">{{vm.cameraModeOpen ? vm.t.enabledText : vm.t.tileCamBadge}}</view>
+      <view class="tile-title">{{vm.t.tileCamTitle}}</view>
+      <view class="tile-sub">interact.setCameraMode</view>
+    </view>
+    <view class="tile {{!vm.canNotifications ? 'disabled' : ''}}" bindtap="onPushMessage">
+      <view class="tile-badge pill-amber">{{vm.t.tilePushBadge}}</view>
+      <view class="tile-title">{{vm.t.tilePushTitle}}</view>
+      <view class="tile-sub">interact.pushMessage</view>
+    </view>
+  </view>
+
+  <!-- 闹钟管理 -->
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{vm.t.alarmTitle}}</view>
+        <view class="section-sub">{{vm.t.capGatePrefix}}：{{vm.canAlarm.badge}}</view>
+      </view>
+      <view class="btn-inline-row">
+        <view class="pill pill-muted" bindtap="onLoadOverview">{{vm.t.btnRead}}</view>
+        <view class="pill pill-blue" bindtap="onAddAlarm">{{vm.t.btnAdd}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{!vm.alarms || vm.alarms.length === 0}}" class="hint-text">
+      {{vm.t.alarmEmpty}}
+    </view>
+    <view wx:for="{{vm.alarms}}" wx:key="alarmId" class="alarm-row">
+      <view>
+        <view class="alarm-time mono">{{item.hour < 10 ? '0' + item.hour : item.hour}}:{{item.minute < 10 ? '0' + item.minute : item.minute}}</view>
+        <view class="alarm-sub">{{item.label || vm.t.alarmTitle}} · {{item.enabled ? vm.t.enabledText : vm.t.disabledText}}</view>
+      </view>
+      <view class="pill pill-rose" data-id="{{item.alarmId}}" bindtap="onDeleteAlarm">{{vm.t.btnDelete}}</view>
+    </view>
+  </view>
+
+  <!-- 基础设置与语言 -->
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{vm.t.langGoalTitle}}</view>
+        <view class="section-sub">{{vm.t.curLangPrefix}}：{{languageText}} · {{vm.t.stepGoalPrefix}}：{{vm.stepGoalText}}</view>
+      </view>
+      <view class="pill pill-muted">{{vm.canLanguage.badge}}</view>
+    </view>
+    <view class="btn-row">
+      <view class="btn btn-soft" bindtap="onSetZh">{{vm.t.btnSetZh}}</view>
+      <view class="btn btn-subtle" bindtap="onSetEn">{{vm.t.btnSetEn}}</view>
+    </view>
+  </view>
+
+  <!-- 消息通知渠道 -->
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{vm.t.msgChannelsTitle}}</view>
+        <view class="section-sub">readSupportedMessageChannels / readNotificationConfig</view>
+      </view>
+      <view class="pill pill-blue" bindtap="onLoadOverview">{{vm.t.btnRefresh}}</view>
+    </view>
+    <view wx:if="{{!vm.supportedChannels || vm.supportedChannels.length === 0}}" class="hint-text">
+      {{vm.t.msgChannelsEmpty}}
+    </view>
+    <view wx:else class="channel-wrap">
+      <view
+        wx:for="{{vm.supportedChannels}}"
+        wx:key="channel"
+        class="pill {{item.enabled ? 'pill-emerald' : 'pill-muted'}}"
+      >
+        {{item.label}} {{item.enabled ? '✓' : ''}}
+      </view>
+    </view>
+  </view>
+</view>

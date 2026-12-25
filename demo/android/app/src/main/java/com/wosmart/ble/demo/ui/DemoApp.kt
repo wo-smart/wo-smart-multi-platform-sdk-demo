@@ -78,6 +78,8 @@ fun DemoApp(
     val state by vm.ui.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(DemoTab.Device) }
     var scanVisible by rememberSaveable { mutableStateOf(false) }
+    var isEnglish by rememberSaveable { mutableStateOf(false) }
+    com.wosmart.ble.demo.sdk.DisplayLabels.isEnglish = isEnglish
     val snackbar = remember { SnackbarHostState() }
 
     LaunchedEffect(state.snackbar) {
@@ -114,12 +116,17 @@ fun DemoApp(
             ) {
                 Column(Modifier.fillMaxSize()) {
                     AppTopBar(
-                        title = tabTitle(tab),
+                        title = tabTitle(tab, isEnglish),
                         bluetoothOn = btOn,
-                        bluetoothLabel = bluetoothLabel(state.adapterState, onlineCount),
+                        bluetoothLabel = bluetoothLabel(state.adapterState, onlineCount, isEnglish),
                         darkTheme = state.darkTheme,
+                        isEnglish = isEnglish,
                         onBluetoothClick = {
-                            vm.showHint(bluetoothLabel(state.adapterState, onlineCount))
+                            vm.showHint(bluetoothLabel(state.adapterState, onlineCount, isEnglish))
+                        },
+                        onToggleLocale = {
+                            isEnglish = !isEnglish
+                            com.wosmart.ble.demo.sdk.DisplayLabels.isEnglish = isEnglish
                         },
                         onToggleTheme = { vm.toggleDarkTheme() },
                     )
@@ -142,6 +149,7 @@ fun DemoApp(
                 }
                 FloatingBottomNav(
                     tab = tab,
+                    isEnglish = isEnglish,
                     onSelect = { tab = it },
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -246,7 +254,9 @@ private fun AppTopBar(
     bluetoothOn: Boolean,
     bluetoothLabel: String,
     darkTheme: Boolean,
+    isEnglish: Boolean,
     onBluetoothClick: () -> Unit,
+    onToggleLocale: () -> Unit,
     onToggleTheme: () -> Unit,
 ) {
     val palette = LocalWsPalette.current
@@ -282,7 +292,27 @@ private fun AppTopBar(
                 )
             }
         }
-        IconTile(if (darkTheme) Icons.Filled.LightMode else Icons.Filled.DarkMode, "切换深浅色", onToggleTheme)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .height(38.dp)
+                    .shadow(2.dp, RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(palette.card)
+                    .border(1.dp, palette.border, RoundedCornerShape(12.dp))
+                    .clickable(onClick = onToggleLocale)
+                    .padding(horizontal = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    if (isEnglish) "中" else "EN",
+                    color = palette.primary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            IconTile(if (darkTheme) Icons.Filled.LightMode else Icons.Filled.DarkMode, if (isEnglish) "Toggle Theme" else "切换深浅色", onToggleTheme)
+        }
     }
 }
 
@@ -306,6 +336,7 @@ private fun IconTile(icon: ImageVector, description: String, onClick: () -> Unit
 @Composable
 private fun FloatingBottomNav(
     tab: DemoTab,
+    isEnglish: Boolean,
     onSelect: (DemoTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -322,10 +353,10 @@ private fun FloatingBottomNav(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        NavItem(DemoTab.Device, tab, "设备", Icons.Filled.Watch, onSelect)
-        NavItem(DemoTab.Health, tab, "健康", Icons.Filled.Favorite, onSelect)
-        NavItem(DemoTab.Measure, tab, "点测运动", Icons.Filled.MonitorHeart, onSelect)
-        NavItem(DemoTab.Settings, tab, "设置交互", Icons.Filled.Settings, onSelect)
+        NavItem(DemoTab.Device, tab, if (isEnglish) "Devices" else "设备", Icons.Filled.Watch, onSelect)
+        NavItem(DemoTab.Health, tab, if (isEnglish) "Health" else "健康", Icons.Filled.Favorite, onSelect)
+        NavItem(DemoTab.Measure, tab, if (isEnglish) "Measure" else "点测运动", Icons.Filled.MonitorHeart, onSelect)
+        NavItem(DemoTab.Settings, tab, if (isEnglish) "Settings" else "设置交互", Icons.Filled.Settings, onSelect)
     }
 }
 
@@ -354,16 +385,16 @@ private fun androidx.compose.foundation.layout.RowScope.NavItem(
     }
 }
 
-private fun tabTitle(tab: DemoTab): String = when (tab) {
-    DemoTab.Device -> "设备与连接"
-    DemoTab.Health -> "健康与同步"
-    DemoTab.Measure -> "点测与运动"
-    DemoTab.Settings -> "设置与交互"
+private fun tabTitle(tab: DemoTab, isEnglish: Boolean): String = when (tab) {
+    DemoTab.Device -> if (isEnglish) "Device & Connection" else "设备与连接"
+    DemoTab.Health -> if (isEnglish) "Health & Sync" else "健康与同步"
+    DemoTab.Measure -> if (isEnglish) "Measure & Sport" else "点测与运动"
+    DemoTab.Settings -> if (isEnglish) "Settings & Interact" else "设置与交互"
 }
 
-private fun bluetoothLabel(state: WSBleAdapterState, online: Int): String = when (state) {
-    WSBleAdapterState.poweredOn -> "蓝牙已开启 · ${online} 台在线"
-    WSBleAdapterState.poweredOff -> "系统蓝牙已关闭"
-    WSBleAdapterState.unauthorized -> "缺少蓝牙权限"
-    WSBleAdapterState.unknown -> "蓝牙状态未知"
+private fun bluetoothLabel(state: WSBleAdapterState, online: Int, isEnglish: Boolean): String = when (state) {
+    WSBleAdapterState.poweredOn -> if (isEnglish) "Bluetooth On · $online Online" else "蓝牙已开启 · ${online} 台在线"
+    WSBleAdapterState.poweredOff -> if (isEnglish) "Bluetooth Off" else "系统蓝牙已关闭"
+    WSBleAdapterState.unauthorized -> if (isEnglish) "Permission Required" else "缺少蓝牙权限"
+    WSBleAdapterState.unknown -> if (isEnglish) "Bluetooth Unknown" else "蓝牙状态未知"
 }

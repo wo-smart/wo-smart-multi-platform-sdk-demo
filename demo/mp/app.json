@@ -1,0 +1,29 @@
+{
+  "pages": [
+    "pages/device/index",
+    "pages/health/index",
+    "pages/measure/index",
+    "pages/settings/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#F4F6FA",
+    "navigationBarTitleText": "WS BLE SDK Demo",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F4F6FA"
+  },
+  "tabBar": {
+    "color": "#64748B",
+    "selectedColor": "#2563EB",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/device/index", "text": "设备" },
+      { "pagePath": "pages/health/index", "text": "健康" },
+      { "pagePath": "pages/measure/index", "text": "点测运动" },
+      { "pagePath": "pages/settings/index", "text": "设置交互" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

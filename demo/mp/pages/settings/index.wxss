@@ -1,0 +1,70 @@
+.bento-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18rpx;
+  margin-bottom: 24rpx;
+}
+
+.tile {
+  background: var(--card);
+  border: 1rpx solid var(--border);
+  border-radius: 28rpx;
+  padding: 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.tile.disabled {
+  opacity: 0.45;
+}
+
+.tile-badge {
+  align-self: flex-start;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+}
+
+.tile-title {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: var(--text1);
+}
+
+.tile-sub {
+  font-size: 20rpx;
+  color: var(--text3);
+}
+
+.btn-inline-row {
+  display: flex;
+  gap: 10rpx;
+}
+
+.alarm-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid var(--border);
+}
+
+.alarm-time {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: var(--text1);
+}
+
+.alarm-sub {
+  font-size: 21rpx;
+  color: var(--text2);
+  margin-top: 4rpx;
+}
+
+.channel-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}

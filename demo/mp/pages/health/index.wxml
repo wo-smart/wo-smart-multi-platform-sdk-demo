@@ -1,0 +1,163 @@
+<view class="page-root {{vm.theme === 'dark' ? 'dark' : ''}}">
+  <view class="top-bar">
+    <view>
+      <view class="top-title">{{vm.t.navHealth}}</view>
+      <view class="top-sub">
+        <view class="pill pill-blue">
+          <text>{{vm.currentSession ? vm.currentSession.name : vm.t.noSelectedDevice}}</text>
+        </view>
+        <view class="pill pill-muted">{{vm.t.noSqliteBadge}}</view>
+      </view>
+    </view>
+    <view class="top-actions">
+      <view class="lang-btn" bindtap="onToggleLocale">{{vm.t.langSwitch}}</view>
+      <view class="theme-btn" bindtap="onToggleTheme">{{vm.theme === 'dark' ? '☀' : '☾'}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{vm.toastMessage}}" class="toast-banner toast-{{vm.toastTone}}">
+    {{vm.toastMessage}}
+  </view>
+
+  <!-- 蓝色渐变同步 Hero 卡 -->
+  <view class="hero-card">
+    <view class="hero-top">
+      <view>
+        <view class="hero-title">{{vm.t.heroTitle}}</view>
+        <view class="hero-sub">syncHealthData + commit() + WSSleepCalculator</view>
+      </view>
+      <view class="hero-badge">
+        {{vm.syncing ? vm.t.heroSyncing : (vm.syncCommitted ? vm.t.heroCommitted : vm.t.heroPending)}}
+      </view>
+    </view>
+
+    <view wx:if="{{vm.syncSummary}}" class="hero-counts">
+      <view class="hero-chip">{{vm.t.stepsTitle}} {{vm.syncSummary.steps}}</view>
+      <view class="hero-chip">Sleep {{vm.syncSummary.sleeps}}</view>
+      <view wx:if="{{vm.syncSummary.sleepPoints > 0}}" class="hero-chip">
+        Points {{vm.syncSummary.sleepPoints}} → {{vm.sleepPointsAggregated}}
+      </view>
+      <view class="hero-chip">HR {{vm.syncSummary.hr}}</view>
+      <view class="hero-chip">SpO2 {{vm.syncSummary.spo2}}</view>
+      <view class="hero-chip">Sport {{vm.syncSummary.sports}}</view>
+    </view>
+
+    <view class="hero-actions">
+      <view class="hero-btn-primary" bindtap="onSyncHealth">
+        {{vm.syncing ? vm.t.btnSyncing : vm.t.btnSyncNow}}
+      </view>
+      <view class="hero-btn-ghost" bindtap="onResetCursor">{{vm.t.btnResetCursor}}</view>
+    </view>
+  </view>
+
+  <!-- 步数柱状图 -->
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{vm.t.stepsTitle}}</view>
+        <view class="section-sub">{{vm.stepDashboard.totalCalories || 0}} kcal · {{vm.stepDashboard.totalDistanceKm || '0.00'}} km</view>
+      </view>
+      <view class="big-num">{{vm.stepDashboard.totalSteps || 0}} <text class="big-unit">{{vm.t.stepsUnit}}</text></view>
+    </view>
+
+    <view class="seg-bar">
+      <view class="seg-item {{vm.healthRange === 'today' ? 'active' : ''}}" data-range="today" bindtap="onSwitchRange">{{vm.t.rangeToday}}</view>
+      <view class="seg-item {{vm.healthRange === '7d' ? 'active' : ''}}" data-range="7d" bindtap="onSwitchRange">{{vm.t.range7d}}</view>
+      <view class="seg-item {{vm.healthRange === '30d' ? 'active' : ''}}" data-range="30d" bindtap="onSwitchRange">{{vm.t.range30d}}</view>
+    </view>
+
+    <view class="bar-chart">
+      <view wx:for="{{vm.stepDashboard.buckets}}" wx:key="index" class="bar-col">
+        <view class="bar-track">
+          <view
+            class="bar-fill {{item.isPeak ? 'peak' : ''}}"
+            style="height: {{item.heightPct}}%;"
+          ></view>
+        </view>
+        <text class="bar-label">{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 睡眠分期图 -->
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{vm.t.sleepTitle}}</view>
+        <view class="section-sub">{{vm.sleepDashboard ? (vm.sleepDashboard.date + ' · ' + vm.sleepDashboard.timeRange) : vm.t.sleepSubEmpty}}</view>
+      </view>
+      <view wx:if="{{vm.sleepDashboard}}" class="big-num sleep-num">{{vm.sleepDashboard.totalLabel}}</view>
+    </view>
+
+    <view wx:if="{{!vm.sleepDashboard}}" class="hint-text">{{vm.t.sleepEmpty}}</view>
+    <view wx:else>
+      <view class="hypno-box">
+        <view
+          wx:for="{{vm.sleepDashboard.blocks}}"
+          wx:key="index"
+          class="hypno-seg stage-{{item.stage}}"
+          style="width: {{item.widthPct}}%;"
+        ></view>
+      </view>
+      <view class="sleep-stack">
+        <view class="stack-deep" style="width: {{vm.sleepDashboard.deepPct}}%;"></view>
+        <view class="stack-light" style="width: {{vm.sleepDashboard.lightPct}}%;"></view>
+        <view class="stack-rem" style="width: {{vm.sleepDashboard.remPct}}%;"></view>
+        <view class="stack-awake" style="width: {{vm.sleepDashboard.awakePct}}%;"></view>
+      </view>
+      <view class="sleep-legend">
+        <view class="legend-item"><view class="dot" style="background: #4F46E5;"></view>{{vm.t.deep}} {{vm.sleepDashboard.deepMinutes}}m</view>
+        <view class="legend-item"><view class="dot" style="background: #38BDF8;"></view>{{vm.t.light}} {{vm.sleepDashboard.lightMinutes}}m</view>
+        <view class="legend-item"><view class="dot" style="background: #7C3AED;"></view>{{vm.t.rem}} {{vm.sleepDashboard.remMinutes}}m</view>
+        <view class="legend-item"><view class="dot" style="background: #F59E0B;"></view>{{vm.t.awake}} {{vm.sleepDashboard.awakeMinutes}}m</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 心率趋势图 -->
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{vm.t.hrTitle}}</view>
+        <view class="section-sub">{{vm.hrDashboard ? ('Min ' + vm.hrDashboard.minBpm + ' · Avg ' + vm.hrDashboard.avgBpm + ' · Max ' + vm.hrDashboard.maxBpm + ' bpm') : vm.t.noSample}}</view>
+      </view>
+      <view wx:if="{{vm.hrDashboard}}" class="big-num hr-num">{{vm.hrDashboard.latestBpm}} <text class="big-unit">bpm</text></view>
+    </view>
+
+    <view wx:if="{{!vm.hrDashboard}}" class="hint-text">{{vm.t.hrEmpty}}</view>
+    <view wx:else class="hr-chart">
+      <view wx:for="{{vm.hrDashboard.points}}" wx:key="index" class="hr-col">
+        <view class="hr-track">
+          <view class="hr-bar {{item.isPeak ? 'peak' : ''}}" style="height: {{item.heightPct}}%;">
+            <view wx:if="{{item.isPeak}}" class="hr-peak-dot"></view>
+          </view>
+        </view>
+        <text class="bar-label">{{index === 0 || index === vm.hrDashboard.points.length - 1 ? item.time : ''}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2x2 Bento 生命体征卡片 -->
+  <view class="bento-grid">
+    <view class="bento-card">
+      <text class="bento-label">{{vm.t.spo2Label}}</text>
+      <text class="bento-val" style="color: #2563EB;">{{vm.vitals.spo2 || '—'}}</text>
+      <text class="bento-sub">{{vm.vitals.spo2Time || vm.t.noSample}}</text>
+    </view>
+    <view class="bento-card">
+      <text class="bento-label">{{vm.t.bpLabel}}</text>
+      <text class="bento-val" style="color: #F43F5E;">{{vm.vitals.bp || '—'}}</text>
+      <text class="bento-sub">{{vm.vitals.bpTime || vm.t.noSample}}</text>
+    </view>
+    <view class="bento-card">
+      <text class="bento-label">{{vm.t.hrvLabel}}</text>
+      <text class="bento-val" style="color: #10B981;">{{vm.vitals.hrv || '—'}}</text>
+      <text class="bento-sub">{{vm.vitals.hrvTime || vm.t.noSample}}</text>
+    </view>
+    <view class="bento-card">
+      <text class="bento-label">{{vm.t.pressureLabel}}</text>
+      <text class="bento-val" style="color: #7C3AED;">{{vm.vitals.pressure || '—'}}</text>
+      <text class="bento-sub">{{vm.vitals.pressureTime || vm.t.noSample}}</text>
+    </view>
+  </view>
+</view>
