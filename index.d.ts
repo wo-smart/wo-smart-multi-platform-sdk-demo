@@ -1,6 +1,23 @@
 // AUTO-GENERATED FROM spec/api/ BY tools/codegen/generate_mp.py — DO NOT EDIT MANUALLY.
 
+import type { WSTransport } from '../../transport/generated/ws_transport.js';
+
 export type UnsubscribeFn = () => void;
+
+export type {
+  WSTransport,
+  WSTransportConnection,
+  WSTransportCapabilities,
+  WSTransportChannelDescriptor,
+  WSTransportEndpoint,
+  WSTransportConnectRequest,
+  WSTransportWriteOptions,
+  WSTransportPacket,
+  WSTransportDisconnectEvent,
+  WSTransportMedium,
+  WSTransportState,
+} from '../../transport/generated/ws_transport.js';
+export { WSTransportMedium, WSTransportState } from '../../transport/generated/ws_transport.js';
 
 /** 设备协议类型标识（WS SDK 统一支持 CM、CV、JW 三种设备协议类型；手表、戒指等具体设备形态由 SDK 自动识别与适配） */
 export declare const WSVendor: Readonly<{
@@ -2558,7 +2575,7 @@ export interface WSBleClient {
   onScanError(listener: (event: WSError) => void): UnsubscribeFn;
   onSessionsChanged(listener: (event: WSSessionSnapshot[]) => void): UnsubscribeFn;
   onAnyDeviceInteractEvent(listener: (event: WSDeviceInteractEnvelope) => void): UnsubscribeFn;
-  init(config?: WSClientConfig | null, logSink?: WSLogSink | null): Promise<void>;
+  init(config?: WSClientConfig | null, logSink?: WSLogSink | null, transport?: WSTransport | null): Promise<void>;
   startScan(options?: WSScanOptions | null): Promise<void>;
   stopScan(): Promise<void>;
   openSession(target: WSSessionTarget): Promise<WSSession>;
