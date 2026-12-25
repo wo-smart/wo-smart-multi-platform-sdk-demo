@@ -54,7 +54,7 @@ dependencies {
     if (useLocalAar) {
         implementation(files("${rootProject.projectDir}/../../libs/android/ws-ble-sdk-android.aar"))
     } else {
-        implementation("com.wosmart:ws-ble-sdk-android:1.1.4")
+        implementation("com.wosmart:ws-ble-sdk-android:1.1.5")
     }
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
