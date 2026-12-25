@@ -1,0 +1,4 @@
+{
+  "desc": "WS BLE SDK Official WeChat Mini Program Demo",
+  "rules": [{ "action": "allow", "page": "*" }]
+}

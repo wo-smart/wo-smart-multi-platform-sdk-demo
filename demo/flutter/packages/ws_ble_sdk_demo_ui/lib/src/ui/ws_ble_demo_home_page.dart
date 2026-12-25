@@ -202,7 +202,7 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
                                       borderRadius: BorderRadius.circular(999),
                                     ),
                                     child: Text(
-                                      '${DisplayLabels.adapter(state.adapterState)} · $online 在线',
+                                      '${DisplayLabels.adapter(state.adapterState)} · $online ${DisplayLabels.t('在线', 'Online')}',
                                       style: TextStyle(
                                         color: state.adapterState == WSBleAdapterState.poweredOn
                                             ? palette.emerald
@@ -216,13 +216,34 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
                               ],
                             ),
                           ),
+                          TextButton(
+                            onPressed: () {
+                              setState(() {
+                                DisplayLabels.isEnglish = !DisplayLabels.isEnglish;
+                              });
+                            },
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(40, 36),
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              backgroundColor: palette.card,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                side: BorderSide(color: palette.border),
+                              ),
+                            ),
+                            child: Text(
+                              DisplayLabels.isEnglish ? '中' : 'EN',
+                              style: TextStyle(color: palette.primary, fontWeight: FontWeight.w700, fontSize: 12),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
                           IconButton(
-                            tooltip: '切换深浅色',
+                            tooltip: DisplayLabels.t('切换深浅色', 'Toggle Theme'),
                             onPressed: _controller.toggleDarkTheme,
                             icon: Icon(
                               state.darkTheme ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                               color: palette.text1,
-                              semanticLabel: '切换深浅色',
+                              semanticLabel: DisplayLabels.t('切换深浅色', 'Toggle Theme'),
                             ),
                           ),
                         ],
@@ -283,10 +304,10 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
 
   String _title(DemoTab tab) {
     return switch (tab) {
-      DemoTab.device => '设备',
-      DemoTab.health => '健康',
-      DemoTab.measure => '点测运动',
-      DemoTab.settings => '设置交互',
+      DemoTab.device => DisplayLabels.t('设备', 'Devices'),
+      DemoTab.health => DisplayLabels.t('健康', 'Health'),
+      DemoTab.measure => DisplayLabels.t('点测运动', 'Measure'),
+      DemoTab.settings => DisplayLabels.t('设置交互', 'Settings'),
     };
   }
 }
@@ -301,10 +322,10 @@ class _BottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      (DemoTab.device, Icons.watch_outlined, '设备'),
-      (DemoTab.health, Icons.monitor_heart_outlined, '健康'),
-      (DemoTab.measure, Icons.favorite_outline, '点测运动'),
-      (DemoTab.settings, Icons.tune, '设置交互'),
+      (DemoTab.device, Icons.watch_outlined, DisplayLabels.t('设备', 'Devices')),
+      (DemoTab.health, Icons.monitor_heart_outlined, DisplayLabels.t('健康', 'Health')),
+      (DemoTab.measure, Icons.favorite_outline, DisplayLabels.t('点测运动', 'Measure')),
+      (DemoTab.settings, Icons.tune, DisplayLabels.t('设置交互', 'Settings')),
     ];
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),

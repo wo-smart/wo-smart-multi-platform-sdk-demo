@@ -19,6 +19,11 @@ object DisplayLabels {
     private val dateTime = SimpleDateFormat("MM-dd HH:mm:ss", Locale.CHINA)
     private val controlCharRegex = Regex("[\\u0000-\\u001F\\u007F]")
 
+    @Volatile
+    var isEnglish: Boolean = false
+
+    fun t(zh: String, en: String): String = if (isEnglish) en else zh
+
     /** Strips NUL and ASCII control bytes (e.g. firmware trailing `\0`) for safe UI & accessibility rendering. */
     fun sanitizeText(value: String?): String? {
         if (value == null) return null
@@ -29,96 +34,91 @@ object DisplayLabels {
     fun displayText(value: String?, fallback: String = "-"): String = sanitizeText(value) ?: fallback
 
     fun adapter(state: WSBleAdapterState): String = when (state) {
-        WSBleAdapterState.unknown -> "蓝牙状态未知"
-        WSBleAdapterState.poweredOff -> "系统蓝牙已关闭"
-        WSBleAdapterState.unauthorized -> "缺少蓝牙或定位权限"
-        WSBleAdapterState.poweredOn -> "蓝牙已开启"
+        WSBleAdapterState.unknown -> t("蓝牙状态未知", "Bluetooth Unknown")
+        WSBleAdapterState.poweredOff -> t("系统蓝牙已关闭", "Bluetooth Off")
+        WSBleAdapterState.unauthorized -> t("缺少蓝牙或定位权限", "Permission Required")
+        WSBleAdapterState.poweredOn -> t("蓝牙已开启", "Bluetooth On")
     }
 
     fun phase(phase: WSSessionPhase): String = when (phase) {
-        WSSessionPhase.idle -> "空闲"
-        WSSessionPhase.connecting -> "连接中"
-        WSSessionPhase.connected -> "已连接"
-        WSSessionPhase.authenticating -> "鉴权中"
-        WSSessionPhase.ready -> "已就绪"
-        WSSessionPhase.authRejected -> "鉴权被拒"
-        WSSessionPhase.reconnecting -> "重连中"
-        WSSessionPhase.disconnected -> "已断开"
-        WSSessionPhase.failed -> "连接失败"
-        WSSessionPhase.disposed -> "已销毁"
+        WSSessionPhase.idle -> t("空闲", "Idle")
+        WSSessionPhase.connecting -> t("连接中", "Connecting")
+        WSSessionPhase.connected -> t("已连接", "Connected")
+        WSSessionPhase.authenticating -> t("鉴权中", "Authenticating")
+        WSSessionPhase.ready -> t("已就绪", "Ready")
+        WSSessionPhase.authRejected -> t("鉴权被拒", "Auth Rejected")
+        WSSessionPhase.reconnecting -> t("重连中", "Reconnecting")
+        WSSessionPhase.disconnected -> t("已断开", "Disconnected")
+        WSSessionPhase.failed -> t("连接失败", "Failed")
+        WSSessionPhase.disposed -> t("已销毁", "Disposed")
     }
 
-    fun vendor(vendor: WSVendor?): String = vendor?.name?.uppercase(Locale.US) ?: "未知协议族"
+    fun vendor(vendor: WSVendor?): String = vendor?.name?.uppercase(Locale.US) ?: t("未知协议族", "Unknown")
 
     fun deviceType(type: WSDeviceType?): String = when (type) {
-        WSDeviceType.watch -> "手表"
-        WSDeviceType.band -> "手环"
-        WSDeviceType.screenlessBand -> "无屏手环"
-        WSDeviceType.ring -> "戒指"
-        WSDeviceType.glasses -> "眼镜"
-        WSDeviceType.unknown, null -> "未知形态"
+        WSDeviceType.watch -> t("手表", "Watch")
+        WSDeviceType.band -> t("手环", "Band")
+        WSDeviceType.screenlessBand -> t("无屏手环", "Screenless Band")
+        WSDeviceType.ring -> t("戒指", "Ring")
+        WSDeviceType.glasses -> t("眼镜", "Glasses")
+        WSDeviceType.unknown, null -> t("未知形态", "Wearable")
     }
 
     fun charging(state: WSChargingState?): String = when (state) {
-        WSChargingState.charging -> "充电中"
-        WSChargingState.full -> "已充满"
-        WSChargingState.notCharging -> "未充电"
-        WSChargingState.unknown, null -> "充电状态未知"
+        WSChargingState.charging -> t("充电中", "Charging")
+        WSChargingState.full -> t("已充满", "Full")
+        WSChargingState.notCharging -> t("未充电", "Not Charging")
+        WSChargingState.unknown, null -> t("充电状态未知", "Unknown")
     }
 
     fun authAction(action: WSAuthAction): String = when (action) {
-        WSAuthAction.none -> "无需额外操作"
-        WSAuthAction.confirmForceBind -> "需要确认强制绑定"
-        WSAuthAction.inputPassword -> "需要输入设备密码"
-        WSAuthAction.confirmOnDevice -> "需要在设备上确认绑定"
+        WSAuthAction.none -> t("无需额外操作", "None")
+        WSAuthAction.confirmForceBind -> t("需要确认强制绑定", "Confirm Force Bind")
+        WSAuthAction.inputPassword -> t("需要输入设备密码", "Input Password")
+        WSAuthAction.confirmOnDevice -> t("需要在设备上确认绑定", "Confirm on Device")
     }
 
     fun metric(type: WSMetricType): String = when (type) {
-        WSMetricType.heartRate -> "心率"
-        WSMetricType.spO2 -> "血氧"
-        WSMetricType.bloodPressure -> "血压"
-        WSMetricType.bloodGlucose -> "血糖"
-        WSMetricType.temperature -> "体温"
-        WSMetricType.pressure -> "压力"
+        WSMetricType.heartRate -> t("心率", "Heart Rate")
+        WSMetricType.spO2 -> t("血氧", "SpO2")
+        WSMetricType.bloodPressure -> t("血压", "Blood Pressure")
+        WSMetricType.bloodGlucose -> t("血糖", "Glucose")
+        WSMetricType.temperature -> t("体温", "Temp")
+        WSMetricType.pressure -> t("压力", "Stress")
         WSMetricType.hrv -> "HRV"
-        WSMetricType.ecg -> "心电"
-        WSMetricType.uricAcid -> "尿酸"
-        WSMetricType.bloodLipid -> "血脂"
+        WSMetricType.ecg -> t("心电", "ECG")
+        WSMetricType.uricAcid -> t("尿酸", "Uric Acid")
+        WSMetricType.bloodLipid -> t("血脂", "Blood Lipid")
         else -> type.name
     }
 
     fun language(language: WSLanguage): String = when (language) {
-        WSLanguage.zhHans -> "简体中文"
-        WSLanguage.zhHant -> "繁体中文"
-        WSLanguage.en -> "英语"
-        WSLanguage.ja -> "日语"
-        WSLanguage.ko -> "韩语"
+        WSLanguage.zhHans -> t("简体中文", "Chinese (Simplified)")
+        WSLanguage.zhHant -> t("繁体中文", "Chinese (Traditional)")
+        WSLanguage.en -> t("英语", "English")
+        WSLanguage.ja -> t("日语", "Japanese")
+        WSLanguage.ko -> t("韩语", "Korean")
         else -> language.name
     }
 
     fun channel(channel: WSAppChannel): String = when (channel) {
-        WSAppChannel.phoneCall -> "来电"
-        WSAppChannel.sms -> "短信"
-        WSAppChannel.wechat -> "微信"
+        WSAppChannel.phoneCall -> t("来电", "Phone Call")
+        WSAppChannel.sms -> t("短信", "SMS")
+        WSAppChannel.wechat -> t("微信", "WeChat")
         WSAppChannel.qq -> "QQ"
-        WSAppChannel.other -> "其他"
+        WSAppChannel.other -> t("其他", "Other")
         else -> channel.name
     }
 
-    fun sport(type: WSSportType): String = when (type) {
-        WSSportType.walking -> "散步"
-        WSSportType.running -> "跑步"
-        WSSportType.cycling -> "骑行"
-        WSSportType.indoorRunning -> "室内跑步"
-        WSSportType.indoorWalking -> "室内步行"
-        else -> type.name
-    }
+    fun sport(type: WSSportType): String =
+        SportNames.resolve(type.code, isEnglish)
+            ?: type.name.replace(Regex("([a-z])([A-Z])"), "$1 $2").replaceFirstChar { it.uppercase() }
 
     fun sportRun(state: WSSportRunState): String = when (state) {
-        WSSportRunState.idle -> "空闲"
-        WSSportRunState.running -> "运动中"
-        WSSportRunState.paused -> "已暂停"
-        WSSportRunState.ended -> "已结束"
+        WSSportRunState.idle -> t("空闲", "Idle")
+        WSSportRunState.running -> t("运动中", "Running")
+        WSSportRunState.paused -> t("已暂停", "Paused")
+        WSSportRunState.ended -> t("已结束", "Ended")
     }
 
     fun timeSec(sec: Long): String = dateTime.format(Date(sec * 1000))

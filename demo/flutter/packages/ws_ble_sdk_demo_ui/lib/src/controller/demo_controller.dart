@@ -1110,7 +1110,7 @@ class WSBleDemoController extends ChangeNotifier {
     final newlyFound = latestById.values.where((d) => !seen.contains(d.deviceId)).toList()
       ..sort((a, b) => b.rssi.compareTo(a.rssi));
     result.addAll(newlyFound);
-    return result;
+    return result.length > 40 ? result.sublist(0, 40) : result;
   }
 
   void _publishScan(List<WSScanDevice> devices) {

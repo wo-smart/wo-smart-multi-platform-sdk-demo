@@ -312,14 +312,14 @@ packages:
       path: "../../../libs/flutter"
       relative: true
     source: path
-    version: "1.1.4"
+    version: "1.1.5"
   ws_ble_sdk_demo_ui:
     dependency: "direct main"
     description:
       path: "../packages/ws_ble_sdk_demo_ui"
       relative: true
     source: path
-    version: "1.1.4"
+    version: "1.1.5"
   yaml:
     dependency: transitive
     description:

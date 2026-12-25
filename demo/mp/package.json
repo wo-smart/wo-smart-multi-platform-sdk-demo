@@ -1,0 +1,12 @@
+{
+  "name": "ws-ble-sdk-mp-demo",
+  "version": "1.1.5",
+  "private": true,
+  "type": "module",
+  "description": "WS BLE SDK Official WeChat Mini Program Demo (Pure Native WXML/WXSS/JS)",
+  "scripts": {
+    "sync-sdk": "node scripts/sync-sdk.mjs",
+    "test": "node --test test/*.test.mjs",
+    "e2e": "node e2e/automator.mjs"
+  }
+}

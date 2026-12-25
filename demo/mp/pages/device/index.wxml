@@ -1,0 +1,160 @@
+<view class="page-root {{vm.theme === 'dark' ? 'dark' : ''}}">
+  <view class="top-bar">
+    <view>
+      <view class="top-title">{{vm.t.navDevice}}</view>
+      <view class="top-sub">
+        <view class="pill {{vm.adapterState === 'poweredOn' ? 'pill-emerald' : 'pill-amber'}}" bindtap="onEnsureInit">
+          <view class="dot {{vm.adapterState === 'poweredOn' ? 'dot-emerald' : 'dot-amber'}}"></view>
+          <text>{{vm.initialized ? vm.adapterText : vm.t.tapAuthBle}}</text>
+        </view>
+        <view class="pill pill-muted">
+          <text>{{vm.t.onlinePrefix}} {{vm.onlineCount || 0}}{{vm.t.unitDevice}} · v{{vm.sdkVersion}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="top-actions">
+      <view class="lang-btn" bindtap="onToggleLocale">{{vm.t.langSwitch}}</view>
+      <view class="theme-btn" bindtap="onToggleTheme">{{vm.theme === 'dark' ? '☀' : '☾'}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{vm.toastMessage}}" class="toast-banner toast-{{vm.toastTone}}">
+    {{vm.toastMessage}}
+  </view>
+
+  <!-- 多设备会话卡片区 -->
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{vm.t.connectedDevices}}</view>
+        <view class="section-sub">{{vm.t.connectedDevicesSub}}</view>
+      </view>
+      <view class="pill pill-blue" bindtap="onOpenScan">{{vm.t.scanConnect}}</view>
+    </view>
+
+    <view wx:if="{{!vm.sessions || vm.sessions.length === 0}}" class="empty-box">
+      <view class="hint-text">{{vm.t.noDeviceHint}}</view>
+    </view>
+
+    <scroll-view wx:else scroll-x="true" class="session-strip">
+      <view class="session-row">
+        <view
+          wx:for="{{vm.sessions}}"
+          wx:key="sessionKey"
+          class="session-card {{item.sessionKey === vm.currentSessionKey ? 'selected' : ''}}"
+          data-key="{{item.sessionKey}}"
+          bindtap="onSelectSession"
+        >
+          <view class="session-card-top">
+            <view class="pill pill-blue">{{item.vendorText}} · {{item.deviceTypeText}}</view>
+            <view class="pill {{item.isCharging ? 'pill-amber' : 'pill-emerald'}}">
+              {{item.isCharging ? '⚡ ' : ''}}{{item.batteryText}}
+            </view>
+          </view>
+          <view class="session-name">{{item.name}}</view>
+          <view class="session-mac mono">{{item.mac}}</view>
+          <view class="session-foot">
+            <view class="phase-tag">
+              <view class="dot {{item.isReady ? 'dot-emerald' : 'dot-muted'}}"></view>
+              <text>{{item.phaseText}}</text>
+            </view>
+            <text class="rssi-tap" data-key="{{item.sessionKey}}" catchtap="onReadRssi">
+              {{item.rssiText}}
+            </text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="btn-row">
+      <view class="btn btn-soft" bindtap="onRefreshPortrait">{{vm.t.refreshPortrait}}</view>
+      <view class="btn btn-subtle" bindtap="onBroadcastSyncTime">{{vm.t.broadcastSyncTime}}</view>
+    </view>
+  </view>
+
+  <!-- 设备画像与能力位矩阵 -->
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{vm.t.portraitTitle}}</view>
+        <view class="section-sub">{{vm.t.portraitSub}}</view>
+      </view>
+      <view wx:if="{{vm.currentSession}}" class="pill {{vm.currentSession.isReady ? 'pill-emerald' : 'pill-muted'}}">
+        {{vm.currentSession.phaseText}}
+      </view>
+    </view>
+
+    <view wx:if="{{!vm.currentSession}}" class="hint-text">{{vm.t.selectDeviceHint}}</view>
+    <view wx:else>
+      <view class="kv-grid">
+        <view class="kv-item"><text class="kv-k">{{vm.t.labelName}}</text><text class="kv-v">{{vm.currentSession.name}}</text></view>
+        <view class="kv-item"><text class="kv-k">{{vm.t.labelFirmware}}</text><text class="kv-v mono">{{vm.currentSession.firmwareVersion}}</text></view>
+        <view class="kv-item"><text class="kv-k">{{vm.t.labelProtocol}}</text><text class="kv-v">{{vm.currentSession.vendorText}} · {{vm.currentSession.deviceTypeText}}</text></view>
+        <view class="kv-item"><text class="kv-k">{{vm.t.labelBattery}}</text><text class="kv-v">{{vm.currentSession.batteryDetailText}}</text></view>
+      </view>
+
+      <view class="cap-wrap">
+        <view
+          wx:for="{{vm.capabilityMatrix}}"
+          wx:key="key"
+          class="cap-chip cap-{{item.tone}}"
+        >
+          <text class="cap-label">{{item.label}}</text>
+          <text class="cap-badge">{{item.badge}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 生命周期与高危操作 -->
+  <view class="card">
+    <view class="section-head">
+      <view class="section-title">{{vm.t.lifecycleTitle}}</view>
+      <view class="pill pill-muted">{{vm.t.highRiskBadge}}</view>
+    </view>
+    <view class="btn-row">
+      <view class="btn btn-subtle" bindtap="onDisconnect">{{vm.t.btnDisconnect}}</view>
+      <view class="btn btn-subtle" data-action="reboot" bindtap="onHighRisk">{{vm.t.btnReboot}}</view>
+    </view>
+    <view class="btn-row">
+      <view class="btn btn-danger" data-action="unbind" bindtap="onHighRisk">{{vm.t.btnUnbind}}</view>
+      <view class="btn btn-danger" data-action="factoryReset" bindtap="onHighRisk">{{vm.t.btnFactoryReset}}</view>
+    </view>
+    <view class="btn-row">
+      <view class="btn btn-subtle" data-action="shutdown" bindtap="onHighRisk">{{vm.t.btnShutdown}}</view>
+      <view class="btn btn-danger" data-action="clearData" bindtap="onHighRisk">{{vm.t.btnClearData}}</view>
+    </view>
+  </view>
+
+  <!-- 扫描弹窗 -->
+  <view wx:if="{{scanOpen}}" class="modal-mask">
+    <view class="modal-sheet">
+      <view class="section-head">
+        <view>
+          <view class="section-title">{{vm.t.scanTitle}}</view>
+          <view class="section-sub">{{vm.scanning ? vm.t.scanRunning : vm.t.scanStopped}}</view>
+        </view>
+        <view class="pill pill-muted" bindtap="onCloseScan">{{vm.t.btnClose}}</view>
+      </view>
+
+      <scroll-view scroll-y="true" class="scan-list">
+        <view wx:if="{{!vm.scanDevices || vm.scanDevices.length === 0}}" class="hint-text" style="padding: 40rpx 0; text-align: center;">
+          {{vm.t.scanEmpty}}
+        </view>
+        <view
+          wx:for="{{vm.scanDevices}}"
+          wx:key="deviceId"
+          class="scan-row"
+          data-index="{{index}}"
+          bindtap="onConnectDevice"
+        >
+          <view>
+            <view class="scan-name">{{item.name}}</view>
+            <view class="scan-sub mono">{{item.mac}} · {{item.vendorText}} · {{item.deviceTypeText}}</view>
+          </view>
+          <view class="pill pill-blue">{{item.rssi}} dBm</view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>
