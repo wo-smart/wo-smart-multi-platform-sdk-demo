@@ -1,0 +1,354 @@
+import 'package:ws_ble_sdk/ws_ble_sdk.dart';
+
+import '../sdk/health_dashboard.dart';
+
+enum DemoTab { device, health, measure, settings }
+
+enum MeasurePane { spot, sport, auto }
+
+enum HistoryKind {
+  steps,
+  sleeps,
+  heartRates,
+  spo2s,
+  bloodPressures,
+  temperatures,
+  pressures,
+  hrvs,
+  sports,
+}
+
+enum HighRiskAction { unbind, reboot, factoryReset, shutdown, clearData }
+
+class ConfirmRequest {
+  const ConfirmRequest({
+    required this.title,
+    required this.message,
+    required this.action,
+    required this.sessionKey,
+  });
+
+  final String title;
+  final String message;
+  final HighRiskAction action;
+  final String sessionKey;
+}
+
+class ForceBindPrompt {
+  const ForceBindPrompt({required this.sessionKey, required this.deviceLabel});
+  final String sessionKey;
+  final String deviceLabel;
+}
+
+class PasswordPrompt {
+  const PasswordPrompt({required this.sessionKey, required this.deviceLabel});
+  final String sessionKey;
+  final String deviceLabel;
+}
+
+class SessionCard {
+  const SessionCard({required this.snapshot, required this.name});
+  final WSSessionSnapshot snapshot;
+  final String name;
+}
+
+class MeasureUi {
+  const MeasureUi({
+    required this.metric,
+    this.running = false,
+    this.realtimeText = '',
+    this.resultText = '',
+    this.errorText,
+  });
+
+  final WSMetricType metric;
+  final bool running;
+  final String realtimeText;
+  final String resultText;
+  final String? errorText;
+
+  MeasureUi copyWith({
+    bool? running,
+    String? realtimeText,
+    String? resultText,
+    String? errorText,
+    bool clearError = false,
+  }) {
+    return MeasureUi(
+      metric: metric,
+      running: running ?? this.running,
+      realtimeText: realtimeText ?? this.realtimeText,
+      resultText: resultText ?? this.resultText,
+      errorText: clearError ? null : (errorText ?? this.errorText),
+    );
+  }
+}
+
+class HistoryRow {
+  const HistoryRow(this.title, this.subtitle);
+  final String title;
+  final String subtitle;
+}
+
+class DemoUiState {
+  const DemoUiState({
+    this.initialized = false,
+    this.adapterState = WSBleAdapterState.unknown,
+    this.permissionsGranted = false,
+    this.permissionDenied = false,
+    this.permissionGuideDismissed = false,
+    this.permissionPermanentlyDenied = false,
+    this.scanning = false,
+    this.scanDevices = const [],
+    this.sessions = const [],
+    this.currentSessionKey,
+    this.capabilities,
+    this.snackbar,
+    this.forceBindPrompt,
+    this.passwordPrompt,
+    this.confirmRequest,
+    this.resetCursorConfirm = false,
+    this.syncing = false,
+    this.syncCommitted = false,
+    this.syncCounts = const {},
+    this.historyKind = HistoryKind.steps,
+    this.historyRows = const [],
+    this.historyDays = 7,
+    this.measures = const {},
+    this.measureStatusText = '尚未查询测量状态',
+    this.autoMeasures = const [],
+    this.heartRateAlert,
+    this.spo2Alert,
+    this.temperatureAlert,
+    this.bloodPressureAlert,
+    this.supportedSports = const [],
+    this.selectedSport,
+    this.sportState,
+    this.language,
+    this.supportedLanguages = const [],
+    this.displayFormat,
+    this.units,
+    this.screenDuration,
+    this.raiseToWake,
+    this.doNotDisturb,
+    this.goals,
+    this.sedentary,
+    this.drinkWater,
+    this.alarms = const [],
+    this.alarmCapacity = 0,
+    this.supportedChannels = const {},
+    this.notificationConfig,
+    this.findingDevice = false,
+    this.cameraMode = false,
+    this.lastShutterText = '尚未收到快门事件',
+    this.userId = 'demo_user',
+    this.darkTheme = false,
+    this.stepChart = const StepChartData(),
+    this.sleepChart,
+    this.heartRatePoints = const [],
+    this.latestVitals = const LatestVitals(),
+    this.sportHeartRate,
+    this.sportSteps,
+    this.sportDistanceMeters,
+    this.sportDurationSec = 0,
+    this.measurePane = MeasurePane.spot,
+    this.selectedMetric = WSMetricType.heartRate,
+  });
+
+  final bool initialized;
+  final WSBleAdapterState adapterState;
+  final bool permissionsGranted;
+  final bool permissionDenied;
+  final bool permissionGuideDismissed;
+  final bool permissionPermanentlyDenied;
+  final bool scanning;
+  final List<WSScanDevice> scanDevices;
+  final List<SessionCard> sessions;
+  final String? currentSessionKey;
+  final WSDeviceCapabilities? capabilities;
+  final String? snackbar;
+  final ForceBindPrompt? forceBindPrompt;
+  final PasswordPrompt? passwordPrompt;
+  final ConfirmRequest? confirmRequest;
+  final bool resetCursorConfirm;
+  final bool syncing;
+  final bool syncCommitted;
+  final Map<String, int> syncCounts;
+  final HistoryKind historyKind;
+  final List<HistoryRow> historyRows;
+  final int historyDays;
+  final Map<WSMetricType, MeasureUi> measures;
+  final String measureStatusText;
+  final List<WSAutoMeasureConfig> autoMeasures;
+  final WSHeartRateAlertConfig? heartRateAlert;
+  final WSSpO2AlertConfig? spo2Alert;
+  final WSTemperatureAlertConfig? temperatureAlert;
+  final WSBloodPressureAlertConfig? bloodPressureAlert;
+  final List<WSSportType> supportedSports;
+  final WSSportType? selectedSport;
+  final WSSportSessionState? sportState;
+  final WSLanguage? language;
+  final List<WSLanguage> supportedLanguages;
+  final WSDisplayFormat? displayFormat;
+  final WSMeasurementUnits? units;
+  final int? screenDuration;
+  final WSTimeWindowConfig? raiseToWake;
+  final WSTimeWindowConfig? doNotDisturb;
+  final WSActivityGoals? goals;
+  final WSIntervalReminderConfig? sedentary;
+  final WSIntervalReminderConfig? drinkWater;
+  final List<WSAlarm> alarms;
+  final int alarmCapacity;
+  final Set<WSAppChannel> supportedChannels;
+  final WSNotificationConfig? notificationConfig;
+  final bool findingDevice;
+  final bool cameraMode;
+  final String lastShutterText;
+  final String userId;
+  final bool darkTheme;
+  final StepChartData stepChart;
+  final SleepChartData? sleepChart;
+  final List<HeartRatePoint> heartRatePoints;
+  final LatestVitals latestVitals;
+  final int? sportHeartRate;
+  final int? sportSteps;
+  final int? sportDistanceMeters;
+  final int sportDurationSec;
+  final MeasurePane measurePane;
+  final WSMetricType selectedMetric;
+
+  DemoUiState copyWith({
+    bool? initialized,
+    WSBleAdapterState? adapterState,
+    bool? permissionsGranted,
+    bool? permissionDenied,
+    bool? permissionGuideDismissed,
+    bool? permissionPermanentlyDenied,
+    bool? scanning,
+    List<WSScanDevice>? scanDevices,
+    List<SessionCard>? sessions,
+    String? currentSessionKey,
+    bool clearCurrentSession = false,
+    WSDeviceCapabilities? capabilities,
+    String? snackbar,
+    bool clearSnackbar = false,
+    ForceBindPrompt? forceBindPrompt,
+    bool clearForceBind = false,
+    PasswordPrompt? passwordPrompt,
+    bool clearPassword = false,
+    ConfirmRequest? confirmRequest,
+    bool clearConfirm = false,
+    bool? resetCursorConfirm,
+    bool? syncing,
+    bool? syncCommitted,
+    Map<String, int>? syncCounts,
+    HistoryKind? historyKind,
+    List<HistoryRow>? historyRows,
+    int? historyDays,
+    Map<WSMetricType, MeasureUi>? measures,
+    String? measureStatusText,
+    List<WSAutoMeasureConfig>? autoMeasures,
+    WSHeartRateAlertConfig? heartRateAlert,
+    WSSpO2AlertConfig? spo2Alert,
+    WSTemperatureAlertConfig? temperatureAlert,
+    WSBloodPressureAlertConfig? bloodPressureAlert,
+    List<WSSportType>? supportedSports,
+    WSSportType? selectedSport,
+    WSSportSessionState? sportState,
+    WSLanguage? language,
+    List<WSLanguage>? supportedLanguages,
+    WSDisplayFormat? displayFormat,
+    WSMeasurementUnits? units,
+    int? screenDuration,
+    WSTimeWindowConfig? raiseToWake,
+    WSTimeWindowConfig? doNotDisturb,
+    WSActivityGoals? goals,
+    WSIntervalReminderConfig? sedentary,
+    WSIntervalReminderConfig? drinkWater,
+    List<WSAlarm>? alarms,
+    int? alarmCapacity,
+    Set<WSAppChannel>? supportedChannels,
+    WSNotificationConfig? notificationConfig,
+    bool? findingDevice,
+    bool? cameraMode,
+    String? lastShutterText,
+    bool? darkTheme,
+    StepChartData? stepChart,
+    SleepChartData? sleepChart,
+    bool clearSleepChart = false,
+    List<HeartRatePoint>? heartRatePoints,
+    LatestVitals? latestVitals,
+    int? sportHeartRate,
+    int? sportSteps,
+    int? sportDistanceMeters,
+    int? sportDurationSec,
+    MeasurePane? measurePane,
+    WSMetricType? selectedMetric,
+  }) {
+    return DemoUiState(
+      initialized: initialized ?? this.initialized,
+      adapterState: adapterState ?? this.adapterState,
+      permissionsGranted: permissionsGranted ?? this.permissionsGranted,
+      permissionDenied: permissionDenied ?? this.permissionDenied,
+      permissionGuideDismissed: permissionGuideDismissed ?? this.permissionGuideDismissed,
+      permissionPermanentlyDenied:
+          permissionPermanentlyDenied ?? this.permissionPermanentlyDenied,
+      scanning: scanning ?? this.scanning,
+      scanDevices: scanDevices ?? this.scanDevices,
+      sessions: sessions ?? this.sessions,
+      currentSessionKey:
+          clearCurrentSession ? null : (currentSessionKey ?? this.currentSessionKey),
+      capabilities: capabilities ?? this.capabilities,
+      snackbar: clearSnackbar ? null : (snackbar ?? this.snackbar),
+      forceBindPrompt: clearForceBind ? null : (forceBindPrompt ?? this.forceBindPrompt),
+      passwordPrompt: clearPassword ? null : (passwordPrompt ?? this.passwordPrompt),
+      confirmRequest: clearConfirm ? null : (confirmRequest ?? this.confirmRequest),
+      resetCursorConfirm: resetCursorConfirm ?? this.resetCursorConfirm,
+      syncing: syncing ?? this.syncing,
+      syncCommitted: syncCommitted ?? this.syncCommitted,
+      syncCounts: syncCounts ?? this.syncCounts,
+      historyKind: historyKind ?? this.historyKind,
+      historyRows: historyRows ?? this.historyRows,
+      historyDays: historyDays ?? this.historyDays,
+      measures: measures ?? this.measures,
+      measureStatusText: measureStatusText ?? this.measureStatusText,
+      autoMeasures: autoMeasures ?? this.autoMeasures,
+      heartRateAlert: heartRateAlert ?? this.heartRateAlert,
+      spo2Alert: spo2Alert ?? this.spo2Alert,
+      temperatureAlert: temperatureAlert ?? this.temperatureAlert,
+      bloodPressureAlert: bloodPressureAlert ?? this.bloodPressureAlert,
+      supportedSports: supportedSports ?? this.supportedSports,
+      selectedSport: selectedSport ?? this.selectedSport,
+      sportState: sportState ?? this.sportState,
+      language: language ?? this.language,
+      supportedLanguages: supportedLanguages ?? this.supportedLanguages,
+      displayFormat: displayFormat ?? this.displayFormat,
+      units: units ?? this.units,
+      screenDuration: screenDuration ?? this.screenDuration,
+      raiseToWake: raiseToWake ?? this.raiseToWake,
+      doNotDisturb: doNotDisturb ?? this.doNotDisturb,
+      goals: goals ?? this.goals,
+      sedentary: sedentary ?? this.sedentary,
+      drinkWater: drinkWater ?? this.drinkWater,
+      alarms: alarms ?? this.alarms,
+      alarmCapacity: alarmCapacity ?? this.alarmCapacity,
+      supportedChannels: supportedChannels ?? this.supportedChannels,
+      notificationConfig: notificationConfig ?? this.notificationConfig,
+      findingDevice: findingDevice ?? this.findingDevice,
+      cameraMode: cameraMode ?? this.cameraMode,
+      lastShutterText: lastShutterText ?? this.lastShutterText,
+      userId: userId,
+      darkTheme: darkTheme ?? this.darkTheme,
+      stepChart: stepChart ?? this.stepChart,
+      sleepChart: clearSleepChart ? null : (sleepChart ?? this.sleepChart),
+      heartRatePoints: heartRatePoints ?? this.heartRatePoints,
+      latestVitals: latestVitals ?? this.latestVitals,
+      sportHeartRate: sportHeartRate ?? this.sportHeartRate,
+      sportSteps: sportSteps ?? this.sportSteps,
+      sportDistanceMeters: sportDistanceMeters ?? this.sportDistanceMeters,
+      sportDurationSec: sportDurationSec ?? this.sportDurationSec,
+      measurePane: measurePane ?? this.measurePane,
+      selectedMetric: selectedMetric ?? this.selectedMetric,
+    );
+  }
+}
