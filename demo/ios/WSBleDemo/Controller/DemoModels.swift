@@ -170,6 +170,7 @@ struct DemoUiState {
     var lastShutterText = "尚未收到快门事件"
     var userId = "demo_user"
     var darkTheme = false
+    var isEnglish = false
     var stepChart = StepChartData()
     var sleepChart: SleepChartData?
     var heartRatePoints: [HeartRatePoint] = []

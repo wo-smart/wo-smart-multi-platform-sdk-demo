@@ -584,7 +584,12 @@ class WSBleDemoController extends ChangeNotifier {
       toast('当前设备不支持运动控制');
       return;
     }
-    final sports = await _logged('readSupportedSports', session.sport.readSupportedSports) ?? const [];
+    final rawSports = await _logged('readSupportedSports', session.sport.readSupportedSports) ?? const [];
+    final seenSports = <WSSportType>{};
+    final sports = <WSSportType>[
+      for (final s in rawSports)
+        if (s != WSSportType.unknown && seenSports.add(s)) s,
+    ];
     final state = await _logged('querySportState', session.sport.querySportState);
     try {
       await session.sport.setRealtimeSubscribed(true);

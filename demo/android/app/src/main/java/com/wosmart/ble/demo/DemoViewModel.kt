@@ -692,7 +692,8 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                 toast("当前设备不支持运动控制")
                 return@launch
             }
-            val sports = logged("readSupportedSports") { session.sport.readSupportedSports() } ?: emptyList()
+            val rawSports = logged("readSupportedSports") { session.sport.readSupportedSports() } ?: emptyList()
+            val sports = rawSports.filter { it != WSSportType.unknown }.distinct()
             val state = logged("querySportState") { session.sport.querySportState() }
             withContext(Dispatchers.IO) {
                 runCatching { session.sport.setRealtimeSubscribed(true) }

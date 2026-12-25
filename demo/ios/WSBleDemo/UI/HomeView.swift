@@ -3,7 +3,6 @@ import WSBleSDK
 
 struct HomeView: View {
     @EnvironmentObject private var controller: DemoController
-    @State private var isEnglish: Bool = false
 
     var body: some View {
         let palette = controller.ui.darkTheme ? WSPalette.dark : WSPalette.light
@@ -86,10 +85,9 @@ struct HomeView: View {
             Spacer()
             HStack(spacing: 8) {
                 Button {
-                    isEnglish.toggle()
-                    DisplayLabels.isEnglish = isEnglish
+                    controller.toggleLocale()
                 } label: {
-                    Text(isEnglish ? "中" : "EN")
+                    Text(controller.ui.isEnglish ? "中" : "EN")
                         .font(.system(size: 12, weight: .bold))
                         .foregroundColor(palette.primary)
                         .padding(.horizontal, 10)
@@ -144,19 +142,19 @@ struct HomeView: View {
 
     private func tabTitle(_ tab: DemoTab) -> String {
         switch tab {
-        case .device: return isEnglish ? "Device & Connection" : "设备与连接"
-        case .health: return isEnglish ? "Health & Sync" : "健康与同步"
-        case .measure: return isEnglish ? "Measure & Sport" : "点测与运动"
-        case .settings: return isEnglish ? "Settings & Interact" : "设置与交互"
+        case .device: return controller.ui.isEnglish ? "Device & Connection" : "设备与连接"
+        case .health: return controller.ui.isEnglish ? "Health & Sync" : "健康与同步"
+        case .measure: return controller.ui.isEnglish ? "Measure & Sport" : "点测与运动"
+        case .settings: return controller.ui.isEnglish ? "Settings & Interact" : "设置与交互"
         }
     }
 
     private func tabLabel(_ tab: DemoTab) -> String {
         switch tab {
-        case .device: return isEnglish ? "Devices" : "设备"
-        case .health: return isEnglish ? "Health" : "健康"
-        case .measure: return isEnglish ? "Measure" : "点测运动"
-        case .settings: return isEnglish ? "Settings" : "设置交互"
+        case .device: return controller.ui.isEnglish ? "Devices" : "设备"
+        case .health: return controller.ui.isEnglish ? "Health" : "健康"
+        case .measure: return controller.ui.isEnglish ? "Measure" : "点测运动"
+        case .settings: return controller.ui.isEnglish ? "Settings" : "设置交互"
         }
     }
 
