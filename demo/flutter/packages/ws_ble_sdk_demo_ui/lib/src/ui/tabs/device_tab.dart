@@ -94,12 +94,12 @@ class DeviceTab extends StatelessWidget {
               if (session == null)
                 const HintText('请先连接并选择一台设备。')
               else ...[
-                _kv(palette, '名称', session.state.deviceInfo?.name ?? session.deviceId),
+                _kv(palette, '名称', DisplayLabels.displayText(session.state.deviceInfo?.name, session.deviceId)),
                 _kv(palette, '句柄', session.deviceId),
                 _kv(palette, '协议族', DisplayLabels.vendor(session.vendor)),
                 _kv(palette, '形态', DisplayLabels.deviceType(session.deviceType)),
                 _kv(palette, '阶段', DisplayLabels.phase(session.state.phase)),
-                _kv(palette, '固件', session.state.deviceInfo?.firmwareVersion ?? '—'),
+                _kv(palette, '固件', DisplayLabels.displayText(session.state.deviceInfo?.firmwareVersion)),
                 _kv(
                   palette,
                   '电量',
@@ -226,7 +226,7 @@ class _SessionCardView extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(card.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: palette.text1, fontWeight: FontWeight.w700)),
+                  child: Text(DisplayLabels.displayText(card.name, card.snapshot.deviceId), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: palette.text1, fontWeight: FontWeight.w700)),
                 ),
               ],
             ),
@@ -310,7 +310,7 @@ class ScanSheet extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    device.name ?? '未命名设备',
+                                    DisplayLabels.displayText(device.name, '未命名设备'),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(color: palette.text1, fontWeight: FontWeight.w700, fontSize: 15),

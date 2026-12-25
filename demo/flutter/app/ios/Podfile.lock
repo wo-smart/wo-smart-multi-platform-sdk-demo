@@ -1,0 +1,22 @@
+PODS:
+  - Flutter (1.0.0)
+  - ws_ble_sdk (1.1.4):
+    - Flutter
+
+DEPENDENCIES:
+  - Flutter (from `Flutter`)
+  - ws_ble_sdk (from `.symlinks/plugins/ws_ble_sdk/ios`)
+
+EXTERNAL SOURCES:
+  Flutter:
+    :path: Flutter
+  ws_ble_sdk:
+    :path: ".symlinks/plugins/ws_ble_sdk/ios"
+
+SPEC CHECKSUMS:
+  Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
+  ws_ble_sdk: b8d82205d31b0efd46ee22b617e046582c069012
+
+PODFILE CHECKSUM: 53a6aebc29ccee84c41f92f409fc20cd4ca011f1
+
+COCOAPODS: 1.17.0

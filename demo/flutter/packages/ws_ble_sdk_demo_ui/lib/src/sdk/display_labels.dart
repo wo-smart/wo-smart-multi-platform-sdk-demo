@@ -3,6 +3,19 @@ import 'package:ws_ble_sdk/ws_ble_sdk.dart';
 class DisplayLabels {
   const DisplayLabels._();
 
+  static final RegExp _controlChars = RegExp(r'[\u0000-\u001F\u007F]');
+
+  /// Strips NUL and ASCII control characters (e.g. firmware trailing `\0`) for safe UI & accessibility rendering.
+  static String? sanitizeText(String? value) {
+    if (value == null) return null;
+    final cleaned = value.replaceAll(_controlChars, '').trim();
+    return cleaned.isEmpty ? null : cleaned;
+  }
+
+  static String displayText(String? value, [String fallback = '—']) {
+    return sanitizeText(value) ?? fallback;
+  }
+
   static String adapter(WSBleAdapterState state) {
     return switch (state) {
       WSBleAdapterState.unknown => '蓝牙状态未知',

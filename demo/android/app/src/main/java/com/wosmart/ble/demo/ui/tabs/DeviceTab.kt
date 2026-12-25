@@ -117,8 +117,8 @@ fun DeviceTab(
                 val info = current.snapshot.state.deviceInfo
                 val rssi = current.snapshot.state.rssi
                 SectionHead(
-                    title = "${info?.name ?: current.name} · ${DisplayLabels.deviceType(current.snapshot.deviceType)}",
-                    subtitle = "固件 ${info?.firmwareVersion ?: "-"} · RSSI ${rssi?.let { "$it dBm" } ?: "未读取"}",
+                    title = "${DisplayLabels.displayText(info?.name, DisplayLabels.displayText(current.name, current.snapshot.deviceId))} · ${DisplayLabels.deviceType(current.snapshot.deviceType)}",
+                    subtitle = "固件 ${DisplayLabels.displayText(info?.firmwareVersion)} · RSSI ${rssi?.let { "$it dBm" } ?: "未读取"}",
                     trailing = {
                         WsPill(
                             DisplayLabels.phase(current.snapshot.state.phase),
@@ -213,7 +213,7 @@ private fun DeviceSessionCard(
                 if (charging) PillTone.Amber else PillTone.Emerald,
             )
         }
-        Text(card.name, color = palette.text1, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+        Text(DisplayLabels.displayText(card.name, snap.deviceId), color = palette.text1, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
         Text(
             snap.mac ?: snap.deviceId,
             color = palette.text2,
@@ -262,7 +262,7 @@ fun ScanDeviceList(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(device.name ?: "未命名设备", color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(DisplayLabels.displayText(device.name, "未命名设备"), color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text(
                         "${device.mac ?: device.deviceId} · ${device.rssi} dBm · ${DisplayLabels.vendor(device.vendor)} ${DisplayLabels.deviceType(device.deviceType)}",
                         color = palette.text2,

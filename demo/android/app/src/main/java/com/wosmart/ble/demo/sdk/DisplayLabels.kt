@@ -17,6 +17,16 @@ import java.util.Locale
 
 object DisplayLabels {
     private val dateTime = SimpleDateFormat("MM-dd HH:mm:ss", Locale.CHINA)
+    private val controlCharRegex = Regex("[\\u0000-\\u001F\\u007F]")
+
+    /** Strips NUL and ASCII control bytes (e.g. firmware trailing `\0`) for safe UI & accessibility rendering. */
+    fun sanitizeText(value: String?): String? {
+        if (value == null) return null
+        val cleaned = value.replace(controlCharRegex, "").trim()
+        return cleaned.ifEmpty { null }
+    }
+
+    fun displayText(value: String?, fallback: String = "-"): String = sanitizeText(value) ?: fallback
 
     fun adapter(state: WSBleAdapterState): String = when (state) {
         WSBleAdapterState.unknown -> "蓝牙状态未知"

@@ -1060,7 +1060,7 @@ class WSBleDemoController extends ChangeNotifier {
       final cards = snapshots
           .map((snap) => SessionCard(
                 snapshot: snap,
-                name: snap.state.deviceInfo?.name ?? snap.deviceId,
+                name: DisplayLabels.displayText(snap.state.deviceInfo?.name, snap.deviceId),
               ))
           .toList();
       final current = _ui.currentSessionKey ?? (cards.isEmpty ? null : cards.first.snapshot.sessionKey);

@@ -80,7 +80,7 @@ struct DeviceTab: View {
                     Circle()
                         .fill(state.phase == .ready ? palette.emerald : palette.amber)
                         .frame(width: 8, height: 8)
-                    Text(card.name)
+                    Text(DisplayLabels.displayText(card.name, fallback: card.snapshot.deviceId))
                         .font(.system(size: 14, weight: .bold))
                         .foregroundColor(palette.text1)
                         .lineLimit(1)
@@ -125,7 +125,7 @@ struct DeviceTab: View {
                     }
                 }
                 if let info = controller.ui.deviceInfo ?? controller.currentSession()?.state.deviceInfo {
-                    HintText("名称 \(info.name ?? "-") · 固件 \(info.firmwareVersion ?? "-") · \(DisplayLabels.deviceType(info.deviceType))")
+                    HintText("名称 \(DisplayLabels.displayText(info.name)) · 固件 \(DisplayLabels.displayText(info.firmwareVersion)) · \(DisplayLabels.deviceType(info.deviceType))")
                 } else {
                     HintText("连接就绪后将自动读取设备信息、电量与能力矩阵。")
                 }

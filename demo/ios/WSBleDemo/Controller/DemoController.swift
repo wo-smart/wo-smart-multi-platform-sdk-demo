@@ -1076,7 +1076,7 @@ final class DemoController: ObservableObject {
             guard let self else { return }
             for await snapshots in self.client.onSessionsChanged {
                 let cards = snapshots.map { snap in
-                    SessionCard(snapshot: snap, name: snap.state.deviceInfo?.name ?? snap.deviceId)
+                    SessionCard(snapshot: snap, name: DisplayLabels.displayText(snap.state.deviceInfo?.name, fallback: snap.deviceId))
                 }
                 self.ui.sessions = cards
                 if self.ui.currentSessionKey == nil {
