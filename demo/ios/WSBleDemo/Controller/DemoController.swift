@@ -167,11 +167,22 @@ final class DemoController: ObservableObject {
 
     func selectSession(_ sessionKey: String) {
         ui.currentSessionKey = sessionKey
+        ui.syncCommitted = false
+        ui.syncCounts = [:]
         if let session = currentSession() {
             ui.deviceInfo = session.state.deviceInfo
             ui.battery = session.state.battery
             ui.capabilities = session.capabilities
-            Task { await refreshPortrait(session) }
+            Task {
+                await refreshPortrait(session)
+                await loadHealthDashboard()
+                await queryHistory()
+            }
+        } else {
+            Task {
+                await loadHealthDashboard()
+                await queryHistory()
+            }
         }
     }
 
@@ -181,6 +192,8 @@ final class DemoController: ObservableObject {
             return
         }
         await logged("disconnect") { try await session.disconnect() }
+        await loadHealthDashboard()
+        await queryHistory()
     }
 
     func readRssi(_ sessionKey: String) async {
@@ -1189,6 +1202,8 @@ final class DemoController: ObservableObject {
         switch session.state.phase {
         case .ready:
             await refreshPortrait(session)
+            await loadHealthDashboard()
+            await queryHistory()
         case .authRejected:
             maybePromptAuth(
                 WSSessionSnapshot(

@@ -151,11 +151,13 @@ class WSBleDemoController extends ChangeNotifier {
   }
 
   void selectSession(String sessionKey) {
-    _emit(_ui.copyWith(currentSessionKey: sessionKey));
+    _emit(_ui.copyWith(currentSessionKey: sessionKey, syncCommitted: false, syncCounts: const {}));
     final session = currentSession();
     if (session != null) {
       unawaited(_refreshPortrait(session));
     }
+    unawaited(loadHealthDashboard());
+    unawaited(queryHistory());
   }
 
   Future<void> disconnectCurrent() async {
@@ -165,6 +167,8 @@ class WSBleDemoController extends ChangeNotifier {
       return;
     }
     await _logged('disconnect', session.disconnect);
+    await loadHealthDashboard();
+    await queryHistory();
   }
 
   Future<void> readRssi(String sessionKey) async {
@@ -1137,6 +1141,8 @@ class WSBleDemoController extends ChangeNotifier {
     switch (session.state.phase) {
       case WSSessionPhase.ready:
         await _refreshPortrait(session);
+        await loadHealthDashboard();
+        await queryHistory();
       case WSSessionPhase.authRejected:
         _maybePromptAuth(WSSessionSnapshot(
           sessionKey: session.sessionKey,

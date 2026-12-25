@@ -295,10 +295,12 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectSession(sessionKey: String) {
-        _ui.update { it.copy(currentSessionKey = sessionKey) }
+        _ui.update { it.copy(currentSessionKey = sessionKey, syncCommitted = false, syncCounts = emptyMap()) }
         currentSession()?.let { session ->
             viewModelScope.launch { refreshPortrait(session) }
         }
+        loadHealthDashboard()
+        queryHistory()
     }
 
     fun disconnectCurrent() {
@@ -308,6 +310,8 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                 return@launch
             }
             logged("disconnect") { session.disconnect() }
+            loadHealthDashboard()
+            queryHistory()
         }
     }
 
@@ -1187,7 +1191,11 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
 
     private suspend fun handlePostConnect(session: WSSession) {
         when (session.state.phase) {
-            WSSessionPhase.ready -> refreshPortrait(session)
+            WSSessionPhase.ready -> {
+                refreshPortrait(session)
+                loadHealthDashboard()
+                queryHistory()
+            }
             WSSessionPhase.authRejected -> maybePromptAuth(
                 WSSessionSnapshot(
                     sessionKey = session.sessionKey,

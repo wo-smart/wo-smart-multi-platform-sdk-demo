@@ -52,10 +52,24 @@ struct HealthTab: View {
     }
 
     private var syncHero: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let activeSession = controller.currentSession()
+        let scopeLabel: String = {
+            guard let activeSession else { return "未连接设备 · 聚合展示全部历史" }
+            let name = activeSession.state.deviceInfo?.name ?? activeSession.deviceId
+            let mac = activeSession.mac ?? activeSession.deviceId
+            return "当前设备：\(name) · \(mac)"
+        }()
+        return VStack(alignment: .leading, spacing: 10) {
             Text("增量同步")
                 .font(.system(size: 18, weight: .heavy))
                 .foregroundColor(.white)
+            Text(scopeLabel)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(.white)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(Color.white.opacity(0.18))
+                .clipShape(Capsule())
             Text(
                 controller.ui.syncing
                     ? "正在同步，分类型回调计数实时刷新"

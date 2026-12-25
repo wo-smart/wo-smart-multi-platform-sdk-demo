@@ -16,6 +16,10 @@ class HealthTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = controller.ui;
     final palette = WsThemeScope.of(context);
+    final activeSession = controller.currentSession();
+    final scopeLabel = activeSession == null
+        ? '未连接设备 · 聚合展示全部历史'
+        : '当前设备：${activeSession.state.deviceInfo?.name ?? activeSession.deviceId} · ${activeSession.mac}';
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
@@ -29,7 +33,9 @@ class HealthTab extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text('增量同步', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
+              WsPill(scopeLabel, color: Colors.white, background: Colors.white.withValues(alpha: 0.18)),
+              const SizedBox(height: 6),
               Text(
                 state.syncing
                     ? '正在同步，分类型回调计数实时刷新'

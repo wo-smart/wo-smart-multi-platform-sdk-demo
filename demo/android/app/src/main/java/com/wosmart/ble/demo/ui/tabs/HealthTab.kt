@@ -83,8 +83,20 @@ fun HealthTab(state: DemoUiState, vm: DemoViewModel) {
             )
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("健康数据增量同步", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        val activeCard = state.sessions.firstOrNull { it.snapshot.sessionKey == state.currentSessionKey }
+                        val scopeText = if (activeCard == null) {
+                            "未连接设备 · 聚合展示全部历史"
+                        } else {
+                            "当前设备：${activeCard.name} · ${activeCard.snapshot.mac ?: activeCard.snapshot.deviceId}"
+                        }
+                        Text(
+                            scopeText,
+                            color = Color.White.copy(alpha = 0.92f),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
                         Text(
                             if (state.syncCommitted) "刚刚完成 · WSSyncCommitHook.commit() 已确认 ✓"
                             else if (state.syncing) "同步进行中，等待分类型回调…"
