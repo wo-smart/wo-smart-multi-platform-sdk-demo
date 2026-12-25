@@ -34,4 +34,11 @@ class ScanOrderTest {
         assertEquals(-40, updated[1].rssi)
         assertEquals(-30, updated[2].rssi)
     }
+
+    @Test
+    fun sanitizeDisplayTextStripsNullAndControlBytes() {
+        assertEquals("ET572", com.wosmart.ble.demo.sdk.DisplayLabels.sanitizeText("ET572\u0000\u0000"))
+        assertEquals("0.18.6.0", com.wosmart.ble.demo.sdk.DisplayLabels.displayText(" 0.18.6.0\u0000\u0007 "))
+        assertEquals("-", com.wosmart.ble.demo.sdk.DisplayLabels.displayText("\u0000  \u0001"))
+    }
 }

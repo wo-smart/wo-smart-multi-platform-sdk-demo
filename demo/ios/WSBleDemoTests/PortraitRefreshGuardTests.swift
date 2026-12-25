@@ -46,4 +46,10 @@ final class PortraitRefreshGuardTests: XCTestCase {
         XCTAssertEqual(updated[1].rssi, -40)
         XCTAssertEqual(updated[2].rssi, -30)
     }
+
+    func testSanitizeDisplayTextStripsNullAndControlBytes() {
+        XCTAssertEqual(DisplayLabels.sanitizeText("ET572\0\0"), "ET572")
+        XCTAssertEqual(DisplayLabels.displayText(" 0.18.6.0\0\u{0007} "), "0.18.6.0")
+        XCTAssertEqual(DisplayLabels.displayText("\0  \u{0001}"), "-")
+    }
 }

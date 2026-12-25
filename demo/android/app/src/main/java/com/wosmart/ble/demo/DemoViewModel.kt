@@ -1152,7 +1152,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                 val cards = snapshots.map { snap ->
                     SessionCard(
                         snapshot = snap,
-                        name = snap.state.deviceInfo?.name ?: snap.deviceId,
+                        name = com.wosmart.ble.demo.sdk.DisplayLabels.displayText(snap.state.deviceInfo?.name, snap.deviceId),
                     )
                 }
                 _ui.update { state ->

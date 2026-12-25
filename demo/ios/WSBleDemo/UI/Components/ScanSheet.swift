@@ -33,7 +33,7 @@ struct ScanSheet: View {
                             } label: {
                                 HStack(alignment: .center, spacing: 10) {
                                     VStack(alignment: .leading, spacing: 4) {
-                                        Text(device.name?.isEmpty == false ? device.name! : "未命名设备")
+                                        Text(DisplayLabels.displayText(device.name, fallback: "未命名设备"))
                                             .font(.system(size: 15, weight: .semibold))
                                             .foregroundColor(palette.text1)
                                             .lineLimit(1)

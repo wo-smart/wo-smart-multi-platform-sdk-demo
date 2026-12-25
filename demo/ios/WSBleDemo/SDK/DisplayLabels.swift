@@ -2,6 +2,20 @@ import Foundation
 import WSBleSDK
 
 enum DisplayLabels {
+    /// Strips NUL and ASCII control characters (e.g. firmware trailing `\0`) for safe UI & accessibility rendering.
+    static func sanitizeText(_ value: String?) -> String? {
+        guard let value else { return nil }
+        let scalars = value.unicodeScalars.filter { scalar in
+            let v = scalar.value
+            return v >= 0x20 && v != 0x7F
+        }
+        let cleaned = String(String.UnicodeScalarView(scalars)).trimmingCharacters(in: .whitespacesAndNewlines)
+        return cleaned.isEmpty ? nil : cleaned
+    }
+
+    static func displayText(_ value: String?, fallback: String = "-") -> String {
+        sanitizeText(value) ?? fallback
+    }
     static func adapter(_ state: WSBleAdapterState) -> String {
         switch state {
         case .unknown: return "蓝牙状态未知"
