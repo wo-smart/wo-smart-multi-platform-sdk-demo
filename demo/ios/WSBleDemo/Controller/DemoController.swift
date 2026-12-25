@@ -117,6 +117,7 @@ final class DemoController: ObservableObject {
 
     func startScan() async {
         guard await ensureReadyForRadio() else { return }
+        ui.scanDevices = []
         await logged("startScan") {
             try await self.client.startScan(
                 options: WSScanOptions(timeoutMs: 15_000, allowDuplicates: true)
@@ -1108,15 +1109,34 @@ final class DemoController: ObservableObject {
         }
     }
 
-    private func publishScan(_ devices: [WSScanDevice]) {
-        var grouped: [String: WSScanDevice] = [:]
-        for device in devices {
-            if let existing = grouped[device.deviceId], existing.rssi >= device.rssi {
+    /// 保持已发现设备位置稳定（原地刷新 RSSI），仅将新发现设备按 RSSI 降序追加到末尾，防止扫描列表跳动误点。
+    static func mergeStableScanDevices(
+        existing: [WSScanDevice],
+        incoming: [WSScanDevice]
+    ) -> [WSScanDevice] {
+        var latestById: [String: WSScanDevice] = [:]
+        for device in incoming {
+            if let prev = latestById[device.deviceId], prev.rssi >= device.rssi {
                 continue
             }
-            grouped[device.deviceId] = device
+            latestById[device.deviceId] = device
         }
-        ui.scanDevices = grouped.values.sorted { $0.rssi > $1.rssi }
+        var result: [WSScanDevice] = []
+        var seen = Set<String>()
+        for item in existing {
+            if seen.insert(item.deviceId).inserted {
+                result.append(latestById[item.deviceId] ?? item)
+            }
+        }
+        let newlyFound = latestById.values
+            .filter { !seen.contains($0.deviceId) }
+            .sorted { $0.rssi > $1.rssi }
+        result.append(contentsOf: newlyFound)
+        return result
+    }
+
+    private func publishScan(_ devices: [WSScanDevice]) {
+        ui.scanDevices = Self.mergeStableScanDevices(existing: ui.scanDevices, incoming: devices)
         ui.scanning = client.isScanning
     }
 

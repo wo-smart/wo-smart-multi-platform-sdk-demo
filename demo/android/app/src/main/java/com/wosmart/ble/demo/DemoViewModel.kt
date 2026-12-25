@@ -201,6 +201,32 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
             WSMetricType.hrv,
             WSMetricType.bloodGlucose,
         )
+
+        /** 保持已发现设备位置稳定（原地刷新 RSSI），仅将新发现设备按 RSSI 降序追加到末尾，防止扫描列表跳动误点。 */
+        fun mergeStableScanDevices(
+            existing: List<WSScanDevice>,
+            incoming: List<WSScanDevice>,
+        ): List<WSScanDevice> {
+            val latestById = LinkedHashMap<String, WSScanDevice>()
+            for (device in incoming) {
+                val prev = latestById[device.deviceId]
+                if (prev == null || device.rssi > prev.rssi) {
+                    latestById[device.deviceId] = device
+                }
+            }
+            val result = ArrayList<WSScanDevice>(existing.size + latestById.size)
+            val seen = HashSet<String>(existing.size)
+            for (item in existing) {
+                if (seen.add(item.deviceId)) {
+                    result.add(latestById[item.deviceId] ?: item)
+                }
+            }
+            val newlyFound = latestById.values
+                .filter { it.deviceId !in seen }
+                .sortedByDescending { it.rssi }
+            result.addAll(newlyFound)
+            return result
+        }
     }
 
     private val client: WSBleClient = WSBleSdk.createClient(application.applicationContext)
@@ -254,6 +280,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
     fun startScan() {
         viewModelScope.launch {
             if (!ensureReadyForRadio()) return@launch
+            _ui.update { it.copy(scanDevices = emptyList()) }
             logged("startScan") {
                 client.startScan(WSScanOptions(timeoutMs = 15_000, allowDuplicates = true))
             }
@@ -1257,11 +1284,8 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun publishScan(devices: List<WSScanDevice>) {
-        val deduped = devices
-            .groupBy { it.deviceId }
-            .map { (_, list) -> list.maxBy { it.rssi } }
-            .sortedByDescending { it.rssi }
-        _ui.update { it.copy(scanDevices = deduped, scanning = client.isScanning) }
+        val merged = mergeStableScanDevices(_ui.value.scanDevices, devices)
+        _ui.update { it.copy(scanDevices = merged, scanning = client.isScanning) }
     }
 
     private suspend fun ensureReadyForRadio(): Boolean {
