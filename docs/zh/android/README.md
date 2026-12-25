@@ -2,14 +2,14 @@
 
 # Wo-Smart 统一蓝牙 SDK 开发文档（Android (Kotlin)）
 
-> **SDK 版本**：`1.0.11` ｜ **目标平台**：Android (Kotlin)
+> **SDK 版本**：`1.1.4` ｜ **目标平台**：Android (Kotlin)
 
 
 ## 基本信息
 
 | 项目 | 说明 |
 | :--- | :--- |
-| **SDK 版本** | `1.0.11` |
+| **SDK 版本** | `1.1.4` |
 | **目标语言** | Kotlin (with Java Callback overloads) |
 | **产物路径** | `ws-ble-sdk-android.aar` |
 | **异步风格** | `suspend fun + WSBleCallback<T>` |

@@ -2,6 +2,21 @@
 
 # Changelog
 
+## v1.1.4 (2026-12-25)
+
+### Added
+- **Closed-source Flutter Native Plugin (`libs/flutter/`)**: Replaced the pure Dart package with a standard closed-source Flutter Plugin (zero `flutter_blue_plus`/`sqlite3` Dart dependencies, zero plaintext protocol/driver code). Exposes the unified `WS` Dart API (`WSBleSdk`, `WSSession`, all 114 models & 10 business modules, `commitHook` & real-time event streams) while delegating natively to the closed-source Android R8 AAR and iOS binary XCFramework.
+- **Public Pluggable Transport Layer (`WSTransport`) across all four platforms**: Added the cross-platform `WSTransport` / `WSTransportConnection` contract and optional `transport` injection parameter on `WSBleClient.init` (100% backward-compatible with `WS.init(config)`), allowing host apps to inject custom transport backends (BLE / simulation / custom links).
+
+### Changed
+- **Closed-source Binary Hardening across all platforms**:
+  - **Android**: Release AAR (`ws-ble-sdk-android.aar`) now enables R8 obfuscation and internal class flattening (only public `WS*` contracts are kept).
+  - **iOS**: Release `WSBleSDK.xcframework` strips private metadata (`*.swiftsourceinfo`, `*.private.swiftinterface`, `*.abi.json`) and local symbols (`strip -x`).
+  - **Mini Program (MP)**: Single-file minified ESM bundle (`index.js`) + `index.d.ts`.
+
+### Fixed
+- **Mini Program smart ring scanning**: Merged WeChat `serviceData` UUIDs into scan endpoint discovery so CM smart rings (e.g. `M06 Pro`) advertising `fdda` only in Service Data are reliably recognized.
+
 ## v1.0.11 (2026-12-23)
 
 ### Fixed

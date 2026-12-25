@@ -2,7 +2,7 @@
 
 # Flutter（Dart）快速接入指南
 
-> **SDK 版本**：`1.0.11` ｜ **目标平台**：Flutter (Dart)
+> **SDK 版本**：`1.1.4` ｜ **目标平台**：Flutter (Dart)
 
 
 本指南面向使用 `ws_ble_sdk` Flutter 包的开发人员。

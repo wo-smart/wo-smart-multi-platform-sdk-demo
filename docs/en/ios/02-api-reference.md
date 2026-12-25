@@ -2,7 +2,7 @@
 
 # API Reference (iOS (Swift))
 
-> **SDK Version**: `1.0.11` | **Target Platform**: iOS (Swift)
+> **SDK Version**: `1.1.4` | **Target Platform**: iOS (Swift)
 
 
 ## Table of Contents
@@ -167,7 +167,7 @@ Top-level multi-device central entry point of the SDK: manages scanning and reco
 #### Methods
 
 ```swift
-func `init`(config: WSClientConfig?, logSink: WSLogSink?) async throws
+func `init`(config: WSClientConfig?, logSink: WSLogSink?, transport: WSTransport?) async throws
 func startScan(options: WSScanOptions?) async throws
 func stopScan() async throws
 func openSession(target: WSSessionTarget) async throws -> WSSession
@@ -180,7 +180,7 @@ func dispose() async throws
 
 | Method | Parameters | Return Type | Async | Description |
 | :--- | :--- | :--- | :---: | :--- |
-| `init` | `config: WSClientConfig?`, `logSink: WSLogSink?` | `Void` | Yes | Initializes the SDK runtime and built-in database (idempotent and safe) |
+| `init` | `config: WSClientConfig?`, `logSink: WSLogSink?`, `transport: WSTransport?` | `Void` | Yes | Initializes the SDK runtime and built-in database (idempotent and safe) |
 | `startScan` | `options: WSScanOptions?` | `Void` | Yes | Starts multi-protocol advertisement scanning; automatically paused and resumed by the SDK when any session enters physical connection handshake |
 | `stopScan` | None | `Void` | Yes | Stops scanning and releases the scan lease |
 | `openSession` | `target: WSSessionTarget` | `WSSession` | Yes | Returns an existing active stable session handle for the same target, or waits for a closing handle to release before creating a new one |

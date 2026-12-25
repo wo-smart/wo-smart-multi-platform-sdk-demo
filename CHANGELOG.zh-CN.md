@@ -2,6 +2,21 @@
 
 # Changelog
 
+## v1.1.4 (2026-12-25)
+
+### 新增
+- **Flutter 闭源薄壳原生插件（`libs/flutter/`）**：正式切换为标准闭源 Flutter Plugin（零 `flutter_blue_plus`/`sqlite3` Dart 第三方依赖、零协议/驱动明文代码），对外保持完全一致的 `WS` Dart 契约（含全部 114 模型、10 个业务子域、反向 `commitHook` 与实时事件流），底层直接桥接闭源混淆 Android AAR 与闭源 iOS XCFramework。
+- **四端公开可插拔传输层契约（`WSTransport`）**：新增跨端统一的 `WSTransport` / `WSTransportConnection` 契约，并在 `WSBleClient.init` 开放可选 `transport` 注入参数（不传保持 `WS.init(config)` 100% 向后兼容），支持接入方自定义底层传输通道。
+
+### 变更
+- **全端闭源二进制加固**：
+  - **Android**：Release AAR（`ws-ble-sdk-android.aar`）开启 R8 混淆与内部类打扁，仅保留公开 `WS*` 契约。
+  - **iOS**：Release `WSBleSDK.xcframework` 全面剥离私有调试元数据（`*.swiftsourceinfo`、`*.private.swiftinterface`、`*.abi.json`）并执行 `strip -x`。
+  - **小程序（MP）**：保持单文件混淆压缩 ESM 产物（`index.js`）+ `index.d.ts`。
+
+### 修复
+- **小程序端智能戒指扫描识别**：合并微信广播 `serviceData` UUID，修复仅在 Service Data 中暴露 `fdda` 的智能戒指（如 `M06 Pro`）无法被扫描识别的问题。
+
 ## v1.0.11 (2026-12-23)
 
 ### 修复

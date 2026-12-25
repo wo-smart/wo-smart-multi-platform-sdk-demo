@@ -2,7 +2,7 @@
 
 # API Reference (Mini Program / uni-app (JS / TypeScript))
 
-> **SDK Version**: `1.0.11` | **Target Platform**: Mini Program / uni-app (JS / TypeScript)
+> **SDK Version**: `1.1.4` | **Target Platform**: Mini Program / uni-app (JS / TypeScript)
 
 
 ## Table of Contents
@@ -167,7 +167,7 @@ Top-level multi-device central entry point of the SDK: manages scanning and reco
 #### Methods
 
 ```ts
-init(config?: WSClientConfig | null, logSink?: WSLogSink | null): Promise<void>
+init(config?: WSClientConfig | null, logSink?: WSLogSink | null, transport?: WSTransport | null): Promise<void>
 startScan(options?: WSScanOptions | null): Promise<void>
 stopScan(): Promise<void>
 openSession(target: WSSessionTarget): Promise<WSSession>
@@ -180,7 +180,7 @@ dispose(): Promise<void>
 
 | Method | Parameters | Return Type | Async | Description |
 | :--- | :--- | :--- | :---: | :--- |
-| `init` | `config: WSClientConfig | null`, `logSink: WSLogSink | null` | `void` | Yes | Initializes the SDK runtime and built-in database (idempotent and safe) |
+| `init` | `config: WSClientConfig | null`, `logSink: WSLogSink | null`, `transport: WSTransport | null` | `void` | Yes | Initializes the SDK runtime and built-in database (idempotent and safe) |
 | `startScan` | `options: WSScanOptions | null` | `void` | Yes | Starts multi-protocol advertisement scanning; automatically paused and resumed by the SDK when any session enters physical connection handshake |
 | `stopScan` | None | `void` | Yes | Stops scanning and releases the scan lease |
 | `openSession` | `target: WSSessionTarget` | `WSSession` | Yes | Returns an existing active stable session handle for the same target, or waits for a closing handle to release before creating a new one |

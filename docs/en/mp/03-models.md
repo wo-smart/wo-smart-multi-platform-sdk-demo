@@ -2,7 +2,7 @@
 
 # Data Models & Union Types (Mini Program / uni-app (JS / TypeScript))
 
-> **SDK Version**: `1.0.11` | **Target Platform**: Mini Program / uni-app (JS / TypeScript)
+> **SDK Version**: `1.1.4` | **Target Platform**: Mini Program / uni-app (JS / TypeScript)
 
 
 ## Table of Contents

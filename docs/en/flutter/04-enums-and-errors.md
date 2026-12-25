@@ -2,7 +2,7 @@
 
 # Enums & Error Codes (Flutter (Dart))
 
-> **SDK Version**: `1.0.11` | **Target Platform**: Flutter (Dart)
+> **SDK Version**: `1.1.4` | **Target Platform**: Flutter (Dart)
 
 
 ## 1. Unified Error Codes (`WSErrorCode`)

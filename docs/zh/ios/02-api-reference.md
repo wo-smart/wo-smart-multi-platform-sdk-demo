@@ -2,7 +2,7 @@
 
 # API 参考（iOS (Swift)）
 
-> **SDK 版本**：`1.0.11` ｜ **目标平台**：iOS (Swift)
+> **SDK 版本**：`1.1.4` ｜ **目标平台**：iOS (Swift)
 
 
 ## 目录
@@ -167,7 +167,7 @@ SDK 顶层多设备中枢入口：管理扫描识别、多设备稳定会话池�
 #### 方法
 
 ```swift
-func `init`(config: WSClientConfig?, logSink: WSLogSink?) async throws
+func `init`(config: WSClientConfig?, logSink: WSLogSink?, transport: WSTransport?) async throws
 func startScan(options: WSScanOptions?) async throws
 func stopScan() async throws
 func openSession(target: WSSessionTarget) async throws -> WSSession
@@ -180,7 +180,7 @@ func dispose() async throws
 
 | 方法 | 参数 | 返回值 | 异步 | 说明 |
 | :--- | :--- | :--- | :---: | :--- |
-| `init` | `config: WSClientConfig?`, `logSink: WSLogSink?` | `Void` | 是 | 初始化 SDK 运行时与内置数据库（幂等安全） |
+| `init` | `config: WSClientConfig?`, `logSink: WSLogSink?`, `transport: WSTransport?` | `Void` | 是 | 初始化 SDK 运行时与内置数据库（幂等安全） |
 | `startScan` | `options: WSScanOptions?` | `Void` | 是 | 启动全协议广播扫描；若有会话进入物理建连握手阶段将由 SDK 自动暂挂与恢复 |
 | `stopScan` | 无 | `Void` | 是 | 停止扫描并释放扫描租约 |
 | `openSession` | `target: WSSessionTarget` | `WSSession` | 是 | 获取已存活的同名稳定会话句柄，或等待正在关闭的旧句柄释放后创建新句柄 |
