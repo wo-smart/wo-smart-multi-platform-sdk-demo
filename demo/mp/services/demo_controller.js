@@ -119,7 +119,7 @@ export class WSBleMpDemoController {
     const t = getMpStrings(locale);
 
     this.state = {
-      sdkVersion: String(WS_SDK_VERSION || '1.1.4').split('+')[0],
+      sdkVersion: String(WS_SDK_VERSION || '1.1.5').split('+')[0],
       theme: 'light',
       locale,
       t,
@@ -262,6 +262,26 @@ export class WSBleMpDemoController {
     }
     this._syncSessions(this._client.sessions.map((s) => this._sessionToSnapshot(s)));
     this._formatHrAlert(this.state.hrAlert);
+  }
+
+  syncNavigationBar(pageKey) {
+    if (typeof wx === 'undefined') return;
+    const t = this.state.t || getMpStrings(this.state.locale);
+    const titleMap = {
+      device: t.navDevice,
+      health: t.navHealth,
+      measure: t.navMeasure,
+      settings: t.navSettings,
+    };
+    const title = titleMap[pageKey];
+    if (title) {
+      wx.setNavigationBarTitle?.({ title });
+    }
+    const dark = this.state.theme === 'dark';
+    wx.setNavigationBarColor?.({
+      frontColor: dark ? '#ffffff' : '#000000',
+      backgroundColor: dark ? '#0B1120' : '#F4F6FA',
+    });
   }
 
   async init() {
@@ -871,7 +891,7 @@ export class WSBleMpDemoController {
       },
       onFailed: (err) => {
         const code = err?.code ?? err?.errorCode;
-        // Defensive guard for v1.1.4 binaries: JW sends device-stop frame after emitting valid HR result
+        // Defensive guard for older SDK binaries: JW sends device-stop frame after emitting valid HR result
         if (
           (code === WSErrorCode.MEASURE_CANCELLED_BY_DEVICE || code === 'MEASURE_CANCELLED_BY_DEVICE') &&
           this._measureGotRealtimeValue

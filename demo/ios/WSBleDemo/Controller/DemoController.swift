@@ -571,13 +571,20 @@ final class DemoController: ObservableObject {
         await loadAlerts(session)
     }
 
+    func toggleLocale() {
+        ui.isEnglish.toggle()
+        DisplayLabels.isEnglish = ui.isEnglish
+    }
+
     func loadSports(notifyIfMissing: Bool = true) async {
         guard let session = requireReadySession(notifyIfMissing: notifyIfMissing) else { return }
         if session.capabilities?.controlDeviceSport != true && session.capabilities?.sport != true {
             if notifyIfMissing { toast("当前设备不支持运动控制") }
             return
         }
-        let sports = await logged("readSupportedSports") { try await session.sport.readSupportedSports() } ?? []
+        let rawSports = await logged("readSupportedSports") { try await session.sport.readSupportedSports() } ?? []
+        var seenSports = Set<WSSportType>()
+        let sports = rawSports.filter { $0 != .unknown && seenSports.insert($0).inserted }
         let state = await logged("querySportState") { try await session.sport.querySportState() }
         do {
             _ = try await session.sport.setRealtimeSubscribed(enabled: true)

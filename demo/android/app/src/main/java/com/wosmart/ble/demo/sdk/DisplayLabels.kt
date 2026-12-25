@@ -1,5 +1,8 @@
 package com.wosmart.ble.demo.sdk
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.wosmart.ble.sdk.generated.WSAppChannel
 import com.wosmart.ble.sdk.generated.WSAuthAction
 import com.wosmart.ble.sdk.generated.WSBleAdapterState
@@ -19,8 +22,7 @@ object DisplayLabels {
     private val dateTime = SimpleDateFormat("MM-dd HH:mm:ss", Locale.CHINA)
     private val controlCharRegex = Regex("[\\u0000-\\u001F\\u007F]")
 
-    @Volatile
-    var isEnglish: Boolean = false
+    var isEnglish: Boolean by mutableStateOf(false)
 
     fun t(zh: String, en: String): String = if (isEnglish) en else zh
 

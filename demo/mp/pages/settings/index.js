@@ -12,11 +12,21 @@ Page({
   onLoad() {
     this.ctrl = app.getController();
     this.unsub = this.ctrl.subscribe((snap) => {
+      const chromeChanged = this._lastLocale !== snap.locale || this._lastTheme !== snap.theme;
+      this._lastLocale = snap.locale;
+      this._lastTheme = snap.theme;
       this.setData({
         vm: snap,
         languageText: snap.language ? languageLabel(snap.language, snap.locale) : '—',
       });
+      if (chromeChanged) {
+        this.ctrl.syncNavigationBar('settings');
+      }
     });
+  },
+
+  onShow() {
+    this.ctrl?.syncNavigationBar('settings');
   },
 
   onUnload() {
