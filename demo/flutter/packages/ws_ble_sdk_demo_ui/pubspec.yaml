@@ -1,6 +1,6 @@
 name: ws_ble_sdk_demo_ui
 description: WS BLE SDK 官方 Flutter Demo UI Kit，可被外部宿主 App 直接引入。
-version: 1.0.11
+version: 1.1.4
 publish_to: none
 
 environment:
