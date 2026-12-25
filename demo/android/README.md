@@ -20,7 +20,7 @@ Debug APK 输出路径：`app/build/outputs/apk/debug/app-debug.apk`
 
 ## SDK 依赖方式
 
-默认从公开 Maven 仓库拉取 `com.wosmart:ws-ble-sdk-android:1.0.11`：
+默认从公开 Maven 仓库拉取 `com.wosmart:ws-ble-sdk-android:1.1.4`：
 
 - GitHub：`https://raw.githubusercontent.com/wo-smart/wo-smart-multi-platform-sdk-demo/maven`
 - Gitee 镜像：`https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo/raw/maven`

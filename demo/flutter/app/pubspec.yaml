@@ -1,7 +1,7 @@
 name: ws_ble_sdk_demo_app
 description: WS BLE SDK 官方 Flutter Demo 独立运行壳。
 publish_to: none
-version: 1.0.11+1
+version: 1.1.4+1
 
 environment:
   sdk: ^3.14.3
