@@ -1,0 +1,127 @@
+**English** | [简体中文](./CHANGELOG.zh-CN.md)
+
+# Changelog
+
+## v1.0.11 (2026-12-23)
+
+### Fixed
+- **Calibrated heart-rate workout calorie fallback & monotonic non-decreasing guard (all four platforms)**: Persistently caches user profile (`weightKg`, `age`, `gender`) passed via `setUserProfile()` across reconnects/restarts (defaults to male, 70 kg, age 30 when unset); subtracts resting BMR and applies a low-heart-rate taper (`< 110 bpm`) to avoid overestimation during stationary yoga; takes `max(deviceDelta, estimatedCalories, lastEmitted)` when both device increments and estimates exist so real-time calories never drop backwards.
+
+## v1.0.10 (2026-12-23)
+
+### Fixed
+- **Real-time workout calories on smart rings & screenless bands (all four platforms)**: Fixed an issue where `WSSportRealtimeData.caloriesKcal` stayed at `0` during outdoor running or yoga on smart rings and screenless bands. Corrected the 17-byte daily-step calorie unit parsing (`0.0001 kcal`), added automatic baseline re-anchoring to recover from stale baselines, added heart-rate-based calorie estimation fallback for stationary workouts when no step-channel calorie increment is reported (strictly preferring device values once reported), and mapped `screenlessBand` to the ring/screenless profile when GATT service discovery fallback is used.
+- **System-retained link reconnection latency & post-`disconnect()` command leak (all four platforms)**: Fixed an issue where calling `session.disconnect()` or `cancelConnect()` mid-connect/auth could still issue follow-up GATT commands; optimized low-power reconnection by deferring optional characteristic notifications until `ready`, enabling concurrent authentication probing, and tightening slow-link `readDeviceInfo()` timeouts.
+- **Do Not Disturb (DND) schedule codec alignment (all four platforms)**: Fixed DND time-window bit-packing and minute-offset decoding across compatible watch protocols, while consistently throwing `FEATURE_NOT_SUPPORTED (4002)` on devices without DND support.
+
+## v1.0.8 (2026-12-22)
+
+### Fixed
+- **CM smart ring spot-history timestamp offset in non-GMT+8 time zones (all four platforms)**: Fixed missing local time-zone conversion when parsing smart ring spot measurement histories (heart rate, SpO2, HRV, stress), and calibrated `syncTime` offset calculation to accurately handle daylight saving time and half-hour time zones (no change in GMT+8).
+- **Automatic physical MAC retrieval in `readDeviceInfo()` when reconnecting without advertised MAC (all four platforms)**: Fixed an issue where reconnecting to smart rings or screenless bands without an advertised MAC (e.g. iOS system-retained links or WeChat Mini Program on iOS) left `WSDeviceInfo.mac` empty. All four platforms now automatically read the physical MAC using the three-level fallback chain (`FEE7/FEC9` → `FDDA/FDD4` → private command) and populate `WSDeviceInfo.mac` and `session.mac` without adding connection latency when a standard MAC is already provided.
+
+## v1.0.7 (2026-12-19)
+
+### Added
+- **Real-time battery & charging state notifications across all four platforms**: Android, iOS, Flutter, and Mini Program now listen for device battery and charging state pushes, automatically updating `session.state.battery` and emitting `session.onStateChanged` whenever the device is placed on/removed from the charger or its battery level changes.
+
+### Fixed
+- **Smart ring battery percentage & charging state parsing (Android / Flutter)**: Fixed `readBattery()` reporting `100%` and `notCharging` while charging on smart rings, and aligned charging/full state parsing across all four platforms.
+- **iOS sleep data synchronization**: Added full multi-stage sleep synchronization support on iOS for smart rings and watches, with finite-value validation on floating-point metrics to prevent crashes on malformed device frames.
+- **iOS dynamic GATT channel resolution & re-entrant connect protection**: Fixed iOS `GATT_SETUP_FAILED (Required channel 'main' not found)` on screenless bands by dynamically resolving GATT channel profiles from discovered services, added detailed diagnostic logs on channel setup failure, and aligned re-entrant `connect()` cancellation and cleanup protection.
+- **Session teardown when system Bluetooth turns off (all four platforms)**: Fixed an issue where turning off system Bluetooth left active sessions stuck in `ready` or emitting stale `ready` callbacks and continuing GATT writes. Sessions now immediately tear down the transport, transition to `disconnected` (`BLE_POWERED_OFF` / `BLE_UNAUTHORIZED`), reject subsequent commands, and avoid emitting spurious `ready` events when Bluetooth is turned back on.
+
+## v1.0.6-beta.1 (2026-12-19)
+
+### Distribution & Packaging
+- **End-to-end automated distribution verified across all four platforms**:
+  - **Android**: Automated static Maven repository (`maven` branch) with versioned & dynamic Gradle resolution (`1.0.6-beta.1` / `+` / `1.0.+`).
+  - **iOS**: SwiftPM (`Package.swift`, `exact` & `branch: "master"`) and standalone XCFramework archive.
+  - **Mini Program (MP)**: Automated static `npm` branch and `mp-v1.0.6-beta.1` tag for `npm install git+...`.
+  - **Flutter**: Synchronized `pubspec.yaml` version (`1.0.6-beta.1`) for `git:` and local `path:` integration.
+- **Release tooling**: Updated release automation to sync both `v`-prefixed and bare version strings in bilingual READMEs, sync Flutter `pubspec.yaml` version, and fall back to `gh auth token` when creating GitHub Releases.
+
+## v1.0.5-beta.1 (2026-12-19)
+
+### Added & Improved
+- **Added `session.interact.readSupportedMessageChannels()` across all four platforms**: Returns the `Set<WSAppChannel>` of message notification channels supported by the connected device (including the `other` fallback channel where available). Throws `FEATURE_NOT_SUPPORTED (4002)` on devices that do not support querying this list.
+- **Aligned notification switch R/W and message pushing across all four platforms**:
+  - `readNotificationConfig()` and `setNotificationConfig()` are supported on compatible watch models; devices without device-side per-app notification switches explicitly throw `FEATURE_NOT_SUPPORTED (4002)` (apps should persist per-app switches locally for those devices).
+  - Aligned `pushMessage()` channel mapping across Android, iOS, Flutter, and Mini Program (including incoming call alerts via `WSAppChannel.phoneCall` and fallback to `other` when supported).
+- **Improved connection & authentication stability**:
+  - Fixed Android GATT connection setup ordering by requesting MTU after service discovery completes.
+  - Increased the authentication probe timeout (`500ms` → `1500ms`) for smart rings across all four platforms to prevent missed authentication responses under low-power timing.
+
+## v1.0.4-beta.1 (2026-12-18)
+
+### Fixed & Improved
+- **Improved connection recovery & stability across Android / iOS / Flutter**: Fixed missing GATT channel recovery after restart, re-entrant connection stalls, and redundant device info reads during session setup.
+- **Refactored bilingual (EN / ZH) developer documentation & type declarations**: Fixed platform-specific type signatures in English API references for Flutter, iOS, and Mini Program, and cleaned up internal comments in generated declarations.
+
+## v1.0.3-beta.10 (2026-12-16)
+
+### Fixed
+- **Active off-wrist detection during CM smart ring spot measurement**: Proactively triggers `MEASURE_NOT_WORN (4011)` across all four platforms when an off-wrist event is reported during manual measurement.
+
+## v1.0.3-beta.9 (2026-12-16)
+
+### Fixed
+- **Expanded CM smart ring alarm slot limit**: Increased the supported alarm count on CM smart rings from 3 to 8 (slots `0..7`) across all four platforms.
+
+## v1.0.3-beta.8 (2026-12-16)
+
+### Added & Fixed
+- **Unified connection authentication interaction model across all four platforms (`authRejected` keeps link alive + `WSAuthAction` + `forceBind`)**:
+  - Added the `WSAuthAction` enum (`none` / `confirmForceBind` / `inputPassword` / `confirmOnDevice`), `WSAuthResult.requiredAction`, `WSSessionState.requiredAuthAction`, and the high-risk method `WSSession.forceBind(userId, WSConfirmOptions(confirmed = true))`.
+  - When `connect()` / `authenticate()` encounters authentication rejection, the physical BLE connection remains open, automatic reconnection stops, and the session stays in `phase == authRejected` so the upper layer can prompt the user for a decision. All business-domain APIs uniformly intercept calls and return `NOT_READY (1006)` when `phase != ready`.
+  - Aligned binding and unbinding authentication flows for CM / CV / JW devices across all four platforms.
+- **Alarm validation & cross-day fix**: `addAlarm` / `modifyAlarm` now uniformly reject and throw `INVALID_ARGUMENT (4001)` when `enabled == true` and the trigger time is within 3 minutes of the current local time. Fixed an issue where a one-time alarm earlier than the current time did not automatically roll over to the next day.
+
+## v1.0.3-beta.7 (2026-12-15)
+
+### Fixed & Improved
+- **Fixed bidirectional consistency of CM sport type mapping**: Unified the CM sport type mapping (`outdoorRunning`) to align with JW / CV behavior.
+- **Unified validation for unmapped types in `startSport`**: Aligned Android / iOS / Flutter with Mini Program to uniformly throw `INVALID_ARGUMENT` when a sport type unsupported by the device is passed.
+
+## v1.0.3-beta.6 (2026-12-15)
+
+### Fixed & Improved
+- **Improved bidirectional sport type conversion consistency across all four platforms**: Refined sport type restoration logic when starting workouts and receiving real-time data callbacks on CM / CV / JW devices, ensuring real-time workout states match historical records.
+
+## v1.0.3-beta.5 (2026-12-15)
+
+### Fixed & Improved
+- **Fixed Android / iOS session concurrent cleanup stability**: Hardened synchronization locks during resource cleanup when reconnection, authentication, and passive disconnection occur concurrently, eliminating potential concurrency crash risks.
+
+## v1.0.3-beta.4 (2026-12-15)
+
+### Fixed & Improved
+- **Enhanced smart ring firmware version read compatibility**: Added fallback compatibility to read the firmware version when the standard Device Information characteristic is missing.
+- **Aligned `readDeviceInfo()` state stream updates**: Android / iOS / Flutter now push a `stateStream` update upon completing `readDeviceInfo()`, matching the behavior of `readBattery` / `readCapabilities`.
+
+## v1.0.3-beta.3 (2026-12-14)
+
+### API Upgrades & Capability Bit Optimizations
+- **Added `WSFeatureAccess` read/write capability model (Breaking Change)**: Introduced `{ enabled, read, write }` to describe whether an individual feature is supported, readable, and writable.
+  - Upgraded `autoMeasure` / `highAlert` / `lowAlert` in `WSHealthMetricCapability` to `WSFeatureAccess`.
+  - Upgraded 13 read/write settings in `WSDeviceCapabilities` (`sedentaryReminder` / `drinkWaterReminder` / `doNotDisturb` / `raiseToWake` / `alarm` / `femaleHealth` / `language` / `displayFormat` / `units` / `screenDuration` / `brightness` / `wearDetection` / `touchRemoteControl`) to `WSFeatureAccess`.
+  - Native models default-initialize to `WSFeatureAccess()` (all `false`), so callers do not need to pass every parameter explicitly.
+- **Capability declarations & write-only read interception**:
+  - Completed default capability declarations for smart rings (including `findDevice` / `reset` and write-only annotations).
+  - Calling a read API on a setting declared as unreadable now immediately returns `FEATURE_NOT_SUPPORTED (4002)`, avoiding unnecessary timeout waits.
+  - `overrideCapabilities` now fully applies caller-supplied configurations.
+
+## v1.0.3-beta.2 (2026-12-14)
+
+### Fixed & Improved
+- **Fixed iOS BLE read/write concurrency and disconnect protection**: Improved callback cleanup logic on iOS during timeouts, cancellations, and disconnections, eliminating potential asynchronous exceptions triggered by concurrent read/write operations or disconnections.
+- **Completed CM device sport capability bits**: Uniformly populated `sport` and `controlDeviceSport` capability declarations across all four platforms.
+
+## v1.0.3-beta.1 (2026-12-14)
+
+### Added & Aligned
+- **Smart ring workout history sync**: Integrated into `session.data.syncHealthData` (via the `onSportsReceived` callback) with incremental sync deduplication.
+- **External capability bit injection**: Supported passing device capabilities before connection and overriding them after connection.
+- **Improved concurrent write experience on rings**: Optimized throttling and timeout strategies for consecutive configuration writes to reduce blocking caused by low-power sleep windows.
+- **Real-time Bluetooth adapter state detection (Android)**: Added real-time reading and monitoring of the system Bluetooth switch state to improve reconnection experience after toggling Bluetooth.
+- **Unified multi-platform distribution**: Provided binary libraries and complete API documentation for Android, iOS, Mini Program (MP), and Flutter.

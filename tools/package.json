@@ -1,0 +1,15 @@
+{
+  "name": "wo-smart-sdk-demo-share-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Generate bilingual repository selector page (index.html) and Style 1 high-DPI QR card PNG for WO-SMART BLE SDK.",
+  "scripts": {
+    "generate": "node generate-share-assets.mjs"
+  },
+  "dependencies": {
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4"
+  }
+}

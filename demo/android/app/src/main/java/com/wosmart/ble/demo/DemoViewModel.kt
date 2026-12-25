@@ -1,0 +1,1449 @@
+package com.wosmart.ble.demo
+
+import android.app.Application
+import android.os.SystemClock
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.wosmart.ble.demo.sdk.BlePermissionHelper
+import com.wosmart.ble.demo.sdk.CapabilityGate
+import com.wosmart.ble.demo.sdk.DisplayLabels
+import com.wosmart.ble.demo.sdk.HealthDashboard
+import com.wosmart.ble.demo.sdk.HeartRatePoint
+import com.wosmart.ble.demo.sdk.LatestVitals
+import com.wosmart.ble.demo.sdk.SleepChartData
+import com.wosmart.ble.demo.sdk.StepChartData
+import com.wosmart.ble.demo.sdk.WSErrorFormatter
+import com.wosmart.ble.sdk.core.WSBleSdk
+import com.wosmart.ble.sdk.generated.WSActivityGoals
+import com.wosmart.ble.sdk.generated.WSAlarm
+import com.wosmart.ble.sdk.generated.WSAppChannel
+import com.wosmart.ble.sdk.generated.WSAppMessage
+import com.wosmart.ble.sdk.generated.WSAuthAction
+import com.wosmart.ble.sdk.generated.WSAutoMeasureConfig
+import com.wosmart.ble.sdk.generated.WSAutoMeasureParams
+import com.wosmart.ble.sdk.generated.WSBleAdapterState
+import com.wosmart.ble.sdk.generated.WSBleClient
+import com.wosmart.ble.sdk.generated.WSBloodPressureAlertConfig
+import com.wosmart.ble.sdk.generated.WSClientConfig
+import com.wosmart.ble.sdk.generated.WSConfirmOptions
+import com.wosmart.ble.sdk.generated.WSConnectMode
+import com.wosmart.ble.sdk.generated.WSConnectOptions
+import com.wosmart.ble.sdk.generated.WSDeviceCapabilities
+import com.wosmart.ble.sdk.generated.WSDisplayFormat
+import com.wosmart.ble.sdk.generated.WSError
+import com.wosmart.ble.sdk.generated.WSGender
+import com.wosmart.ble.sdk.generated.WSHeartRateAlertConfig
+import com.wosmart.ble.sdk.generated.WSHistoryQuery
+import com.wosmart.ble.sdk.generated.WSInteractEvent
+import com.wosmart.ble.sdk.generated.WSIntervalReminderConfig
+import com.wosmart.ble.sdk.generated.WSLanguage
+import com.wosmart.ble.sdk.generated.WSLogLevel
+import com.wosmart.ble.sdk.generated.WSLogSink
+import com.wosmart.ble.sdk.generated.WSMeasureCallback
+import com.wosmart.ble.sdk.generated.WSMeasureStatus
+import com.wosmart.ble.sdk.generated.WSMeasurementUnits
+import com.wosmart.ble.sdk.generated.WSMetricType
+import com.wosmart.ble.sdk.generated.WSNotificationConfig
+import com.wosmart.ble.sdk.generated.WSReminderType
+import com.wosmart.ble.sdk.generated.WSScanDevice
+import com.wosmart.ble.sdk.generated.WSScanOptions
+import com.wosmart.ble.sdk.generated.WSSession
+import com.wosmart.ble.sdk.generated.WSSessionPhase
+import com.wosmart.ble.sdk.generated.WSSessionSnapshot
+import com.wosmart.ble.sdk.generated.WSSessionTarget
+import com.wosmart.ble.sdk.generated.WSSortOrder
+import com.wosmart.ble.sdk.generated.WSSpO2AlertConfig
+import com.wosmart.ble.sdk.generated.WSSportEvent
+import com.wosmart.ble.sdk.generated.WSSportRealtimeUpdatedEvent
+import com.wosmart.ble.sdk.generated.WSSportRunState
+import com.wosmart.ble.sdk.generated.WSSportSessionState
+import com.wosmart.ble.sdk.generated.WSSportStateChangedEvent
+import com.wosmart.ble.sdk.generated.WSSportType
+import com.wosmart.ble.sdk.generated.WSSyncCommitHook
+import com.wosmart.ble.sdk.generated.WSSyncDataListener
+import com.wosmart.ble.sdk.generated.WSTemperatureAlertConfig
+import com.wosmart.ble.sdk.generated.WSTimeWindowConfig
+import com.wosmart.ble.sdk.generated.WSUserProfile
+import com.wosmart.ble.sdk.generated.WSCameraExitedEvent
+import com.wosmart.ble.sdk.generated.WSCameraShutterEvent
+import com.wosmart.ble.sdk.generated.WSCallActionEvent
+import com.wosmart.ble.sdk.generated.WSFindPhoneEvent
+import com.wosmart.ble.sdk.generated.WSMusicActionEvent
+import com.wosmart.ble.sdk.generated.WSWeatherRefreshRequestedEvent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.util.Calendar
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
+
+enum class DemoTab { Device, Health, Measure, Settings }
+
+enum class HistoryKind { Steps, Sleeps, HeartRates, SpO2s, BloodPressures, Temperatures, Pressures, Hrvs, Sports }
+
+enum class HighRiskAction { Unbind, Reboot, FactoryReset, Shutdown, ClearData }
+
+data class ConfirmRequest(
+    val title: String,
+    val message: String,
+    val action: HighRiskAction,
+    val sessionKey: String,
+)
+
+data class ForceBindPrompt(
+    val sessionKey: String,
+    val deviceLabel: String,
+)
+
+data class PasswordPrompt(
+    val sessionKey: String,
+    val deviceLabel: String,
+)
+
+data class SessionCard(
+    val snapshot: WSSessionSnapshot,
+    val name: String,
+)
+
+data class MeasureUi(
+    val metric: WSMetricType,
+    val running: Boolean = false,
+    val realtimeText: String = "",
+    val resultText: String = "",
+    val errorText: String? = null,
+)
+
+data class HistoryRow(
+    val title: String,
+    val subtitle: String,
+)
+
+data class DemoUiState(
+    val initialized: Boolean = false,
+    val adapterState: WSBleAdapterState = WSBleAdapterState.unknown,
+    val permissionsGranted: Boolean = false,
+    val permissionDenied: Boolean = false,
+    val scanning: Boolean = false,
+    val scanDevices: List<WSScanDevice> = emptyList(),
+    val sessions: List<SessionCard> = emptyList(),
+    val currentSessionKey: String? = null,
+    val capabilities: WSDeviceCapabilities? = null,
+    val snackbar: String? = null,
+    val forceBindPrompt: ForceBindPrompt? = null,
+    val passwordPrompt: PasswordPrompt? = null,
+    val confirmRequest: ConfirmRequest? = null,
+    val resetCursorConfirm: Boolean = false,
+    val syncing: Boolean = false,
+    val syncCommitted: Boolean = false,
+    val syncCounts: Map<String, Int> = emptyMap(),
+    val historyKind: HistoryKind = HistoryKind.Steps,
+    val historyRows: List<HistoryRow> = emptyList(),
+    val historyDays: Int = 7,
+    val measures: Map<WSMetricType, MeasureUi> = emptyMap(),
+    val measureStatusText: String = "尚未查询测量状态",
+    val autoMeasures: List<WSAutoMeasureConfig> = emptyList(),
+    val heartRateAlert: WSHeartRateAlertConfig? = null,
+    val spo2Alert: WSSpO2AlertConfig? = null,
+    val temperatureAlert: WSTemperatureAlertConfig? = null,
+    val bloodPressureAlert: WSBloodPressureAlertConfig? = null,
+    val supportedSports: List<WSSportType> = emptyList(),
+    val selectedSport: WSSportType? = null,
+    val sportState: WSSportSessionState? = null,
+    val sportRealtimeText: String = "暂无实时运动数据",
+    val language: WSLanguage? = null,
+    val supportedLanguages: List<WSLanguage> = emptyList(),
+    val displayFormat: WSDisplayFormat? = null,
+    val units: WSMeasurementUnits? = null,
+    val screenDuration: Int? = null,
+    val raiseToWake: WSTimeWindowConfig? = null,
+    val doNotDisturb: WSTimeWindowConfig? = null,
+    val goals: WSActivityGoals? = null,
+    val sedentary: WSIntervalReminderConfig? = null,
+    val drinkWater: WSIntervalReminderConfig? = null,
+    val alarms: List<WSAlarm> = emptyList(),
+    val alarmCapacity: Int = 0,
+    val supportedChannels: Set<WSAppChannel> = emptySet(),
+    val notificationConfig: WSNotificationConfig? = null,
+    val findingDevice: Boolean = false,
+    val cameraMode: Boolean = false,
+    val lastShutterText: String = "尚未收到快门事件",
+    val userId: String = DemoViewModel.DEMO_USER_ID,
+    val darkTheme: Boolean = false,
+    val stepChart: StepChartData = StepChartData(),
+    val sleepChart: SleepChartData? = null,
+    val heartRatePoints: List<HeartRatePoint> = emptyList(),
+    val latestVitals: LatestVitals = LatestVitals(),
+    val sportHeartRate: Int? = null,
+    val sportSteps: Int? = null,
+    val sportDistanceMeters: Int? = null,
+    val sportDurationSec: Int = 0,
+)
+
+class DemoViewModel(application: Application) : AndroidViewModel(application) {
+    companion object {
+        const val DEMO_USER_ID = "demo_user"
+        val SPOT_METRICS = listOf(
+            WSMetricType.heartRate,
+            WSMetricType.spO2,
+            WSMetricType.bloodPressure,
+            WSMetricType.temperature,
+            WSMetricType.pressure,
+            WSMetricType.hrv,
+            WSMetricType.bloodGlucose,
+        )
+    }
+
+    private val client: WSBleClient = WSBleSdk.createClient(application.applicationContext)
+    private val sessionJobs = ConcurrentHashMap<String, Job>()
+    private val refreshingPortraitKeys = ConcurrentHashMap.newKeySet<String>()
+    private val portraitLoadedKeys = ConcurrentHashMap.newKeySet<String>()
+    private val bootstrapMutex = Mutex()
+    private val clientFlowsStarted = AtomicBoolean(false)
+    private var scanCollectJob: Job? = null
+    private var lastScanEmitMs = 0L
+    private var pendingScan: List<WSScanDevice> = emptyList()
+
+    private val _ui = MutableStateFlow(
+        DemoUiState(
+            permissionsGranted = BlePermissionHelper.hasAll(application),
+            measures = SPOT_METRICS.associateWith { MeasureUi(it) },
+        ),
+    )
+    val ui: StateFlow<DemoUiState> = _ui.asStateFlow()
+
+    init {
+        viewModelScope.launch { bootstrap() }
+    }
+
+    fun onPermissionsResult(granted: Boolean) {
+        _ui.update { it.copy(permissionsGranted = granted, permissionDenied = !granted) }
+        if (!granted) {
+            toast(BlePermissionHelper.deniedHint())
+        }
+        if (granted && !_ui.value.initialized) {
+            viewModelScope.launch { bootstrap() }
+        }
+    }
+
+    fun dismissPermissionGuide() {
+        _ui.update { it.copy(permissionDenied = false) }
+    }
+
+    fun consumeSnackbar() {
+        _ui.update { it.copy(snackbar = null) }
+    }
+
+    fun showHint(message: String) {
+        toast(message)
+    }
+
+    fun toggleDarkTheme() {
+        _ui.update { it.copy(darkTheme = !it.darkTheme) }
+    }
+
+    fun startScan() {
+        viewModelScope.launch {
+            if (!ensureReadyForRadio()) return@launch
+            logged("startScan") {
+                client.startScan(WSScanOptions(timeoutMs = 15_000, allowDuplicates = true))
+            }
+            _ui.update { it.copy(scanning = client.isScanning) }
+        }
+    }
+
+    fun stopScan() {
+        viewModelScope.launch { stopScanInternal() }
+    }
+
+    fun connect(device: WSScanDevice) {
+        viewModelScope.launch {
+            if (!ensureReadyForRadio()) return@launch
+            stopScanInternal()
+            val session = logged("openSession") {
+                client.openSession(
+                    WSSessionTarget(
+                        mac = device.mac,
+                        deviceId = device.deviceId,
+                        vendor = device.vendor,
+                        deviceType = device.deviceType,
+                        name = device.name,
+                    ),
+                )
+            } ?: return@launch
+            _ui.update { it.copy(currentSessionKey = session.sessionKey) }
+            observeSession(session)
+            logged("connect") {
+                session.connect(
+                    WSConnectOptions(
+                        userId = DEMO_USER_ID,
+                        mode = WSConnectMode.autoReconnect,
+                    ),
+                )
+            }
+            handlePostConnect(session)
+        }
+    }
+
+    fun selectSession(sessionKey: String) {
+        _ui.update { it.copy(currentSessionKey = sessionKey, syncCommitted = false, syncCounts = emptyMap()) }
+        currentSession()?.let { session ->
+            viewModelScope.launch { refreshPortrait(session) }
+        }
+        loadHealthDashboard()
+        queryHistory()
+    }
+
+    fun disconnectCurrent() {
+        viewModelScope.launch {
+            val session = currentSession() ?: run {
+                toast("请先连接并选择一台设备")
+                return@launch
+            }
+            logged("disconnect") { session.disconnect() }
+            loadHealthDashboard()
+            queryHistory()
+        }
+    }
+
+    fun readRssi(sessionKey: String) {
+        viewModelScope.launch {
+            val session = client.getSession(sessionKey) ?: return@launch
+            logged("readRssi") { session.readRssi() }
+        }
+    }
+
+    fun refreshPortrait() {
+        viewModelScope.launch {
+            val session = currentSession() ?: run {
+                toast("请先连接并选择一台设备")
+                return@launch
+            }
+            refreshPortrait(session, force = true)
+        }
+    }
+
+    fun confirmForceBind(accepted: Boolean) {
+        val prompt = _ui.value.forceBindPrompt ?: return
+        _ui.update { it.copy(forceBindPrompt = null) }
+        viewModelScope.launch {
+            val session = client.getSession(prompt.sessionKey) ?: return@launch
+            if (accepted) {
+                logged("forceBind") {
+                    session.forceBind(DEMO_USER_ID, WSConfirmOptions(confirmed = true))
+                }
+                handlePostConnect(session)
+            } else {
+                logged("disconnect") { session.disconnect() }
+            }
+        }
+    }
+
+    fun submitPassword(password: String?) {
+        val prompt = _ui.value.passwordPrompt ?: return
+        _ui.update { it.copy(passwordPrompt = null) }
+        if (password.isNullOrBlank()) {
+            viewModelScope.launch {
+                client.getSession(prompt.sessionKey)?.let { session ->
+                    logged("disconnect") { session.disconnect() }
+                }
+            }
+            return
+        }
+        viewModelScope.launch {
+            val session = client.getSession(prompt.sessionKey) ?: return@launch
+            logged("authenticate") { session.authenticate(DEMO_USER_ID, password) }
+            handlePostConnect(session)
+        }
+    }
+
+    fun requestHighRisk(action: HighRiskAction) {
+        val session = currentSession() ?: run {
+            toast("请先选择一台已连接设备")
+            return
+        }
+        val (title, message) = when (action) {
+            HighRiskAction.Unbind -> "确认解绑" to "解绑将清除绑定关系并销毁会话，是否继续？"
+            HighRiskAction.Reboot -> "确认重启" to "设备将立即重启，是否继续？"
+            HighRiskAction.FactoryReset -> "确认恢复出厂" to "恢复出厂会擦除设备侧数据，是否继续？"
+            HighRiskAction.Shutdown -> "确认关机" to "设备将关机，是否继续？"
+            HighRiskAction.ClearData -> "确认清空数据" to "将清空设备侧健康缓存，是否继续？"
+        }
+        _ui.update {
+            it.copy(confirmRequest = ConfirmRequest(title, message, action, session.sessionKey))
+        }
+    }
+
+    fun resolveHighRisk(confirmed: Boolean) {
+        val request = _ui.value.confirmRequest ?: return
+        _ui.update { it.copy(confirmRequest = null) }
+        if (!confirmed) return
+        viewModelScope.launch {
+            val session = client.getSession(request.sessionKey) ?: return@launch
+            val options = WSConfirmOptions(confirmed = true)
+            when (request.action) {
+                HighRiskAction.Unbind -> logged("unbind") { session.unbind(options) }
+                HighRiskAction.Reboot -> logged("reboot") { session.reboot(options) }
+                HighRiskAction.FactoryReset -> logged("factoryReset") { session.factoryReset(options) }
+                HighRiskAction.Shutdown -> logged("shutdown") { session.shutdown(options) }
+                HighRiskAction.ClearData -> logged("clearData") { session.clearData(options) }
+            }
+        }
+    }
+
+    fun broadcastSyncTime() {
+        viewModelScope.launch {
+            val report = logged("broadcast.syncTime") { client.broadcast.syncTime() } ?: return@launch
+            toast("广播对时：成功 ${report.succeeded.size}，跳过 ${report.skipped.size}，失败 ${report.failed.size}")
+        }
+    }
+
+    fun syncHealth() {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val counts = mutableMapOf(
+                "步数" to 0, "睡眠" to 0, "心率" to 0, "血氧" to 0, "血压" to 0,
+                "体温" to 0, "压力" to 0, "HRV" to 0, "运动" to 0,
+            )
+            _ui.update { it.copy(syncing = true, syncCommitted = false, syncCounts = counts.toMap()) }
+            val listener = object : WSSyncDataListener {
+                override fun onStepsReceived(records: List<com.wosmart.ble.sdk.generated.WSStepRecord>) {
+                    bump(counts, "步数", records.size)
+                }
+                override fun onSleepsReceived(records: List<com.wosmart.ble.sdk.generated.WSSleepSession>) {
+                    bump(counts, "睡眠", records.size)
+                }
+                override fun onHeartRatesReceived(records: List<com.wosmart.ble.sdk.generated.WSHeartRateRecord>) {
+                    bump(counts, "心率", records.size)
+                }
+                override fun onSpO2sReceived(records: List<com.wosmart.ble.sdk.generated.WSSpO2Record>) {
+                    bump(counts, "血氧", records.size)
+                }
+                override fun onBloodPressuresReceived(records: List<com.wosmart.ble.sdk.generated.WSBloodPressureRecord>) {
+                    bump(counts, "血压", records.size)
+                }
+                override fun onTemperaturesReceived(records: List<com.wosmart.ble.sdk.generated.WSTemperatureRecord>) {
+                    bump(counts, "体温", records.size)
+                }
+                override fun onPressuresReceived(records: List<com.wosmart.ble.sdk.generated.WSPressureRecord>) {
+                    bump(counts, "压力", records.size)
+                }
+                override fun onHrvsReceived(records: List<com.wosmart.ble.sdk.generated.WSHrvRecord>) {
+                    bump(counts, "HRV", records.size)
+                }
+                override fun onSportsReceived(records: List<com.wosmart.ble.sdk.generated.WSSportRecord>) {
+                    bump(counts, "运动", records.size)
+                }
+            }
+            val hook = object : WSSyncCommitHook {
+                override suspend fun commit() {
+                    _ui.update { it.copy(syncCommitted = true) }
+                }
+            }
+            logged("syncHealthData") { session.data.syncHealthData(listener, hook) }
+            _ui.update { it.copy(syncing = false, syncCounts = counts.toMap()) }
+            if (_ui.value.syncCommitted) {
+                toast("同步完成并已调用 commit()")
+            }
+            loadHealthDashboard()
+            queryHistory()
+        }
+    }
+
+    fun requestResetCursor() {
+        if (requireReadySession() == null) return
+        _ui.update { it.copy(resetCursorConfirm = true) }
+    }
+
+    fun resolveResetCursor(confirmed: Boolean) {
+        _ui.update { it.copy(resetCursorConfirm = false) }
+        if (!confirmed) return
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            if (logged("resetSyncCursor") { session.data.resetSyncCursor() } != null) {
+                toast("同步游标已重置，下次同步将全量拉取")
+            }
+        }
+    }
+
+    fun setHistoryKind(kind: HistoryKind) {
+        _ui.update { it.copy(historyKind = kind) }
+        queryHistory()
+    }
+
+    fun setHistoryDays(days: Int) {
+        _ui.update { it.copy(historyDays = days) }
+        queryHistory()
+        loadHealthDashboard()
+    }
+
+    fun loadHealthDashboard() {
+        viewModelScope.launch {
+            if (!_ui.value.initialized) return@launch
+            val endSec = System.currentTimeMillis() / 1000
+            val startSec = endSec - _ui.value.historyDays * 24L * 3600L
+            val query = WSHistoryQuery(
+                userId = DEMO_USER_ID,
+                deviceMac = currentSession()?.mac,
+                startSec = startSec,
+                endSec = endSec,
+                limit = 2000,
+                order = WSSortOrder.asc,
+            )
+            val steps = logged("history.querySteps") { client.history.querySteps(query) }.orEmpty()
+            val sleeps = logged("history.querySleeps") { client.history.querySleeps(query) }.orEmpty()
+            val heartRates = logged("history.queryHeartRates") { client.history.queryHeartRates(query) }.orEmpty()
+            val spo2s = logged("history.querySpO2s") { client.history.querySpO2s(query) }.orEmpty()
+            val bloodPressures = logged("history.queryBloodPressures") { client.history.queryBloodPressures(query) }.orEmpty()
+            val hrvs = logged("history.queryHrvs") { client.history.queryHrvs(query) }.orEmpty()
+            val pressures = logged("history.queryPressures") { client.history.queryPressures(query) }.orEmpty()
+            val goal = _ui.value.goals?.steps ?: 8000
+            _ui.update {
+                it.copy(
+                    stepChart = HealthDashboard.buildStepChart(steps, it.historyDays, goal),
+                    sleepChart = HealthDashboard.buildSleepChart(sleeps),
+                    heartRatePoints = HealthDashboard.buildHeartRatePoints(heartRates),
+                    latestVitals = HealthDashboard.buildLatestVitals(spo2s, bloodPressures, hrvs, pressures),
+                )
+            }
+        }
+    }
+
+    fun queryHistory() {
+        viewModelScope.launch {
+            if (!_ui.value.initialized) return@launch
+            val endSec = System.currentTimeMillis() / 1000
+            val startSec = endSec - _ui.value.historyDays * 24L * 3600L
+            val query = WSHistoryQuery(
+                userId = DEMO_USER_ID,
+                deviceMac = currentSession()?.mac,
+                startSec = startSec,
+                endSec = endSec,
+                limit = 200,
+                order = WSSortOrder.desc,
+            )
+            val rows = when (_ui.value.historyKind) {
+                HistoryKind.Steps -> logged("history.querySteps") { client.history.querySteps(query) }
+                    ?.map { HistoryRow("${it.steps} 步", "${DisplayLabels.timeSec(it.bucketStartSec)}  ${it.distanceMeters} m") }
+                HistoryKind.Sleeps -> logged("history.querySleeps") { client.history.querySleeps(query) }
+                    ?.map { HistoryRow("${it.date}  ${it.totalSleepMinutes} 分钟", "深睡 ${it.deepMinutes} / 浅睡 ${it.lightMinutes} / REM ${it.remMinutes}") }
+                HistoryKind.HeartRates -> logged("history.queryHeartRates") { client.history.queryHeartRates(query) }
+                    ?.map { HistoryRow("${it.bpm} bpm", DisplayLabels.timeSec(it.timestampSec)) }
+                HistoryKind.SpO2s -> logged("history.querySpO2s") { client.history.querySpO2s(query) }
+                    ?.map { HistoryRow("${it.spo2Percent} %", DisplayLabels.timeSec(it.timestampSec)) }
+                HistoryKind.BloodPressures -> logged("history.queryBloodPressures") { client.history.queryBloodPressures(query) }
+                    ?.map { HistoryRow("${it.systolicMmHg}/${it.diastolicMmHg} mmHg", DisplayLabels.timeSec(it.timestampSec)) }
+                HistoryKind.Temperatures -> logged("history.queryTemperatures") { client.history.queryTemperatures(query) }
+                    ?.map { HistoryRow("${it.bodyCelsius} °C", DisplayLabels.timeSec(it.timestampSec)) }
+                HistoryKind.Pressures -> logged("history.queryPressures") { client.history.queryPressures(query) }
+                    ?.map { HistoryRow("压力 ${it.stressScore}", DisplayLabels.timeSec(it.timestampSec)) }
+                HistoryKind.Hrvs -> logged("history.queryHrvs") { client.history.queryHrvs(query) }
+                    ?.map { HistoryRow("RMSSD ${it.rmssdMs} ms", DisplayLabels.timeSec(it.timestampSec)) }
+                HistoryKind.Sports -> logged("history.querySports") { client.history.querySports(query) }
+                    ?.map { HistoryRow(DisplayLabels.sport(it.sportType), "${DisplayLabels.timeSec(it.startTimeSec)}  ${it.steps} 步") }
+            } ?: emptyList()
+            _ui.update { it.copy(historyRows = rows) }
+        }
+    }
+
+    fun startMeasure(metric: WSMetricType) {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            if (!CapabilityGate.canSpotMeasure(session.capabilities, metric)) {
+                toast("当前设备不支持${DisplayLabels.metric(metric)}点测")
+                return@launch
+            }
+            updateMeasure(metric) { it.copy(running = true, errorText = null, resultText = "", realtimeText = "测量中…") }
+            val callbackName = "start${metric.name}Measure"
+            when (metric) {
+                WSMetricType.heartRate -> logged(callbackName) {
+                    session.measure.startHeartRateMeasure(measureCallback(metric) { "${it.bpm} bpm" })
+                }
+                WSMetricType.spO2 -> logged(callbackName) {
+                    session.measure.startSpO2Measure(measureCallback(metric) { "${it.spo2Percent} %" })
+                }
+                WSMetricType.bloodPressure -> logged(callbackName) {
+                    session.measure.startBloodPressureMeasure(
+                        measureCallback(metric) { "${it.systolicMmHg}/${it.diastolicMmHg} mmHg" },
+                    )
+                }
+                WSMetricType.temperature -> logged(callbackName) {
+                    session.measure.startTemperatureMeasure(measureCallback(metric) { "${it.bodyCelsius} °C" })
+                }
+                WSMetricType.pressure -> logged(callbackName) {
+                    session.measure.startPressureMeasure(measureCallback(metric) { "压力 ${it.stressScore}" })
+                }
+                WSMetricType.hrv -> logged(callbackName) {
+                    session.measure.startHrvMeasure(measureCallback(metric) { "RMSSD ${it.rmssdMs} ms" })
+                }
+                WSMetricType.bloodGlucose -> logged(callbackName) {
+                    session.measure.startBloodGlucoseMeasure(measureCallback(metric) { "${it.glucoseMmolL} mmol/L" })
+                }
+                else -> Unit
+            }
+        }
+    }
+
+    fun stopMeasure(metric: WSMetricType) {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            when (metric) {
+                WSMetricType.heartRate -> logged("stopHeartRateMeasure") { session.measure.stopHeartRateMeasure() }
+                WSMetricType.spO2 -> logged("stopSpO2Measure") { session.measure.stopSpO2Measure() }
+                WSMetricType.bloodPressure -> logged("stopBloodPressureMeasure") { session.measure.stopBloodPressureMeasure() }
+                WSMetricType.temperature -> logged("stopTemperatureMeasure") { session.measure.stopTemperatureMeasure() }
+                WSMetricType.pressure -> logged("stopPressureMeasure") { session.measure.stopPressureMeasure() }
+                WSMetricType.hrv -> logged("stopHrvMeasure") { session.measure.stopHrvMeasure() }
+                WSMetricType.bloodGlucose -> logged("stopBloodGlucoseMeasure") { session.measure.stopBloodGlucoseMeasure() }
+                else -> Unit
+            }
+            updateMeasure(metric) { it.copy(running = false) }
+        }
+    }
+
+    fun queryMeasureStatus() {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val status = logged("queryMeasureStatus") { session.measure.queryMeasureStatus() } ?: return@launch
+            _ui.update { it.copy(measureStatusText = formatMeasureStatus(status)) }
+        }
+    }
+
+    fun loadAutoMeasures(notifyIfMissing: Boolean = true) {
+        viewModelScope.launch {
+            val session = requireReadySession(notifyIfMissing) ?: return@launch
+            val configs = logged("readAllAutoMeasures") { session.measure.readAllAutoMeasures() } ?: return@launch
+            _ui.update { it.copy(autoMeasures = configs.filter { cfg -> cfg.supported }) }
+            loadAlerts(session)
+        }
+    }
+
+    fun toggleAutoMeasure(config: WSAutoMeasureConfig, enabled: Boolean) {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val params = WSAutoMeasureParams(enabled = enabled, intervalMinutes = config.intervalMinutes)
+            val receipt = when (config.metric) {
+                WSMetricType.heartRate -> logged("setHeartRateAutoMeasure") { session.measure.setHeartRateAutoMeasure(params) }
+                WSMetricType.spO2 -> logged("setSpO2AutoMeasure") { session.measure.setSpO2AutoMeasure(params) }
+                WSMetricType.bloodPressure -> logged("setBloodPressureAutoMeasure") { session.measure.setBloodPressureAutoMeasure(params) }
+                WSMetricType.temperature -> logged("setTemperatureAutoMeasure") { session.measure.setTemperatureAutoMeasure(params) }
+                WSMetricType.pressure -> logged("setPressureAutoMeasure") { session.measure.setPressureAutoMeasure(params) }
+                WSMetricType.hrv -> logged("setHrvAutoMeasure") { session.measure.setHrvAutoMeasure(params) }
+                WSMetricType.bloodGlucose -> logged("setBloodGlucoseAutoMeasure") { session.measure.setBloodGlucoseAutoMeasure(params) }
+                WSMetricType.uricAcid -> logged("setUricAcidAutoMeasure") { session.measure.setUricAcidAutoMeasure(params) }
+                WSMetricType.bloodLipid -> logged("setBloodFatAutoMeasure") { session.measure.setBloodFatAutoMeasure(params) }
+                else -> null
+            }
+            if (receipt != null) loadAutoMeasures()
+        }
+    }
+
+    fun toggleHeartRateAlert(highEnabled: Boolean) {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val current = _ui.value.heartRateAlert ?: WSHeartRateAlertConfig()
+            logged("setHeartRateAlert") {
+                session.measure.setHeartRateAlert(current.copy(highEnabled = highEnabled, highBpm = current.highBpm ?: 120))
+            }
+            loadAlerts(session)
+        }
+    }
+
+    fun loadSports(notifyIfMissing: Boolean = true) {
+        viewModelScope.launch {
+            val session = requireReadySession(notifyIfMissing) ?: return@launch
+            if (session.capabilities?.controlDeviceSport != true && session.capabilities?.sport != true) {
+                toast("当前设备不支持运动控制")
+                return@launch
+            }
+            val sports = logged("readSupportedSports") { session.sport.readSupportedSports() } ?: emptyList()
+            val state = logged("querySportState") { session.sport.querySportState() }
+            withContext(Dispatchers.IO) {
+                runCatching { session.sport.setRealtimeSubscribed(true) }
+            }
+            _ui.update {
+                it.copy(
+                    supportedSports = sports,
+                    selectedSport = it.selectedSport ?: sports.firstOrNull(),
+                    sportState = state,
+                )
+            }
+        }
+    }
+
+    fun selectSport(type: WSSportType) {
+        _ui.update { it.copy(selectedSport = type) }
+    }
+
+    fun startSport() {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val type = _ui.value.selectedSport ?: run {
+                toast("请先选择运动类型")
+                return@launch
+            }
+            if (session.capabilities?.controlDeviceSport != true && session.capabilities?.sport != true) {
+                toast("当前设备不支持运动控制")
+                return@launch
+            }
+            logged("startSport") { session.sport.startSport(type) }
+            logged("querySportState") { session.sport.querySportState() }?.let { state ->
+                _ui.update { it.copy(sportState = state) }
+            }
+        }
+    }
+
+    fun pauseSport() = sportAction("pauseSport") { it.sport.pauseSport() }
+    fun resumeSport() = sportAction("resumeSport") { it.sport.resumeSport() }
+    fun stopSport() = sportAction("stopSport") { it.sport.stopSport() }
+
+    fun querySportState() {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val state = logged("querySportState") { session.sport.querySportState() } ?: return@launch
+            _ui.update { it.copy(sportState = state, sportDurationSec = state.activeDurationSec) }
+        }
+    }
+
+    fun syncTime() {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            if (logged("syncTime") { session.settings.syncTime() } != null) {
+                toast("已同步设备时间")
+            }
+        }
+    }
+
+    fun loadSettings(notifyIfMissing: Boolean = true) {
+        viewModelScope.launch {
+            val session = requireReadySession(notifyIfMissing) ?: return@launch
+            val caps = session.capabilities
+            if (CapabilityGate.canRead(caps?.language)) {
+                logged("readLanguage") { session.settings.readLanguage() }?.let { lang ->
+                    _ui.update { it.copy(language = lang) }
+                }
+                logged("readSupportedLanguages") { session.settings.readSupportedLanguages() }?.let { list ->
+                    _ui.update { it.copy(supportedLanguages = list) }
+                }
+            }
+            if (CapabilityGate.canRead(caps?.displayFormat)) {
+                logged("readDisplayFormat") { session.settings.readDisplayFormat() }?.let { format ->
+                    _ui.update { it.copy(displayFormat = format) }
+                }
+            }
+            if (CapabilityGate.canRead(caps?.units)) {
+                logged("readUnits") { session.settings.readUnits() }?.let { units ->
+                    _ui.update { it.copy(units = units) }
+                }
+            }
+            if (CapabilityGate.canRead(caps?.screenDuration)) {
+                logged("readScreenDuration") { session.settings.readScreenDuration() }?.let { seconds ->
+                    _ui.update { it.copy(screenDuration = seconds) }
+                }
+            }
+            if (CapabilityGate.canRead(caps?.raiseToWake)) {
+                logged("readRaiseToWake") { session.settings.readRaiseToWake() }?.let { cfg ->
+                    _ui.update { it.copy(raiseToWake = cfg) }
+                }
+            }
+            if (CapabilityGate.canRead(caps?.doNotDisturb)) {
+                logged("readDoNotDisturb") { session.settings.readDoNotDisturb() }?.let { cfg ->
+                    _ui.update { it.copy(doNotDisturb = cfg) }
+                }
+            }
+            logged("readGoals") { session.settings.readGoals() }?.let { goals ->
+                _ui.update { it.copy(goals = goals) }
+            }
+            if (CapabilityGate.canRead(caps?.sedentaryReminder)) {
+                logged("readIntervalReminder.sedentary") {
+                    session.settings.readIntervalReminder(WSReminderType.sedentary)
+                }?.let { cfg -> _ui.update { it.copy(sedentary = cfg) } }
+            }
+            if (CapabilityGate.canRead(caps?.drinkWaterReminder)) {
+                logged("readIntervalReminder.drinkWater") {
+                    session.settings.readIntervalReminder(WSReminderType.drinkWater)
+                }?.let { cfg -> _ui.update { it.copy(drinkWater = cfg) } }
+            }
+            loadAlarms()
+            loadNotifications()
+        }
+    }
+
+    fun setLanguage(language: WSLanguage) {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            if (!CapabilityGate.canWrite(session.capabilities?.language)) {
+                toast("当前设备语言项不可写")
+                return@launch
+            }
+            logged("setLanguage") { session.settings.setLanguage(language) }
+            _ui.update { it.copy(language = language) }
+        }
+    }
+
+    fun toggleHourFormat() {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val current = _ui.value.displayFormat ?: return@launch
+            if (!CapabilityGate.canWrite(session.capabilities?.displayFormat)) {
+                toast("当前设备显示格式不可写")
+                return@launch
+            }
+            val next = current.copy(is24Hour = !current.is24Hour)
+            logged("setDisplayFormat") { session.settings.setDisplayFormat(next) }
+            _ui.update { it.copy(displayFormat = next) }
+        }
+    }
+
+    fun toggleMetric() {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val current = _ui.value.displayFormat ?: return@launch
+            if (!CapabilityGate.canWrite(session.capabilities?.displayFormat)) {
+                toast("当前设备显示格式不可写")
+                return@launch
+            }
+            val next = current.copy(isMetric = !current.isMetric)
+            logged("setDisplayFormat") { session.settings.setDisplayFormat(next) }
+            _ui.update { it.copy(displayFormat = next) }
+        }
+    }
+
+    fun toggleTemperatureUnit() {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val current = _ui.value.units ?: WSMeasurementUnits()
+            if (!CapabilityGate.canWrite(session.capabilities?.units)) return@launch
+            val nextUnit = if (current.temperature == com.wosmart.ble.sdk.generated.WSTemperatureUnit.celsius) {
+                com.wosmart.ble.sdk.generated.WSTemperatureUnit.fahrenheit
+            } else {
+                com.wosmart.ble.sdk.generated.WSTemperatureUnit.celsius
+            }
+            val next = current.copy(temperature = nextUnit)
+            logged("setUnits") { session.settings.setUnits(next) }
+            _ui.update { it.copy(units = next) }
+        }
+    }
+
+    fun setScreenDuration(seconds: Int) {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            if (!CapabilityGate.canWrite(session.capabilities?.screenDuration)) return@launch
+            logged("setScreenDuration") { session.settings.setScreenDuration(seconds) }
+            _ui.update { it.copy(screenDuration = seconds) }
+        }
+    }
+
+    fun toggleRaiseToWake() {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val current = _ui.value.raiseToWake ?: WSTimeWindowConfig(enabled = false)
+            if (!CapabilityGate.canWrite(session.capabilities?.raiseToWake)) return@launch
+            val next = current.copy(enabled = !current.enabled)
+            logged("setRaiseToWake") { session.settings.setRaiseToWake(next) }
+            _ui.update { it.copy(raiseToWake = next) }
+        }
+    }
+
+    fun toggleDoNotDisturb() {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val current = _ui.value.doNotDisturb ?: WSTimeWindowConfig(enabled = false)
+            if (!CapabilityGate.canWrite(session.capabilities?.doNotDisturb)) return@launch
+            val next = current.copy(enabled = !current.enabled)
+            logged("setDoNotDisturb") { session.settings.setDoNotDisturb(next) }
+            _ui.update { it.copy(doNotDisturb = next) }
+        }
+    }
+
+    fun saveDemoProfile() {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val profile = WSUserProfile(
+                gender = WSGender.male,
+                birthYear = 1995,
+                birthMonth = 1,
+                birthDay = 1,
+                heightCm = 175.0,
+                weightKg = 70.0,
+            )
+            if (logged("setUserProfile") { session.settings.setUserProfile(profile) } != null) {
+                toast("已写入示例用户资料")
+            }
+        }
+    }
+
+    fun saveDemoGoals() {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val goals = WSActivityGoals(steps = 8000, caloriesKcal = 300, distanceMeters = 5000, durationMinutes = 30)
+            logged("setGoals") { session.settings.setGoals(goals) }
+            _ui.update { it.copy(goals = goals) }
+        }
+    }
+
+    fun toggleReminder(type: WSReminderType) {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val current = if (type == WSReminderType.sedentary) _ui.value.sedentary else _ui.value.drinkWater
+            val next = (current ?: WSIntervalReminderConfig(type = type, enabled = false, intervalMinutes = 60))
+                .copy(enabled = !(current?.enabled ?: false), type = type)
+            logged("setIntervalReminder") { session.settings.setIntervalReminder(next) }
+            if (type == WSReminderType.sedentary) {
+                _ui.update { it.copy(sedentary = next) }
+            } else {
+                _ui.update { it.copy(drinkWater = next) }
+            }
+        }
+    }
+
+    fun loadAlarms(notifyIfMissing: Boolean = true) {
+        viewModelScope.launch {
+            val session = requireReadySession(notifyIfMissing) ?: return@launch
+            if (!CapabilityGate.canRead(session.capabilities?.alarm) && session.capabilities?.alarm?.enabled != true) {
+                return@launch
+            }
+            if (!CapabilityGate.canRead(session.capabilities?.alarm)) return@launch
+            val list = logged("readAlarms") { session.settings.readAlarms() } ?: return@launch
+            _ui.update { it.copy(alarms = list.items, alarmCapacity = list.maxCapacity) }
+        }
+    }
+
+    fun addAlarm(hour: Int? = null, minute: Int? = null, label: String? = null) {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            if (!CapabilityGate.canWrite(session.capabilities?.alarm)) {
+                toast("当前设备闹钟不可写")
+                return@launch
+            }
+            val used = _ui.value.alarms.map { it.id }.toSet()
+            val capacity = (_ui.value.alarmCapacity.takeIf { it > 0 } ?: session.capabilities?.maxAlarms ?: 5)
+            val slot = (0 until capacity).firstOrNull { it !in used }
+            if (slot == null) {
+                toast("闹钟槽位已满")
+                return@launch
+            }
+            val calendar = Calendar.getInstance().apply { add(Calendar.MINUTE, 10) }
+            val alarm = WSAlarm(
+                id = slot,
+                enabled = true,
+                hour = hour ?: calendar.get(Calendar.HOUR_OF_DAY),
+                minute = minute ?: calendar.get(Calendar.MINUTE),
+                repeatDaysMask = 0,
+                label = label ?: "Demo",
+            )
+            logged("addAlarm") { session.settings.addAlarm(alarm) }
+            loadAlarms()
+        }
+    }
+
+    fun toggleAlarm(alarm: WSAlarm) {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            logged("modifyAlarm") { session.settings.modifyAlarm(alarm.copy(enabled = !alarm.enabled)) }
+            loadAlarms()
+        }
+    }
+
+    fun deleteAlarm(alarmId: Int) {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            logged("deleteAlarm") { session.settings.deleteAlarm(alarmId) }
+            loadAlarms()
+        }
+    }
+
+    fun loadNotifications(notifyIfMissing: Boolean = true) {
+        viewModelScope.launch {
+            val session = requireReadySession(notifyIfMissing) ?: return@launch
+            if (session.capabilities?.notifications != true) {
+                if (notifyIfMissing) toast("当前设备不支持消息通知")
+                return@launch
+            }
+            val channels = logged("readSupportedMessageChannels") {
+                session.interact.readSupportedMessageChannels()
+            } ?: emptySet()
+            _ui.update { it.copy(supportedChannels = channels) }
+            val config = logged("readNotificationConfig") { session.interact.readNotificationConfig() }
+            _ui.update { it.copy(notificationConfig = config) }
+        }
+    }
+
+    fun toggleNotificationMaster() {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val current = _ui.value.notificationConfig ?: return@launch
+            val next = current.copy(masterEnabled = !current.masterEnabled)
+            logged("setNotificationConfig") { session.interact.setNotificationConfig(next) }
+            _ui.update { it.copy(notificationConfig = next) }
+        }
+    }
+
+    fun toggleChannel(channel: WSAppChannel) {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val current = _ui.value.notificationConfig ?: return@launch
+            val enabled = current.enabledChannels.toMutableSet()
+            if (!enabled.add(channel)) enabled.remove(channel)
+            val next = current.copy(enabledChannels = enabled)
+            logged("setNotificationConfig") { session.interact.setNotificationConfig(next) }
+            _ui.update { it.copy(notificationConfig = next) }
+        }
+    }
+
+    fun pushTestMessage() {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            val channel = _ui.value.supportedChannels.firstOrNull() ?: WSAppChannel.other
+            val message = WSAppMessage(
+                messageId = (System.currentTimeMillis() % Int.MAX_VALUE).toInt(),
+                channel = channel,
+                title = "WS Demo",
+                body = "这是一条官方 Demo 测试通知",
+                timestampSec = System.currentTimeMillis() / 1000,
+            )
+            if (logged("pushMessage") { session.interact.pushMessage(message) } != null) {
+                toast("已推送测试通知")
+            }
+        }
+    }
+
+    fun setFindDevice(start: Boolean) {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            if (session.capabilities?.findDevice != true) {
+                toast("当前设备不支持查找设备")
+                return@launch
+            }
+            logged("findDevice") { session.interact.findDevice(start) }
+            _ui.update { it.copy(findingDevice = start) }
+        }
+    }
+
+    fun setCameraMode(open: Boolean) {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            if (session.capabilities?.camera != true) {
+                toast("当前设备不支持遥控拍照")
+                return@launch
+            }
+            logged("setCameraMode") { session.interact.setCameraMode(open) }
+            _ui.update { it.copy(cameraMode = open) }
+        }
+    }
+
+    override fun onCleared() {
+        sessionJobs.values.forEach { it.cancel() }
+        sessionJobs.clear()
+        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
+            runCatching { client.stopScan() }
+        }
+        super.onCleared()
+    }
+
+    private suspend fun bootstrap() {
+        bootstrapMutex.withLock {
+            if (!BlePermissionHelper.hasAll(getApplication())) {
+                _ui.update { it.copy(permissionsGranted = false) }
+                return
+            }
+            if (client.isInitialized) {
+                _ui.update { it.copy(initialized = true, adapterState = client.adapterState, permissionsGranted = true) }
+                ensureClientFlows()
+                loadHealthDashboard()
+                return
+            }
+            val ok = logged("init") {
+                client.init(
+                    config = WSClientConfig(logLevel = WSLogLevel.info),
+                    logSink = object : WSLogSink {
+                        override fun onLog(entry: com.wosmart.ble.sdk.generated.WSLogEntry) {
+                            // Demo UI no longer surfaces SDK logs; keep the sink so init stays valid.
+                        }
+                    },
+                )
+            }
+            if (ok != null || client.isInitialized) {
+                _ui.update {
+                    it.copy(
+                        initialized = true,
+                        adapterState = client.adapterState,
+                        permissionsGranted = true,
+                        permissionDenied = false,
+                    )
+                }
+                ensureClientFlows()
+                loadHealthDashboard()
+            }
+        }
+    }
+
+    private fun ensureClientFlows() {
+        if (!client.isInitialized) return
+        if (!clientFlowsStarted.compareAndSet(false, true)) return
+        collectClientFlows()
+    }
+
+    private fun collectClientFlows() {
+        viewModelScope.launch {
+            client.onAdapterStateChanged.collect { state ->
+                _ui.update { it.copy(adapterState = state) }
+            }
+        }
+        scanCollectJob = viewModelScope.launch {
+            client.onScanResults.collect { devices ->
+                pendingScan = devices
+                val now = SystemClock.elapsedRealtime()
+                if (now - lastScanEmitMs >= 350) {
+                    lastScanEmitMs = now
+                    publishScan(devices)
+                } else {
+                    delay(350)
+                    if (pendingScan === devices || pendingScan == devices) {
+                        lastScanEmitMs = SystemClock.elapsedRealtime()
+                        publishScan(pendingScan)
+                    }
+                }
+            }
+        }
+        viewModelScope.launch {
+            client.onScanError.collect { error ->
+                toast(WSErrorFormatter.format(error))
+            }
+        }
+        viewModelScope.launch {
+            client.onSessionsChanged.collect { snapshots ->
+                val cards = snapshots.map { snap ->
+                    SessionCard(
+                        snapshot = snap,
+                        name = snap.state.deviceInfo?.name ?: snap.deviceId,
+                    )
+                }
+                _ui.update { state ->
+                    val current = state.currentSessionKey ?: cards.firstOrNull()?.snapshot?.sessionKey
+                    state.copy(sessions = cards, currentSessionKey = current)
+                }
+                snapshots.forEach { snap ->
+                    client.getSession(snap.sessionKey)?.let { observeSession(it) }
+                    maybePromptAuth(snap)
+                }
+            }
+        }
+    }
+
+    private fun observeSession(session: WSSession) {
+        if (sessionJobs.containsKey(session.sessionKey)) return
+        val job = viewModelScope.launch {
+            launch {
+                var lastPhase = session.state.phase
+                session.onStateChanged.collect { state ->
+                    val enteredReady = lastPhase != WSSessionPhase.ready && state.phase == WSSessionPhase.ready
+                    lastPhase = state.phase
+                    if (state.phase != WSSessionPhase.ready) {
+                        portraitLoadedKeys.remove(session.sessionKey)
+                    }
+                    if (state.sessionKey == _ui.value.currentSessionKey || _ui.value.currentSessionKey == null) {
+                        _ui.update { it.copy(capabilities = state.capabilities ?: it.capabilities) }
+                    }
+                    if (state.phase == WSSessionPhase.authRejected) {
+                        maybePromptAuth(
+                            WSSessionSnapshot(
+                                sessionKey = session.sessionKey,
+                                mac = session.mac,
+                                deviceId = session.deviceId,
+                                vendor = session.vendor,
+                                deviceType = session.deviceType,
+                                state = state,
+                            ),
+                        )
+                    }
+                    if (enteredReady && session.sessionKey == _ui.value.currentSessionKey) {
+                        refreshPortrait(session)
+                    }
+                }
+            }
+            launch {
+                session.sport.onSportEvent.collect { event ->
+                    if (session.sessionKey == _ui.value.currentSessionKey) {
+                        applySportEvent(event)
+                    }
+                }
+            }
+            launch {
+                session.interact.onInteractEvent.collect { event ->
+                    if (session.sessionKey == _ui.value.currentSessionKey) {
+                        handleInteract(event)
+                    }
+                }
+            }
+        }
+        sessionJobs[session.sessionKey] = job
+    }
+
+    private suspend fun handlePostConnect(session: WSSession) {
+        when (session.state.phase) {
+            WSSessionPhase.ready -> {
+                refreshPortrait(session)
+                loadHealthDashboard()
+                queryHistory()
+            }
+            WSSessionPhase.authRejected -> maybePromptAuth(
+                WSSessionSnapshot(
+                    sessionKey = session.sessionKey,
+                    mac = session.mac,
+                    deviceId = session.deviceId,
+                    vendor = session.vendor,
+                    deviceType = session.deviceType,
+                    state = session.state,
+                ),
+            )
+            else -> Unit
+        }
+    }
+
+    private fun maybePromptAuth(snapshot: WSSessionSnapshot) {
+        if (snapshot.state.phase != WSSessionPhase.authRejected) return
+        val label = snapshot.state.deviceInfo?.name ?: snapshot.deviceId
+        when (snapshot.state.requiredAuthAction) {
+            WSAuthAction.confirmForceBind -> {
+                if (_ui.value.forceBindPrompt?.sessionKey != snapshot.sessionKey) {
+                    _ui.update { it.copy(forceBindPrompt = ForceBindPrompt(snapshot.sessionKey, label)) }
+                }
+            }
+            WSAuthAction.inputPassword -> {
+                if (_ui.value.passwordPrompt?.sessionKey != snapshot.sessionKey) {
+                    _ui.update { it.copy(passwordPrompt = PasswordPrompt(snapshot.sessionKey, label)) }
+                }
+            }
+            WSAuthAction.confirmOnDevice -> toast("请在设备上确认绑定：$label")
+            WSAuthAction.none -> Unit
+        }
+    }
+
+    private suspend fun refreshPortrait(session: WSSession, force: Boolean = false) {
+        if (session.state.phase != WSSessionPhase.ready) return
+        val key = session.sessionKey
+        if (!force && portraitLoadedKeys.contains(key)) return
+        if (!refreshingPortraitKeys.add(key)) return
+        try {
+            val info = logged("readDeviceInfo") { session.readDeviceInfo() }
+            val battery = logged("readBattery") { session.readBattery() }
+            val caps = logged("readCapabilities") { session.readCapabilities() }
+            if (info != null || battery != null || caps != null) {
+                portraitLoadedKeys.add(key)
+            }
+            if (session.sessionKey == _ui.value.currentSessionKey) {
+                _ui.update { it.copy(capabilities = caps ?: session.capabilities) }
+            }
+        } finally {
+            refreshingPortraitKeys.remove(key)
+        }
+    }
+
+    private suspend fun stopScanInternal() {
+        if (client.isScanning || _ui.value.scanning) {
+            logged("stopScan") { client.stopScan() }
+        }
+        _ui.update { it.copy(scanning = false) }
+    }
+
+    private fun publishScan(devices: List<WSScanDevice>) {
+        val deduped = devices
+            .groupBy { it.deviceId }
+            .map { (_, list) -> list.maxBy { it.rssi } }
+            .sortedByDescending { it.rssi }
+        _ui.update { it.copy(scanDevices = deduped, scanning = client.isScanning) }
+    }
+
+    private suspend fun ensureReadyForRadio(): Boolean {
+        if (!BlePermissionHelper.hasAll(getApplication())) {
+            _ui.update { it.copy(permissionDenied = true, permissionsGranted = false) }
+            toast(BlePermissionHelper.deniedHint())
+            return false
+        }
+        if (!_ui.value.initialized) {
+            bootstrap()
+        }
+        if (_ui.value.adapterState == WSBleAdapterState.poweredOff) {
+            toast("系统蓝牙已关闭，请先打开蓝牙后再扫描或连接。")
+            return false
+        }
+        return _ui.value.initialized
+    }
+
+    private fun currentSession(): WSSession? {
+        val key = _ui.value.currentSessionKey ?: return null
+        return client.getSession(key)
+    }
+
+    private fun requireReadySession(notifyIfMissing: Boolean = true): WSSession? {
+        val session = currentSession()
+        if (session == null) {
+            if (notifyIfMissing) toast("请先连接并选择一台设备")
+            return null
+        }
+        if (session.state.phase != WSSessionPhase.ready) {
+            if (notifyIfMissing) toast(WSErrorFormatter.format(com.wosmart.ble.sdk.generated.WSErrorCode.NOT_READY))
+            return null
+        }
+        return session
+    }
+
+    private suspend fun <T> logged(@Suppress("UNUSED_PARAMETER") name: String, block: suspend () -> T): T? {
+        return try {
+            withContext(Dispatchers.IO) { block() }
+        } catch (error: WSError) {
+            toast(WSErrorFormatter.format(error))
+            null
+        } catch (error: Exception) {
+            toast(WSErrorFormatter.formatThrowable(error))
+            null
+        }
+    }
+
+    private fun toast(message: String) {
+        _ui.update { it.copy(snackbar = message) }
+    }
+
+    private fun bump(counts: MutableMap<String, Int>, key: String, delta: Int) {
+        counts[key] = (counts[key] ?: 0) + delta
+        _ui.update { it.copy(syncCounts = counts.toMap()) }
+    }
+
+    private fun <T> measureCallback(metric: WSMetricType, render: (T) -> String): WSMeasureCallback<T> {
+        return object : WSMeasureCallback<T> {
+            override fun onRealtimeValue(data: T) {
+                viewModelScope.launch(Dispatchers.Main.immediate) {
+                    updateMeasure(metric) { it.copy(realtimeText = render(data), running = true) }
+                }
+            }
+
+            override fun onCompleted(data: T) {
+                viewModelScope.launch(Dispatchers.Main.immediate) {
+                    updateMeasure(metric) {
+                        it.copy(running = false, resultText = render(data), realtimeText = render(data), errorText = null)
+                    }
+                }
+            }
+
+            override fun onFailed(error: WSError) {
+                viewModelScope.launch(Dispatchers.Main.immediate) {
+                    val text = WSErrorFormatter.format(error)
+                    updateMeasure(metric) { it.copy(running = false, errorText = text) }
+                    toast(text)
+                }
+            }
+        }
+    }
+
+    private fun updateMeasure(metric: WSMetricType, transform: (MeasureUi) -> MeasureUi) {
+        _ui.update { state ->
+            val current = state.measures[metric] ?: MeasureUi(metric)
+            state.copy(measures = state.measures + (metric to transform(current)))
+        }
+    }
+
+    private fun formatMeasureStatus(status: WSMeasureStatus): String {
+        val wearing = when (status.isWearing) {
+            true -> "已佩戴"
+            false -> "未佩戴"
+            null -> "佩戴状态未知"
+        }
+        val active = status.activeMetric?.let { DisplayLabels.metric(it) } ?: "无"
+        return "忙碌=${status.isBusy}  $wearing  当前指标=$active"
+    }
+
+    private suspend fun loadAlerts(session: WSSession) {
+        val caps = session.capabilities
+        if (CapabilityGate.canRead(caps?.heartRate?.highAlert) || CapabilityGate.canRead(caps?.heartRate?.lowAlert)) {
+            logged("readHeartRateAlert") { session.measure.readHeartRateAlert() }?.let { cfg ->
+                _ui.update { it.copy(heartRateAlert = cfg) }
+            }
+        }
+        if (CapabilityGate.canRead(caps?.spO2?.lowAlert)) {
+            logged("readSpO2Alert") { session.measure.readSpO2Alert() }?.let { cfg ->
+                _ui.update { it.copy(spo2Alert = cfg) }
+            }
+        }
+        if (CapabilityGate.canRead(caps?.temperature?.highAlert)) {
+            logged("readTemperatureAlert") { session.measure.readTemperatureAlert() }?.let { cfg ->
+                _ui.update { it.copy(temperatureAlert = cfg) }
+            }
+        }
+        if (CapabilityGate.canRead(caps?.bloodPressure?.highAlert) || CapabilityGate.canRead(caps?.bloodPressure?.lowAlert)) {
+            logged("readBloodPressureAlert") { session.measure.readBloodPressureAlert() }?.let { cfg ->
+                _ui.update { it.copy(bloodPressureAlert = cfg) }
+            }
+        }
+    }
+
+    private fun sportAction(name: String, block: suspend (WSSession) -> Any?) {
+        viewModelScope.launch {
+            val session = requireReadySession() ?: return@launch
+            if (session.capabilities?.controlDeviceSport != true && session.capabilities?.sport != true) {
+                toast("当前设备不支持运动控制")
+                return@launch
+            }
+            logged(name) { block(session) }
+            logged("querySportState") { session.sport.querySportState() }?.let { state ->
+                _ui.update { it.copy(sportState = state) }
+            }
+        }
+    }
+
+    private fun applySportEvent(event: WSSportEvent) {
+        when (event) {
+            is WSSportRealtimeUpdatedEvent -> {
+                val data = event.data
+                _ui.update {
+                    it.copy(
+                        sportRealtimeText = "心率 ${data.heartRateBpm ?: "-"}  步数 ${data.steps ?: "-"}  距离 ${data.distanceMeters ?: "-"} m  热量 ${data.caloriesKcal ?: "-"}  时长 ${data.durationSec}s",
+                        sportState = WSSportSessionState(
+                            runState = data.runState,
+                            sportType = data.sportType,
+                            startUnixSec = it.sportState?.startUnixSec,
+                            activeDurationSec = data.durationSec,
+                        ),
+                        sportHeartRate = data.heartRateBpm,
+                        sportSteps = data.steps,
+                        sportDistanceMeters = data.distanceMeters,
+                        sportDurationSec = data.durationSec,
+                    )
+                }
+            }
+            is WSSportStateChangedEvent -> {
+                _ui.update {
+                    it.copy(
+                        sportState = event.state,
+                        sportDurationSec = event.state.activeDurationSec,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun handleInteract(event: WSInteractEvent) {
+        when (event) {
+            is WSCameraShutterEvent -> {
+                _ui.update { it.copy(lastShutterText = "收到快门触发：${event.timestampMs}") }
+                toast("设备触发拍照快门")
+            }
+            is WSCameraExitedEvent -> {
+                _ui.update { it.copy(cameraMode = false, lastShutterText = "设备已退出遥控拍照") }
+            }
+            is WSFindPhoneEvent -> toast(if (event.started) "设备正在查找手机" else "设备已停止查找手机")
+            is WSCallActionEvent -> toast("来电操作：${event.action}")
+            is WSMusicActionEvent -> toast("音乐控制：${event.action}")
+            is WSWeatherRefreshRequestedEvent -> toast("设备请求刷新天气")
+        }
+    }
+}

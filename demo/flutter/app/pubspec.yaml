@@ -1,0 +1,22 @@
+name: ws_ble_sdk_demo_app
+description: WS BLE SDK 官方 Flutter Demo 独立运行壳。
+publish_to: none
+version: 1.0.11+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  ws_ble_sdk_demo_ui:
+    path: ../packages/ws_ble_sdk_demo_ui
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
