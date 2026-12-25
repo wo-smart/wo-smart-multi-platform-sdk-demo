@@ -205,6 +205,8 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
 
     private val client: WSBleClient = WSBleSdk.createClient(application.applicationContext)
     private val sessionJobs = ConcurrentHashMap<String, Job>()
+    private val refreshingPortraitKeys = ConcurrentHashMap.newKeySet<String>()
+    private val portraitLoadedKeys = ConcurrentHashMap.newKeySet<String>()
     private val bootstrapMutex = Mutex()
     private val clientFlowsStarted = AtomicBoolean(false)
     private var scanCollectJob: Job? = null
@@ -322,7 +324,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                 toast("请先连接并选择一台设备")
                 return@launch
             }
-            refreshPortrait(session)
+            refreshPortrait(session, force = true)
         }
     }
 
@@ -463,8 +465,9 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         if (!confirmed) return
         viewModelScope.launch {
             val session = requireReadySession() ?: return@launch
-            logged("resetSyncCursor") { session.data.resetSyncCursor() }
-            toast("同步游标已重置，下次同步将全量拉取")
+            if (logged("resetSyncCursor") { session.data.resetSyncCursor() } != null) {
+                toast("同步游标已重置，下次同步将全量拉取")
+            }
         }
     }
 
@@ -710,8 +713,9 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
     fun syncTime() {
         viewModelScope.launch {
             val session = requireReadySession() ?: return@launch
-            logged("syncTime") { session.settings.syncTime() }
-            toast("已同步设备时间")
+            if (logged("syncTime") { session.settings.syncTime() } != null) {
+                toast("已同步设备时间")
+            }
         }
     }
 
@@ -868,8 +872,9 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                 heightCm = 175.0,
                 weightKg = 70.0,
             )
-            logged("setUserProfile") { session.settings.setUserProfile(profile) }
-            toast("已写入示例用户资料")
+            if (logged("setUserProfile") { session.settings.setUserProfile(profile) } != null) {
+                toast("已写入示例用户资料")
+            }
         }
     }
 
@@ -957,7 +962,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val session = requireReadySession(notifyIfMissing) ?: return@launch
             if (session.capabilities?.notifications != true) {
-                toast("当前设备不支持消息通知")
+                if (notifyIfMissing) toast("当前设备不支持消息通知")
                 return@launch
             }
             val channels = logged("readSupportedMessageChannels") {
@@ -1002,8 +1007,9 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                 body = "这是一条官方 Demo 测试通知",
                 timestampSec = System.currentTimeMillis() / 1000,
             )
-            logged("pushMessage") { session.interact.pushMessage(message) }
-            toast("已推送测试通知")
+            if (logged("pushMessage") { session.interact.pushMessage(message) } != null) {
+                toast("已推送测试通知")
+            }
         }
     }
 
@@ -1134,7 +1140,13 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         if (sessionJobs.containsKey(session.sessionKey)) return
         val job = viewModelScope.launch {
             launch {
+                var lastPhase = session.state.phase
                 session.onStateChanged.collect { state ->
+                    val enteredReady = lastPhase != WSSessionPhase.ready && state.phase == WSSessionPhase.ready
+                    lastPhase = state.phase
+                    if (state.phase != WSSessionPhase.ready) {
+                        portraitLoadedKeys.remove(session.sessionKey)
+                    }
                     if (state.sessionKey == _ui.value.currentSessionKey || _ui.value.currentSessionKey == null) {
                         _ui.update { it.copy(capabilities = state.capabilities ?: it.capabilities) }
                     }
@@ -1150,7 +1162,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                             ),
                         )
                     }
-                    if (state.phase == WSSessionPhase.ready && session.sessionKey == _ui.value.currentSessionKey) {
+                    if (enteredReady && session.sessionKey == _ui.value.currentSessionKey) {
                         refreshPortrait(session)
                     }
                 }
@@ -1209,13 +1221,23 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private suspend fun refreshPortrait(session: WSSession) {
+    private suspend fun refreshPortrait(session: WSSession, force: Boolean = false) {
         if (session.state.phase != WSSessionPhase.ready) return
-        logged("readDeviceInfo") { session.readDeviceInfo() }
-        logged("readBattery") { session.readBattery() }
-        val caps = logged("readCapabilities") { session.readCapabilities() }
-        if (session.sessionKey == _ui.value.currentSessionKey) {
-            _ui.update { it.copy(capabilities = caps ?: session.capabilities) }
+        val key = session.sessionKey
+        if (!force && portraitLoadedKeys.contains(key)) return
+        if (!refreshingPortraitKeys.add(key)) return
+        try {
+            val info = logged("readDeviceInfo") { session.readDeviceInfo() }
+            val battery = logged("readBattery") { session.readBattery() }
+            val caps = logged("readCapabilities") { session.readCapabilities() }
+            if (info != null || battery != null || caps != null) {
+                portraitLoadedKeys.add(key)
+            }
+            if (session.sessionKey == _ui.value.currentSessionKey) {
+                _ui.update { it.copy(capabilities = caps ?: session.capabilities) }
+            }
+        } finally {
+            refreshingPortraitKeys.remove(key)
         }
     }
 
