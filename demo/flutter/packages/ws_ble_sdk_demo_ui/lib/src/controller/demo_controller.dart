@@ -117,6 +117,7 @@ class WSBleDemoController extends ChangeNotifier {
 
   Future<void> startScan() async {
     if (!await _ensureReadyForRadio()) return;
+    _emit(_ui.copyWith(scanDevices: const []));
     await _logged('startScan', () {
       return client.startScan(const WSScanOptions(timeoutMs: 15000, allowDuplicates: true));
     });
@@ -1087,16 +1088,34 @@ class WSBleDemoController extends ChangeNotifier {
     });
   }
 
-  void _publishScan(List<WSScanDevice> devices) {
-    final grouped = <String, WSScanDevice>{};
-    for (final device in devices) {
-      final existing = grouped[device.deviceId];
-      if (existing == null || device.rssi > existing.rssi) {
-        grouped[device.deviceId] = device;
+  /// 保持已发现设备位置稳定（原地刷新 RSSI），仅将新发现设备按 RSSI 降序追加到末尾，防止扫描列表跳动误点。
+  static List<WSScanDevice> mergeStableScanDevices(
+    List<WSScanDevice> existing,
+    List<WSScanDevice> incoming,
+  ) {
+    final latestById = <String, WSScanDevice>{};
+    for (final device in incoming) {
+      final prev = latestById[device.deviceId];
+      if (prev == null || device.rssi > prev.rssi) {
+        latestById[device.deviceId] = device;
       }
     }
-    final deduped = grouped.values.toList()..sort((a, b) => b.rssi.compareTo(a.rssi));
-    _emit(_ui.copyWith(scanDevices: deduped, scanning: client.isScanning));
+    final result = <WSScanDevice>[];
+    final seen = <String>{};
+    for (final item in existing) {
+      if (seen.add(item.deviceId)) {
+        result.add(latestById[item.deviceId] ?? item);
+      }
+    }
+    final newlyFound = latestById.values.where((d) => !seen.contains(d.deviceId)).toList()
+      ..sort((a, b) => b.rssi.compareTo(a.rssi));
+    result.addAll(newlyFound);
+    return result;
+  }
+
+  void _publishScan(List<WSScanDevice> devices) {
+    final merged = mergeStableScanDevices(_ui.scanDevices, devices);
+    _emit(_ui.copyWith(scanDevices: merged, scanning: client.isScanning));
   }
 
   void _observeSession(WSSession session) {
