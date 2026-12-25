@@ -2,6 +2,13 @@
 
 # Changelog
 
+## v1.1.5 (2026-12-25)
+
+### Fixed
+- **BLE string sanitization across all platforms**: Strips NUL (`\0`) and ASCII control characters from scanned device names and `WSSession.readDeviceInfo()` fields (`name`, `mac`, `firmwareVersion`, `hardwareVersion`, `serialNumber`), preventing trailing NUL bytes from breaking Android accessibility/UI automation or polluting UI text.
+- **Spot measurement completion on device-initiated finish (all platforms)**: When a wearable emits valid real-time measurement values and then sends a device-stop frame (previously reported as `MEASURE_CANCELLED_BY_DEVICE`), the SDK now completes cleanly via `onCompleted(lastRecord)` instead of reporting a failure.
+- **Mini Program `findDevice` error `10007` & session device name preservation**: `WxBleBackend` now detects WeChat error code `10007` and retries with alternate `writeType` (`write` / `writeNoResponse`); `findDevice` writes Immediate Alert (`2A06`) with `writeNoResponse` and falls back to the private control command if rejected; `openSession` preserves `target.name` when reusing an existing session.
+
 ## v1.1.4 (2026-12-25)
 
 ### Added

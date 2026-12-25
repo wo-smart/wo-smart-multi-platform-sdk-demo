@@ -2,7 +2,7 @@
 
 # API 参考（小程序 / uni-app (JS / TypeScript)）
 
-> **SDK 版本**：`1.1.4` ｜ **目标平台**：小程序 / uni-app (JS / TypeScript)
+> **SDK 版本**：`1.1.5` ｜ **目标平台**：小程序 / uni-app (JS / TypeScript)
 
 
 ## 目录

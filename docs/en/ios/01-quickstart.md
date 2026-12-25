@@ -2,7 +2,7 @@
 
 # iOS (Swift) Quickstart Guide
 
-> **SDK Version**: `1.1.4` | **Target Platform**: iOS (Swift)
+> **SDK Version**: `1.1.5` | **Target Platform**: iOS (Swift)
 
 
 This guide is intended for iOS developers integrating `WSBleSDK` (Swift Package). It covers the minimal end-to-end flow: installation, permission setup, initialization, scanning, connecting, health data sync, real-time measurement, and log collection.

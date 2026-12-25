@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'ws_ble_sdk'
-  s.version          = '1.1.4'
+  s.version          = '1.1.5'
   s.summary          = 'Wo-Smart Multi-Platform Unified BLE SDK (Closed-Source Flutter Plugin)'
   s.description      = 'Closed-source Flutter plugin bridging binary WSBleSDK.xcframework on iOS.'
   s.homepage         = 'https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo'

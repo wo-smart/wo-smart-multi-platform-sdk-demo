@@ -2,6 +2,13 @@
 
 # Changelog
 
+## v1.1.5 (2026-12-25)
+
+### 修复
+- **全端 BLE 字符串 NUL / 控制字符清理**：在 BLE 扫描广播名解析与 `WSSession.readDeviceInfo()` 统一出口过滤 `[\u0000-\u001F\u007F]` 控制字符，避免固件尾随 `\0` 污染 UI 展示或干扰 Android 无障碍 / UI 自动化解析。
+- **全端单次点测出值后设备主动结束判定**：设备在点测产出有效实时结果后主动发送结束帧时，改为正常触发 `onCompleted(lastRecord)`，不再误报 `MEASURE_CANCELLED_BY_DEVICE`。
+- **小程序端查找设备 `10007` 报错与会话设备名保留**：`WxBleBackend` 补充识别微信错误码 `10007` 自动切换 `write` / `writeNoResponse` 重试；查找设备写 Immediate Alert（`2A06`）显式指定 `writeNoResponse` 并在被拒时自动降级走控制通道；`openSession` 复用已有会话时补齐 `target.name`。
+
 ## v1.1.4 (2026-12-25)
 
 ### 新增

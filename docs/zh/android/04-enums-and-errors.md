@@ -2,7 +2,7 @@
 
 # 枚举与错误码（Android (Kotlin)）
 
-> **SDK 版本**：`1.1.4` ｜ **目标平台**：Android (Kotlin)
+> **SDK 版本**：`1.1.5` ｜ **目标平台**：Android (Kotlin)
 
 
 ## 一、统一错误码（`WSErrorCode`）

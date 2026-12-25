@@ -2,14 +2,14 @@
 
 # Wo-Smart Unified BLE SDK Developer Documentation (Flutter (Dart))
 
-> **SDK Version**: `1.1.4` | **Target Platform**: Flutter (Dart)
+> **SDK Version**: `1.1.5` | **Target Platform**: Flutter (Dart)
 
 
 ## Basic Information
 
 | Item | Description |
 | :--- | :--- |
-| **SDK Version** | `1.1.4` |
+| **SDK Version** | `1.1.5` |
 | **Target Language** | Dart |
 | **Artifact Path** | `flutter/ (Dart Package)` |
 | **Async Style** | `Future<T>` |

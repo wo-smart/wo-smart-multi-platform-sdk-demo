@@ -1,6 +1,6 @@
 name: ws_ble_sdk
 description: Wo-Smart Multi-Platform Unified BLE SDK (Closed-Source Flutter Plugin bridging binary Android AAR & iOS XCFramework)
-version: 1.1.4
+version: 1.1.5
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
