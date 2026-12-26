@@ -137,6 +137,7 @@ class WsDesktopFfiChannel {
 
   String? _libPath;
   DynamicLibrary? _lib;
+  _FreeStrDart? _freeStrFn;
   NativeCallable<_EventCbNative>? _eventCallable;
 
   Stream<Map<String, dynamic>> get events => _eventsCtrl.stream;
@@ -147,6 +148,9 @@ class WsDesktopFfiChannel {
     final lib = DynamicLibrary.open(path);
     final setCb = lib.lookupFunction<_SetEventCbNative, _SetEventCbDart>(
       'ws_bridge_set_event_callback',
+    );
+    _freeStrFn = lib.lookupFunction<_FreeStrNative, _FreeStrDart>(
+      'ws_bridge_free_string',
     );
     final callable = NativeCallable<_EventCbNative>.listener(_onNativeEvent);
     setCb(callable.nativeFunction);
@@ -166,6 +170,8 @@ class WsDesktopFfiChannel {
       }
     } catch (_) {
       // Ignore malformed event payloads.
+    } finally {
+      _freeStrFn?.call(jsonPtr);
     }
   }
 
