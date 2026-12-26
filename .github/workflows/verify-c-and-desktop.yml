@@ -1,0 +1,71 @@
+name: Verify C & Flutter Desktop Demos (macOS / Windows / Linux)
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'demo/c/**'
+      - 'demo/flutter/**'
+      - 'libs/c/**'
+      - 'libs/flutter/**'
+  pull_request:
+    paths:
+      - 'demo/c/**'
+      - 'demo/flutter/**'
+      - 'libs/c/**'
+      - 'libs/flutter/**'
+  workflow_dispatch:
+
+jobs:
+  flutter-ui-kit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Analyze & test ws_ble_sdk_demo_ui
+        working-directory: demo/flutter/packages/ws_ble_sdk_demo_ui
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+  c-cli-demo-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build & run pure C CLI demo (--sim)
+        working-directory: demo/c
+        run: |
+          cmake -B build
+          cmake --build build
+          ./build/ws_ble_c_demo --sim
+
+  flutter-desktop-build-matrix:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: macos
+          - os: windows-latest
+            target: windows
+          - os: ubuntu-latest
+            target: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux desktop dependencies
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Build Flutter Desktop (${{ matrix.target }})
+        working-directory: demo/flutter/app
+        run: |
+          flutter pub get
+          flutter build ${{ matrix.target }} --debug

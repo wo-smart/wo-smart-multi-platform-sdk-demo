@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 
 import '../../sdk/generated/ws_enums.dart';
@@ -9,6 +11,10 @@ import '../../sdk/generated/ws_models.dart';
 import '../../transport/generated/ws_transport.dart';
 import 'generated_codec.dart';
 import 'generated_modules.dart';
+import 'ws_desktop_ffi_channel.dart';
+
+bool get _isDesktopFfi =>
+    !kIsWeb && (Platform.isMacOS || Platform.isWindows || Platform.isLinux);
 
 const String _kMethodChannel = 'com.wosmart.ble/methods';
 const String _kEventChannel = 'com.wosmart.ble/events';
@@ -306,7 +312,9 @@ class _NativeBleClient implements WSBleClient, WsBridgeHost {
   _NativeBleClient() {
     broadcast = NativeBroadcastCoordinator(this);
     history = NativeHistoryRepository(this);
-    _methodChannel.setMethodCallHandler(_handleNativeReverseCall);
+    if (!_isDesktopFfi) {
+      _methodChannel.setMethodCallHandler(_handleNativeReverseCall);
+    }
   }
 
   static const MethodChannel _methodChannel = MethodChannel(_kMethodChannel);
@@ -413,7 +421,11 @@ class _NativeBleClient implements WSBleClient, WsBridgeHost {
   }
 
   void _ensureEventStream() {
-    _eventSub ??= _eventChannel.receiveBroadcastStream().listen((dynamic raw) {
+    if (_eventSub != null) return;
+    final stream = _isDesktopFfi
+        ? WsDesktopFfiChannel.instance.events
+        : _eventChannel.receiveBroadcastStream();
+    _eventSub = stream.listen((dynamic raw) {
       if (raw is! Map) return;
       final ev = Map<String, dynamic>.from(raw);
       final name = ev['event'] as String?;
@@ -529,6 +541,9 @@ class _NativeBleClient implements WSBleClient, WsBridgeHost {
 
   @override
   Future<dynamic> invoke(String method, [Map<String, dynamic>? args]) async {
+    if (_isDesktopFfi) {
+      return WsDesktopFfiChannel.instance.invoke(method, args);
+    }
     try {
       return await _methodChannel.invokeMethod<dynamic>(method, args);
     } on PlatformException catch (e) {
