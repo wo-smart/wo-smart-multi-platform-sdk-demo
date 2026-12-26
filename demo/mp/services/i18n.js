@@ -120,6 +120,10 @@ export const MP_I18N = {
     measureStopped: '已停止测量',
     measureFailed: '测量失败',
     measureStartFailed: '启动失败',
+    dialIdle: '就绪',
+    dialMeasuring: '采集中',
+    dialCompleted: '已锁定',
+    dialFailed: '失败',
     sportUnsupportedToast: '当前设备不支持 App 发起控制运动',
   },
   en: {
@@ -243,6 +247,10 @@ export const MP_I18N = {
     measureStopped: 'Stopped',
     measureFailed: 'Failed',
     measureStartFailed: 'Start Failed',
+    dialIdle: 'Ready',
+    dialMeasuring: 'Sampling',
+    dialCompleted: 'Locked',
+    dialFailed: 'Failed',
     sportUnsupportedToast: 'This device does not support App-controlled sports',
   },
 };

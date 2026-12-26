@@ -48,6 +48,20 @@ export const SPOT_METRICS = [
   WSMetricType.bloodGlucose,
 ];
 
+export const METRIC_ACCENTS = {
+  [WSMetricType.heartRate]: { color: '#F43F5E', soft: 'rgba(244, 63, 94, 0.14)' },
+  [WSMetricType.spO2]: { color: '#0EA5E9', soft: 'rgba(14, 165, 233, 0.14)' },
+  [WSMetricType.bloodPressure]: { color: '#6366F1', soft: 'rgba(99, 102, 241, 0.14)' },
+  [WSMetricType.temperature]: { color: '#F59E0B', soft: 'rgba(245, 158, 11, 0.14)' },
+  [WSMetricType.pressure]: { color: '#8B5CF6', soft: 'rgba(139, 92, 246, 0.14)' },
+  [WSMetricType.hrv]: { color: '#10B981', soft: 'rgba(16, 185, 129, 0.14)' },
+  [WSMetricType.bloodGlucose]: { color: '#14B8A6', soft: 'rgba(20, 184, 166, 0.14)' },
+};
+
+export function metricAccent(metric) {
+  return METRIC_ACCENTS[metric] || METRIC_ACCENTS[WSMetricType.heartRate];
+}
+
 const DEFAULT_SPORTS = [
   WSSportType.running,
   WSSportType.walking,
@@ -154,6 +168,9 @@ export class WSBleMpDemoController {
       selectedMetric: WSMetricType.heartRate,
       spotMetrics: [],
       measuring: false,
+      measureDialState: 'idle',
+      measureAccentColor: METRIC_ACCENTS[WSMetricType.heartRate].color,
+      measureAccentSoft: METRIC_ACCENTS[WSMetricType.heartRate].soft,
       measureStatusText: t.measureReady,
       measureValueText: '--',
       measureUnitText: 'bpm',
@@ -825,8 +842,13 @@ export class WSBleMpDemoController {
   }
 
   selectMetric(metric) {
+    const accent = metricAccent(metric);
     this._emit({
       selectedMetric: metric,
+      measuring: false,
+      measureDialState: 'idle',
+      measureAccentColor: accent.color,
+      measureAccentSoft: accent.soft,
       measureValueText: '--',
       measureUnitText: metricUnit(metric, this.state.locale),
       measureErrorText: '',
@@ -863,9 +885,13 @@ export class WSBleMpDemoController {
       return;
     }
     const metric = this.state.selectedMetric;
+    const accent = metricAccent(metric);
     this._measureGotRealtimeValue = false;
     this._emit({
       measuring: true,
+      measureDialState: 'measuring',
+      measureAccentColor: accent.color,
+      measureAccentSoft: accent.soft,
       measureStatusText: loc === 'en' ? `Measuring ${metricLabel(metric, loc)}...` : `正在测量${metricLabel(metric, loc)}...`,
       measureValueText: '--',
       measureUnitText: metricUnit(metric, loc),
@@ -877,6 +903,7 @@ export class WSBleMpDemoController {
         const val = this._formatMeasureValue(metric, rec);
         if (val !== '--') this._measureGotRealtimeValue = true;
         this._emit({
+          measureDialState: 'measuring',
           measureValueText: val,
           measureStatusText: loc === 'en' ? 'Measuring (live)...' : '测量中（实时值）',
         });
@@ -884,6 +911,7 @@ export class WSBleMpDemoController {
       onCompleted: (rec) => {
         this._emit({
           measuring: false,
+          measureDialState: 'completed',
           measureValueText: this._formatMeasureValue(metric, rec),
           measureStatusText: t.measureDone,
           measureErrorText: '',
@@ -898,6 +926,7 @@ export class WSBleMpDemoController {
         ) {
           this._emit({
             measuring: false,
+            measureDialState: 'completed',
             measureStatusText: t.measureDone,
             measureErrorText: '',
           });
@@ -905,6 +934,7 @@ export class WSBleMpDemoController {
         }
         this._emit({
           measuring: false,
+          measureDialState: 'failed',
           measureStatusText: t.measureFailed,
           measureErrorText: formatError(err, loc),
         });
@@ -921,7 +951,12 @@ export class WSBleMpDemoController {
       else if (metric === WSMetricType.hrv) await m.startHrvMeasure(cb);
       else if (metric === WSMetricType.bloodGlucose) await m.startBloodGlucoseMeasure(cb);
     } catch (err) {
-      this._emit({ measuring: false, measureStatusText: t.measureStartFailed, measureErrorText: formatError(err, loc) });
+      this._emit({
+        measuring: false,
+        measureDialState: 'failed',
+        measureStatusText: t.measureStartFailed,
+        measureErrorText: formatError(err, loc),
+      });
     }
   }
 
@@ -938,7 +973,11 @@ export class WSBleMpDemoController {
       else if (metric === WSMetricType.pressure) await m.stopPressureMeasure();
       else if (metric === WSMetricType.hrv) await m.stopHrvMeasure();
       else if (metric === WSMetricType.bloodGlucose) await m.stopBloodGlucoseMeasure();
-      this._emit({ measuring: false, measureStatusText: this.state.t.measureStopped });
+      this._emit({
+        measuring: false,
+        measureDialState: 'idle',
+        measureStatusText: this.state.t.measureStopped,
+      });
     } catch (err) {
       this.showToast(formatError(err, this.state.locale), 'error');
     }
