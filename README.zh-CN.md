@@ -6,11 +6,21 @@
 当前版本：**`v1.1.5`**
 <!-- WS_SDK_VERSION:END -->
 
-本仓库为 **WoSmart 统一多端蓝牙 SDK（WS BLE SDK）** 的官方分发与接入仓库，面向 Android、iOS、小程序（MP）与 Flutter 提供统一 API 的二进制库与完整开发文档，统一支持 **CM / CV / JW** 三类设备接入。
+本仓库为 **WoSmart 统一多端蓝牙 SDK（WS BLE SDK）** 的官方分发、开发文档与多端 Demo 仓库，面向 **Android、iOS、小程序（MP）、Flutter（移动端 + 桌面端）与标准 C99（macOS / Windows / Linux）** 提供统一 API 的闭源二进制库、完整中英文开发文档及可运行原生 Demo，统一支持 **CM / CV / JW** 三类设备接入。
 
 > 历史版本独立压缩包请前往 **GitHub Releases** 下载：
 > https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo/releases
 > （国内镜像 Gitee Releases：https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo/releases）
+
+---
+
+## 官方 Demo 界面预览
+
+全部原生 Demo 工程（`demo/android`、`demo/ios`、`demo/flutter`、`demo/mp`）均遵循统一 4 Tab 架构，支持 **简体中文 / English** 双语、**浅色 / 深色** 主题、多设备并发会话、健康数据增量同步与图表可视化，以及光电生物传感器点测表盘：
+
+| 设备与连接 | 健康与同步 | 点测与运动 | 设置与交互 |
+| :---: | :---: | :---: | :---: |
+| <img src="assets/screenshots/tab-device-zh.png" alt="设备与连接" width="210" /> | <img src="assets/screenshots/tab-health-zh.png" alt="健康与同步" width="210" /> | <img src="assets/screenshots/tab-measure-zh.png" alt="点测与运动" width="210" /> | <img src="assets/screenshots/tab-settings-zh.png" alt="设置与交互" width="210" /> |
 
 ---
 
@@ -23,9 +33,16 @@ wo-smart-multi-platform-sdk-demo/
 ├── CHANGELOG.md               # Release Changelog (English)
 ├── CHANGELOG.zh-CN.md         # 版本变更日志（简体中文）
 ├── Package.swift              # iOS SwiftPM 入口（指向 libs/ios/WSBleSDK.xcframework）
-├── assets/                    # 品牌 Logo、对外分享二维码卡片与自托管双语选择页
+├── assets/                    # 品牌 Logo、对外分享二维码卡片与官方 Demo 四 Tab 双语界面截图
+│   └── screenshots/           # 官方 Demo UI 截图（中文 / 英文）
 ├── tools/                     # 分享资源生成脚本（二维码卡片 + 双语选择页）
-├── libs/                      # 当前版本四端 SDK 库产物
+├── demo/                      # 五端官方可运行 Demo 工程
+│   ├── android/               # Kotlin + Jetpack Compose 原生 Demo
+│   ├── ios/                   # Swift + SwiftUI 原生 Demo
+│   ├── flutter/               # 可复用 Flutter UI Kit + 五端 App（Android/iOS/macOS/Windows/Linux）
+│   ├── mp/                    # 纯原生微信小程序 Demo
+│   └── c/                     # 标准 C99 命令行 Demo（CMake，macOS/Windows/Linux）
+├── libs/                      # 当前版本五端 SDK 库产物
 │   ├── android/
 │   │   └── ws-ble-sdk-android.aar
 │   ├── ios/
@@ -35,20 +52,25 @@ wo-smart-multi-platform-sdk-demo/
 │   │   ├── index.js           # esbuild 单文件压缩 ESM 产物
 │   │   ├── index.d.ts         # TypeScript 类型声明
 │   │   └── package.json
-│   └── flutter/
-│       ├── pubspec.yaml
-│       └── lib/
-└── docs/                      # 当前版本四端 API 文档（中英文）
+│   ├── flutter/
+│   │   ├── pubspec.yaml
+│   │   └── lib/               # Dart API + Android/iOS 原生桥接 + 桌面端 C FFI 通道
+│   └── c/
+│       ├── include/ws/        # 标准 C99 公开头文件（ws_sdk.h / ws_domains.h 等）
+│       └── lib/{macos,windows,linux}/  # 闭源动态库 / 静态库产物
+└── docs/                      # 当前版本五端 API 文档（中英文）
     ├── zh/                    # 简体中文文档
     │   ├── android/
     │   ├── ios/
     │   ├── mp/
-    │   └── flutter/
+    │   ├── flutter/
+    │   └── c/
     └── en/                    # English documentation
         ├── android/
         ├── ios/
         ├── mp/
-        └── flutter/
+        ├── flutter/
+        └── c/
 ```
 
 ---
@@ -128,8 +150,9 @@ wo-smart-multi-platform-sdk-demo/
   - **手动集成**：复制 `libs/mp/`（或解压 GitHub / Gitee Release 中的 `ws-ble-sdk-mp-1.1.5.zip`）到项目依赖目录并 `import` 使用。
     <!-- WS_SDK_VERSION:END -->
 
-### 4. Flutter（`ws_ble_sdk`）
-- 产物路径：[`libs/flutter/`](libs/flutter/)（Dart `>=3.5.0 <4.0.0`，Flutter `>=3.24.0`）
+### 4. Flutter（`ws_ble_sdk` — Android / iOS / macOS / Windows / Linux）
+- 产物路径：[`libs/flutter/`](libs/flutter/)（Dart `>=3.5.0 <4.0.0`，Flutter `>=3.24.0`；移动端通过 AAR/XCFramework 原生桥接，桌面端通过 C99 FFI 驱动 `libs/c/`）
+- 官方 Demo：[`demo/flutter/`](demo/flutter/)（可复用 UI Kit + 五端可运行工程）
 - 接入文档：[`docs/zh/flutter/README.md`](docs/zh/flutter/README.md) · [`01-quickstart.md`](docs/zh/flutter/01-quickstart.md)
 - 接入方式（在你的**业务 Flutter App 工程** `pubspec.yaml` 中二选一）：
   - **Git 远程依赖（推荐）**：
@@ -153,6 +176,22 @@ wo-smart-multi-platform-sdk-demo/
       ws_ble_sdk:
         path: packages/ws_ble_sdk
     ```
+
+### 5. 标准 C99（`libs/c` — macOS / Windows / Linux）
+- 产物路径：[`libs/c/`](libs/c/)（`include/ws/*.h` + `lib/{macos,windows,linux}/libws_ble_sdk.{dylib,dll,so}`）
+- 接入文档：[`docs/zh/c/README.md`](docs/zh/c/README.md) · [`01-quickstart.md`](docs/zh/c/01-quickstart.md)
+- 官方 Demo：[`demo/c/`](demo/c/)（CMake C99 命令行程序，支持 `--sim` 离线仿真与 `--filter <名称/MAC>` 真机联调）
+- 桌面平台支持状态：
+  - **macOS（CoreBluetooth）**：已完成 CM / CV / JW 全系列真机联调验收，预编译 `libws_ble_sdk.dylib` / `libws_ble_sdk.a` 开箱即用；
+  - **Windows（WinRT BLE） / Linux（BlueZ D-Bus）**：C99 公开头文件、CMake 集成与跨平台 CI 均已就绪，`ws_ble_sdk.dll` / `libws_ble_sdk.so` 预编译产物将在真机实测完成后随 Release 同步发布。
+- CMake 接入示例：
+  ```cmake
+  target_include_directories(my_app PRIVATE "${WS_SDK_ROOT}/include")
+  # macOS: libs/c/lib/macos/libws_ble_sdk.dylib
+  # Windows: libs/c/lib/windows/ws_ble_sdk.lib (+ ws_ble_sdk.dll)
+  # Linux: libs/c/lib/linux/libws_ble_sdk.so
+  target_link_libraries(my_app PRIVATE "${WS_SDK_LIB}")
+  ```
 
 ---
 

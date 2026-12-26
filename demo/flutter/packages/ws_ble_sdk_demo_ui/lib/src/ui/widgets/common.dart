@@ -143,16 +143,22 @@ class WsPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = WsThemeScope.of(context);
     return Container(
-      alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: background ?? palette.subtle,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(
-        label,
-        textAlign: TextAlign.center,
-        style: TextStyle(color: color ?? palette.text2, fontSize: 12, fontWeight: FontWeight.w600, height: 1.15),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: color ?? palette.text2, fontSize: 12, fontWeight: FontWeight.w600, height: 1.15),
+          ),
+        ],
       ),
     );
   }
