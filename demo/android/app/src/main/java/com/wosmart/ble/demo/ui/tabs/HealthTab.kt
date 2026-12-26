@@ -84,12 +84,12 @@ fun HealthTab(state: DemoUiState, vm: DemoViewModel) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("健康数据增量同步", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        Text(DisplayLabels.t("健康数据增量同步", "Incremental Health Sync"), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                         val activeCard = state.sessions.firstOrNull { it.snapshot.sessionKey == state.currentSessionKey }
                         val scopeText = if (activeCard == null) {
-                            "未连接设备 · 聚合展示全部历史"
+                            DisplayLabels.t("未连接设备 · 聚合展示全部历史", "No device connected · Showing all history")
                         } else {
-                            "当前设备：${activeCard.name} · ${activeCard.snapshot.mac ?: activeCard.snapshot.deviceId}"
+                            "${DisplayLabels.t("当前设备：", "Active: ")}${activeCard.name} · ${activeCard.snapshot.mac ?: activeCard.snapshot.deviceId}"
                         }
                         Text(
                             scopeText,
@@ -98,9 +98,11 @@ fun HealthTab(state: DemoUiState, vm: DemoViewModel) {
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            if (state.syncCommitted) "刚刚完成 · WSSyncCommitHook.commit() 已确认 ✓"
-                            else if (state.syncing) "同步进行中，等待分类型回调…"
-                            else "等待同步 · 完成后将显式调用 commit()",
+                            when {
+                                state.syncCommitted -> DisplayLabels.t("刚刚完成 · WSSyncCommitHook.commit() 已确认 ✓", "Completed · WSSyncCommitHook.commit() confirmed ✓")
+                                state.syncing -> DisplayLabels.t("同步进行中，等待分类型回调…", "Syncing, awaiting typed callbacks…")
+                                else -> DisplayLabels.t("等待同步 · 完成后将显式调用 commit()", "Ready to sync · commit() called on completion")
+                            },
                             color = Color.White.copy(alpha = 0.86f),
                             fontSize = 11.5.sp,
                         )
@@ -113,7 +115,7 @@ fun HealthTab(state: DemoUiState, vm: DemoViewModel) {
                             .padding(horizontal = 11.dp, vertical = 6.dp),
                     ) {
                         Text(
-                            if (state.syncing) "同步中…" else "立即同步",
+                            if (state.syncing) DisplayLabels.t("同步中…", "Syncing…") else DisplayLabels.t("立即同步", "Sync Now"),
                             color = Color(0xFF1D4ED8),
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.5.sp,
@@ -122,9 +124,15 @@ fun HealthTab(state: DemoUiState, vm: DemoViewModel) {
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val chips = if (state.syncCounts.isEmpty()) {
-                        listOf("步数", "睡眠", "心率", "血氧", "HRV")
+                        listOf(
+                            DisplayLabels.t("步数", "Steps"),
+                            DisplayLabels.t("睡眠", "Sleep"),
+                            DisplayLabels.t("心率", "HR"),
+                            DisplayLabels.t("血氧", "SpO2"),
+                            "HRV",
+                        )
                     } else {
-                        state.syncCounts.map { "${it.key} ${it.value}" }
+                        state.syncCounts.map { "${syncCountLabel(it.key)} ${it.value}" }
                     }
                     chips.forEach { label ->
                         Text(
@@ -144,22 +152,29 @@ fun HealthTab(state: DemoUiState, vm: DemoViewModel) {
 
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SegBar(
-                options = listOf("今日", "近 7 天", "近 30 天"),
+                options = listOf(
+                    DisplayLabels.t("今日", "Today"),
+                    DisplayLabels.t("近 7 天", "7 Days"),
+                    DisplayLabels.t("近 30 天", "30 Days"),
+                ),
                 selected = rangeIndex,
                 onSelect = { index -> vm.setHistoryDays(listOf(1, 7, 30)[index]) },
                 modifier = Modifier.weight(1f),
             )
-            WsButton("重置游标", { vm.requestResetCursor() }, tone = WsButtonTone.Subtle, compact = true)
+            WsButton(DisplayLabels.t("重置游标", "Reset Cursor"), { vm.requestResetCursor() }, tone = WsButtonTone.Subtle, compact = true)
         }
 
         WsCard {
             SectionHead(
-                title = "活动步数趋势",
-                subtitle = "按所选时间范围汇总步数",
+                title = DisplayLabels.t("活动步数趋势", "Steps Trend"),
+                subtitle = DisplayLabels.t("按所选时间范围汇总步数", "Aggregated steps for selected range"),
                 trailing = {
                     WsPill(
-                        if (state.historyDays <= 1) "目标 ${state.stepChart.goalPercent}%"
-                        else "日均 ${if (state.historyDays == 0) 0 else state.stepChart.totalSteps / state.historyDays}",
+                        if (state.historyDays <= 1) DisplayLabels.t("目标 ${state.stepChart.goalPercent}%", "Goal ${state.stepChart.goalPercent}%")
+                        else DisplayLabels.t(
+                            "日均 ${if (state.historyDays == 0) 0 else state.stepChart.totalSteps / state.historyDays}",
+                            "Avg ${if (state.historyDays == 0) 0 else state.stepChart.totalSteps / state.historyDays}/d",
+                        ),
                         PillTone.Primary,
                     )
                 },
@@ -172,7 +187,7 @@ fun HealthTab(state: DemoUiState, vm: DemoViewModel) {
                     fontWeight = FontWeight.ExtraBold,
                 )
                 Text(
-                    " 步 · ${HealthDashboard.formatKm(state.stepChart.distanceMeters)} km · ${state.stepChart.caloriesKcal.toInt()} kcal",
+                    " ${DisplayLabels.t("步", "steps")} · ${HealthDashboard.formatKm(state.stepChart.distanceMeters)} km · ${state.stepChart.caloriesKcal.toInt()} kcal",
                     color = palette.text2,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -185,17 +200,17 @@ fun HealthTab(state: DemoUiState, vm: DemoViewModel) {
         WsCard {
             val sleep = state.sleepChart
             SectionHead(
-                title = "睡眠分期结构",
+                title = DisplayLabels.t("睡眠分期结构", "Sleep Stages"),
                 subtitle = "WSSleepSession · querySleeps()",
-                trailing = { sleep?.score?.let { WsPill("评分 $it", PillTone.Violet) } },
+                trailing = { sleep?.score?.let { WsPill(DisplayLabels.t("评分 $it", "Score $it"), PillTone.Violet) } },
             )
             if (sleep != null && sleep.hasData) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text("${sleep.totalSleepMinutes / 60}", color = palette.text1, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(" 小时 ", color = palette.text2, fontSize = 12.sp, modifier = Modifier.padding(bottom = 4.dp))
+                    Text(DisplayLabels.t(" 小时 ", " h "), color = palette.text2, fontSize = 12.sp, modifier = Modifier.padding(bottom = 4.dp))
                     Text("${sleep.totalSleepMinutes % 60}", color = palette.text1, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
                     Text(
-                        " 分钟 · ${HealthDashboard.formatClock(sleep.startSec)} – ${HealthDashboard.formatClock(sleep.endSec)}",
+                        "${DisplayLabels.t(" 分钟", " min")} · ${HealthDashboard.formatClock(sleep.startSec)} – ${HealthDashboard.formatClock(sleep.endSec)}",
                         color = palette.text2,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(bottom = 4.dp),
@@ -213,45 +228,58 @@ fun HealthTab(state: DemoUiState, vm: DemoViewModel) {
             val min = points.minOfOrNull { it.bpm }
             val max = points.maxOfOrNull { it.bpm }
             SectionHead(
-                title = "全天心率曲线",
-                subtitle = if (points.isEmpty()) "queryHeartRates()" else "最低 ${min ?: "-"} · 平均 ${avg ?: "-"} · 最高 ${max ?: "-"} bpm",
-                trailing = { WsPill("实时同步", PillTone.Coral) },
+                title = DisplayLabels.t("全天心率曲线", "All-Day Heart Rate"),
+                subtitle = if (points.isEmpty()) "queryHeartRates()" else DisplayLabels.t(
+                    "最低 ${min ?: "-"} · 平均 ${avg ?: "-"} · 最高 ${max ?: "-"} bpm",
+                    "Min ${min ?: "-"} · Avg ${avg ?: "-"} · Max ${max ?: "-"} bpm",
+                ),
+                trailing = { WsPill(DisplayLabels.t("实时同步", "Live Sync"), PillTone.Coral) },
             )
             HeartRateAreaChart(points)
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             BentoMetric(
-                label = "血氧 SpO₂",
+                label = DisplayLabels.t("血氧 SpO₂", "SpO₂"),
                 value = state.latestVitals.spo2?.let { "$it" } ?: "--",
                 unit = "%",
-                sub = if (state.latestVitals.spo2Min != null) "范围 ${state.latestVitals.spo2Min}% – ${state.latestVitals.spo2Max}%" else "等待同步",
+                sub = if (state.latestVitals.spo2Min != null) {
+                    DisplayLabels.t(
+                        "范围 ${state.latestVitals.spo2Min}% – ${state.latestVitals.spo2Max}%",
+                        "Range ${state.latestVitals.spo2Min}% – ${state.latestVitals.spo2Max}%",
+                    )
+                } else {
+                    DisplayLabels.t("等待同步", "Awaiting sync")
+                },
                 dot = palette.sky,
                 modifier = Modifier.weight(1f),
             )
             BentoMetric(
-                label = "血压 BP",
+                label = DisplayLabels.t("血压 BP", "Blood Pressure"),
                 value = if (state.latestVitals.systolic != null) "${state.latestVitals.systolic}/${state.latestVitals.diastolic}" else "--",
                 unit = "",
-                sub = state.latestVitals.bpTimeSec?.let { "mmHg · ${DisplayLabels.timeSec(it)}" } ?: "mmHg · 等待同步",
+                sub = state.latestVitals.bpTimeSec?.let { "mmHg · ${DisplayLabels.timeSec(it)}" } ?: DisplayLabels.t("mmHg · 等待同步", "mmHg · Awaiting sync"),
                 dot = palette.emerald,
                 modifier = Modifier.weight(1f),
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             BentoMetric(
-                label = "HRV 变异性",
+                label = DisplayLabels.t("HRV 变异性", "HRV"),
                 value = state.latestVitals.hrvMs?.toString() ?: "--",
                 unit = "ms",
-                sub = state.latestVitals.hrvMs?.let { if (it >= 40) "恢复状态良好" else "建议关注恢复" } ?: "等待同步",
+                sub = state.latestVitals.hrvMs?.let {
+                    if (it >= 40) DisplayLabels.t("恢复状态良好", "Good recovery")
+                    else DisplayLabels.t("建议关注恢复", "Monitor recovery")
+                } ?: DisplayLabels.t("等待同步", "Awaiting sync"),
                 dot = palette.violet,
                 modifier = Modifier.weight(1f),
             )
             BentoMetric(
-                label = "压力指数",
+                label = DisplayLabels.t("压力指数", "Stress"),
                 value = state.latestVitals.pressure?.toString() ?: "--",
                 unit = state.latestVitals.pressure?.let { pressureLabel(it) } ?: "",
-                sub = state.latestVitals.pressureAvg?.let { "区间均值 $it" } ?: "等待同步",
+                sub = state.latestVitals.pressureAvg?.let { DisplayLabels.t("区间均值 $it", "Range avg $it") } ?: DisplayLabels.t("等待同步", "Awaiting sync"),
                 dot = palette.amber,
                 modifier = Modifier.weight(1f),
             )
@@ -264,10 +292,10 @@ fun HealthTab(state: DemoUiState, vm: DemoViewModel) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column {
-                    Text("详细历史记录列表", color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text("按类型浏览已同步的历史明细", color = palette.text2, fontSize = 11.5.sp)
+                    Text(DisplayLabels.t("详细历史记录列表", "Detailed History"), color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(DisplayLabels.t("按类型浏览已同步的历史明细", "Browse synced historical records by type"), color = palette.text2, fontSize = 11.5.sp)
                 }
-                WsPill(if (historyExpanded) "收起" else "展开", PillTone.Muted)
+                WsPill(if (historyExpanded) DisplayLabels.t("收起", "Collapse") else DisplayLabels.t("展开", "Expand"), PillTone.Muted)
             }
             if (historyExpanded) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -286,9 +314,9 @@ fun HealthTab(state: DemoUiState, vm: DemoViewModel) {
                         )
                     }
                 }
-                WsButton("查询当前类型", { vm.queryHistory() }, tone = WsButtonTone.Soft, compact = true)
+                WsButton(DisplayLabels.t("查询当前类型", "Query Selected Type"), { vm.queryHistory() }, tone = WsButtonTone.Soft, compact = true)
                 if (state.historyRows.isEmpty()) {
-                    HintText("暂无记录。可先完成一次同步。")
+                    HintText(DisplayLabels.t("暂无记录。可先完成一次同步。", "No records yet. Complete a sync first."))
                 }
                 state.historyRows.forEach { row ->
                     KeyValue(row.title, row.subtitle)
@@ -330,20 +358,32 @@ private fun BentoMetric(
 }
 
 private fun historyLabel(kind: HistoryKind): String = when (kind) {
-    HistoryKind.Steps -> "步数"
-    HistoryKind.Sleeps -> "睡眠"
-    HistoryKind.HeartRates -> "心率"
-    HistoryKind.SpO2s -> "血氧"
-    HistoryKind.BloodPressures -> "血压"
-    HistoryKind.Temperatures -> "体温"
-    HistoryKind.Pressures -> "压力"
+    HistoryKind.Steps -> DisplayLabels.t("步数", "Steps")
+    HistoryKind.Sleeps -> DisplayLabels.t("睡眠", "Sleep")
+    HistoryKind.HeartRates -> DisplayLabels.t("心率", "HR")
+    HistoryKind.SpO2s -> DisplayLabels.t("血氧", "SpO2")
+    HistoryKind.BloodPressures -> DisplayLabels.t("血压", "BP")
+    HistoryKind.Temperatures -> DisplayLabels.t("体温", "Temp")
+    HistoryKind.Pressures -> DisplayLabels.t("压力", "Stress")
     HistoryKind.Hrvs -> "HRV"
-    HistoryKind.Sports -> "运动"
+    HistoryKind.Sports -> DisplayLabels.t("运动", "Sports")
+}
+
+private fun syncCountLabel(key: String): String = when (key) {
+    "步数", "Steps" -> DisplayLabels.t("步数", "Steps")
+    "睡眠", "Sleep" -> DisplayLabels.t("睡眠", "Sleep")
+    "心率", "HR" -> DisplayLabels.t("心率", "HR")
+    "血氧", "SpO2" -> DisplayLabels.t("血氧", "SpO2")
+    "血压", "BP" -> DisplayLabels.t("血压", "BP")
+    "体温", "Temp" -> DisplayLabels.t("体温", "Temp")
+    "压力", "Stress" -> DisplayLabels.t("压力", "Stress")
+    "运动", "Sports" -> DisplayLabels.t("运动", "Sports")
+    else -> key
 }
 
 private fun pressureLabel(score: Int): String = when {
-    score < 40 -> "放松"
-    score < 60 -> "正常"
-    score < 80 -> "偏高"
-    else -> "高压"
+    score < 40 -> DisplayLabels.t("放松", "Relaxed")
+    score < 60 -> DisplayLabels.t("正常", "Normal")
+    score < 80 -> DisplayLabels.t("偏高", "Elevated")
+    else -> DisplayLabels.t("高压", "High")
 }

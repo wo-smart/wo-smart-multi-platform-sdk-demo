@@ -40,10 +40,10 @@ object CapabilityGate {
     }
 
     fun label(access: WSFeatureAccess?): String = when (level(access)) {
-        FeatureAccessLevel.Unsupported -> "不支持"
-        FeatureAccessLevel.ReadOnly -> "只读"
-        FeatureAccessLevel.WriteOnly -> "只写"
-        FeatureAccessLevel.ReadWrite -> "可读写"
+        FeatureAccessLevel.Unsupported -> DisplayLabels.t("不支持", "Unsupported")
+        FeatureAccessLevel.ReadOnly -> DisplayLabels.t("只读", "Read-Only")
+        FeatureAccessLevel.WriteOnly -> DisplayLabels.t("只写", "Write-Only")
+        FeatureAccessLevel.ReadWrite -> DisplayLabels.t("可读写", "Read/Write")
     }
 
     fun metric(capabilities: WSDeviceCapabilities?, type: WSMetricType): WSHealthMetricCapability? {

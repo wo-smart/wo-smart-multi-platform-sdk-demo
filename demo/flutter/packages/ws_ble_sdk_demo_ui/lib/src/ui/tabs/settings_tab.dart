@@ -27,28 +27,30 @@ class SettingsTab extends StatelessWidget {
           crossAxisSpacing: 10,
           childAspectRatio: 1.45,
           children: [
-            _tile(palette, Icons.schedule, '对时', 'syncTime', controller.syncTime),
+            _tile(palette, Icons.schedule, DisplayLabels.t('对时', 'Sync Time'), 'syncTime', controller.syncTime),
             _tile(
               palette,
               Icons.phonelink_ring,
-              state.findingDevice ? '停止查找' : '查找设备',
-              caps?.findDevice == true ? 'findDevice' : '当前设备不支持',
+              state.findingDevice ? DisplayLabels.t('停止查找', 'Stop Finding') : DisplayLabels.t('查找设备', 'Find Device'),
+              caps?.findDevice == true ? 'findDevice' : DisplayLabels.t('当前设备不支持', 'Not supported'),
               () => controller.setFindDevice(!state.findingDevice),
               enabled: caps?.findDevice == true,
             ),
             _tile(
               palette,
               Icons.photo_camera,
-              state.cameraMode ? '退出拍照' : '遥控拍照',
-              caps?.camera == true ? state.lastShutterText : '当前设备不支持',
+              state.cameraMode ? DisplayLabels.t('退出拍照', 'Exit Camera') : DisplayLabels.t('遥控拍照', 'Remote Camera'),
+              caps?.camera == true
+                  ? (state.lastShutterText.isEmpty ? DisplayLabels.t('尚未收到快门事件', 'No shutter event yet') : state.lastShutterText)
+                  : DisplayLabels.t('当前设备不支持', 'Not supported'),
               () => controller.setCameraMode(!state.cameraMode),
               enabled: caps?.camera == true,
             ),
             _tile(
               palette,
               Icons.notifications_active,
-              '消息推送',
-              caps?.notifications == true ? 'pushMessage' : '当前设备不支持',
+              DisplayLabels.t('消息推送', 'Push Message'),
+              caps?.notifications == true ? 'pushMessage' : DisplayLabels.t('当前设备不支持', 'Not supported'),
               controller.pushTestMessage,
               enabled: caps?.notifications == true,
             ),
@@ -59,13 +61,17 @@ class SettingsTab extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SectionHead('闹钟', 'readAlarms / addAlarm / modifyAlarm / deleteAlarm', WsButton('新增', onPressed: controller.addAlarm, enabled: CapabilityGate.canWrite(caps?.alarm))),
+              SectionHead(
+                DisplayLabels.t('闹钟', 'Alarms'),
+                'readAlarms / addAlarm / modifyAlarm / deleteAlarm',
+                WsButton(DisplayLabels.t('新增', 'Add'), onPressed: controller.addAlarm, enabled: CapabilityGate.canWrite(caps?.alarm)),
+              ),
               if (!CapabilityGate.canShow(caps?.alarm))
-                const HintText('当前设备不支持闹钟，入口已置灰。')
+                HintText(DisplayLabels.t('当前设备不支持闹钟，入口已置灰。', 'Alarms are not supported on this device.'))
               else if (!CapabilityGate.canRead(caps?.alarm))
-                const HintText('闹钟为只写能力，不提供读取按钮。')
+                HintText(DisplayLabels.t('闹钟为只写能力，不提供读取按钮。', 'Alarms are write-only; read is unavailable.'))
               else if (state.alarms.isEmpty)
-                const HintText('暂无闹钟。'),
+                HintText(DisplayLabels.t('暂无闹钟。', 'No alarms yet.')),
               for (final alarm in state.alarms)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -86,13 +92,17 @@ class SettingsTab extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SectionHead('消息通知', '按能力位展示渠道开关', WsButton('刷新', tone: WsButtonTone.ghost, onPressed: controller.loadNotifications)),
+              SectionHead(
+                DisplayLabels.t('消息通知', 'Notifications'),
+                DisplayLabels.t('按能力位展示渠道开关', 'Channel toggles driven by capabilities'),
+                WsButton(DisplayLabels.t('刷新', 'Refresh'), tone: WsButtonTone.ghost, onPressed: controller.loadNotifications),
+              ),
               if (caps?.notifications != true)
-                const HintText('当前设备不支持消息通知。')
+                HintText(DisplayLabels.t('当前设备不支持消息通知。', 'Notifications are not supported on this device.'))
               else ...[
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('通知总开关'),
+                  title: Text(DisplayLabels.t('通知总开关', 'Master Switch')),
                   value: state.notificationConfig?.masterEnabled ?? false,
                   onChanged: (_) => controller.toggleNotificationMaster(),
                 ),
@@ -117,63 +127,71 @@ class SettingsTab extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SectionHead('基础设置与目标', '只读项不展示写按钮，只写项不发读指令', WsButton('加载', tone: WsButtonTone.ghost, onPressed: controller.loadSettings)),
+              SectionHead(
+                DisplayLabels.t('基础设置与目标', 'Basic Settings & Goals'),
+                DisplayLabels.t('只读项不展示写按钮，只写项不发读指令', 'Read-only hides write buttons; write-only skips reads'),
+                WsButton(DisplayLabels.t('加载', 'Load'), tone: WsButtonTone.ghost, onPressed: controller.loadSettings),
+              ),
               _accessRow(
-                '语言',
+                DisplayLabels.t('语言', 'Language'),
                 caps?.language,
-                state.language == null ? '未读取' : DisplayLabels.language(state.language!),
+                state.language == null ? DisplayLabels.t('未读取', 'Not loaded') : DisplayLabels.language(state.language!),
                 CapabilityGate.canWrite(caps?.language)
                     ? () => controller.setLanguage(state.language == WSLanguage.en ? WSLanguage.zhHans : WSLanguage.en)
                     : null,
               ),
               _accessRow(
-                '24 小时制',
+                DisplayLabels.t('24 小时制', '24-Hour Clock'),
                 caps?.displayFormat,
-                state.displayFormat == null ? '未读取' : (state.displayFormat!.is24Hour ? '24 小时' : '12 小时'),
+                state.displayFormat == null
+                    ? DisplayLabels.t('未读取', 'Not loaded')
+                    : (state.displayFormat!.is24Hour ? DisplayLabels.t('24 小时', '24-hour') : DisplayLabels.t('12 小时', '12-hour')),
                 CapabilityGate.canWrite(caps?.displayFormat) ? controller.toggleHourFormat : null,
               ),
               _accessRow(
-                '公英制',
+                DisplayLabels.t('公英制', 'Unit System'),
                 caps?.displayFormat,
-                state.displayFormat == null ? '未读取' : (state.displayFormat!.isMetric ? '公制' : '英制'),
+                state.displayFormat == null
+                    ? DisplayLabels.t('未读取', 'Not loaded')
+                    : (state.displayFormat!.isMetric ? DisplayLabels.t('公制', 'Metric') : DisplayLabels.t('英制', 'Imperial')),
                 CapabilityGate.canWrite(caps?.displayFormat) ? controller.toggleMetric : null,
               ),
               _accessRow(
-                '温度单位',
+                DisplayLabels.t('温度单位', 'Temperature Unit'),
                 caps?.units,
-                state.units?.temperature.name ?? '未读取',
+                state.units?.temperature.name ?? DisplayLabels.t('未读取', 'Not loaded'),
                 CapabilityGate.canWrite(caps?.units) ? controller.toggleTemperatureUnit : null,
               ),
               _accessRow(
-                '亮屏时长',
+                DisplayLabels.t('亮屏时长', 'Screen Timeout'),
                 caps?.screenDuration,
-                state.screenDuration == null ? '未读取' : '${state.screenDuration}s',
+                state.screenDuration == null ? DisplayLabels.t('未读取', 'Not loaded') : '${state.screenDuration}s',
                 CapabilityGate.canWrite(caps?.screenDuration) ? () => controller.setScreenDuration(10) : null,
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('抬腕亮屏'),
+                title: Text(DisplayLabels.t('抬腕亮屏', 'Raise to Wake')),
                 subtitle: Text(CapabilityGate.label(caps?.raiseToWake)),
                 value: state.raiseToWake?.enabled ?? false,
                 onChanged: CapabilityGate.canWrite(caps?.raiseToWake) ? (_) => controller.toggleRaiseToWake() : null,
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('勿扰模式'),
+                title: Text(DisplayLabels.t('勿扰模式', 'Do Not Disturb')),
                 subtitle: Text(CapabilityGate.label(caps?.doNotDisturb)),
                 value: state.doNotDisturb?.enabled ?? false,
                 onChanged: CapabilityGate.canWrite(caps?.doNotDisturb) ? (_) => controller.toggleDoNotDisturb() : null,
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('久坐提醒'),
+                title: Text(DisplayLabels.t('久坐提醒', 'Sedentary Reminder')),
                 subtitle: Text(CapabilityGate.label(caps?.sedentaryReminder)),
                 value: state.sedentary?.enabled ?? false,
                 onChanged: CapabilityGate.canWrite(caps?.sedentaryReminder) ? (_) => controller.toggleReminder(WSReminderType.sedentary) : null,
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('喝水提醒'),
+                title: Text(DisplayLabels.t('喝水提醒', 'Hydration Reminder')),
                 subtitle: Text(CapabilityGate.label(caps?.drinkWaterReminder)),
                 value: state.drinkWater?.enabled ?? false,
                 onChanged: CapabilityGate.canWrite(caps?.drinkWaterReminder) ? (_) => controller.toggleReminder(WSReminderType.drinkWater) : null,
@@ -181,15 +199,15 @@ class SettingsTab extends StatelessWidget {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Expanded(child: WsButton('写入示例资料', tone: WsButtonTone.ghost, onPressed: controller.saveDemoProfile, expand: true)),
+                  Expanded(child: WsButton(DisplayLabels.t('写入示例资料', 'Save Demo Profile'), tone: WsButtonTone.ghost, onPressed: controller.saveDemoProfile, expand: true)),
                   const SizedBox(width: 8),
-                  Expanded(child: WsButton('写入活动目标', onPressed: controller.saveDemoGoals, expand: true)),
+                  Expanded(child: WsButton(DisplayLabels.t('写入活动目标', 'Save Activity Goals'), onPressed: controller.saveDemoGoals, expand: true)),
                 ],
               ),
               if (state.goals != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: HintText('当前目标：${state.goals!.steps} 步'),
+                  child: HintText(DisplayLabels.t('当前目标：${state.goals!.steps} 步', 'Current goal: ${state.goals!.steps} steps')),
                 ),
             ],
           ),
@@ -230,7 +248,7 @@ class SettingsTab extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       title: Text(title),
       subtitle: Text('${CapabilityGate.label(access)} · $value'),
-      trailing: onWrite == null ? null : WsButton('设置', tone: WsButtonTone.ghost, onPressed: onWrite),
+      trailing: onWrite == null ? null : WsButton(DisplayLabels.t('设置', 'Set'), tone: WsButtonTone.ghost, onPressed: onWrite),
       enabled: CapabilityGate.canShow(access),
     );
   }

@@ -70,20 +70,28 @@ fun DeviceTab(
     ) {
         if (!state.permissionsGranted || state.permissionDenied) {
             WsCard {
-                SectionHead("蓝牙权限", "扫描与连接前需要授予蓝牙权限")
+                SectionHead(
+                    DisplayLabels.t("蓝牙权限", "Bluetooth Permission"),
+                    DisplayLabels.t("扫描与连接前需要授予蓝牙权限", "Bluetooth permission is required before scanning or connecting"),
+                )
                 if (state.permissionDenied) {
-                    HintText("权限被拒绝。请在系统设置中开启蓝牙/定位权限后返回本页。")
+                    HintText(
+                        DisplayLabels.t(
+                            "权限被拒绝。请在系统设置中开启蓝牙/定位权限后返回本页。",
+                            "Permission denied. Enable Bluetooth/Location permissions in system settings and return.",
+                        ),
+                    )
                 }
-                WsButton("申请蓝牙权限", onRequestPermission)
+                WsButton(DisplayLabels.t("申请蓝牙权限", "Request Bluetooth Permission"), onRequestPermission)
             }
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column {
-                Text("多设备并发会话", color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Text("点击卡片切换当前操作设备", color = palette.text2, fontSize = 11.5.sp)
+                Text(DisplayLabels.t("多设备并发会话", "Multi-Device Sessions"), color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(DisplayLabels.t("点击卡片切换当前操作设备", "Tap a card to switch active device"), color = palette.text2, fontSize = 11.5.sp)
             }
-            WsButton("+ 扫描", {
+            WsButton(DisplayLabels.t("+ 扫描", "+ Scan"), {
                 if (!state.permissionsGranted) {
                     onRequestPermission()
                 } else {
@@ -94,7 +102,12 @@ fun DeviceTab(
 
         if (state.sessions.isEmpty()) {
             WsCard {
-                HintText("尚未创建会话。点击「+ 扫描」发现附近设备并连接。")
+                HintText(
+                    DisplayLabels.t(
+                        "尚未创建会话。点击「+ 扫描」发现附近设备并连接。",
+                        "No active sessions yet. Tap \"+ Scan\" to discover and connect nearby devices.",
+                    ),
+                )
             }
         } else {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -112,13 +125,16 @@ fun DeviceTab(
         val current = state.sessions.firstOrNull { it.snapshot.sessionKey == state.currentSessionKey }
         WsCard {
             if (current == null) {
-                SectionHead("设备画像", "请选择当前操作设备")
+                SectionHead(
+                    DisplayLabels.t("设备画像", "Device Profile"),
+                    DisplayLabels.t("请选择当前操作设备", "Select an active device"),
+                )
             } else {
                 val info = current.snapshot.state.deviceInfo
                 val rssi = current.snapshot.state.rssi
                 SectionHead(
                     title = "${DisplayLabels.displayText(info?.name, DisplayLabels.displayText(current.name, current.snapshot.deviceId))} · ${DisplayLabels.deviceType(current.snapshot.deviceType)}",
-                    subtitle = "固件 ${DisplayLabels.displayText(info?.firmwareVersion)} · RSSI ${rssi?.let { "$it dBm" } ?: "未读取"}",
+                    subtitle = "${DisplayLabels.t("固件", "FW")} ${DisplayLabels.displayText(info?.firmwareVersion)} · RSSI ${rssi?.let { "$it dBm" } ?: DisplayLabels.t("未读取", "Unread")}",
                     trailing = {
                         WsPill(
                             DisplayLabels.phase(current.snapshot.state.phase),
@@ -127,36 +143,49 @@ fun DeviceTab(
                     },
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    WsButton("刷新画像", { vm.refreshPortrait() }, Modifier.weight(1f), WsButtonTone.Soft, compact = true)
-                    WsButton("广播对时", { vm.broadcastSyncTime() }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
+                    WsButton(DisplayLabels.t("刷新画像", "Refresh Profile"), { vm.refreshPortrait() }, Modifier.weight(1f), WsButtonTone.Soft, compact = true)
+                    WsButton(DisplayLabels.t("广播对时", "Broadcast Time"), { vm.broadcastSyncTime() }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
                 }
-                Text("能力位矩阵（WSFeatureAccess 门控）", color = palette.text2, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    DisplayLabels.t("能力位矩阵（WSFeatureAccess 门控）", "Capabilities Matrix (WSFeatureAccess Gate)"),
+                    color = palette.text2,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
                 CapabilityMatrix(state.capabilities)
             }
         }
 
         WsCard {
-            SectionHead("鉴权与设备生命周期", trailing = { WsPill("高危操作二次确认", PillTone.Muted) })
+            SectionHead(
+                DisplayLabels.t("鉴权与设备生命周期", "Auth & Lifecycle"),
+                trailing = { WsPill(DisplayLabels.t("高危操作二次确认", "2-Step Confirm"), PillTone.Muted) },
+            )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    WsButton("强绑确认流程", {
+                    WsButton(DisplayLabels.t("强绑确认流程", "Force-Bind Flow"), {
                         if (state.currentSessionKey == null) {
-                            vm.showHint("请先连接并选择一台设备")
+                            vm.showHint(DisplayLabels.t("请先连接并选择一台设备", "Please connect and select a device first"))
                         } else if (state.forceBindPrompt == null) {
-                            vm.showHint("当前设备无需强制绑定。若设备已被其他账号占用，连接后会弹出确认。")
+                            vm.showHint(
+                                DisplayLabels.t(
+                                    "当前设备无需强制绑定。若设备已被其他账号占用，连接后会弹出确认。",
+                                    "No force bind needed. If bound to another account, a confirmation dialog will appear on connect.",
+                                ),
+                            )
                         }
                     }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
-                    WsButton("重启设备", { vm.requestHighRisk(HighRiskAction.Reboot) }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
+                    WsButton(DisplayLabels.t("重启设备", "Reboot"), { vm.requestHighRisk(HighRiskAction.Reboot) }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    WsButton("解除绑定", { vm.requestHighRisk(HighRiskAction.Unbind) }, Modifier.weight(1f), WsButtonTone.Danger, compact = true)
-                    WsButton("恢复出厂", { vm.requestHighRisk(HighRiskAction.FactoryReset) }, Modifier.weight(1f), WsButtonTone.Danger, compact = true)
+                    WsButton(DisplayLabels.t("解除绑定", "Unbind"), { vm.requestHighRisk(HighRiskAction.Unbind) }, Modifier.weight(1f), WsButtonTone.Danger, compact = true)
+                    WsButton(DisplayLabels.t("恢复出厂", "Factory Reset"), { vm.requestHighRisk(HighRiskAction.FactoryReset) }, Modifier.weight(1f), WsButtonTone.Danger, compact = true)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    WsButton("断开连接", { vm.disconnectCurrent() }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
-                    WsButton("关机", { vm.requestHighRisk(HighRiskAction.Shutdown) }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
+                    WsButton(DisplayLabels.t("断开连接", "Disconnect"), { vm.disconnectCurrent() }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
+                    WsButton(DisplayLabels.t("关机", "Shutdown"), { vm.requestHighRisk(HighRiskAction.Shutdown) }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
                 }
-                WsButton("清空设备数据", { vm.requestHighRisk(HighRiskAction.ClearData) }, Modifier.fillMaxWidth(), WsButtonTone.Danger, compact = true)
+                WsButton(DisplayLabels.t("清空设备数据", "Clear Device Data"), { vm.requestHighRisk(HighRiskAction.ClearData) }, Modifier.fillMaxWidth(), WsButtonTone.Danger, compact = true)
             }
         }
     }
@@ -248,9 +277,18 @@ fun ScanDeviceList(
 ) {
     val palette = LocalWsPalette.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(if (scanning) "正在扫描…" else "扫描已停止", color = palette.text2, fontSize = 12.sp)
+        Text(
+            if (scanning) DisplayLabels.t("正在扫描…", "Scanning…") else DisplayLabels.t("扫描已停止", "Scan Stopped"),
+            color = palette.text2,
+            fontSize = 12.sp,
+        )
         if (devices.isEmpty()) {
-            HintText("暂未发现设备。请确认设备处于可配对广播状态。")
+            HintText(
+                DisplayLabels.t(
+                    "暂未发现设备。请确认设备处于可配对广播状态。",
+                    "No devices found yet. Ensure your device is advertising nearby.",
+                ),
+            )
         }
         devices.forEach { device ->
             Row(
@@ -262,14 +300,19 @@ fun ScanDeviceList(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(DisplayLabels.displayText(device.name, "未命名设备"), color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(
+                        DisplayLabels.displayText(device.name, DisplayLabels.t("未命名设备", "Unnamed Device")),
+                        color = palette.text1,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                    )
                     Text(
                         "${device.mac ?: device.deviceId} · ${device.rssi} dBm · ${DisplayLabels.vendor(device.vendor)} ${DisplayLabels.deviceType(device.deviceType)}",
                         color = palette.text2,
                         fontSize = 11.5.sp,
                     )
                 }
-                WsButton("连接", { onConnect(device) }, compact = true)
+                WsButton(DisplayLabels.t("连接", "Connect"), { onConnect(device) }, compact = true)
             }
         }
     }
@@ -279,31 +322,31 @@ fun ScanDeviceList(
 @Composable
 private fun CapabilityMatrix(capabilities: WSDeviceCapabilities?) {
     if (capabilities == null) {
-        HintText("能力矩阵尚未读取。")
+        HintText(DisplayLabels.t("能力矩阵尚未读取。", "Capabilities not loaded yet."))
         return
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        CapabilityChip("心率点测", capabilities.heartRate.enabled && capabilities.heartRate.measure)
-        CapabilityChip("血氧点测", capabilities.spO2.enabled && capabilities.spO2.measure)
-        CapabilityChip("血压点测", capabilities.bloodPressure.enabled && capabilities.bloodPressure.measure)
-        CapabilityChip("体温点测", capabilities.temperature.enabled && capabilities.temperature.measure)
-        CapabilityChip("压力点测", capabilities.pressure.enabled && capabilities.pressure.measure)
-        CapabilityChip("HRV 点测", capabilities.hrv.enabled && capabilities.hrv.measure)
-        CapabilityChip("血糖点测", capabilities.bloodGlucose.enabled && capabilities.bloodGlucose.measure)
-        CapabilityChip("运动控制", capabilities.controlDeviceSport)
-        CapabilityChip("消息通知", capabilities.notifications)
-        CapabilityChip("查找设备", capabilities.findDevice)
-        CapabilityChip("遥控拍照", capabilities.camera)
-        CapabilityChip("恢复出厂", capabilities.reset)
-        CapabilityChip("语言", capabilities.language)
-        CapabilityChip("显示格式", capabilities.displayFormat)
-        CapabilityChip("单位", capabilities.units)
-        CapabilityChip("亮屏时长", capabilities.screenDuration)
-        CapabilityChip("抬腕亮屏", capabilities.raiseToWake)
-        CapabilityChip("勿扰", capabilities.doNotDisturb)
-        CapabilityChip("闹钟", capabilities.alarm)
-        CapabilityChip("心率预警", capabilities.heartRate.highAlert)
-        CapabilityChip("血氧预警", capabilities.spO2.lowAlert)
-        CapabilityChip("久坐提醒", capabilities.sedentaryReminder)
+        CapabilityChip(DisplayLabels.t("心率点测", "HR Measure"), capabilities.heartRate.enabled && capabilities.heartRate.measure)
+        CapabilityChip(DisplayLabels.t("血氧点测", "SpO2 Measure"), capabilities.spO2.enabled && capabilities.spO2.measure)
+        CapabilityChip(DisplayLabels.t("血压点测", "BP Measure"), capabilities.bloodPressure.enabled && capabilities.bloodPressure.measure)
+        CapabilityChip(DisplayLabels.t("体温点测", "Temp Measure"), capabilities.temperature.enabled && capabilities.temperature.measure)
+        CapabilityChip(DisplayLabels.t("压力点测", "Stress Measure"), capabilities.pressure.enabled && capabilities.pressure.measure)
+        CapabilityChip(DisplayLabels.t("HRV 点测", "HRV Measure"), capabilities.hrv.enabled && capabilities.hrv.measure)
+        CapabilityChip(DisplayLabels.t("血糖点测", "Glucose Measure"), capabilities.bloodGlucose.enabled && capabilities.bloodGlucose.measure)
+        CapabilityChip(DisplayLabels.t("运动控制", "Sport Control"), capabilities.controlDeviceSport)
+        CapabilityChip(DisplayLabels.t("消息通知", "Notifications"), capabilities.notifications)
+        CapabilityChip(DisplayLabels.t("查找设备", "Find Device"), capabilities.findDevice)
+        CapabilityChip(DisplayLabels.t("遥控拍照", "Remote Camera"), capabilities.camera)
+        CapabilityChip(DisplayLabels.t("恢复出厂", "Factory Reset"), capabilities.reset)
+        CapabilityChip(DisplayLabels.t("语言", "Language"), capabilities.language)
+        CapabilityChip(DisplayLabels.t("显示格式", "Display Format"), capabilities.displayFormat)
+        CapabilityChip(DisplayLabels.t("单位", "Units"), capabilities.units)
+        CapabilityChip(DisplayLabels.t("亮屏时长", "Screen Timeout"), capabilities.screenDuration)
+        CapabilityChip(DisplayLabels.t("抬腕亮屏", "Raise to Wake"), capabilities.raiseToWake)
+        CapabilityChip(DisplayLabels.t("勿扰", "DND"), capabilities.doNotDisturb)
+        CapabilityChip(DisplayLabels.t("闹钟", "Alarms"), capabilities.alarm)
+        CapabilityChip(DisplayLabels.t("心率预警", "HR Alert"), capabilities.heartRate.highAlert)
+        CapabilityChip(DisplayLabels.t("血氧预警", "SpO2 Alert"), capabilities.spO2.lowAlert)
+        CapabilityChip(DisplayLabels.t("久坐提醒", "Sedentary"), capabilities.sedentaryReminder)
     }
 }

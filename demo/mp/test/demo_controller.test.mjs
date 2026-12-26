@@ -232,18 +232,19 @@ test('WSBleMpDemoController full 4-tab workflow: multi-device isolation, sync+co
     };
   }
 
+  const nowSec = Math.floor(Date.now() / 1000);
   const s1 = makeFakeSession('AA:01', '2616_JW\u0000', 'jw', {
-    steps: [{ bucketStartSec: todayStart + 9 * 3600, steps: 4200, caloriesKcal: 150, distanceMeters: 3100 }],
+    steps: [{ bucketStartSec: nowSec - 1800, steps: 4200, caloriesKcal: 150, distanceMeters: 3100 }],
     sleepPoints: [
       { userId: 'u1', deviceMac: 'AA:01', timestampSec: sleepBase, mode: WSSleepPointMode.light },
       { userId: 'u1', deviceMac: 'AA:01', timestampSec: sleepBase + 3600, mode: WSSleepPointMode.deep },
       { userId: 'u1', deviceMac: 'AA:01', timestampSec: sleepBase + 7200, mode: WSSleepPointMode.awake },
     ],
-    heartRates: [{ timestampSec: todayStart + 3600, bpm: 76 }],
-    spo2s: [{ timestampSec: todayStart + 3600, spo2Percent: 99 }],
+    heartRates: [{ timestampSec: nowSec - 1200, bpm: 76 }],
+    spo2s: [{ timestampSec: nowSec - 1200, spo2Percent: 99 }],
   });
   const s2 = makeFakeSession('BB:02', 'JX633_CM', 'cm', {
-    steps: [{ bucketStartSec: todayStart + 10 * 3600, steps: 900, caloriesKcal: 30, distanceMeters: 600 }],
+    steps: [{ bucketStartSec: nowSec - 1200, steps: 900, caloriesKcal: 30, distanceMeters: 600 }],
   });
   sessionsMap.set('AA:01', s1);
   sessionsMap.set('BB:02', s2);

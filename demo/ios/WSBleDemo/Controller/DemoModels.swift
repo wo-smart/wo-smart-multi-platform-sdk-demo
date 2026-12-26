@@ -11,19 +11,19 @@ enum DemoTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .device: return "设备与连接"
-        case .health: return "健康与同步"
-        case .measure: return "点测与运动"
-        case .settings: return "设置与交互"
+        case .device: return DisplayLabels.t("设备与连接", "Device & Connection")
+        case .health: return DisplayLabels.t("健康与同步", "Health & Sync")
+        case .measure: return DisplayLabels.t("点测与运动", "Measure & Sport")
+        case .settings: return DisplayLabels.t("设置与交互", "Settings & Interact")
         }
     }
 
     var tabLabel: String {
         switch self {
-        case .device: return "设备"
-        case .health: return "健康"
-        case .measure: return "点测运动"
-        case .settings: return "设置交互"
+        case .device: return DisplayLabels.t("设备", "Devices")
+        case .health: return DisplayLabels.t("健康", "Health")
+        case .measure: return DisplayLabels.t("点测运动", "Measure")
+        case .settings: return DisplayLabels.t("设置交互", "Settings")
         }
     }
 
@@ -57,6 +57,20 @@ enum HistoryKind: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     var label: String {
+        switch self {
+        case .steps: return DisplayLabels.t("步数", "Steps")
+        case .sleeps: return DisplayLabels.t("睡眠", "Sleep")
+        case .heartRates: return DisplayLabels.t("心率", "Heart Rate")
+        case .spo2s: return DisplayLabels.t("血氧", "SpO2")
+        case .bloodPressures: return DisplayLabels.t("血压", "Blood Pressure")
+        case .temperatures: return DisplayLabels.t("体温", "Temp")
+        case .pressures: return DisplayLabels.t("压力", "Stress")
+        case .hrvs: return "HRV"
+        case .sports: return DisplayLabels.t("运动", "Workout")
+        }
+    }
+
+    var syncCountKey: String {
         switch self {
         case .steps: return "步数"
         case .sleeps: return "睡眠"
@@ -141,7 +155,7 @@ struct DemoUiState {
     var measures: [WSMetricType: MeasureUi] = [:]
     var selectedMetric: WSMetricType = .heartRate
     var measurePane: MeasurePane = .spot
-    var measureStatusText = "尚未查询测量状态"
+    var measureStatusText = ""
     var autoMeasures: [WSAutoMeasureConfig] = []
     var heartRateAlert: WSHeartRateAlertConfig?
     var spo2Alert: WSSpO2AlertConfig?
@@ -150,7 +164,7 @@ struct DemoUiState {
     var supportedSports: [WSSportType] = []
     var selectedSport: WSSportType?
     var sportState: WSSportSessionState?
-    var sportRealtimeText = "暂无实时运动数据"
+    var sportRealtimeText = ""
     var language: WSLanguage?
     var supportedLanguages: [WSLanguage] = []
     var displayFormat: WSDisplayFormat?
@@ -167,7 +181,7 @@ struct DemoUiState {
     var notificationConfig: WSNotificationConfig?
     var findingDevice = false
     var cameraMode = false
-    var lastShutterText = "尚未收到快门事件"
+    var lastShutterText = ""
     var userId = "demo_user"
     var darkTheme = false
     var isEnglish = false

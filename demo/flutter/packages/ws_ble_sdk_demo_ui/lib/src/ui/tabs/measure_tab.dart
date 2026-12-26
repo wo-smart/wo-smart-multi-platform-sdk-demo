@@ -39,7 +39,7 @@ class _MeasureTabState extends State<MeasureTab> with SingleTickerProviderStateM
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
         SegmentedPills(
-          labels: const ['单次点测', '实时运动', '自动监测'],
+          labels: [DisplayLabels.t('单次点测', 'Spot Check'), DisplayLabels.t('实时运动', 'Live Sport'), DisplayLabels.t('自动监测', 'Auto Monitor')],
           index: state.measurePane.index,
           onSelect: (index) {
             final pane = MeasurePane.values[index];
@@ -115,16 +115,20 @@ class _MeasureTabState extends State<MeasureTab> with SingleTickerProviderStateM
                   },
                 ),
               ),
-              if (!supported) const HintText('当前设备不支持该项点测，入口已置灰。'),
+              if (!supported) HintText(DisplayLabels.t('当前设备不支持该项点测，入口已置灰。', 'Spot measurement not supported on this device.')),
               if (measure.errorText != null) HintText(measure.errorText!),
-              HintText(state.measureStatusText),
+              HintText(
+                state.measureStatusText.isEmpty
+                    ? DisplayLabels.t('尚未查询测量状态', 'Measurement status not queried yet')
+                    : state.measureStatusText,
+              ),
               Row(
                 children: [
-                  Expanded(child: WsButton('开始', enabled: supported && !measure.running, onPressed: () => controller.startMeasure(metric), expand: true)),
+                  Expanded(child: WsButton(DisplayLabels.t('开始', 'Start'), enabled: supported && !measure.running, onPressed: () => controller.startMeasure(metric), expand: true)),
                   const SizedBox(width: 8),
-                  Expanded(child: WsButton('停止', tone: WsButtonTone.ghost, enabled: measure.running, onPressed: () => controller.stopMeasure(metric), expand: true)),
+                  Expanded(child: WsButton(DisplayLabels.t('停止', 'Stop'), tone: WsButtonTone.ghost, enabled: measure.running, onPressed: () => controller.stopMeasure(metric), expand: true)),
                   const SizedBox(width: 8),
-                  Expanded(child: WsButton('查询状态', tone: WsButtonTone.ghost, onPressed: controller.queryMeasureStatus, expand: true)),
+                  Expanded(child: WsButton(DisplayLabels.t('查询状态', 'Status'), tone: WsButtonTone.ghost, onPressed: controller.queryMeasureStatus, expand: true)),
                 ],
               ),
             ],
@@ -152,7 +156,7 @@ class _MeasureTabState extends State<MeasureTab> with SingleTickerProviderStateM
           child: Column(
             children: [
               Text(
-                state.sportState == null ? '空闲' : DisplayLabels.sportRun(state.sportState!.runState),
+                state.sportState == null ? DisplayLabels.t('空闲', 'Idle') : DisplayLabels.sportRun(state.sportState!.runState),
                 style: const TextStyle(color: Color(0xFF94A3B8), fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
@@ -168,9 +172,9 @@ class _MeasureTabState extends State<MeasureTab> with SingleTickerProviderStateM
               const SizedBox(height: 14),
               Row(
                 children: [
-                  _sportCell('心率', '${state.sportHeartRate ?? '—'}'),
-                  _sportCell('距离', '${state.sportDistanceMeters ?? '—'} m'),
-                  _sportCell('步数', '${state.sportSteps ?? '—'}'),
+                  _sportCell(DisplayLabels.t('心率', 'Heart Rate'), '${state.sportHeartRate ?? '—'}'),
+                  _sportCell(DisplayLabels.t('距离', 'Distance'), '${state.sportDistanceMeters ?? '—'} m'),
+                  _sportCell(DisplayLabels.t('步数', 'Steps'), '${state.sportSteps ?? '—'}'),
                 ],
               ),
             ],
@@ -197,21 +201,21 @@ class _MeasureTabState extends State<MeasureTab> with SingleTickerProviderStateM
         const SizedBox(height: 12),
         Row(
           children: [
-            Expanded(child: WsButton('开始', tone: WsButtonTone.success, onPressed: controller.startSport, expand: true)),
+            Expanded(child: WsButton(DisplayLabels.t('开始', 'Start'), tone: WsButtonTone.success, onPressed: controller.startSport, expand: true)),
             const SizedBox(width: 8),
-            Expanded(child: WsButton('暂停', tone: WsButtonTone.ghost, onPressed: controller.pauseSport, expand: true)),
+            Expanded(child: WsButton(DisplayLabels.t('暂停', 'Pause'), tone: WsButtonTone.ghost, onPressed: controller.pauseSport, expand: true)),
           ],
         ),
         const SizedBox(height: 8),
         Row(
           children: [
-            Expanded(child: WsButton('继续', tone: WsButtonTone.ghost, onPressed: controller.resumeSport, expand: true)),
+            Expanded(child: WsButton(DisplayLabels.t('继续', 'Resume'), tone: WsButtonTone.ghost, onPressed: controller.resumeSport, expand: true)),
             const SizedBox(width: 8),
-            Expanded(child: WsButton('结束', tone: WsButtonTone.danger, onPressed: controller.stopSport, expand: true)),
+            Expanded(child: WsButton(DisplayLabels.t('结束', 'Stop'), tone: WsButtonTone.danger, onPressed: controller.stopSport, expand: true)),
           ],
         ),
         const SizedBox(height: 8),
-        WsButton('查询运动状态', tone: WsButtonTone.ghost, onPressed: controller.querySportState, expand: true),
+        WsButton(DisplayLabels.t('查询运动状态', 'Query Sport State'), tone: WsButtonTone.ghost, onPressed: controller.querySportState, expand: true),
       ],
     );
   }
@@ -232,13 +236,21 @@ class _MeasureTabState extends State<MeasureTab> with SingleTickerProviderStateM
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHead('自动监测', 'readAllAutoMeasures 聚合加载', WsButton('刷新', tone: WsButtonTone.ghost, onPressed: controller.loadAutoMeasures)),
-          if (state.autoMeasures.isEmpty) const HintText('尚未加载自动监测配置。连接就绪后点刷新。'),
+          SectionHead(
+            DisplayLabels.t('自动监测', 'Auto Monitoring'),
+            DisplayLabels.t('readAllAutoMeasures 聚合加载', 'Batch loaded via readAllAutoMeasures'),
+            WsButton(DisplayLabels.t('刷新', 'Refresh'), tone: WsButtonTone.ghost, onPressed: controller.loadAutoMeasures),
+          ),
+          if (state.autoMeasures.isEmpty) HintText(DisplayLabels.t('尚未加载自动监测配置。连接就绪后点刷新。', 'Auto monitoring config not loaded yet. Tap Refresh when ready.')),
           for (final config in state.autoMeasures)
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(DisplayLabels.metric(config.metric)),
-              subtitle: Text(config.intervalMinutes == null ? '无间隔配置' : '间隔 ${config.intervalMinutes} 分钟'),
+              subtitle: Text(
+                config.intervalMinutes == null
+                    ? DisplayLabels.t('无间隔配置', 'No interval configured')
+                    : DisplayLabels.t('间隔 ${config.intervalMinutes} 分钟', 'Every ${config.intervalMinutes} min'),
+              ),
               value: config.enabled,
               onChanged: CapabilityGate.canAutoMeasure(state.capabilities, config.metric)
                   ? (value) => controller.toggleAutoMeasure(config, value)
@@ -247,11 +259,11 @@ class _MeasureTabState extends State<MeasureTab> with SingleTickerProviderStateM
           const Divider(),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('心率高预警'),
+            title: Text(DisplayLabels.t('心率高预警', 'High Heart Rate Alert')),
             subtitle: Text(
               CapabilityGate.canRead(state.capabilities?.heartRate.highAlert)
-                  ? '阈值 ${state.heartRateAlert?.highBpm ?? 120} bpm'
-                  : '当前设备该项不可读，已跳过 readHeartRateAlert',
+                  ? DisplayLabels.t('阈值 ${state.heartRateAlert?.highBpm ?? 120} bpm', 'Threshold ${state.heartRateAlert?.highBpm ?? 120} bpm')
+                  : DisplayLabels.t('当前设备该项不可读，已跳过 readHeartRateAlert', 'Not readable on this device; skipped readHeartRateAlert'),
             ),
             value: state.heartRateAlert?.highEnabled ?? false,
             onChanged: CapabilityGate.canWrite(state.capabilities?.heartRate.highAlert)

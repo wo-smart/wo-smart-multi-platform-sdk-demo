@@ -572,8 +572,9 @@ final class DemoController: ObservableObject {
     }
 
     func toggleLocale() {
-        ui.isEnglish.toggle()
-        DisplayLabels.isEnglish = ui.isEnglish
+        let next = !ui.isEnglish
+        DisplayLabels.isEnglish = next
+        ui.isEnglish = next
     }
 
     func loadSports(notifyIfMissing: Bool = true) async {

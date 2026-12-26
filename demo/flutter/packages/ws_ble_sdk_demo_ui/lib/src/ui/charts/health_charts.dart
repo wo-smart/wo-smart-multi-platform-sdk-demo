@@ -17,7 +17,12 @@ class StepsBarChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = WsThemeScope.of(context);
     if (!data.hasData) {
-      return const HintText('暂无步数记录。完成一次健康同步后，这里会绘制真实分桶柱状图。');
+      return HintText(
+        DisplayLabels.t(
+          '暂无步数记录。完成一次健康同步后，这里会绘制真实分桶柱状图。',
+          'No step records yet. Complete a health sync to display the bucketed bar chart.',
+        ),
+      );
     }
     return Column(
       children: [
@@ -93,7 +98,12 @@ class SleepHypnogram extends StatelessWidget {
     final palette = WsThemeScope.of(context);
     final chart = data;
     if (chart == null || !chart.hasData) {
-      return const HintText('暂无睡眠分期。同步后将按清醒 / REM / 浅睡 / 深睡绘制 Hypnogram。');
+      return HintText(
+        DisplayLabels.t(
+          '暂无睡眠分期。同步后将按清醒 / REM / 浅睡 / 深睡绘制 Hypnogram。',
+          'No sleep stages yet. Sync to render the Awake / REM / Light / Deep hypnogram.',
+        ),
+      );
     }
     final total = math.max(1, chart.deepMinutes + chart.lightMinutes + chart.remMinutes + chart.awakeMinutes);
     return Column(
@@ -106,7 +116,7 @@ class SleepHypnogram extends StatelessWidget {
               style: TextStyle(color: palette.text1, fontSize: 22, fontWeight: FontWeight.w800),
             ),
             const SizedBox(width: 8),
-            if (chart.score != null) WsPill('评分 ${chart.score}', color: palette.violet, background: palette.violetSoft),
+            if (chart.score != null) WsPill(DisplayLabels.t('评分 ${chart.score}', 'Score ${chart.score}'), color: palette.violet, background: palette.violetSoft),
             const Spacer(),
             Text(
               '${DisplayLabels.clock(chart.startSec)} - ${DisplayLabels.clock(chart.endSec)}',
@@ -140,10 +150,10 @@ class SleepHypnogram extends StatelessWidget {
           spacing: 10,
           runSpacing: 6,
           children: [
-            _legend(palette.deepSleep, '深睡 ${chart.deepMinutes}m', palette),
-            _legend(palette.sky, '浅睡 ${chart.lightMinutes}m', palette),
+            _legend(palette.deepSleep, DisplayLabels.t('深睡 ${chart.deepMinutes}m', 'Deep ${chart.deepMinutes}m'), palette),
+            _legend(palette.sky, DisplayLabels.t('浅睡 ${chart.lightMinutes}m', 'Light ${chart.lightMinutes}m'), palette),
             _legend(palette.violet, 'REM ${chart.remMinutes}m', palette),
-            _legend(palette.amber, '清醒 ${chart.awakeMinutes}m', palette),
+            _legend(palette.amber, DisplayLabels.t('清醒 ${chart.awakeMinutes}m', 'Awake ${chart.awakeMinutes}m'), palette),
           ],
         ),
       ],
@@ -222,7 +232,12 @@ class HeartRateAreaChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = WsThemeScope.of(context);
     if (points.isEmpty) {
-      return const HintText('暂无心率趋势。同步后将绘制平滑曲线与渐隐面积。');
+      return HintText(
+        DisplayLabels.t(
+          '暂无心率趋势。同步后将绘制平滑曲线与渐隐面积。',
+          'No heart rate trend yet. Sync to render the smoothed area curve.',
+        ),
+      );
     }
     final peak = points.reduce((a, b) => a.bpm >= b.bpm ? a : b);
     return Column(
@@ -232,7 +247,7 @@ class HeartRateAreaChart extends StatelessWidget {
           children: [
             Text('${peak.bpm}', style: TextStyle(color: palette.coral, fontSize: 22, fontWeight: FontWeight.w800)),
             const SizedBox(width: 6),
-            Text('峰值 bpm', style: TextStyle(color: palette.text2, fontSize: 12)),
+            Text(DisplayLabels.t('峰值 bpm', 'Peak bpm'), style: TextStyle(color: palette.text2, fontSize: 12)),
           ],
         ),
         const SizedBox(height: 8),
