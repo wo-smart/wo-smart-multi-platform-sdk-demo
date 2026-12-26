@@ -175,11 +175,13 @@ struct SegmentedPills: View {
 }
 
 struct CapabilityChip: View {
+    @EnvironmentObject private var controller: DemoController
     @Environment(\.wsPalette) private var palette
     let title: String
     let access: WSFeatureAccess?
 
     var body: some View {
+        let _ = controller.ui.isEnglish
         let level = CapabilityGate.level(access)
         let unsupported = level == .unsupported
         HStack(spacing: 6) {

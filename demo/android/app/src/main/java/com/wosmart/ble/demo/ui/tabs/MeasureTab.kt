@@ -75,7 +75,11 @@ fun MeasureTab(state: DemoUiState, vm: DemoViewModel) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         SegBar(
-            options = listOf("单次点测", "实时运动", "自动监测"),
+            options = listOf(
+                DisplayLabels.t("单次点测", "Spot Measure"),
+                DisplayLabels.t("实时运动", "Live Sport"),
+                DisplayLabels.t("自动监测", "Auto Monitor"),
+            ),
             selected = sub,
             onSelect = { sub = it },
         )
@@ -114,7 +118,7 @@ private fun SpotMeasurePane(
             val itemSupported = state.capabilities == null || CapabilityGate.canSpotMeasure(state.capabilities, item)
             val active = item == metric
             Text(
-                DisplayLabels.metric(item) + if (!itemSupported) " (不支持)" else "",
+                DisplayLabels.metric(item) + if (!itemSupported) DisplayLabels.t(" (不支持)", " (N/A)") else "",
                 color = when {
                     active -> Color.White
                     !itemSupported -> palette.text3
@@ -140,9 +144,9 @@ private fun SpotMeasurePane(
     }
     WsCard {
         SectionHead(
-            title = "${DisplayLabels.metric(metric)}单次点测",
+            title = DisplayLabels.t("${DisplayLabels.metric(metric)}单次点测", "${DisplayLabels.metric(metric)} Spot Measure"),
             subtitle = "session.measure.start${metric.name.replaceFirstChar { it.uppercase() }}Measure()",
-            trailing = { WsButton("查状态", { vm.queryMeasureStatus() }, tone = WsButtonTone.Subtle, compact = true) },
+            trailing = { WsButton(DisplayLabels.t("查状态", "Status"), { vm.queryMeasureStatus() }, tone = WsButtonTone.Subtle, compact = true) },
         )
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
@@ -168,27 +172,37 @@ private fun SpotMeasurePane(
             }
             Text(
                 ui?.errorText
-                    ?: if (measuring) "正在实时采样，请保持静止并贴合皮肤…"
-                    else "请保持设备贴合皮肤，点击下方开始测量",
+                    ?: if (measuring) DisplayLabels.t("正在实时采样，请保持静止并贴合皮肤…", "Sampling in real time, stay still and keep snug…")
+                    else DisplayLabels.t("请保持设备贴合皮肤，点击下方开始测量", "Keep device snug on skin and tap Start below"),
                 color = if (ui?.errorText != null) palette.coral else palette.text2,
                 fontSize = 12.sp,
             )
-            Text(state.measureStatusText, color = palette.text3, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
+            Text(
+                state.measureStatusText.ifBlank { DisplayLabels.t("尚未查询测量状态", "Measure status not queried yet") },
+                color = palette.text3,
+                fontSize = 11.sp,
+                modifier = Modifier.padding(top = 6.dp),
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             WsButton(
-                if (measuring) "停止测量" else "开始点测",
+                if (measuring) DisplayLabels.t("停止测量", "Stop Measure") else DisplayLabels.t("开始点测", "Start Measure"),
                 {
                     if (measuring) vm.stopMeasure(metric) else vm.startMeasure(metric)
                 },
                 Modifier.weight(1f),
             )
-            WsButton("停止", { vm.stopMeasure(metric) }, tone = WsButtonTone.Danger, compact = true)
+            WsButton(DisplayLabels.t("停止", "Stop"), { vm.stopMeasure(metric) }, tone = WsButtonTone.Danger, compact = true)
         }
         if (capabilitiesReady && !supported) {
-            HintText("当前设备不支持该点测，入口已按能力位柔和置灰。")
+            HintText(DisplayLabels.t("当前设备不支持该点测，入口已按能力位柔和置灰。", "Not supported by this device; dimmed via capabilities."))
         } else if (!capabilitiesReady) {
-            HintText("连接设备并读取能力位后，将按 WSFeatureAccess 门控点测入口。")
+            HintText(
+                DisplayLabels.t(
+                    "连接设备并读取能力位后，将按 WSFeatureAccess 门控点测入口。",
+                    "Connect a device to gate spot measurements via WSFeatureAccess.",
+                ),
+            )
         }
     }
 }
@@ -210,7 +224,7 @@ private fun SportPane(state: DemoUiState, vm: DemoViewModel) {
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "${state.selectedSport?.let { DisplayLabels.sport(it) } ?: "运动"} · ${DisplayLabels.sportRun(runState)}",
+                "${state.selectedSport?.let { DisplayLabels.sport(it) } ?: DisplayLabels.t("运动", "Sport")} · ${DisplayLabels.sportRun(runState)}",
                 color = Color(0xFF34D399),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
@@ -219,7 +233,7 @@ private fun SportPane(state: DemoUiState, vm: DemoViewModel) {
                     .background(Color(0x3810B981))
                     .padding(horizontal = 9.dp, vertical = 4.dp),
             )
-            WsButton("恢复状态", { vm.querySportState() }, tone = WsButtonTone.Subtle, compact = true)
+            WsButton(DisplayLabels.t("恢复状态", "Query State"), { vm.querySportState() }, tone = WsButtonTone.Subtle, compact = true)
         }
         Text(
             formatTimer(duration),
@@ -229,29 +243,33 @@ private fun SportPane(state: DemoUiState, vm: DemoViewModel) {
             fontFamily = FontFamily.Monospace,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SportCell("实时心率", state.sportHeartRate?.let { "$it bpm" } ?: "-- bpm", Modifier.weight(1f))
-            SportCell("距离", state.sportDistanceMeters?.let { String.format("%.2f km", it / 1000.0) } ?: "0.00 km", Modifier.weight(1f))
-            SportCell("步数", state.sportSteps?.toString() ?: "0", Modifier.weight(1f))
+            SportCell(DisplayLabels.t("实时心率", "Live HR"), state.sportHeartRate?.let { "$it bpm" } ?: "-- bpm", Modifier.weight(1f))
+            SportCell(DisplayLabels.t("距离", "Distance"), state.sportDistanceMeters?.let { String.format("%.2f km", it / 1000.0) } ?: "0.00 km", Modifier.weight(1f))
+            SportCell(DisplayLabels.t("步数", "Steps"), state.sportSteps?.toString() ?: "0", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             WsButton(
-                if (runState == WSSportRunState.paused) "继续" else "开始运动",
+                if (runState == WSSportRunState.paused) DisplayLabels.t("继续", "Resume") else DisplayLabels.t("开始运动", "Start Sport"),
                 { if (runState == WSSportRunState.paused) vm.resumeSport() else vm.startSport() },
                 Modifier.weight(1f),
                 WsButtonTone.Emerald,
             )
-            WsButton("暂停", { vm.pauseSport() }, tone = WsButtonTone.Subtle)
-            WsButton("结束", { vm.stopSport() }, tone = WsButtonTone.Danger)
+            WsButton(DisplayLabels.t("暂停", "Pause"), { vm.pauseSport() }, tone = WsButtonTone.Subtle)
+            WsButton(DisplayLabels.t("结束", "End"), { vm.stopSport() }, tone = WsButtonTone.Danger)
         }
         if (state.capabilities != null && state.capabilities.controlDeviceSport != true) {
-            Text("当前设备不支持 App 控制运动，入口已置灰。", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+            Text(
+                DisplayLabels.t("当前设备不支持 App 控制运动，入口已置灰。", "App-controlled workouts are not supported by this device."),
+                color = Color.White.copy(alpha = 0.7f),
+                fontSize = 12.sp,
+            )
         }
     }
     WsCard {
-        SectionHead("设备支持运动列表", "readSupportedSports()")
+        SectionHead(DisplayLabels.t("设备支持运动列表", "Supported Sports"), "readSupportedSports()")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (state.supportedSports.isEmpty()) {
-                HintText("尚未读取运动类型。进入本页会自动尝试读取。")
+                HintText(DisplayLabels.t("尚未读取运动类型。进入本页会自动尝试读取。", "No sports loaded yet. Opening this tab triggers a read."))
             }
             state.supportedSports.take(16).forEach { type ->
                 val selected = state.selectedSport == type
@@ -265,7 +283,7 @@ private fun SportPane(state: DemoUiState, vm: DemoViewModel) {
                         .background(if (selected) palette.primarySoft else palette.subtle)
                         .clickable {
                             if (!canControl) {
-                                vm.showHint("当前设备不支持运动控制")
+                                vm.showHint(DisplayLabels.t("当前设备不支持运动控制", "Sport control is not supported by this device"))
                             } else {
                                 vm.selectSport(type)
                             }
@@ -281,22 +299,32 @@ private fun SportPane(state: DemoUiState, vm: DemoViewModel) {
 private fun AutoMeasurePane(state: DemoUiState, vm: DemoViewModel) {
     val palette = LocalWsPalette.current
     WsCard {
-        SectionHead("自动监测计划", "readAllAutoMeasures()", trailing = {
-            WsButton("刷新", { vm.loadAutoMeasures() }, tone = WsButtonTone.Soft, compact = true)
+        SectionHead(DisplayLabels.t("自动监测计划", "Auto Monitoring"), "readAllAutoMeasures()", trailing = {
+            WsButton(DisplayLabels.t("刷新", "Refresh"), { vm.loadAutoMeasures() }, tone = WsButtonTone.Soft, compact = true)
         })
         if (state.autoMeasures.isEmpty()) {
-            HintText("尚未读取自动监测配置，或当前设备没有可展示的自动监测项。")
+            HintText(
+                DisplayLabels.t(
+                    "尚未读取自动监测配置，或当前设备没有可展示的自动监测项。",
+                    "Auto monitoring settings not loaded yet, or none available on this device.",
+                ),
+            )
         }
         state.autoMeasures.forEach { config ->
             val canWrite = CapabilityGate.canWrite(CapabilityGate.metric(state.capabilities, config.metric)?.autoMeasure)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("${DisplayLabels.metric(config.metric)}自动监测", color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                    Text(
+                        DisplayLabels.t("${DisplayLabels.metric(config.metric)}自动监测", "${DisplayLabels.metric(config.metric)} Auto Monitor"),
+                        color = palette.text1,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.5.sp,
+                    )
                     Text(
                         buildString {
-                            append(if (config.enabled) "已开启" else "已关闭")
-                            config.intervalMinutes?.let { append(" · 间隔 ${it} 分钟") }
-                            if (!canWrite) append(" · 只读")
+                            append(if (config.enabled) DisplayLabels.t("已开启", "Enabled") else DisplayLabels.t("已关闭", "Disabled"))
+                            config.intervalMinutes?.let { append(DisplayLabels.t(" · 间隔 ${it} 分钟", " · Every ${it} min")) }
+                            if (!canWrite) append(DisplayLabels.t(" · 只读", " · Read-Only"))
                         },
                         color = palette.text2,
                         fontSize = 11.5.sp,
@@ -314,8 +342,15 @@ private fun AutoMeasurePane(state: DemoUiState, vm: DemoViewModel) {
             val canWrite = CapabilityGate.canWrite(state.capabilities?.heartRate?.highAlert)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("心率过高预警", color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
-                    Text("阈值 ${alert.highBpm ?: 160} bpm · ${if (canWrite) "可写" else "只读/门控"}", color = palette.text2, fontSize = 11.5.sp)
+                    Text(DisplayLabels.t("心率过高预警", "High HR Alert"), color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                    Text(
+                        DisplayLabels.t(
+                            "阈值 ${alert.highBpm ?: 160} bpm · ${if (canWrite) "可写" else "只读/门控"}",
+                            "Threshold ${alert.highBpm ?: 160} bpm · ${if (canWrite) "Writable" else "Read-Only"}",
+                        ),
+                        color = palette.text2,
+                        fontSize = 11.5.sp,
+                    )
                 }
                 Switch(
                     checked = alert.highEnabled,
@@ -326,13 +361,28 @@ private fun AutoMeasurePane(state: DemoUiState, vm: DemoViewModel) {
             }
         }
         state.spo2Alert?.let {
-            HintText("低血氧预警：${if (it.enabled) "开 ${it.lowPercent ?: ""}" else "关"}")
+            HintText(
+                DisplayLabels.t(
+                    "低血氧预警：${if (it.enabled) "开 ${it.lowPercent ?: ""}" else "关"}",
+                    "Low SpO2 Alert: ${if (it.enabled) "On ${it.lowPercent ?: ""}" else "Off"}",
+                ),
+            )
         }
         state.temperatureAlert?.let {
-            HintText("高温预警：${if (it.enabled) "开" else "关"}")
+            HintText(
+                DisplayLabels.t(
+                    "高温预警：${if (it.enabled) "开" else "关"}",
+                    "High Temp Alert: ${if (it.enabled) "On" else "Off"}",
+                ),
+            )
         }
         state.bloodPressureAlert?.let {
-            HintText("血压预警：${if (it.enabled) "开" else "关"}")
+            HintText(
+                DisplayLabels.t(
+                    "血压预警：${if (it.enabled) "开" else "关"}",
+                    "BP Alert: ${if (it.enabled) "On" else "Off"}",
+                ),
+            )
         }
     }
 }
@@ -351,7 +401,7 @@ private fun SportCell(label: String, value: String, modifier: Modifier = Modifie
 }
 
 private fun measureValue(realtime: String?, result: String?): String {
-    val raw = realtime?.takeIf { it.isNotBlank() && it != "测量中…" } ?: result
+    val raw = realtime?.takeIf { it.isNotBlank() && it != "测量中…" && it != "Measuring…" } ?: result
     if (raw.isNullOrBlank()) return "--"
     return raw.substringBefore(" ").ifBlank { raw }
 }
@@ -361,7 +411,7 @@ private fun measureUnit(metric: WSMetricType): String = when (metric) {
     WSMetricType.spO2 -> "%"
     WSMetricType.bloodPressure -> "mmHg"
     WSMetricType.temperature -> "°C"
-    WSMetricType.pressure -> "分"
+    WSMetricType.pressure -> DisplayLabels.t("分", "pts")
     WSMetricType.hrv -> "ms"
     WSMetricType.bloodGlucose -> "mmol/L"
     else -> ""

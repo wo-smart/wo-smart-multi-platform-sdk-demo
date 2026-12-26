@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wosmart.ble.demo.DemoTab
 import com.wosmart.ble.demo.DemoViewModel
+import com.wosmart.ble.demo.sdk.DisplayLabels
 import com.wosmart.ble.demo.ui.components.WsButton
 import com.wosmart.ble.demo.ui.components.WsButtonTone
 import com.wosmart.ble.demo.ui.tabs.DeviceTab
@@ -179,10 +180,10 @@ fun DemoApp(
                 ) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column {
-                            Text("扫描附近设备", color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            Text("发现附近可连接设备", color = palette.text2, fontSize = 11.5.sp)
+                            Text(DisplayLabels.t("扫描附近设备", "Scan Nearby Devices"), color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text(DisplayLabels.t("发现附近可连接设备", "Discover connectable BLE devices nearby"), color = palette.text2, fontSize = 11.5.sp)
                         }
-                        WsButton("停扫关闭", {
+                        WsButton(DisplayLabels.t("停扫关闭", "Stop & Close"), {
                             scanVisible = false
                             vm.stopScan()
                         }, tone = WsButtonTone.Subtle, compact = true)
@@ -195,7 +196,7 @@ fun DemoApp(
                             vm.connect(device)
                         },
                     )
-                    WsButton("重新扫描", { vm.startScan() }, tone = WsButtonTone.Soft)
+                    WsButton(DisplayLabels.t("重新扫描", "Rescan"), { vm.startScan() }, tone = WsButtonTone.Soft)
                 }
             }
         }
@@ -203,10 +204,17 @@ fun DemoApp(
         state.forceBindPrompt?.let { prompt ->
             AlertDialog(
                 onDismissRequest = { vm.confirmForceBind(false) },
-                title = { Text("需要强制绑定") },
-                text = { Text("${prompt.deviceLabel} 已被其他账号绑定。确认后将清除设备原有绑定并绑定当前用户。") },
-                confirmButton = { TextButton(onClick = { vm.confirmForceBind(true) }) { Text("确认强绑") } },
-                dismissButton = { TextButton(onClick = { vm.confirmForceBind(false) }) { Text("取消并断开") } },
+                title = { Text(DisplayLabels.t("需要强制绑定", "Force Bind Required")) },
+                text = {
+                    Text(
+                        DisplayLabels.t(
+                            "${prompt.deviceLabel} 已被其他账号绑定。确认后将清除设备原有绑定并绑定当前用户。",
+                            "${prompt.deviceLabel} is bound to another account. Confirming will clear the previous binding and bind to the current user.",
+                        ),
+                    )
+                },
+                confirmButton = { TextButton(onClick = { vm.confirmForceBind(true) }) { Text(DisplayLabels.t("确认强绑", "Force Bind")) } },
+                dismissButton = { TextButton(onClick = { vm.confirmForceBind(false) }) { Text(DisplayLabels.t("取消并断开", "Cancel & Disconnect")) } },
             )
         }
 
@@ -214,15 +222,20 @@ fun DemoApp(
             var password by remember { mutableStateOf("") }
             AlertDialog(
                 onDismissRequest = { vm.submitPassword(null) },
-                title = { Text("输入设备密码") },
+                title = { Text(DisplayLabels.t("输入设备密码", "Enter Device Password")) },
                 text = {
                     Column {
-                        Text("${prompt.deviceLabel} 需要密码后才能完成鉴权。")
-                        OutlinedTextField(value = password, onValueChange = { password = it }, label = { Text("密码") })
+                        Text(
+                            DisplayLabels.t(
+                                "${prompt.deviceLabel} 需要密码后才能完成鉴权。",
+                                "${prompt.deviceLabel} requires a password to complete authentication.",
+                            ),
+                        )
+                        OutlinedTextField(value = password, onValueChange = { password = it }, label = { Text(DisplayLabels.t("密码", "Password")) })
                     }
                 },
-                confirmButton = { TextButton(onClick = { vm.submitPassword(password) }) { Text("重试鉴权") } },
-                dismissButton = { TextButton(onClick = { vm.submitPassword(null) }) { Text("取消") } },
+                confirmButton = { TextButton(onClick = { vm.submitPassword(password) }) { Text(DisplayLabels.t("重试鉴权", "Retry Auth")) } },
+                dismissButton = { TextButton(onClick = { vm.submitPassword(null) }) { Text(DisplayLabels.t("取消", "Cancel")) } },
             )
         }
 
@@ -231,18 +244,25 @@ fun DemoApp(
                 onDismissRequest = { vm.resolveHighRisk(false) },
                 title = { Text(request.title) },
                 text = { Text(request.message) },
-                confirmButton = { TextButton(onClick = { vm.resolveHighRisk(true) }) { Text("确认执行") } },
-                dismissButton = { TextButton(onClick = { vm.resolveHighRisk(false) }) { Text("取消") } },
+                confirmButton = { TextButton(onClick = { vm.resolveHighRisk(true) }) { Text(DisplayLabels.t("确认执行", "Confirm")) } },
+                dismissButton = { TextButton(onClick = { vm.resolveHighRisk(false) }) { Text(DisplayLabels.t("取消", "Cancel")) } },
             )
         }
 
         if (state.resetCursorConfirm) {
             AlertDialog(
                 onDismissRequest = { vm.resolveResetCursor(false) },
-                title = { Text("重置同步游标") },
-                text = { Text("重置后下一次同步将重新全量拉取历史数据，是否继续？") },
-                confirmButton = { TextButton(onClick = { vm.resolveResetCursor(true) }) { Text("确认重置") } },
-                dismissButton = { TextButton(onClick = { vm.resolveResetCursor(false) }) { Text("取消") } },
+                title = { Text(DisplayLabels.t("重置同步游标", "Reset Sync Cursor")) },
+                text = {
+                    Text(
+                        DisplayLabels.t(
+                            "重置后下一次同步将重新全量拉取历史数据，是否继续？",
+                            "Resetting will cause the next sync to perform a full historical pull. Continue?",
+                        ),
+                    )
+                },
+                confirmButton = { TextButton(onClick = { vm.resolveResetCursor(true) }) { Text(DisplayLabels.t("确认重置", "Confirm Reset")) } },
+                dismissButton = { TextButton(onClick = { vm.resolveResetCursor(false) }) { Text(DisplayLabels.t("取消", "Cancel")) } },
             )
         }
     }

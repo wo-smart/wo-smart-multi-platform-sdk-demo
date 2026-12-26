@@ -1,5 +1,7 @@
 import 'package:ws_ble_sdk/ws_ble_sdk.dart';
 
+import 'display_labels.dart';
+
 enum FeatureAccessLevel { unsupported, readOnly, writeOnly, readWrite }
 
 /// 能力位驱动 UI：只读隐藏写操作，只写隐藏读操作，不支持项置灰。
@@ -31,10 +33,10 @@ class CapabilityGate {
 
   static String label(WSFeatureAccess? access) {
     return switch (level(access)) {
-      FeatureAccessLevel.unsupported => '不支持',
-      FeatureAccessLevel.readOnly => '只读',
-      FeatureAccessLevel.writeOnly => '只写',
-      FeatureAccessLevel.readWrite => '可读写',
+      FeatureAccessLevel.unsupported => DisplayLabels.t('不支持', 'Unsupported'),
+      FeatureAccessLevel.readOnly => DisplayLabels.t('只读', 'Read-only'),
+      FeatureAccessLevel.writeOnly => DisplayLabels.t('只写', 'Write-only'),
+      FeatureAccessLevel.readWrite => DisplayLabels.t('可读写', 'Read/Write'),
     };
   }
 

@@ -6,6 +6,7 @@ struct SettingsTab: View {
     @Environment(\.wsPalette) private var palette
 
     var body: some View {
+        let _ = controller.ui.isEnglish
         ScrollView {
             VStack(spacing: 14) {
                 bento
@@ -21,29 +22,32 @@ struct SettingsTab: View {
 
     private var bento: some View {
         let caps = controller.ui.capabilities
+        let shutterText = controller.ui.lastShutterText.isEmpty
+            ? DisplayLabels.t("尚未收到快门事件", "No shutter event received")
+            : controller.ui.lastShutterText
         return LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-            tile("对时", "syncTime", enabled: true, identifier: "sync_time_tile") {
+            tile(DisplayLabels.t("对时", "Sync Time"), "syncTime", enabled: true, identifier: "sync_time_tile") {
                 Task { await controller.syncTime() }
             }
             tile(
-                controller.ui.findingDevice ? "停止查找" : "查找设备",
-                caps?.findDevice == true ? "findDevice" : "当前设备不支持",
+                controller.ui.findingDevice ? DisplayLabels.t("停止查找", "Stop Finding") : DisplayLabels.t("查找设备", "Find Device"),
+                caps?.findDevice == true ? "findDevice" : DisplayLabels.t("当前设备不支持", "Unsupported"),
                 enabled: caps?.findDevice == true,
                 identifier: "find_device_tile"
             ) {
                 Task { await controller.setFindDevice(!controller.ui.findingDevice) }
             }
             tile(
-                controller.ui.cameraMode ? "退出拍照" : "遥控拍照",
-                caps?.camera == true ? controller.ui.lastShutterText : "当前设备不支持",
+                controller.ui.cameraMode ? DisplayLabels.t("退出拍照", "Exit Camera") : DisplayLabels.t("遥控拍照", "Remote Camera"),
+                caps?.camera == true ? shutterText : DisplayLabels.t("当前设备不支持", "Unsupported"),
                 enabled: caps?.camera == true,
                 identifier: "camera_tile"
             ) {
                 Task { await controller.setCameraMode(!controller.ui.cameraMode) }
             }
             tile(
-                "消息推送",
-                caps?.notifications == true ? "pushMessage" : "当前设备不支持",
+                DisplayLabels.t("消息推送", "Push Message"),
+                caps?.notifications == true ? "pushMessage" : DisplayLabels.t("当前设备不支持", "Unsupported"),
                 enabled: caps?.notifications == true,
                 identifier: "push_message_tile"
             ) {
@@ -73,34 +77,37 @@ struct SettingsTab: View {
         let caps = controller.ui.capabilities
         return WSCard {
             VStack(alignment: .leading, spacing: 8) {
-                SectionHead("基础设置", "按能力位读写语言、显示格式、单位与亮屏") {
-                    WSButton("重新加载", tone: .ghost) { Task { await controller.loadSettings() } }
+                SectionHead(
+                    DisplayLabels.t("基础设置", "Basic Settings"),
+                    DisplayLabels.t("按能力位读写语言、显示格式、单位与亮屏", "Read/write language, display format, units & screen by capability")
+                ) {
+                    WSButton(DisplayLabels.t("重新加载", "Reload"), tone: .ghost) { Task { await controller.loadSettings() } }
                 }
                 if CapabilityGate.canShow(caps?.language) {
                     HStack {
-                        Text("语言").foregroundColor(palette.text1)
+                        Text(DisplayLabels.t("语言", "Language")).foregroundColor(palette.text1)
                         Spacer()
                         Text(controller.ui.language.map(DisplayLabels.language) ?? CapabilityGate.label(caps?.language))
                             .foregroundColor(palette.text2)
                     }
                     if CapabilityGate.canWrite(caps?.language) {
                         HStack {
-                            WSButton("简体中文", tone: .ghost) { Task { await controller.setLanguage(.zhHans) } }
-                            WSButton("英语", tone: .ghost) { Task { await controller.setLanguage(.en) } }
+                            WSButton(DisplayLabels.t("简体中文", "Chinese"), tone: .ghost) { Task { await controller.setLanguage(.zhHans) } }
+                            WSButton(DisplayLabels.t("英语", "English"), tone: .ghost) { Task { await controller.setLanguage(.en) } }
                         }
                     }
                 } else {
-                    HintText("当前设备不支持语言设置")
+                    HintText(DisplayLabels.t("当前设备不支持语言设置", "Language setting is not supported"))
                 }
                 if CapabilityGate.canShow(caps?.displayFormat) {
                     ToggleRow(
-                        title: "24 小时制",
+                        title: DisplayLabels.t("24 小时制", "24-Hour Format"),
                         subtitle: CapabilityGate.label(caps?.displayFormat),
                         isOn: controller.ui.displayFormat?.is24Hour ?? false,
                         enabled: CapabilityGate.canWrite(caps?.displayFormat)
                     ) { Task { await controller.toggleHourFormat() } }
                     ToggleRow(
-                        title: "公制单位",
+                        title: DisplayLabels.t("公制单位", "Metric Units"),
                         subtitle: CapabilityGate.label(caps?.displayFormat),
                         isOn: controller.ui.displayFormat?.isMetric ?? true,
                         enabled: CapabilityGate.canWrite(caps?.displayFormat)
@@ -108,7 +115,7 @@ struct SettingsTab: View {
                 }
                 if CapabilityGate.canShow(caps?.units) {
                     ToggleRow(
-                        title: "摄氏度",
+                        title: DisplayLabels.t("摄氏度", "Celsius"),
                         subtitle: CapabilityGate.label(caps?.units),
                         isOn: (controller.ui.units?.temperature ?? .celsius) == .celsius,
                         enabled: CapabilityGate.canWrite(caps?.units)
@@ -116,7 +123,7 @@ struct SettingsTab: View {
                 }
                 if CapabilityGate.canShow(caps?.raiseToWake) {
                     ToggleRow(
-                        title: "抬腕亮屏",
+                        title: DisplayLabels.t("抬腕亮屏", "Raise to Wake"),
                         subtitle: CapabilityGate.label(caps?.raiseToWake),
                         isOn: controller.ui.raiseToWake?.enabled ?? false,
                         enabled: CapabilityGate.canWrite(caps?.raiseToWake)
@@ -124,7 +131,7 @@ struct SettingsTab: View {
                 }
                 if CapabilityGate.canShow(caps?.doNotDisturb) {
                     ToggleRow(
-                        title: "勿扰模式",
+                        title: DisplayLabels.t("勿扰模式", "Do Not Disturb"),
                         subtitle: CapabilityGate.label(caps?.doNotDisturb),
                         isOn: controller.ui.doNotDisturb?.enabled ?? false,
                         enabled: CapabilityGate.canWrite(caps?.doNotDisturb)
@@ -132,14 +139,14 @@ struct SettingsTab: View {
                 }
                 if CapabilityGate.canShow(caps?.screenDuration) {
                     HStack {
-                        Text("亮屏时长").foregroundColor(palette.text1)
+                        Text(DisplayLabels.t("亮屏时长", "Screen Timeout")).foregroundColor(palette.text1)
                         Spacer()
                         Text(controller.ui.screenDuration.map { "\($0)s" } ?? "--").foregroundColor(palette.text2)
                     }
                     if CapabilityGate.canWrite(caps?.screenDuration) {
                         HStack {
-                            WSButton("5 秒", tone: .ghost) { Task { await controller.setScreenDuration(5) } }
-                            WSButton("10 秒", tone: .ghost) { Task { await controller.setScreenDuration(10) } }
+                            WSButton(DisplayLabels.t("5 秒", "5s"), tone: .ghost) { Task { await controller.setScreenDuration(5) } }
+                            WSButton(DisplayLabels.t("10 秒", "10s"), tone: .ghost) { Task { await controller.setScreenDuration(10) } }
                         }
                     }
                 }
@@ -150,17 +157,20 @@ struct SettingsTab: View {
     private var profileCard: some View {
         WSCard {
             VStack(alignment: .leading, spacing: 8) {
-                SectionHead("用户与目标", "资料、活动目标、久坐与喝水提醒")
+                SectionHead(
+                    DisplayLabels.t("用户与目标", "Profile & Goals"),
+                    DisplayLabels.t("资料、活动目标、久坐与喝水提醒", "Profile, activity goals, sedentary & hydration reminders")
+                )
                 HStack {
-                    WSButton("写入示例资料") { Task { await controller.saveDemoProfile() } }
-                    WSButton("写入示例目标", tone: .ghost) { Task { await controller.saveDemoGoals() } }
+                    WSButton(DisplayLabels.t("写入示例资料", "Save Demo Profile")) { Task { await controller.saveDemoProfile() } }
+                    WSButton(DisplayLabels.t("写入示例目标", "Save Demo Goals"), tone: .ghost) { Task { await controller.saveDemoGoals() } }
                 }
                 if let goals = controller.ui.goals {
-                    HintText("当前目标 \(goals.steps) 步")
+                    HintText(DisplayLabels.t("当前目标 \(goals.steps) 步", "Current goal: \(goals.steps) steps"))
                 }
                 if CapabilityGate.canShow(controller.ui.capabilities?.sedentaryReminder) {
                     ToggleRow(
-                        title: "久坐提醒",
+                        title: DisplayLabels.t("久坐提醒", "Sedentary Reminder"),
                         subtitle: CapabilityGate.label(controller.ui.capabilities?.sedentaryReminder),
                         isOn: controller.ui.sedentary?.enabled ?? false,
                         enabled: CapabilityGate.canWrite(controller.ui.capabilities?.sedentaryReminder)
@@ -168,7 +178,7 @@ struct SettingsTab: View {
                 }
                 if CapabilityGate.canShow(controller.ui.capabilities?.drinkWaterReminder) {
                     ToggleRow(
-                        title: "喝水提醒",
+                        title: DisplayLabels.t("喝水提醒", "Hydration Reminder"),
                         subtitle: CapabilityGate.label(controller.ui.capabilities?.drinkWaterReminder),
                         isOn: controller.ui.drinkWater?.enabled ?? false,
                         enabled: CapabilityGate.canWrite(controller.ui.capabilities?.drinkWaterReminder)
@@ -181,13 +191,13 @@ struct SettingsTab: View {
     private var alarmCard: some View {
         WSCard {
             VStack(alignment: .leading, spacing: 8) {
-                SectionHead("闹钟管理", "readAlarms / addAlarm / modifyAlarm / deleteAlarm") {
-                    WSButton("新增", identifier: "add_alarm_button") { Task { await controller.addAlarm() } }
+                SectionHead(DisplayLabels.t("闹钟管理", "Alarms"), "readAlarms / addAlarm / modifyAlarm / deleteAlarm") {
+                    WSButton(DisplayLabels.t("新增", "Add"), identifier: "add_alarm_button") { Task { await controller.addAlarm() } }
                 }
                 if !CapabilityGate.canShow(controller.ui.capabilities?.alarm) {
-                    HintText("当前设备不支持闹钟")
+                    HintText(DisplayLabels.t("当前设备不支持闹钟", "Alarms are not supported"))
                 } else if controller.ui.alarms.isEmpty {
-                    HintText("暂无闹钟。")
+                    HintText(DisplayLabels.t("暂无闹钟。", "No alarms yet."))
                 }
                 ForEach(controller.ui.alarms, id: \.id) { alarm in
                     HStack {
@@ -195,7 +205,7 @@ struct SettingsTab: View {
                             Text(String(format: "%02d:%02d", alarm.hour, alarm.minute))
                                 .font(.system(size: 18, weight: .bold))
                                 .foregroundColor(palette.text1)
-                            Text(alarm.label ?? "闹钟 \(alarm.id)")
+                            Text(alarm.label ?? DisplayLabels.t("闹钟 \(alarm.id)", "Alarm \(alarm.id)"))
                                 .font(.system(size: 12))
                                 .foregroundColor(palette.text2)
                         }
@@ -204,7 +214,7 @@ struct SettingsTab: View {
                             Task { await controller.toggleAlarm(alarm) }
                         }))
                         .labelsHidden()
-                        Button("删除") { Task { await controller.deleteAlarm(alarm.id) } }
+                        Button(DisplayLabels.t("删除", "Delete")) { Task { await controller.deleteAlarm(alarm.id) } }
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundColor(palette.coral)
                     }
@@ -217,12 +227,15 @@ struct SettingsTab: View {
     private var notificationCard: some View {
         WSCard {
             VStack(alignment: .leading, spacing: 8) {
-                SectionHead("消息通知", "按能力位展示渠道开关")
+                SectionHead(
+                    DisplayLabels.t("消息通知", "Notifications"),
+                    DisplayLabels.t("按能力位展示渠道开关", "Channel toggles gated by capabilities")
+                )
                 if controller.ui.capabilities?.notifications != true {
-                    HintText("当前设备不支持消息通知")
+                    HintText(DisplayLabels.t("当前设备不支持消息通知", "Notifications are not supported"))
                 } else {
                     if let config = controller.ui.notificationConfig {
-                        ToggleRow(title: "通知总开关", subtitle: "masterEnabled", isOn: config.masterEnabled) {
+                        ToggleRow(title: DisplayLabels.t("通知总开关", "Master Switch"), subtitle: "masterEnabled", isOn: config.masterEnabled) {
                             Task { await controller.toggleNotificationMaster() }
                         }
                     }

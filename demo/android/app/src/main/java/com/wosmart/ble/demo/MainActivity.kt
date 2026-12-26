@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wosmart.ble.demo.sdk.BlePermissionHelper
+import com.wosmart.ble.demo.sdk.DisplayLabels
 import com.wosmart.ble.demo.ui.DemoApp
 
 class MainActivity : ComponentActivity() {
@@ -48,7 +49,7 @@ class MainActivity : ComponentActivity() {
             if (showPermissionGuide || state.permissionDenied) {
                 AlertDialog(
                     onDismissRequest = { dismissPermissionGuide() },
-                    title = { Text("需要蓝牙权限") },
+                    title = { Text(DisplayLabels.t("需要蓝牙权限", "Bluetooth Permission Required")) },
                     text = { Text(BlePermissionHelper.deniedHint()) },
                     confirmButton = {
                         TextButton(onClick = {
@@ -59,10 +60,10 @@ class MainActivity : ComponentActivity() {
                                     Uri.fromParts("package", packageName, null),
                                 ),
                             )
-                        }) { Text("前往设置") }
+                        }) { Text(DisplayLabels.t("前往设置", "Open Settings")) }
                     },
                     dismissButton = {
-                        TextButton(onClick = { dismissPermissionGuide() }) { Text("稍后") }
+                        TextButton(onClick = { dismissPermissionGuide() }) { Text(DisplayLabels.t("稍后", "Later")) }
                     },
                 )
             }

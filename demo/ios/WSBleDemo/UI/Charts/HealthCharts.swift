@@ -2,12 +2,17 @@ import SwiftUI
 import WSBleSDK
 
 struct StepsBarChart: View {
+    @EnvironmentObject private var controller: DemoController
     @Environment(\.wsPalette) private var palette
     let data: StepChartData
 
     var body: some View {
+        let _ = controller.ui.isEnglish
         if !data.hasData {
-            HintText("暂无步数记录。完成一次健康同步后，这里会绘制真实分桶柱状图。")
+            HintText(DisplayLabels.t(
+                "暂无步数记录。完成一次健康同步后，这里会绘制真实分桶柱状图。",
+                "No step records yet. Complete a health sync to render the bar chart."
+            ))
         } else {
             VStack(spacing: 6) {
                 Canvas { context, size in
@@ -44,10 +49,12 @@ struct StepsBarChart: View {
 }
 
 struct SleepHypnogramChart: View {
+    @EnvironmentObject private var controller: DemoController
     @Environment(\.wsPalette) private var palette
     let data: SleepChartData?
 
     var body: some View {
+        let _ = controller.ui.isEnglish
         if let data, data.hasData {
             VStack(alignment: .leading, spacing: 10) {
                 Canvas { context, size in
@@ -68,14 +75,17 @@ struct SleepHypnogramChart: View {
                 .frame(height: 120)
                 stackedBar(data)
                 HStack(spacing: 10) {
-                    legend("清醒", palette.amber, data.awakeMinutes)
+                    legend(DisplayLabels.t("清醒", "Awake"), palette.amber, data.awakeMinutes)
                     legend("REM", palette.violet, data.remMinutes)
-                    legend("浅睡", palette.sky, data.lightMinutes)
-                    legend("深睡", palette.deepSleep, data.deepMinutes)
+                    legend(DisplayLabels.t("浅睡", "Light"), palette.sky, data.lightMinutes)
+                    legend(DisplayLabels.t("深睡", "Deep"), palette.deepSleep, data.deepMinutes)
                 }
             }
         } else {
-            HintText("暂无睡眠分期。同步后将按清醒 / REM / 浅睡 / 深睡绘制阶梯图。")
+            HintText(DisplayLabels.t(
+                "暂无睡眠分期。同步后将按清醒 / REM / 浅睡 / 深睡绘制阶梯图。",
+                "No sleep stages yet. After sync, a hypnogram will be plotted by Awake / REM / Light / Deep."
+            ))
         }
     }
 
@@ -118,12 +128,17 @@ struct SleepHypnogramChart: View {
 }
 
 struct HeartRateTrendChart: View {
+    @EnvironmentObject private var controller: DemoController
     @Environment(\.wsPalette) private var palette
     let points: [HeartRatePoint]
 
     var body: some View {
+        let _ = controller.ui.isEnglish
         if points.isEmpty {
-            HintText("暂无心率趋势。同步后将绘制平滑曲线与峰值圆点。")
+            HintText(DisplayLabels.t(
+                "暂无心率趋势。同步后将绘制平滑曲线与峰值圆点。",
+                "No heart rate trend yet. After sync, a smooth curve with peak marker will be plotted."
+            ))
         } else {
             Canvas { context, size in
                 let bpms = points.map(\.bpm)
@@ -176,18 +191,35 @@ struct HeartRateTrendChart: View {
 }
 
 struct VitalBentoGrid: View {
+    @EnvironmentObject private var controller: DemoController
     @Environment(\.wsPalette) private var palette
     let vitals: LatestVitals
 
     var body: some View {
+        let _ = controller.ui.isEnglish
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-            cell("血氧", vitals.spo2.map { "\($0)%" } ?? "--", vitals.spo2Min.flatMap { min in vitals.spo2Max.map { "区间 \(min)-\($0)%" } } ?? "暂无记录", palette.sky)
-            cell("血压", {
-                if let sys = vitals.systolic, let dia = vitals.diastolic { return "\(sys)/\(dia)" }
-                return "--"
-            }(), "mmHg", palette.coral)
+            cell(
+                DisplayLabels.t("血氧", "SpO2"),
+                vitals.spo2.map { "\($0)%" } ?? "--",
+                vitals.spo2Min.flatMap { min in vitals.spo2Max.map { DisplayLabels.t("区间 \(min)-\($0)%", "Range \(min)-\($0)%") } } ?? DisplayLabels.t("暂无记录", "No records"),
+                palette.sky
+            )
+            cell(
+                DisplayLabels.t("血压", "Blood Pressure"),
+                {
+                    if let sys = vitals.systolic, let dia = vitals.diastolic { return "\(sys)/\(dia)" }
+                    return "--"
+                }(),
+                "mmHg",
+                palette.coral
+            )
             cell("HRV", vitals.hrvMs.map { "\($0) ms" } ?? "--", "RMSSD", palette.violet)
-            cell("压力", vitals.pressure.map { "\($0)" } ?? "--", vitals.pressureAvg.map { "均值 \($0)" } ?? "暂无记录", palette.amber)
+            cell(
+                DisplayLabels.t("压力", "Stress"),
+                vitals.pressure.map { "\($0)" } ?? "--",
+                vitals.pressureAvg.map { DisplayLabels.t("均值 \($0)", "Avg \($0)") } ?? DisplayLabels.t("暂无记录", "No records"),
+                palette.amber
+            )
         }
     }
 

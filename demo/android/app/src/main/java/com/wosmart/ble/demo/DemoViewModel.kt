@@ -150,7 +150,7 @@ data class DemoUiState(
     val historyRows: List<HistoryRow> = emptyList(),
     val historyDays: Int = 7,
     val measures: Map<WSMetricType, MeasureUi> = emptyMap(),
-    val measureStatusText: String = "尚未查询测量状态",
+    val measureStatusText: String = "",
     val autoMeasures: List<WSAutoMeasureConfig> = emptyList(),
     val heartRateAlert: WSHeartRateAlertConfig? = null,
     val spo2Alert: WSSpO2AlertConfig? = null,
@@ -159,7 +159,7 @@ data class DemoUiState(
     val supportedSports: List<WSSportType> = emptyList(),
     val selectedSport: WSSportType? = null,
     val sportState: WSSportSessionState? = null,
-    val sportRealtimeText: String = "暂无实时运动数据",
+    val sportRealtimeText: String = "",
     val language: WSLanguage? = null,
     val supportedLanguages: List<WSLanguage> = emptyList(),
     val displayFormat: WSDisplayFormat? = null,
@@ -176,7 +176,7 @@ data class DemoUiState(
     val notificationConfig: WSNotificationConfig? = null,
     val findingDevice: Boolean = false,
     val cameraMode: Boolean = false,
-    val lastShutterText: String = "尚未收到快门事件",
+    val lastShutterText: String = "",
     val userId: String = DemoViewModel.DEMO_USER_ID,
     val darkTheme: Boolean = false,
     val stepChart: StepChartData = StepChartData(),
@@ -333,7 +333,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
     fun disconnectCurrent() {
         viewModelScope.launch {
             val session = currentSession() ?: run {
-                toast("请先连接并选择一台设备")
+                toast(DisplayLabels.t("请先连接并选择一台设备", "Please connect and select a device first"))
                 return@launch
             }
             logged("disconnect") { session.disconnect() }
@@ -352,7 +352,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
     fun refreshPortrait() {
         viewModelScope.launch {
             val session = currentSession() ?: run {
-                toast("请先连接并选择一台设备")
+                toast(DisplayLabels.t("请先连接并选择一台设备", "Please connect and select a device first"))
                 return@launch
             }
             refreshPortrait(session, force = true)
@@ -395,15 +395,15 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
 
     fun requestHighRisk(action: HighRiskAction) {
         val session = currentSession() ?: run {
-            toast("请先选择一台已连接设备")
+            toast(DisplayLabels.t("请先选择一台已连接设备", "Please select a connected device first"))
             return
         }
         val (title, message) = when (action) {
-            HighRiskAction.Unbind -> "确认解绑" to "解绑将清除绑定关系并销毁会话，是否继续？"
-            HighRiskAction.Reboot -> "确认重启" to "设备将立即重启，是否继续？"
-            HighRiskAction.FactoryReset -> "确认恢复出厂" to "恢复出厂会擦除设备侧数据，是否继续？"
-            HighRiskAction.Shutdown -> "确认关机" to "设备将关机，是否继续？"
-            HighRiskAction.ClearData -> "确认清空数据" to "将清空设备侧健康缓存，是否继续？"
+            HighRiskAction.Unbind -> DisplayLabels.t("确认解绑", "Confirm Unbind") to DisplayLabels.t("解绑将清除绑定关系并销毁会话，是否继续？", "Unbinding will clear pairing and dispose the session. Continue?")
+            HighRiskAction.Reboot -> DisplayLabels.t("确认重启", "Confirm Reboot") to DisplayLabels.t("设备将立即重启，是否继续？", "The device will reboot immediately. Continue?")
+            HighRiskAction.FactoryReset -> DisplayLabels.t("确认恢复出厂", "Confirm Factory Reset") to DisplayLabels.t("恢复出厂会擦除设备侧数据，是否继续？", "Factory reset will erase data on the device. Continue?")
+            HighRiskAction.Shutdown -> DisplayLabels.t("确认关机", "Confirm Shutdown") to DisplayLabels.t("设备将关机，是否继续？", "The device will power off. Continue?")
+            HighRiskAction.ClearData -> DisplayLabels.t("确认清空数据", "Confirm Clear Data") to DisplayLabels.t("将清空设备侧健康缓存，是否继续？", "This will clear cached health data on the device. Continue?")
         }
         _ui.update {
             it.copy(confirmRequest = ConfirmRequest(title, message, action, session.sessionKey))
@@ -430,7 +430,12 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
     fun broadcastSyncTime() {
         viewModelScope.launch {
             val report = logged("broadcast.syncTime") { client.broadcast.syncTime() } ?: return@launch
-            toast("广播对时：成功 ${report.succeeded.size}，跳过 ${report.skipped.size}，失败 ${report.failed.size}")
+            toast(
+                DisplayLabels.t(
+                    "广播对时：成功 ${report.succeeded.size}，跳过 ${report.skipped.size}，失败 ${report.failed.size}",
+                    "Broadcast time: ${report.succeeded.size} ok, ${report.skipped.size} skipped, ${report.failed.size} failed",
+                ),
+            )
         }
     }
 
@@ -479,7 +484,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
             logged("syncHealthData") { session.data.syncHealthData(listener, hook) }
             _ui.update { it.copy(syncing = false, syncCounts = counts.toMap()) }
             if (_ui.value.syncCommitted) {
-                toast("同步完成并已调用 commit()")
+                toast(DisplayLabels.t("同步完成并已调用 commit()", "Sync completed and commit() called"))
             }
             loadHealthDashboard()
             queryHistory()
@@ -497,7 +502,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val session = requireReadySession() ?: return@launch
             if (logged("resetSyncCursor") { session.data.resetSyncCursor() } != null) {
-                toast("同步游标已重置，下次同步将全量拉取")
+                toast(DisplayLabels.t("同步游标已重置，下次同步将全量拉取", "Sync cursor reset; next sync will pull full history"))
             }
         }
     }
@@ -560,9 +565,17 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
             )
             val rows = when (_ui.value.historyKind) {
                 HistoryKind.Steps -> logged("history.querySteps") { client.history.querySteps(query) }
-                    ?.map { HistoryRow("${it.steps} 步", "${DisplayLabels.timeSec(it.bucketStartSec)}  ${it.distanceMeters} m") }
+                    ?.map { HistoryRow("${it.steps} ${DisplayLabels.t("步", "steps")}", "${DisplayLabels.timeSec(it.bucketStartSec)}  ${it.distanceMeters} m") }
                 HistoryKind.Sleeps -> logged("history.querySleeps") { client.history.querySleeps(query) }
-                    ?.map { HistoryRow("${it.date}  ${it.totalSleepMinutes} 分钟", "深睡 ${it.deepMinutes} / 浅睡 ${it.lightMinutes} / REM ${it.remMinutes}") }
+                    ?.map {
+                        HistoryRow(
+                            "${it.date}  ${it.totalSleepMinutes} ${DisplayLabels.t("分钟", "min")}",
+                            DisplayLabels.t(
+                                "深睡 ${it.deepMinutes} / 浅睡 ${it.lightMinutes} / REM ${it.remMinutes}",
+                                "Deep ${it.deepMinutes} / Light ${it.lightMinutes} / REM ${it.remMinutes}",
+                            ),
+                        )
+                    }
                 HistoryKind.HeartRates -> logged("history.queryHeartRates") { client.history.queryHeartRates(query) }
                     ?.map { HistoryRow("${it.bpm} bpm", DisplayLabels.timeSec(it.timestampSec)) }
                 HistoryKind.SpO2s -> logged("history.querySpO2s") { client.history.querySpO2s(query) }
@@ -572,11 +585,11 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                 HistoryKind.Temperatures -> logged("history.queryTemperatures") { client.history.queryTemperatures(query) }
                     ?.map { HistoryRow("${it.bodyCelsius} °C", DisplayLabels.timeSec(it.timestampSec)) }
                 HistoryKind.Pressures -> logged("history.queryPressures") { client.history.queryPressures(query) }
-                    ?.map { HistoryRow("压力 ${it.stressScore}", DisplayLabels.timeSec(it.timestampSec)) }
+                    ?.map { HistoryRow("${DisplayLabels.t("压力", "Stress")} ${it.stressScore}", DisplayLabels.timeSec(it.timestampSec)) }
                 HistoryKind.Hrvs -> logged("history.queryHrvs") { client.history.queryHrvs(query) }
                     ?.map { HistoryRow("RMSSD ${it.rmssdMs} ms", DisplayLabels.timeSec(it.timestampSec)) }
                 HistoryKind.Sports -> logged("history.querySports") { client.history.querySports(query) }
-                    ?.map { HistoryRow(DisplayLabels.sport(it.sportType), "${DisplayLabels.timeSec(it.startTimeSec)}  ${it.steps} 步") }
+                    ?.map { HistoryRow(DisplayLabels.sport(it.sportType), "${DisplayLabels.timeSec(it.startTimeSec)}  ${it.steps} ${DisplayLabels.t("步", "steps")}") }
             } ?: emptyList()
             _ui.update { it.copy(historyRows = rows) }
         }
@@ -586,10 +599,10 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val session = requireReadySession() ?: return@launch
             if (!CapabilityGate.canSpotMeasure(session.capabilities, metric)) {
-                toast("当前设备不支持${DisplayLabels.metric(metric)}点测")
+                toast(DisplayLabels.t("当前设备不支持${DisplayLabels.metric(metric)}点测", "${DisplayLabels.metric(metric)} measurement is not supported by this device"))
                 return@launch
             }
-            updateMeasure(metric) { it.copy(running = true, errorText = null, resultText = "", realtimeText = "测量中…") }
+            updateMeasure(metric) { it.copy(running = true, errorText = null, resultText = "", realtimeText = DisplayLabels.t("测量中…", "Measuring…")) }
             val callbackName = "start${metric.name}Measure"
             when (metric) {
                 WSMetricType.heartRate -> logged(callbackName) {
@@ -607,7 +620,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                     session.measure.startTemperatureMeasure(measureCallback(metric) { "${it.bodyCelsius} °C" })
                 }
                 WSMetricType.pressure -> logged(callbackName) {
-                    session.measure.startPressureMeasure(measureCallback(metric) { "压力 ${it.stressScore}" })
+                    session.measure.startPressureMeasure(measureCallback(metric) { "${DisplayLabels.t("压力", "Stress")} ${it.stressScore}" })
                 }
                 WSMetricType.hrv -> logged(callbackName) {
                     session.measure.startHrvMeasure(measureCallback(metric) { "RMSSD ${it.rmssdMs} ms" })
@@ -689,7 +702,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val session = requireReadySession(notifyIfMissing) ?: return@launch
             if (session.capabilities?.controlDeviceSport != true && session.capabilities?.sport != true) {
-                toast("当前设备不支持运动控制")
+                toast(DisplayLabels.t("当前设备不支持运动控制", "Sport control is not supported by this device"))
                 return@launch
             }
             val rawSports = logged("readSupportedSports") { session.sport.readSupportedSports() } ?: emptyList()
@@ -716,11 +729,11 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val session = requireReadySession() ?: return@launch
             val type = _ui.value.selectedSport ?: run {
-                toast("请先选择运动类型")
+                toast(DisplayLabels.t("请先选择运动类型", "Please select a sport type first"))
                 return@launch
             }
             if (session.capabilities?.controlDeviceSport != true && session.capabilities?.sport != true) {
-                toast("当前设备不支持运动控制")
+                toast(DisplayLabels.t("当前设备不支持运动控制", "Sport control is not supported by this device"))
                 return@launch
             }
             logged("startSport") { session.sport.startSport(type) }
@@ -746,7 +759,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val session = requireReadySession() ?: return@launch
             if (logged("syncTime") { session.settings.syncTime() } != null) {
-                toast("已同步设备时间")
+                toast(DisplayLabels.t("已同步设备时间", "Device time synced"))
             }
         }
     }
@@ -810,7 +823,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val session = requireReadySession() ?: return@launch
             if (!CapabilityGate.canWrite(session.capabilities?.language)) {
-                toast("当前设备语言项不可写")
+                toast(DisplayLabels.t("当前设备语言项不可写", "Language setting is not writable on this device"))
                 return@launch
             }
             logged("setLanguage") { session.settings.setLanguage(language) }
@@ -823,7 +836,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
             val session = requireReadySession() ?: return@launch
             val current = _ui.value.displayFormat ?: return@launch
             if (!CapabilityGate.canWrite(session.capabilities?.displayFormat)) {
-                toast("当前设备显示格式不可写")
+                toast(DisplayLabels.t("当前设备显示格式不可写", "Display format is not writable on this device"))
                 return@launch
             }
             val next = current.copy(is24Hour = !current.is24Hour)
@@ -837,7 +850,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
             val session = requireReadySession() ?: return@launch
             val current = _ui.value.displayFormat ?: return@launch
             if (!CapabilityGate.canWrite(session.capabilities?.displayFormat)) {
-                toast("当前设备显示格式不可写")
+                toast(DisplayLabels.t("当前设备显示格式不可写", "Display format is not writable on this device"))
                 return@launch
             }
             val next = current.copy(isMetric = !current.isMetric)
@@ -905,7 +918,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                 weightKg = 70.0,
             )
             if (logged("setUserProfile") { session.settings.setUserProfile(profile) } != null) {
-                toast("已写入示例用户资料")
+                toast(DisplayLabels.t("已写入示例用户资料", "Demo user profile saved"))
             }
         }
     }
@@ -950,14 +963,14 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val session = requireReadySession() ?: return@launch
             if (!CapabilityGate.canWrite(session.capabilities?.alarm)) {
-                toast("当前设备闹钟不可写")
+                toast(DisplayLabels.t("当前设备闹钟不可写", "Alarms are not writable on this device"))
                 return@launch
             }
             val used = _ui.value.alarms.map { it.id }.toSet()
             val capacity = (_ui.value.alarmCapacity.takeIf { it > 0 } ?: session.capabilities?.maxAlarms ?: 5)
             val slot = (0 until capacity).firstOrNull { it !in used }
             if (slot == null) {
-                toast("闹钟槽位已满")
+                toast(DisplayLabels.t("闹钟槽位已满", "Alarm slots full"))
                 return@launch
             }
             val calendar = Calendar.getInstance().apply { add(Calendar.MINUTE, 10) }
@@ -994,7 +1007,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val session = requireReadySession(notifyIfMissing) ?: return@launch
             if (session.capabilities?.notifications != true) {
-                if (notifyIfMissing) toast("当前设备不支持消息通知")
+                if (notifyIfMissing) toast(DisplayLabels.t("当前设备不支持消息通知", "Notifications are not supported by this device"))
                 return@launch
             }
             val channels = logged("readSupportedMessageChannels") {
@@ -1036,11 +1049,11 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                 messageId = (System.currentTimeMillis() % Int.MAX_VALUE).toInt(),
                 channel = channel,
                 title = "WS Demo",
-                body = "这是一条官方 Demo 测试通知",
+                body = DisplayLabels.t("这是一条官方 Demo 测试通知", "This is an official Demo test notification"),
                 timestampSec = System.currentTimeMillis() / 1000,
             )
             if (logged("pushMessage") { session.interact.pushMessage(message) } != null) {
-                toast("已推送测试通知")
+                toast(DisplayLabels.t("已推送测试通知", "Test notification pushed"))
             }
         }
     }
@@ -1049,7 +1062,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val session = requireReadySession() ?: return@launch
             if (session.capabilities?.findDevice != true) {
-                toast("当前设备不支持查找设备")
+                toast(DisplayLabels.t("当前设备不支持查找设备", "Find Device is not supported by this device"))
                 return@launch
             }
             logged("findDevice") { session.interact.findDevice(start) }
@@ -1061,7 +1074,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val session = requireReadySession() ?: return@launch
             if (session.capabilities?.camera != true) {
-                toast("当前设备不支持遥控拍照")
+                toast(DisplayLabels.t("当前设备不支持遥控拍照", "Remote Camera is not supported by this device"))
                 return@launch
             }
             logged("setCameraMode") { session.interact.setCameraMode(open) }
@@ -1252,7 +1265,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                     _ui.update { it.copy(passwordPrompt = PasswordPrompt(snapshot.sessionKey, label)) }
                 }
             }
-            WSAuthAction.confirmOnDevice -> toast("请在设备上确认绑定：$label")
+            WSAuthAction.confirmOnDevice -> toast(DisplayLabels.t("请在设备上确认绑定：$label", "Please confirm pairing on device: $label"))
             WSAuthAction.none -> Unit
         }
     }
@@ -1299,7 +1312,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
             bootstrap()
         }
         if (_ui.value.adapterState == WSBleAdapterState.poweredOff) {
-            toast("系统蓝牙已关闭，请先打开蓝牙后再扫描或连接。")
+            toast(DisplayLabels.t("系统蓝牙已关闭，请先打开蓝牙后再扫描或连接。", "Bluetooth is off. Please enable Bluetooth before scanning or connecting."))
             return false
         }
         return _ui.value.initialized
@@ -1313,7 +1326,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
     private fun requireReadySession(notifyIfMissing: Boolean = true): WSSession? {
         val session = currentSession()
         if (session == null) {
-            if (notifyIfMissing) toast("请先连接并选择一台设备")
+            if (notifyIfMissing) toast(DisplayLabels.t("请先连接并选择一台设备", "Please connect and select a device first"))
             return null
         }
         if (session.state.phase != WSSessionPhase.ready) {
@@ -1379,12 +1392,12 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun formatMeasureStatus(status: WSMeasureStatus): String {
         val wearing = when (status.isWearing) {
-            true -> "已佩戴"
-            false -> "未佩戴"
-            null -> "佩戴状态未知"
+            true -> DisplayLabels.t("已佩戴", "Worn")
+            false -> DisplayLabels.t("未佩戴", "Not Worn")
+            null -> DisplayLabels.t("佩戴状态未知", "Wear Unknown")
         }
-        val active = status.activeMetric?.let { DisplayLabels.metric(it) } ?: "无"
-        return "忙碌=${status.isBusy}  $wearing  当前指标=$active"
+        val active = status.activeMetric?.let { DisplayLabels.metric(it) } ?: DisplayLabels.t("无", "None")
+        return DisplayLabels.t("忙碌=${status.isBusy}  $wearing  当前指标=$active", "Busy=${status.isBusy}  $wearing  Active=$active")
     }
 
     private suspend fun loadAlerts(session: WSSession) {
@@ -1415,7 +1428,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val session = requireReadySession() ?: return@launch
             if (session.capabilities?.controlDeviceSport != true && session.capabilities?.sport != true) {
-                toast("当前设备不支持运动控制")
+                toast(DisplayLabels.t("当前设备不支持运动控制", "Sport control is not supported by this device"))
                 return@launch
             }
             logged(name) { block(session) }
@@ -1431,7 +1444,10 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                 val data = event.data
                 _ui.update {
                     it.copy(
-                        sportRealtimeText = "心率 ${data.heartRateBpm ?: "-"}  步数 ${data.steps ?: "-"}  距离 ${data.distanceMeters ?: "-"} m  热量 ${data.caloriesKcal ?: "-"}  时长 ${data.durationSec}s",
+                        sportRealtimeText = DisplayLabels.t(
+                            "心率 ${data.heartRateBpm ?: "-"}  步数 ${data.steps ?: "-"}  距离 ${data.distanceMeters ?: "-"} m  热量 ${data.caloriesKcal ?: "-"}  时长 ${data.durationSec}s",
+                            "HR ${data.heartRateBpm ?: "-"}  Steps ${data.steps ?: "-"}  Dist ${data.distanceMeters ?: "-"} m  Cal ${data.caloriesKcal ?: "-"}  Dur ${data.durationSec}s",
+                        ),
                         sportState = WSSportSessionState(
                             runState = data.runState,
                             sportType = data.sportType,
@@ -1459,16 +1475,16 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
     private fun handleInteract(event: WSInteractEvent) {
         when (event) {
             is WSCameraShutterEvent -> {
-                _ui.update { it.copy(lastShutterText = "收到快门触发：${event.timestampMs}") }
-                toast("设备触发拍照快门")
+                _ui.update { it.copy(lastShutterText = DisplayLabels.t("收到快门触发：${event.timestampMs}", "Shutter triggered: ${event.timestampMs}")) }
+                toast(DisplayLabels.t("设备触发拍照快门", "Device triggered camera shutter"))
             }
             is WSCameraExitedEvent -> {
-                _ui.update { it.copy(cameraMode = false, lastShutterText = "设备已退出遥控拍照") }
+                _ui.update { it.copy(cameraMode = false, lastShutterText = DisplayLabels.t("设备已退出遥控拍照", "Device exited remote camera")) }
             }
-            is WSFindPhoneEvent -> toast(if (event.started) "设备正在查找手机" else "设备已停止查找手机")
-            is WSCallActionEvent -> toast("来电操作：${event.action}")
-            is WSMusicActionEvent -> toast("音乐控制：${event.action}")
-            is WSWeatherRefreshRequestedEvent -> toast("设备请求刷新天气")
+            is WSFindPhoneEvent -> toast(if (event.started) DisplayLabels.t("设备正在查找手机", "Device is finding phone") else DisplayLabels.t("设备已停止查找手机", "Device stopped finding phone"))
+            is WSCallActionEvent -> toast(DisplayLabels.t("来电操作：${event.action}", "Call action: ${event.action}"))
+            is WSMusicActionEvent -> toast(DisplayLabels.t("音乐控制：${event.action}", "Music control: ${event.action}"))
+            is WSWeatherRefreshRequestedEvent -> toast(DisplayLabels.t("设备请求刷新天气", "Device requested weather refresh"))
         }
     }
 }

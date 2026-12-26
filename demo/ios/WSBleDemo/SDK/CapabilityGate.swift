@@ -33,10 +33,10 @@ enum CapabilityGate {
 
     static func label(_ access: WSFeatureAccess?) -> String {
         switch level(access) {
-        case .unsupported: return "不支持"
-        case .readOnly: return "只读"
-        case .writeOnly: return "只写"
-        case .readWrite: return "可读写"
+        case .unsupported: return DisplayLabels.t("不支持", "Unsupported")
+        case .readOnly: return DisplayLabels.t("只读", "Read-only")
+        case .writeOnly: return DisplayLabels.t("只写", "Write-only")
+        case .readWrite: return DisplayLabels.t("可读写", "Read/Write")
         }
     }
 

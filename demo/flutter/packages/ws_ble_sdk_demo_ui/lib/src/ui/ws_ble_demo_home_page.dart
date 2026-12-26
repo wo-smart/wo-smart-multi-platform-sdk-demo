@@ -70,11 +70,16 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
-          title: const Text('确认强制绑定'),
-          content: Text('${prompt.deviceLabel} 已被其他账号绑定。确认后将清除设备旧数据并绑定当前用户。'),
+          title: Text(DisplayLabels.t('确认强制绑定', 'Confirm Force Bind')),
+          content: Text(
+            DisplayLabels.t(
+              '${prompt.deviceLabel} 已被其他账号绑定。确认后将清除设备旧数据并绑定当前用户。',
+              '${prompt.deviceLabel} is already bound to another account. Confirming will erase existing device data and bind to the current user.',
+            ),
+          ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('取消')),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('强制绑定')),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(DisplayLabels.t('取消', 'Cancel'))),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: Text(DisplayLabels.t('强制绑定', 'Force Bind'))),
           ],
         ),
       );
@@ -86,15 +91,20 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
-          title: const Text('输入设备密码'),
+          title: Text(DisplayLabels.t('输入设备密码', 'Enter Device Password')),
           content: TextField(
             controller: textController,
             obscureText: true,
-            decoration: InputDecoration(hintText: '${prompt.deviceLabel} 的连接密码'),
+            decoration: InputDecoration(
+              hintText: DisplayLabels.t(
+                '${prompt.deviceLabel} 的连接密码',
+                'Connection password for ${prompt.deviceLabel}',
+              ),
+            ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('取消')),
-            TextButton(onPressed: () => Navigator.pop(context, textController.text), child: const Text('重试鉴权')),
+            TextButton(onPressed: () => Navigator.pop(context), child: Text(DisplayLabels.t('取消', 'Cancel'))),
+            TextButton(onPressed: () => Navigator.pop(context, textController.text), child: Text(DisplayLabels.t('重试鉴权', 'Retry Auth'))),
           ],
         ),
       );
@@ -107,8 +117,8 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
           title: Text(request.title),
           content: Text(request.message),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('取消')),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('确认')),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(DisplayLabels.t('取消', 'Cancel'))),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: Text(DisplayLabels.t('确认', 'Confirm'))),
           ],
         ),
       );
@@ -117,11 +127,16 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('重置同步游标'),
-          content: const Text('重置后下次同步将重新全量拉取健康数据，是否继续？'),
+          title: Text(DisplayLabels.t('重置同步游标', 'Reset Sync Cursor')),
+          content: Text(
+            DisplayLabels.t(
+              '重置后下次同步将重新全量拉取健康数据，是否继续？',
+              'After resetting, the next sync will perform a full health data pull. Continue?',
+            ),
+          ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('取消')),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('确认')),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(DisplayLabels.t('取消', 'Cancel'))),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: Text(DisplayLabels.t('确认', 'Confirm'))),
           ],
         ),
       );
@@ -194,7 +209,7 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
                                 const SizedBox(height: 6),
                                 GestureDetector(
                                   onTap: () => _controller.toast(
-                                    '${DisplayLabels.adapter(state.adapterState)} · 在线 $online 台',
+                                    '${DisplayLabels.adapter(state.adapterState)} · ${DisplayLabels.t('在线 $online 台', '$online Online')}',
                                   ),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

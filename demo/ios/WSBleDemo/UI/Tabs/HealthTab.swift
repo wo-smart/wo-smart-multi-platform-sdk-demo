@@ -5,11 +5,16 @@ struct HealthTab: View {
     @Environment(\.wsPalette) private var palette
 
     var body: some View {
+        let _ = controller.ui.isEnglish
         ScrollView {
             VStack(spacing: 14) {
                 syncHero
                 SegmentedPills(
-                    labels: ["今日", "7天", "30天"],
+                    labels: [
+                        DisplayLabels.t("今日", "Today"),
+                        DisplayLabels.t("7天", "7D"),
+                        DisplayLabels.t("30天", "30D"),
+                    ],
                     index: controller.ui.historyDays <= 1 ? 0 : (controller.ui.historyDays <= 7 ? 1 : 2)
                 ) { index in
                     controller.setHistoryDays(index == 0 ? 1 : (index == 1 ? 7 : 30))
@@ -17,8 +22,11 @@ struct HealthTab: View {
                 WSCard {
                     VStack(alignment: .leading, spacing: 8) {
                         SectionHead(
-                            "步数",
-                            "合计 \(controller.ui.stepChart.totalSteps) 步 · \(HealthDashboard.formatKm(controller.ui.stepChart.distanceMeters)) km · \(Int(controller.ui.stepChart.caloriesKcal)) kcal"
+                            DisplayLabels.t("步数", "Steps"),
+                            DisplayLabels.t(
+                                "合计 \(controller.ui.stepChart.totalSteps) 步 · \(HealthDashboard.formatKm(controller.ui.stepChart.distanceMeters)) km · \(Int(controller.ui.stepChart.caloriesKcal)) kcal",
+                                "Total \(controller.ui.stepChart.totalSteps) steps · \(HealthDashboard.formatKm(controller.ui.stepChart.distanceMeters)) km · \(Int(controller.ui.stepChart.caloriesKcal)) kcal"
+                            )
                         )
                         StepsBarChart(data: controller.ui.stepChart)
                     }
@@ -26,7 +34,7 @@ struct HealthTab: View {
                 WSCard {
                     VStack(alignment: .leading, spacing: 8) {
                         SectionHead(
-                            "睡眠分期",
+                            DisplayLabels.t("睡眠分期", "Sleep Stages"),
                             controller.ui.sleepChart.map { "\($0.date) · \(HealthDashboard.formatDuration($0.totalSleepMinutes))" } ?? "Hypnogram"
                         )
                         SleepHypnogramChart(data: controller.ui.sleepChart)
@@ -34,13 +42,19 @@ struct HealthTab: View {
                 }
                 WSCard {
                     VStack(alignment: .leading, spacing: 8) {
-                        SectionHead("心率趋势", "平滑曲线 + 渐变面积 + 峰值圆点")
+                        SectionHead(
+                            DisplayLabels.t("心率趋势", "Heart Rate Trend"),
+                            DisplayLabels.t("平滑曲线 + 渐变面积 + 峰值圆点", "Smooth curve + gradient fill + peak dot")
+                        )
                         HeartRateTrendChart(points: controller.ui.heartRatePoints)
                     }
                 }
                 WSCard {
                     VStack(alignment: .leading, spacing: 8) {
-                        SectionHead("体征速览", "血氧 / 血压 / HRV / 压力")
+                        SectionHead(
+                            DisplayLabels.t("体征速览", "Vitals Overview"),
+                            DisplayLabels.t("血氧 / 血压 / HRV / 压力", "SpO2 / BP / HRV / Stress")
+                        )
                         VitalBentoGrid(vitals: controller.ui.latestVitals)
                     }
                 }
@@ -54,13 +68,15 @@ struct HealthTab: View {
     private var syncHero: some View {
         let activeSession = controller.currentSession()
         let scopeLabel: String = {
-            guard let activeSession else { return "未连接设备 · 聚合展示全部历史" }
+            guard let activeSession else {
+                return DisplayLabels.t("未连接设备 · 聚合展示全部历史", "No device connected · Showing all history")
+            }
             let name = activeSession.state.deviceInfo?.name ?? activeSession.deviceId
             let mac = activeSession.mac ?? activeSession.deviceId
-            return "当前设备：\(name) · \(mac)"
+            return DisplayLabels.t("当前设备：\(name) · \(mac)", "Active: \(name) · \(mac)")
         }()
         return VStack(alignment: .leading, spacing: 10) {
-            Text("增量同步")
+            Text(DisplayLabels.t("增量同步", "Incremental Sync"))
                 .font(.system(size: 18, weight: .heavy))
                 .foregroundColor(.white)
             Text(scopeLabel)
@@ -72,20 +88,25 @@ struct HealthTab: View {
                 .clipShape(Capsule())
             Text(
                 controller.ui.syncing
-                    ? "正在同步，分类型回调计数实时刷新"
-                    : (controller.ui.syncCommitted ? "commit() 已确认" : "调用 syncHealthData 后必须执行 WSSyncCommitHook.commit()")
+                    ? DisplayLabels.t("正在同步，分类型回调计数实时刷新", "Syncing, per-type callback counts updating live")
+                    : (controller.ui.syncCommitted
+                        ? DisplayLabels.t("commit() 已确认", "commit() confirmed")
+                        : DisplayLabels.t("调用 syncHealthData 后必须执行 WSSyncCommitHook.commit()", "WSSyncCommitHook.commit() must be called after syncHealthData"))
             )
             .font(.system(size: 12))
             .foregroundColor(Color.white.opacity(0.86))
             .accessibilityIdentifier("sync_commit_status")
-            FlexibleCountWrap(counts: controller.ui.syncCounts.isEmpty
-                ? ["步数": 0, "睡眠": 0, "心率": 0, "血氧": 0]
-                : controller.ui.syncCounts)
+            FlexibleCountWrap(counts: controller.ui.syncCounts)
             HStack(spacing: 8) {
-                WSButton(controller.ui.syncing ? "同步中…" : "一键同步", tone: .success, enabled: !controller.ui.syncing, identifier: "sync_button") {
+                WSButton(
+                    controller.ui.syncing ? DisplayLabels.t("同步中…", "Syncing...") : DisplayLabels.t("一键同步", "Sync Now"),
+                    tone: .success,
+                    enabled: !controller.ui.syncing,
+                    identifier: "sync_button"
+                ) {
                     Task { await controller.syncHealth() }
                 }
-                WSButton("重置游标", tone: .ghost, identifier: "reset_cursor_button") {
+                WSButton(DisplayLabels.t("重置游标", "Reset Cursor"), tone: .ghost, identifier: "reset_cursor_button") {
                     controller.requestResetCursor()
                 }
             }
@@ -101,7 +122,10 @@ struct HealthTab: View {
     private var historyCard: some View {
         WSCard {
             VStack(alignment: .leading, spacing: 10) {
-                SectionHead("历史数据", "client.history.query* 本地 SQLite 查询")
+                SectionHead(
+                    DisplayLabels.t("历史数据", "History"),
+                    DisplayLabels.t("client.history.query* 本地 SQLite 查询", "client.history.query* local SQLite query")
+                )
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         ForEach(HistoryKind.allCases) { kind in
@@ -120,7 +144,7 @@ struct HealthTab: View {
                     }
                 }
                 if controller.ui.historyRows.isEmpty {
-                    HintText("当前筛选条件下暂无历史记录。")
+                    HintText(DisplayLabels.t("当前筛选条件下暂无历史记录。", "No history records for the current filter."))
                 } else {
                     ForEach(controller.ui.historyRows) { row in
                         VStack(alignment: .leading, spacing: 2) {
@@ -136,19 +160,21 @@ struct HealthTab: View {
 }
 
 private struct FlexibleCountWrap: View {
+    @EnvironmentObject private var controller: DemoController
     let counts: [String: Int]
 
     var body: some View {
-        let keys = ["步数", "睡眠", "心率", "血氧", "血压", "体温", "压力", "HRV", "运动"]
+        let _ = controller.ui.isEnglish
+        let kinds = HistoryKind.allCases
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                ForEach(keys.prefix(5), id: \.self) { key in
-                    WSPill(text: "\(key) \(counts[key] ?? 0)", color: .white, background: Color.white.opacity(0.16))
+                ForEach(Array(kinds.prefix(5))) { kind in
+                    WSPill(text: "\(kind.label) \(counts[kind.syncCountKey] ?? 0)", color: .white, background: Color.white.opacity(0.16))
                 }
             }
             HStack(spacing: 6) {
-                ForEach(Array(keys.suffix(4)), id: \.self) { key in
-                    WSPill(text: "\(key) \(counts[key] ?? 0)", color: .white, background: Color.white.opacity(0.16))
+                ForEach(Array(kinds.suffix(4))) { kind in
+                    WSPill(text: "\(kind.label) \(counts[kind.syncCountKey] ?? 0)", color: .white, background: Color.white.opacity(0.16))
                 }
             }
         }

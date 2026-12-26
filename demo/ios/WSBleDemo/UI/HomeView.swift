@@ -5,6 +5,7 @@ struct HomeView: View {
     @EnvironmentObject private var controller: DemoController
 
     var body: some View {
+        let _ = controller.ui.isEnglish
         let palette = controller.ui.darkTheme ? WSPalette.dark : WSPalette.light
         let online = controller.ui.sessions.filter { $0.snapshot.state.phase == .ready }.count
         ZStack(alignment: .bottom) {
@@ -66,7 +67,7 @@ struct HomeView: View {
     private func header(palette: WSPalette, online: Int) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(tabTitle(controller.selectedTab))
+                Text(controller.selectedTab.title)
                     .font(.system(size: 26, weight: .heavy))
                     .foregroundColor(palette.text1)
                 Button {
@@ -120,7 +121,7 @@ struct HomeView: View {
                 Button {
                     Task { await controller.selectTab(tab) }
                 } label: {
-                    Text(tabLabel(tab))
+                    Text(tab.tabLabel)
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(controller.selectedTab == tab ? palette.primary : palette.text2)
                         .frame(maxWidth: .infinity)
@@ -140,32 +141,17 @@ struct HomeView: View {
         .padding(.bottom, 16)
     }
 
-    private func tabTitle(_ tab: DemoTab) -> String {
-        switch tab {
-        case .device: return controller.ui.isEnglish ? "Device & Connection" : "设备与连接"
-        case .health: return controller.ui.isEnglish ? "Health & Sync" : "健康与同步"
-        case .measure: return controller.ui.isEnglish ? "Measure & Sport" : "点测与运动"
-        case .settings: return controller.ui.isEnglish ? "Settings & Interact" : "设置与交互"
-        }
-    }
-
-    private func tabLabel(_ tab: DemoTab) -> String {
-        switch tab {
-        case .device: return controller.ui.isEnglish ? "Devices" : "设备"
-        case .health: return controller.ui.isEnglish ? "Health" : "健康"
-        case .measure: return controller.ui.isEnglish ? "Measure" : "点测运动"
-        case .settings: return controller.ui.isEnglish ? "Settings" : "设置交互"
-        }
-    }
-
     @ViewBuilder
     private var dialogs: some View {
         if let prompt = controller.ui.forceBindPrompt {
             dialogCard(
-                title: "确认强制绑定",
-                message: "\(prompt.deviceLabel) 已被其他账号绑定。确认后将清除设备旧数据并绑定当前用户。",
-                cancel: "取消",
-                confirm: "强制绑定",
+                title: DisplayLabels.t("确认强制绑定", "Confirm Force Bind"),
+                message: DisplayLabels.t(
+                    "\(prompt.deviceLabel) 已被其他账号绑定。确认后将清除设备旧数据并绑定当前用户。",
+                    "\(prompt.deviceLabel) is bound to another account. Confirming will erase existing device data and bind to the current user."
+                ),
+                cancel: DisplayLabels.t("取消", "Cancel"),
+                confirm: DisplayLabels.t("强制绑定", "Force Bind"),
                 onCancel: { Task { await controller.confirmForceBind(false) } },
                 onConfirm: { Task { await controller.confirmForceBind(true) } }
             )
@@ -175,17 +161,20 @@ struct HomeView: View {
             dialogCard(
                 title: request.title,
                 message: request.message,
-                cancel: "取消",
-                confirm: "确认",
+                cancel: DisplayLabels.t("取消", "Cancel"),
+                confirm: DisplayLabels.t("确认", "Confirm"),
                 onCancel: { Task { await controller.resolveHighRisk(false) } },
                 onConfirm: { Task { await controller.resolveHighRisk(true) } }
             )
         } else if controller.ui.resetCursorConfirm {
             dialogCard(
-                title: "重置同步游标",
-                message: "重置后下次同步将重新全量拉取健康数据，是否继续？",
-                cancel: "取消",
-                confirm: "确认",
+                title: DisplayLabels.t("重置同步游标", "Reset Sync Cursor"),
+                message: DisplayLabels.t(
+                    "重置后下次同步将重新全量拉取健康数据，是否继续？",
+                    "Resetting the cursor will trigger a full health data sync next time. Continue?"
+                ),
+                cancel: DisplayLabels.t("取消", "Cancel"),
+                confirm: DisplayLabels.t("确认", "Confirm"),
                 onCancel: { Task { await controller.resolveResetCursor(false) } },
                 onConfirm: { Task { await controller.resolveResetCursor(true) } }
             )
@@ -197,21 +186,24 @@ struct HomeView: View {
         return ZStack {
             Color.black.opacity(0.45).ignoresSafeArea()
             VStack(alignment: .leading, spacing: 12) {
-                Text("输入设备密码")
+                Text(DisplayLabels.t("输入设备密码", "Enter Device Password"))
                     .font(.system(size: 17, weight: .bold))
                     .foregroundColor(palette.text1)
-                Text("\(prompt.deviceLabel) 需要输入连接密码后重新鉴权。")
+                Text(DisplayLabels.t(
+                    "\(prompt.deviceLabel) 需要输入连接密码后重新鉴权。",
+                    "\(prompt.deviceLabel) requires a connection password to re-authenticate."
+                ))
                     .font(.system(size: 13))
                     .foregroundColor(palette.text2)
-                SecureField("连接密码", text: $controller.passwordDraft)
+                SecureField(DisplayLabels.t("连接密码", "Connection Password"), text: $controller.passwordDraft)
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("password_field")
                 HStack {
                     Spacer()
-                    WSButton("取消", tone: .ghost) {
+                    WSButton(DisplayLabels.t("取消", "Cancel"), tone: .ghost) {
                         Task { await controller.submitPassword(nil) }
                     }
-                    WSButton("重试鉴权") {
+                    WSButton(DisplayLabels.t("重试鉴权", "Retry Auth")) {
                         Task { await controller.submitPassword(controller.passwordDraft) }
                     }
                 }

@@ -6,6 +6,7 @@ struct DeviceTab: View {
     @Environment(\.wsPalette) private var palette
 
     var body: some View {
+        let _ = controller.ui.isEnglish
         ScrollView {
             VStack(spacing: 14) {
                 permissionCard
@@ -23,19 +24,28 @@ struct DeviceTab: View {
         if (!controller.ui.permissionsGranted || controller.ui.permissionDenied) && !controller.ui.permissionGuideDismissed {
             WSCard {
                 VStack(alignment: .leading, spacing: 10) {
-                    SectionHead("蓝牙权限", "扫描与连接前需要授予蓝牙权限")
+                    SectionHead(
+                        DisplayLabels.t("蓝牙权限", "Bluetooth Permission"),
+                        DisplayLabels.t("扫描与连接前需要授予蓝牙权限", "Bluetooth permission is required before scanning and connecting")
+                    )
                     HintText(
                         controller.ui.permissionDenied
-                            ? "权限被拒绝。可点「稍后」关闭本提示，或前往系统设置开启后返回。"
-                            : "尚未授权。可申请蓝牙权限，或点「稍后」继续浏览。"
+                            ? DisplayLabels.t(
+                                "权限被拒绝。可点「稍后」关闭本提示，或前往系统设置开启后返回。",
+                                "Permission denied. Tap 'Later' to dismiss, or enable it in System Settings."
+                            )
+                            : DisplayLabels.t(
+                                "尚未授权。可申请蓝牙权限，或点「稍后」继续浏览。",
+                                "Not authorized yet. Request Bluetooth permission or tap 'Later' to continue."
+                            )
                     )
                     HStack(spacing: 8) {
-                        WSButton("申请蓝牙权限", identifier: "request_permission_button") {
+                        WSButton(DisplayLabels.t("申请蓝牙权限", "Request Permission"), identifier: "request_permission_button") {
                             Task { await controller.requestPermissions() }
                         }
-                        WSButton("稍后", tone: .ghost) { controller.dismissPermissionGuide() }
+                        WSButton(DisplayLabels.t("稍后", "Later"), tone: .ghost) { controller.dismissPermissionGuide() }
                         if controller.ui.permissionDenied {
-                            WSButton("前往设置", tone: .ghost, identifier: "open_settings_button") {
+                            WSButton(DisplayLabels.t("前往设置", "Open Settings"), tone: .ghost, identifier: "open_settings_button") {
                                 controller.openPermissionSettings()
                             }
                         }
@@ -48,13 +58,19 @@ struct DeviceTab: View {
     private var sessionCard: some View {
         WSCard {
             VStack(alignment: .leading, spacing: 10) {
-                SectionHead("多设备会话", "支持同时打开多个会话，点选卡片切换当前操作设备") {
-                    WSButton("扫描设备", identifier: "scan_button") {
+                SectionHead(
+                    DisplayLabels.t("多设备会话", "Multi-Device Sessions"),
+                    DisplayLabels.t("支持同时打开多个会话，点选卡片切换当前操作设备", "Open multiple sessions concurrently; tap a card to switch active device")
+                ) {
+                    WSButton(DisplayLabels.t("扫描设备", "Scan"), identifier: "scan_button") {
                         Task { await controller.openScanSheet() }
                     }
                 }
                 if controller.ui.sessions.isEmpty {
-                    HintText("尚未连接设备。打开扫描底栏后选择附近的 WS 穿戴设备。")
+                    HintText(DisplayLabels.t(
+                        "尚未连接设备。打开扫描底栏后选择附近的 WS 穿戴设备。",
+                        "No device connected. Open the scanner to select a nearby WS wearable."
+                    ))
                 } else {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
@@ -98,7 +114,7 @@ struct DeviceTab: View {
                 }
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundColor(palette.text2)
-                Button("刷新 RSSI") {
+                Button(DisplayLabels.t("刷新 RSSI", "Refresh RSSI")) {
                     Task { await controller.readRssi(card.snapshot.sessionKey) }
                 }
                 .font(.system(size: 11, weight: .semibold))
@@ -119,18 +135,27 @@ struct DeviceTab: View {
     private var portraitCard: some View {
         WSCard {
             VStack(alignment: .leading, spacing: 10) {
-                SectionHead("设备画像", "readDeviceInfo / readBattery / readCapabilities") {
-                    WSButton("刷新画像", tone: .ghost, identifier: "refresh_portrait_button") {
+                SectionHead(DisplayLabels.t("设备画像", "Device Profile"), "readDeviceInfo / readBattery / readCapabilities") {
+                    WSButton(DisplayLabels.t("刷新画像", "Refresh"), tone: .ghost, identifier: "refresh_portrait_button") {
                         Task { await controller.refreshPortrait(force: true) }
                     }
                 }
                 if let info = controller.ui.deviceInfo ?? controller.currentSession()?.state.deviceInfo {
-                    HintText("名称 \(DisplayLabels.displayText(info.name)) · 固件 \(DisplayLabels.displayText(info.firmwareVersion)) · \(DisplayLabels.deviceType(info.deviceType))")
+                    HintText(DisplayLabels.t(
+                        "名称 \(DisplayLabels.displayText(info.name)) · 固件 \(DisplayLabels.displayText(info.firmwareVersion)) · \(DisplayLabels.deviceType(info.deviceType))",
+                        "Name \(DisplayLabels.displayText(info.name)) · FW \(DisplayLabels.displayText(info.firmwareVersion)) · \(DisplayLabels.deviceType(info.deviceType))"
+                    ))
                 } else {
-                    HintText("连接就绪后将自动读取设备信息、电量与能力矩阵。")
+                    HintText(DisplayLabels.t(
+                        "连接就绪后将自动读取设备信息、电量与能力矩阵。",
+                        "Device info, battery, and capabilities load automatically when ready."
+                    ))
                 }
                 if let battery = controller.ui.battery ?? controller.currentSession()?.state.battery {
-                    HintText("电量 \(battery.percent)% · \(DisplayLabels.charging(battery.chargingState))")
+                    HintText(DisplayLabels.t(
+                        "电量 \(battery.percent)% · \(DisplayLabels.charging(battery.chargingState))",
+                        "Battery \(battery.percent)% · \(DisplayLabels.charging(battery.chargingState))"
+                    ))
                 }
                 if let caps = controller.ui.capabilities ?? controller.currentSession()?.capabilities {
                     capabilityMatrix(caps)
@@ -141,17 +166,17 @@ struct DeviceTab: View {
 
     private func capabilityMatrix(_ caps: WSDeviceCapabilities) -> some View {
         let items: [(String, WSFeatureAccess)] = [
-            ("语言", caps.language),
-            ("显示格式", caps.displayFormat),
-            ("单位", caps.units),
-            ("抬腕亮屏", caps.raiseToWake),
-            ("勿扰", caps.doNotDisturb),
-            ("亮屏时长", caps.screenDuration),
-            ("闹钟", caps.alarm),
-            ("久坐提醒", caps.sedentaryReminder),
-            ("喝水提醒", caps.drinkWaterReminder),
-            ("心率自动监测", caps.heartRate.autoMeasure),
-            ("血氧自动监测", caps.spO2.autoMeasure),
+            (DisplayLabels.t("语言", "Language"), caps.language),
+            (DisplayLabels.t("显示格式", "Display Format"), caps.displayFormat),
+            (DisplayLabels.t("单位", "Units"), caps.units),
+            (DisplayLabels.t("抬腕亮屏", "Raise to Wake"), caps.raiseToWake),
+            (DisplayLabels.t("勿扰", "Do Not Disturb"), caps.doNotDisturb),
+            (DisplayLabels.t("亮屏时长", "Screen Timeout"), caps.screenDuration),
+            (DisplayLabels.t("闹钟", "Alarms"), caps.alarm),
+            (DisplayLabels.t("久坐提醒", "Sedentary"), caps.sedentaryReminder),
+            (DisplayLabels.t("喝水提醒", "Hydration"), caps.drinkWaterReminder),
+            (DisplayLabels.t("心率自动监测", "Auto HR"), caps.heartRate.autoMeasure),
+            (DisplayLabels.t("血氧自动监测", "Auto SpO2"), caps.spO2.autoMeasure),
         ]
         return FlexibleChipWrap(items: items)
     }
@@ -159,24 +184,27 @@ struct DeviceTab: View {
     private var lifecycleCard: some View {
         WSCard {
             VStack(alignment: .leading, spacing: 10) {
-                SectionHead("生命周期", "断开、解绑、重启、恢复出厂与广播对时")
+                SectionHead(
+                    DisplayLabels.t("生命周期", "Lifecycle"),
+                    DisplayLabels.t("断开、解绑、重启、恢复出厂与广播对时", "Disconnect, unbind, reboot, factory reset & broadcast time sync")
+                )
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
-                        WSButton("断开连接", tone: .ghost, identifier: "disconnect_button") {
+                        WSButton(DisplayLabels.t("断开连接", "Disconnect"), tone: .ghost, identifier: "disconnect_button") {
                             Task { await controller.disconnectCurrent() }
                         }
-                        WSButton("广播对时", identifier: "broadcast_sync_button") {
+                        WSButton(DisplayLabels.t("广播对时", "Broadcast Time"), identifier: "broadcast_sync_button") {
                             Task { await controller.broadcastSyncTime() }
                         }
                     }
                     HStack(spacing: 8) {
-                        WSButton("解绑", tone: .danger) { controller.requestHighRisk(.unbind) }
-                        WSButton("重启", tone: .danger) { controller.requestHighRisk(.reboot) }
-                        WSButton("恢复出厂", tone: .danger) { controller.requestHighRisk(.factoryReset) }
+                        WSButton(DisplayLabels.t("解绑", "Unbind"), tone: .danger) { controller.requestHighRisk(.unbind) }
+                        WSButton(DisplayLabels.t("重启", "Reboot"), tone: .danger) { controller.requestHighRisk(.reboot) }
+                        WSButton(DisplayLabels.t("恢复出厂", "Factory Reset"), tone: .danger) { controller.requestHighRisk(.factoryReset) }
                     }
                     HStack(spacing: 8) {
-                        WSButton("关机", tone: .danger) { controller.requestHighRisk(.shutdown) }
-                        WSButton("清空数据", tone: .danger) { controller.requestHighRisk(.clearData) }
+                        WSButton(DisplayLabels.t("关机", "Shutdown"), tone: .danger) { controller.requestHighRisk(.shutdown) }
+                        WSButton(DisplayLabels.t("清空数据", "Clear Data"), tone: .danger) { controller.requestHighRisk(.clearData) }
                     }
                 }
             }

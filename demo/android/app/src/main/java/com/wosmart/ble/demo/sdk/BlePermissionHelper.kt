@@ -26,9 +26,15 @@ object BlePermissionHelper {
 
     fun deniedHint(): String {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            "需要蓝牙扫描与连接权限才能发现和连接设备。请授权；若已拒绝，请前往系统设置开启。"
+            DisplayLabels.t(
+                "需要蓝牙扫描与连接权限才能发现和连接设备。请授权；若已拒绝，请前往系统设置开启。",
+                "Bluetooth scan & connect permissions are required to discover and connect devices. Please grant them in system settings.",
+            )
         } else {
-            "Android 11 及以下扫描蓝牙需要定位权限。请授权；若已拒绝，请前往系统设置开启。"
+            DisplayLabels.t(
+                "Android 11 及以下扫描蓝牙需要定位权限。请授权；若已拒绝，请前往系统设置开启。",
+                "Location permission is required to scan Bluetooth devices on Android 11 and below. Please grant it in system settings.",
+            )
         }
     }
 }

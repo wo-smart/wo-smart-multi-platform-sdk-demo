@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wosmart.ble.demo.sdk.DisplayLabels
 import com.wosmart.ble.demo.sdk.HealthDashboard
 import com.wosmart.ble.demo.sdk.HeartRatePoint
 import com.wosmart.ble.demo.sdk.SleepChartData
@@ -41,7 +42,10 @@ import kotlin.math.max
 fun StepsBarChart(data: StepChartData, modifier: Modifier = Modifier) {
     val palette = LocalWsPalette.current
     if (!data.hasData) {
-        EmptyChartHint("暂无步数记录", "完成一次健康同步后，这里会绘制真实分桶柱状图。")
+        EmptyChartHint(
+            DisplayLabels.t("暂无步数记录", "No Step Records"),
+            DisplayLabels.t("完成一次健康同步后，这里会绘制真实分桶柱状图。", "Complete a health sync to render bucketed step bars here."),
+        )
         return
     }
     val peak = data.bars.maxOf { it.value }.coerceAtLeast(1)
@@ -91,7 +95,10 @@ fun StepsBarChart(data: StepChartData, modifier: Modifier = Modifier) {
 fun SleepHypnogram(data: SleepChartData, modifier: Modifier = Modifier) {
     val palette = LocalWsPalette.current
     if (!data.hasData) {
-        EmptyChartHint("暂无睡眠分期", "同步后将按清醒 / REM / 浅睡 / 深睡绘制阶梯图。")
+        EmptyChartHint(
+            DisplayLabels.t("暂无睡眠分期", "No Sleep Stages"),
+            DisplayLabels.t("同步后将按清醒 / REM / 浅睡 / 深睡绘制阶梯图。", "Sync to plot Awake / REM / Light / Deep sleep stages."),
+        )
         return
     }
     val start = data.stages.minOfOrNull { it.startSec } ?: data.startSec
@@ -131,10 +138,10 @@ fun SleepHypnogram(data: SleepChartData, modifier: Modifier = Modifier) {
         SleepStack(data.awakeMinutes / total.toFloat(), palette.amber)
     }
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        LegendItem("深睡 ${HealthDashboard.formatDuration(data.deepMinutes)}", palette.deepSleep)
-        LegendItem("浅睡 ${HealthDashboard.formatDuration(data.lightMinutes)}", palette.lightSleep)
+        LegendItem("${DisplayLabels.t("深睡", "Deep")} ${HealthDashboard.formatDuration(data.deepMinutes)}", palette.deepSleep)
+        LegendItem("${DisplayLabels.t("浅睡", "Light")} ${HealthDashboard.formatDuration(data.lightMinutes)}", palette.lightSleep)
         LegendItem("REM ${HealthDashboard.formatDuration(data.remMinutes)}", palette.remSleep)
-        LegendItem("清醒 ${HealthDashboard.formatDuration(data.awakeMinutes)}", palette.amber)
+        LegendItem("${DisplayLabels.t("清醒", "Awake")} ${HealthDashboard.formatDuration(data.awakeMinutes)}", palette.amber)
     }
 }
 
@@ -142,7 +149,10 @@ fun SleepHypnogram(data: SleepChartData, modifier: Modifier = Modifier) {
 fun HeartRateAreaChart(points: List<HeartRatePoint>, modifier: Modifier = Modifier) {
     val palette = LocalWsPalette.current
     if (points.size < 2) {
-        EmptyChartHint("暂无心率曲线", "同步全天心率后，将绘制平滑面积图并标注峰值。")
+        EmptyChartHint(
+            DisplayLabels.t("暂无心率曲线", "No Heart Rate Curve"),
+            DisplayLabels.t("同步全天心率后，将绘制平滑面积图并标注峰值。", "Sync all-day heart rate data to plot the curve and peak."),
+        )
         return
     }
     val minBpm = (points.minOf { it.bpm } - 6).coerceAtLeast(40)
@@ -187,7 +197,7 @@ fun HeartRateAreaChart(points: List<HeartRatePoint>, modifier: Modifier = Modifi
             drawCircle(palette.coral, radius = 4.2.dp.toPx(), center = Offset(peakX, peakY))
         }
         Text(
-            "峰值 ${peak.bpm} bpm",
+            DisplayLabels.t("峰值 ${peak.bpm} bpm", "Peak ${peak.bpm} bpm"),
             color = palette.text2,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,

@@ -37,6 +37,7 @@ import com.wosmart.ble.demo.DemoUiState
 import com.wosmart.ble.demo.DemoViewModel
 import com.wosmart.ble.demo.sdk.CapabilityGate
 import com.wosmart.ble.demo.sdk.DisplayLabels
+import com.wosmart.ble.demo.sdk.FeatureAccessLevel
 import com.wosmart.ble.demo.ui.components.HintText
 import com.wosmart.ble.demo.ui.components.KeyValue
 import com.wosmart.ble.demo.ui.components.PillTone
@@ -46,6 +47,7 @@ import com.wosmart.ble.demo.ui.components.WsButtonTone
 import com.wosmart.ble.demo.ui.components.WsCard
 import com.wosmart.ble.demo.ui.components.WsPill
 import com.wosmart.ble.demo.ui.theme.LocalWsPalette
+import com.wosmart.ble.sdk.generated.WSFeatureAccess
 import com.wosmart.ble.sdk.generated.WSReminderType
 import com.wosmart.ble.sdk.generated.WSTemperatureUnit
 
@@ -67,11 +69,11 @@ fun SettingsTab(state: DemoUiState, vm: DemoViewModel) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            InteractTile("🕒", "一键对时", "settings.syncTime()", false, Modifier.weight(1f)) { vm.syncTime() }
+            InteractTile("🕒", DisplayLabels.t("一键对时", "Sync Time"), "settings.syncTime()", false, Modifier.weight(1f)) { vm.syncTime() }
             InteractTile(
                 "🔔",
-                "查找设备",
-                if (state.findingDevice) "设备震动中，点击停止" else "点击开始震动",
+                DisplayLabels.t("查找设备", "Find Device"),
+                if (state.findingDevice) DisplayLabels.t("设备震动中，点击停止", "Vibrating, tap to stop") else DisplayLabels.t("点击开始震动", "Tap to vibrate"),
                 state.findingDevice,
                 Modifier.weight(1f),
             ) { vm.setFindDevice(!state.findingDevice) }
@@ -79,16 +81,22 @@ fun SettingsTab(state: DemoUiState, vm: DemoViewModel) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             InteractTile(
                 "📸",
-                "遥控拍照",
-                if (state.cameraMode) state.lastShutterText else "监听快门事件",
+                DisplayLabels.t("遥控拍照", "Remote Camera"),
+                if (state.cameraMode) state.lastShutterText.ifBlank { DisplayLabels.t("尚未收到快门事件", "No shutter event yet") } else DisplayLabels.t("监听快门事件", "Listen for shutter"),
                 state.cameraMode,
                 Modifier.weight(1f),
             ) { vm.setCameraMode(!state.cameraMode) }
-            InteractTile("💬", "测试消息推送", "向设备推送一条测试通知", false, Modifier.weight(1f)) {
+            InteractTile(
+                "💬",
+                DisplayLabels.t("测试消息推送", "Test Push"),
+                DisplayLabels.t("向设备推送一条测试通知", "Send a test notification to device"),
+                false,
+                Modifier.weight(1f),
+            ) {
                 if (state.currentSessionKey == null) {
-                    vm.showHint("请先连接并选择一台设备")
+                    vm.showHint(DisplayLabels.t("请先连接并选择一台设备", "Please connect and select a device first"))
                 } else if (caps?.notifications != true) {
-                    vm.showHint("当前设备不支持消息通知")
+                    vm.showHint(DisplayLabels.t("当前设备不支持消息通知", "Notifications are not supported by this device"))
                 } else {
                     vm.pushTestMessage()
                 }
@@ -97,14 +105,14 @@ fun SettingsTab(state: DemoUiState, vm: DemoViewModel) {
 
         WsCard {
             SectionHead(
-                title = "闹钟管理（CRUD）",
-                subtitle = "readAlarms / add / modify / delete · 容量 ${state.alarmCapacity}",
+                title = DisplayLabels.t("闹钟管理（CRUD）", "Alarms (CRUD)"),
+                subtitle = "readAlarms / add / modify / delete · ${DisplayLabels.t("容量", "Cap")} ${state.alarmCapacity}",
                 trailing = {
-                    WsButton("+ 新增", {
+                    WsButton(DisplayLabels.t("+ 新增", "+ Add"), {
                         if (state.currentSessionKey == null) {
-                            vm.showHint("请先连接并选择一台设备")
+                            vm.showHint(DisplayLabels.t("请先连接并选择一台设备", "Please connect and select a device first"))
                         } else if (!CapabilityGate.canWrite(caps?.alarm)) {
-                            vm.showHint("当前设备闹钟不可写")
+                            vm.showHint(DisplayLabels.t("当前设备闹钟不可写", "Alarms are not writable on this device"))
                         } else {
                             showAlarmDialog = true
                         }
@@ -112,12 +120,12 @@ fun SettingsTab(state: DemoUiState, vm: DemoViewModel) {
                 },
             )
             if (caps == null) {
-                HintText("连接设备后将按闹钟能力位展示 CRUD。")
+                HintText(DisplayLabels.t("连接设备后将按闹钟能力位展示 CRUD。", "Connect a device to show alarm CRUD gated by capabilities."))
             } else if (!CapabilityGate.canRead(caps.alarm) && !CapabilityGate.canWrite(caps.alarm)) {
-                HintText("当前设备不支持闹钟，相关入口已按能力位隐藏。")
+                HintText(DisplayLabels.t("当前设备不支持闹钟，相关入口已按能力位隐藏。", "Alarms are not supported by this device; actions hidden."))
             }
             if (state.alarms.isEmpty()) {
-                HintText("暂无闹钟。可读取设备列表或新增一条。")
+                HintText(DisplayLabels.t("暂无闹钟。可读取设备列表或新增一条。", "No alarms yet. Read from device or add one."))
             }
             state.alarms.forEach { alarm ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -129,7 +137,7 @@ fun SettingsTab(state: DemoUiState, vm: DemoViewModel) {
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Monospace,
                         )
-                        Text(alarm.label ?: "闹钟 ${alarm.id}", color = palette.text2, fontSize = 11.5.sp)
+                        Text(alarm.label ?: DisplayLabels.t("闹钟 ${alarm.id}", "Alarm ${alarm.id}"), color = palette.text2, fontSize = 11.5.sp)
                     }
                     Switch(
                         checked = alarm.enabled,
@@ -137,14 +145,14 @@ fun SettingsTab(state: DemoUiState, vm: DemoViewModel) {
                         enabled = CapabilityGate.canWrite(caps?.alarm),
                         colors = SwitchDefaults.colors(checkedTrackColor = palette.emerald),
                     )
-                    WsButton("删", { vm.deleteAlarm(alarm.id) }, tone = WsButtonTone.Danger, compact = true, enabled = CapabilityGate.canWrite(caps?.alarm))
+                    WsButton(DisplayLabels.t("删", "Del"), { vm.deleteAlarm(alarm.id) }, tone = WsButtonTone.Danger, compact = true, enabled = CapabilityGate.canWrite(caps?.alarm))
                 }
             }
-            WsButton("读取闹钟", {
+            WsButton(DisplayLabels.t("读取闹钟", "Read Alarms"), {
                 if (state.currentSessionKey == null) {
-                    vm.showHint("请先连接并选择一台设备")
+                    vm.showHint(DisplayLabels.t("请先连接并选择一台设备", "Please connect and select a device first"))
                 } else if (!CapabilityGate.canRead(caps?.alarm)) {
-                    vm.showHint("当前设备不支持读取闹钟")
+                    vm.showHint(DisplayLabels.t("当前设备不支持读取闹钟", "Reading alarms is not supported by this device"))
                 } else {
                     vm.loadAlarms()
                 }
@@ -153,28 +161,38 @@ fun SettingsTab(state: DemoUiState, vm: DemoViewModel) {
 
         WsCard {
             SectionHead(
-                title = "消息通知渠道",
+                title = DisplayLabels.t("消息通知渠道", "Notification Channels"),
                 subtitle = "readSupportedMessageChannels()",
                 trailing = {
                     WsPill(
                         when {
-                            caps == null -> "待连接"
-                            caps.notifications -> "支持开关"
-                            else -> "设备不支持"
+                            caps == null -> DisplayLabels.t("待连接", "Disconnected")
+                            caps.notifications -> DisplayLabels.t("支持开关", "Supported")
+                            else -> DisplayLabels.t("设备不支持", "Unsupported")
                         },
                         if (caps?.notifications == true) PillTone.Emerald else PillTone.Muted,
                     )
                 },
             )
             if (caps == null) {
-                HintText("连接设备后读取支持渠道；不支持的设备会明确提示，避免误发指令。")
+                HintText(
+                    DisplayLabels.t(
+                        "连接设备后读取支持渠道；不支持的设备会明确提示，避免误发指令。",
+                        "Connect a device to read supported channels; unsupported devices are clearly gated.",
+                    ),
+                )
             } else if (caps.notifications != true) {
-                HintText("当前设备无消息通知能力，已按 capabilities 自动屏蔽开关，避免误发指令。")
+                HintText(
+                    DisplayLabels.t(
+                        "当前设备无消息通知能力，已按 capabilities 自动屏蔽开关，避免误发指令。",
+                        "This device does not support notifications; toggles are disabled via capabilities.",
+                    ),
+                )
             } else {
-                WsButton("读取支持渠道与开关", { vm.loadNotifications() }, tone = WsButtonTone.Soft, compact = true)
+                WsButton(DisplayLabels.t("读取支持渠道与开关", "Read Channels & Toggles"), { vm.loadNotifications() }, tone = WsButtonTone.Soft, compact = true)
                 state.notificationConfig?.let { config ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("通知总开关", color = palette.text1, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                        Text(DisplayLabels.t("通知总开关", "Master Switch"), color = palette.text1, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
                         Switch(
                             checked = config.masterEnabled,
                             onCheckedChange = { vm.toggleNotificationMaster() },
@@ -208,14 +226,14 @@ fun SettingsTab(state: DemoUiState, vm: DemoViewModel) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column {
-                    Text("基础设置与目标", color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text("按能力位分组展示读写，避免表单堆叠", color = palette.text2, fontSize = 11.5.sp)
+                    Text(DisplayLabels.t("基础设置与目标", "Basic Settings & Goals"), color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(DisplayLabels.t("按能力位分组展示读写，避免表单堆叠", "Capability-gated read/write settings"), color = palette.text2, fontSize = 11.5.sp)
                 }
-                WsPill(if (settingsExpanded) "收起" else "展开", PillTone.Muted)
+                WsPill(if (settingsExpanded) DisplayLabels.t("收起", "Collapse") else DisplayLabels.t("展开", "Expand"), PillTone.Muted)
             }
             if (settingsExpanded) {
-                WsButton("读取当前设置", { vm.loadSettings() }, tone = WsButtonTone.Soft, compact = true)
-                SettingAccess("语言", CapabilityGate.label(caps?.language))
+                WsButton(DisplayLabels.t("读取当前设置", "Read Current Settings"), { vm.loadSettings() }, tone = WsButtonTone.Soft, compact = true)
+                SettingAccess(DisplayLabels.t("语言", "Language"), caps?.language)
                 if (CapabilityGate.canWrite(caps?.language)) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         (state.supportedLanguages.ifEmpty { listOfNotNull(state.language) }).take(8).forEach { language ->
@@ -233,43 +251,49 @@ fun SettingsTab(state: DemoUiState, vm: DemoViewModel) {
                         }
                     }
                 } else if (state.language != null) {
-                    KeyValue("当前语言", DisplayLabels.language(state.language))
+                    KeyValue(DisplayLabels.t("当前语言", "Current Language"), DisplayLabels.language(state.language))
                 }
-                SettingAccess("显示格式", CapabilityGate.label(caps?.displayFormat))
+                SettingAccess(DisplayLabels.t("显示格式", "Display Format"), caps?.displayFormat)
                 state.displayFormat?.let { format ->
-                    KeyValue("小时制", if (format.is24Hour) "24 小时" else "12 小时")
-                    KeyValue("单位制", if (format.isMetric) "公制" else "英制")
+                    KeyValue(
+                        DisplayLabels.t("小时制", "Time Format"),
+                        if (format.is24Hour) DisplayLabels.t("24 小时", "24-Hour") else DisplayLabels.t("12 小时", "12-Hour"),
+                    )
+                    KeyValue(
+                        DisplayLabels.t("单位制", "Unit System"),
+                        if (format.isMetric) DisplayLabels.t("公制", "Metric") else DisplayLabels.t("英制", "Imperial"),
+                    )
                     if (CapabilityGate.canWrite(caps?.displayFormat)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            WsButton("切换 12/24 小时", { vm.toggleHourFormat() }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
-                            WsButton("切换公英制", { vm.toggleMetric() }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
+                            WsButton(DisplayLabels.t("切换 12/24 小时", "Toggle 12/24h"), { vm.toggleHourFormat() }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
+                            WsButton(DisplayLabels.t("切换公英制", "Toggle Metric"), { vm.toggleMetric() }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
                         }
                     }
                 }
-                SettingAccess("单位", CapabilityGate.label(caps?.units))
+                SettingAccess(DisplayLabels.t("单位", "Units"), caps?.units)
                 state.units?.let { units ->
-                    KeyValue("温度单位", if (units.temperature == WSTemperatureUnit.fahrenheit) "℉" else "℃")
+                    KeyValue(DisplayLabels.t("温度单位", "Temp Unit"), if (units.temperature == WSTemperatureUnit.fahrenheit) "℉" else "℃")
                     if (CapabilityGate.canWrite(caps?.units)) {
-                        WsButton("切换温度单位", { vm.toggleTemperatureUnit() }, tone = WsButtonTone.Subtle, compact = true)
+                        WsButton(DisplayLabels.t("切换温度单位", "Toggle Temp Unit"), { vm.toggleTemperatureUnit() }, tone = WsButtonTone.Subtle, compact = true)
                     }
                 }
-                SettingAccess("亮屏时长", CapabilityGate.label(caps?.screenDuration))
-                state.screenDuration?.let { KeyValue("当前亮屏", "$it 秒") }
+                SettingAccess(DisplayLabels.t("亮屏时长", "Screen Timeout"), caps?.screenDuration)
+                state.screenDuration?.let { KeyValue(DisplayLabels.t("当前亮屏", "Current Timeout"), DisplayLabels.t("$it 秒", "${it}s")) }
                 if (CapabilityGate.canWrite(caps?.screenDuration)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        WsButton("5 秒", { vm.setScreenDuration(5) }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
-                        WsButton("10 秒", { vm.setScreenDuration(10) }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
+                        WsButton(DisplayLabels.t("5 秒", "5s"), { vm.setScreenDuration(5) }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
+                        WsButton(DisplayLabels.t("10 秒", "10s"), { vm.setScreenDuration(10) }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
                     }
                 }
-                SettingSwitch("抬腕亮屏", state.raiseToWake?.enabled == true, CapabilityGate.canWrite(caps?.raiseToWake)) { vm.toggleRaiseToWake() }
-                SettingSwitch("勿扰模式", state.doNotDisturb?.enabled == true, CapabilityGate.canWrite(caps?.doNotDisturb)) { vm.toggleDoNotDisturb() }
-                WsButton("写入示例用户资料", { vm.saveDemoProfile() }, tone = WsButtonTone.Subtle, compact = true)
-                state.goals?.let { KeyValue("目标步数", "${it.steps}") }
-                WsButton("写入示例活动目标", { vm.saveDemoGoals() }, tone = WsButtonTone.Subtle, compact = true)
-                SettingSwitch("久坐提醒", state.sedentary?.enabled == true, CapabilityGate.canWrite(caps?.sedentaryReminder)) {
+                SettingSwitch(DisplayLabels.t("抬腕亮屏", "Raise to Wake"), state.raiseToWake?.enabled == true, CapabilityGate.canWrite(caps?.raiseToWake)) { vm.toggleRaiseToWake() }
+                SettingSwitch(DisplayLabels.t("勿扰模式", "Do Not Disturb"), state.doNotDisturb?.enabled == true, CapabilityGate.canWrite(caps?.doNotDisturb)) { vm.toggleDoNotDisturb() }
+                WsButton(DisplayLabels.t("写入示例用户资料", "Write Demo Profile"), { vm.saveDemoProfile() }, tone = WsButtonTone.Subtle, compact = true)
+                state.goals?.let { KeyValue(DisplayLabels.t("目标步数", "Step Goal"), "${it.steps}") }
+                WsButton(DisplayLabels.t("写入示例活动目标", "Write Demo Goals"), { vm.saveDemoGoals() }, tone = WsButtonTone.Subtle, compact = true)
+                SettingSwitch(DisplayLabels.t("久坐提醒", "Sedentary Reminder"), state.sedentary?.enabled == true, CapabilityGate.canWrite(caps?.sedentaryReminder)) {
                     vm.toggleReminder(WSReminderType.sedentary)
                 }
-                SettingSwitch("喝水提醒", state.drinkWater?.enabled == true, CapabilityGate.canWrite(caps?.drinkWaterReminder)) {
+                SettingSwitch(DisplayLabels.t("喝水提醒", "Drink Water Reminder"), state.drinkWater?.enabled == true, CapabilityGate.canWrite(caps?.drinkWaterReminder)) {
                     vm.toggleReminder(WSReminderType.drinkWater)
                 }
             }
@@ -279,24 +303,24 @@ fun SettingsTab(state: DemoUiState, vm: DemoViewModel) {
     if (showAlarmDialog) {
         var hour by remember { mutableStateOf("07") }
         var minute by remember { mutableStateOf("30") }
-        var label by remember { mutableStateOf("新闹钟") }
+        var label by remember { mutableStateOf(DisplayLabels.t("新闹钟", "New Alarm")) }
         AlertDialog(
             onDismissRequest = { showAlarmDialog = false },
-            title = { Text("新增闹钟") },
+            title = { Text(DisplayLabels.t("新增闹钟", "Add Alarm")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = hour, onValueChange = { hour = it.filter(Char::isDigit).take(2) }, label = { Text("时") })
-                    OutlinedTextField(value = minute, onValueChange = { minute = it.filter(Char::isDigit).take(2) }, label = { Text("分") })
-                    OutlinedTextField(value = label, onValueChange = { label = it }, label = { Text("标签") })
+                    OutlinedTextField(value = hour, onValueChange = { hour = it.filter(Char::isDigit).take(2) }, label = { Text(DisplayLabels.t("时", "Hour")) })
+                    OutlinedTextField(value = minute, onValueChange = { minute = it.filter(Char::isDigit).take(2) }, label = { Text(DisplayLabels.t("分", "Minute")) })
+                    OutlinedTextField(value = label, onValueChange = { label = it }, label = { Text(DisplayLabels.t("标签", "Label")) })
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     vm.addAlarm(hour.toIntOrNull()?.coerceIn(0, 23), minute.toIntOrNull()?.coerceIn(0, 59), label.ifBlank { "Demo" })
                     showAlarmDialog = false
-                }) { Text("保存") }
+                }) { Text(DisplayLabels.t("保存", "Save")) }
             },
-            dismissButton = { TextButton(onClick = { showAlarmDialog = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { showAlarmDialog = false }) { Text(DisplayLabels.t("取消", "Cancel")) } },
         )
     }
 }
@@ -326,18 +350,36 @@ private fun InteractTile(
 }
 
 @Composable
-private fun SettingAccess(name: String, access: String) {
-    KeyValue(name, access)
-    if (access == "不支持") HintText("$name 不受当前设备支持，相关读写按钮已隐藏。")
-    else if (access == "只写") HintText("$name 为只写项，不提供读取按钮。")
-    else if (access == "只读") HintText("$name 为只读项，不提供写入按钮。")
+private fun SettingAccess(name: String, access: WSFeatureAccess?) {
+    KeyValue(name, CapabilityGate.label(access))
+    when (CapabilityGate.level(access)) {
+        FeatureAccessLevel.Unsupported -> HintText(
+            DisplayLabels.t(
+                "$name 不受当前设备支持，相关读写按钮已隐藏。",
+                "$name is not supported by this device; read/write actions are hidden.",
+            ),
+        )
+        FeatureAccessLevel.WriteOnly -> HintText(
+            DisplayLabels.t(
+                "$name 为只写项，不提供读取按钮。",
+                "$name is write-only; read action is hidden.",
+            ),
+        )
+        FeatureAccessLevel.ReadOnly -> HintText(
+            DisplayLabels.t(
+                "$name 为只读项，不提供写入按钮。",
+                "$name is read-only; write action is hidden.",
+            ),
+        )
+        FeatureAccessLevel.ReadWrite -> Unit
+    }
 }
 
 @Composable
 private fun SettingSwitch(label: String, checked: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     val palette = LocalWsPalette.current
     if (!enabled && !checked) {
-        HintText("$label 当前不可写。")
+        HintText(DisplayLabels.t("$label 当前不可写。", "$label is currently not writable."))
         return
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
