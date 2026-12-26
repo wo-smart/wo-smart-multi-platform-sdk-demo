@@ -6,11 +6,21 @@
 Current Version: **`v1.1.5`**
 <!-- WS_SDK_VERSION:END -->
 
-This repository is the official distribution and integration hub for the **WoSmart Unified Multi-Platform BLE SDK (WS BLE SDK)**. It provides binary packages and complete developer documentation with a unified API across Android, iOS, Mini Program (MP), and Flutter, supporting **CM / CV / JW** device families.
+This repository is the official distribution, documentation, and multi-platform UI Demo hub for the **WoSmart Unified Multi-Platform BLE SDK (WS BLE SDK)**. It provides closed-source binary libraries, complete bilingual developer documentation, and runnable native UI / CLI demos across **Android, iOS, Mini Program (MP), Flutter (Mobile + Desktop), and Standard C99 (macOS / Windows / Linux)**, supporting **CM / CV / JW** device families.
 
 > For standalone archives of previous releases, visit **GitHub Releases**:
 > https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo/releases
 > (China mirror on Gitee Releases: https://gitee.com/priodigit/wo-smart-multi-platform-sdk-demo/releases)
+
+---
+
+## Official Demo UI Showcase
+
+All native Demo apps (`demo/android`, `demo/ios`, `demo/flutter`, `demo/mp`) follow the unified 4-Tab architecture with **English / Simplified Chinese** localization, **Light / Dark** themes, multi-device concurrent sessions, incremental health sync charts, and the Bio-Sensor Spot Measure Dial:
+
+| Devices & Sessions | Health & Sync | Measure & Sport | Settings & Interact |
+| :---: | :---: | :---: | :---: |
+| <img src="assets/screenshots/tab-device-en.png" alt="Devices & Sessions" width="210" /> | <img src="assets/screenshots/tab-health-en.png" alt="Health & Sync" width="210" /> | <img src="assets/screenshots/tab-measure-en.png" alt="Measure & Sport" width="210" /> | <img src="assets/screenshots/tab-settings-en.png" alt="Settings & Interact" width="210" /> |
 
 ---
 
@@ -23,8 +33,15 @@ wo-smart-multi-platform-sdk-demo/
 ├── CHANGELOG.md               # Changelog (English)
 ├── CHANGELOG.zh-CN.md         # Changelog (Simplified Chinese)
 ├── Package.swift              # iOS SwiftPM entry point (pointing to libs/ios/WSBleSDK.xcframework)
-├── assets/                    # Brand logo, share QR card PNG & self-hostable selector HTML
+├── assets/                    # Brand logo, share QR card PNG & 4-Tab bilingual UI screenshots
+│   └── screenshots/           # Official Demo UI screenshots (EN / ZH)
 ├── tools/                     # Share assets generator script (QR card + bilingual selector page)
+├── demo/                      # Runnable official Demo projects across 5 platforms
+│   ├── android/               # Kotlin + Jetpack Compose native Demo
+│   ├── ios/                   # Swift + SwiftUI native Demo
+│   ├── flutter/               # Reusable Flutter UI Kit + 5-platform App (Android/iOS/macOS/Windows/Linux)
+│   ├── mp/                    # Pure native WeChat Mini Program Demo
+│   └── c/                     # Standard C99 CLI Demo (CMake, macOS/Windows/Linux)
 ├── libs/                      # SDK binaries & packages for the current release
 │   ├── android/
 │   │   └── ws-ble-sdk-android.aar
@@ -35,20 +52,25 @@ wo-smart-multi-platform-sdk-demo/
 │   │   ├── index.js           # Minified single-file ESM bundle built with esbuild
 │   │   ├── index.d.ts         # TypeScript type declarations
 │   │   └── package.json
-│   └── flutter/
-│       ├── pubspec.yaml
-│       └── lib/
-└── docs/                      # API documentation for all four platforms (ZH / EN)
+│   ├── flutter/
+│   │   ├── pubspec.yaml
+│   │   └── lib/               # Dart API + Android/iOS native bridge + Desktop C FFI channel
+│   └── c/
+│       ├── include/ws/        # Standard C99 public headers (ws_sdk.h, ws_domains.h, ...)
+│       └── lib/{macos,windows,linux}/  # Closed-source shared/static libraries
+└── docs/                      # API documentation for all five platforms (ZH / EN)
     ├── zh/                    # Simplified Chinese documentation
     │   ├── android/
     │   ├── ios/
     │   ├── mp/
-    │   └── flutter/
+    │   ├── flutter/
+    │   └── c/
     └── en/                    # English documentation
         ├── android/
         ├── ios/
         ├── mp/
-        └── flutter/
+        ├── flutter/
+        └── c/
 ```
 
 ---
@@ -128,8 +150,9 @@ wo-smart-multi-platform-sdk-demo/
   - **Manual Integration**: Copy `libs/mp/` (or extract `ws-ble-sdk-mp-1.1.5.zip` from GitHub / Gitee Releases) into your project's dependencies directory and `import` it.
     <!-- WS_SDK_VERSION:END -->
 
-### 4. Flutter (`ws_ble_sdk`)
-- Artifact path: [`libs/flutter/`](libs/flutter/) (Dart `>=3.5.0 <4.0.0`, Flutter `>=3.24.0`)
+### 4. Flutter (`ws_ble_sdk` — Android / iOS / macOS / Windows / Linux)
+- Artifact path: [`libs/flutter/`](libs/flutter/) (Dart `>=3.5.0 <4.0.0`, Flutter `>=3.24.0`; Mobile via native AAR/XCFramework bridge, Desktop via C99 FFI `libs/c/`)
+- Official Demo: [`demo/flutter/`](demo/flutter/) (reusable UI Kit + multi-platform runnable app)
 - Documentation: [`docs/en/flutter/README.md`](docs/en/flutter/README.md) · [`01-quickstart.md`](docs/en/flutter/01-quickstart.md)
 - Integration (choose one in your **Flutter App project**'s `pubspec.yaml`):
   - **Git Remote Dependency (Recommended)**:
@@ -153,6 +176,22 @@ wo-smart-multi-platform-sdk-demo/
       ws_ble_sdk:
         path: packages/ws_ble_sdk
     ```
+
+### 5. Standard C99 (`libs/c` — macOS / Windows / Linux)
+- Artifact path: [`libs/c/`](libs/c/) (`include/ws/*.h` + `lib/{macos,windows,linux}/libws_ble_sdk.{dylib,dll,so}`)
+- Documentation: [`docs/en/c/README.md`](docs/en/c/README.md) · [`01-quickstart.md`](docs/en/c/01-quickstart.md)
+- Official Demo: [`demo/c/`](demo/c/) (CMake C99 CLI, supports `--sim` offline simulation & `--filter <name/MAC>` real BLE devices)
+- Platform status:
+  - **macOS (CoreBluetooth)**: Verified on real devices across CM / CV / JW families; prebuilt `libws_ble_sdk.dylib` / `libws_ble_sdk.a` are ready out of the box.
+  - **Windows (WinRT BLE) & Linux (BlueZ D-Bus)**: Public C99 headers, CMake integration, and cross-platform CI are ready; prebuilt `ws_ble_sdk.dll` / `libws_ble_sdk.so` will ship alongside releases once hardware validation completes.
+- CMake integration:
+  ```cmake
+  target_include_directories(my_app PRIVATE "${WS_SDK_ROOT}/include")
+  # macOS: libs/c/lib/macos/libws_ble_sdk.dylib
+  # Windows: libs/c/lib/windows/ws_ble_sdk.lib (+ ws_ble_sdk.dll)
+  # Linux: libs/c/lib/linux/libws_ble_sdk.so
+  target_link_libraries(my_app PRIVATE "${WS_SDK_LIB}")
+  ```
 
 ---
 
