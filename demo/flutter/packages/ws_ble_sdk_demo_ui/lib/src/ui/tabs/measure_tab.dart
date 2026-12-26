@@ -54,18 +54,20 @@ class MeasureTab extends StatelessWidget {
               for (final item in WSBleDemoController.spotMetrics)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: GestureDetector(
-                    onTap: () => controller.selectMetric(item),
-                    child: Builder(
-                      builder: (context) {
-                        final itemAccent = _metricAccent(item, palette);
-                        final selected = item == metric;
-                        return WsPill(
-                          DisplayLabels.metric(item),
-                          color: selected ? itemAccent : palette.text2,
-                          background: selected ? itemAccent.withValues(alpha: 0.14) : palette.subtle,
-                        );
-                      },
+                  child: Center(
+                    child: GestureDetector(
+                      onTap: () => controller.selectMetric(item),
+                      child: Builder(
+                        builder: (context) {
+                          final itemAccent = _metricAccent(item, palette);
+                          final selected = item == metric;
+                          return WsPill(
+                            DisplayLabels.metric(item),
+                            color: selected ? itemAccent : palette.text2,
+                            background: selected ? itemAccent.withValues(alpha: 0.14) : palette.subtle,
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
