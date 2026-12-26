@@ -226,7 +226,7 @@ class SegmentedPills extends StatelessWidget {
                   duration: const Duration(milliseconds: 180),
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
-                    color: i == index ? palette.card : Colors.transparent,
+                    color: i == index ? palette.card : palette.card.withValues(alpha: 0),
                     borderRadius: BorderRadius.circular(11),
                   ),
                   alignment: Alignment.center,

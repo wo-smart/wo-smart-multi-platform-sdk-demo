@@ -515,7 +515,11 @@ class WSBleDemoController extends ChangeNotifier {
   Future<void> loadAutoMeasures({bool notifyIfMissing = true}) async {
     final session = _requireReadySession(notifyIfMissing: notifyIfMissing);
     if (session == null) return;
-    final configs = await _logged('readAllAutoMeasures', session.measure.readAllAutoMeasures);
+    final configs = await _logged(
+      'readAllAutoMeasures',
+      session.measure.readAllAutoMeasures,
+      silentUnsupported: !notifyIfMissing,
+    );
     if (configs == null) return;
     _emit(_ui.copyWith(autoMeasures: configs.where((item) => item.supported).toList()));
     await _loadAlerts(session);
@@ -581,16 +585,24 @@ class WSBleDemoController extends ChangeNotifier {
     final session = _requireReadySession(notifyIfMissing: notifyIfMissing);
     if (session == null) return;
     if (session.capabilities?.controlDeviceSport != true && session.capabilities?.sport != true) {
-      toast('当前设备不支持运动控制');
+      if (notifyIfMissing) toast('当前设备不支持运动控制');
       return;
     }
-    final rawSports = await _logged('readSupportedSports', session.sport.readSupportedSports) ?? const [];
+    final rawSports = await _logged(
+      'readSupportedSports',
+      session.sport.readSupportedSports,
+      silentUnsupported: !notifyIfMissing,
+    ) ?? const [];
     final seenSports = <WSSportType>{};
     final sports = <WSSportType>[
       for (final s in rawSports)
         if (s != WSSportType.unknown && seenSports.add(s)) s,
     ];
-    final state = await _logged('querySportState', session.sport.querySportState);
+    final state = await _logged(
+      'querySportState',
+      session.sport.querySportState,
+      silentUnsupported: !notifyIfMissing,
+    );
     try {
       await session.sport.setRealtimeSubscribed(true);
     } catch (_) {
@@ -645,39 +657,41 @@ class WSBleDemoController extends ChangeNotifier {
   Future<void> loadSettings({bool notifyIfMissing = true}) async {
     final session = _requireReadySession(notifyIfMissing: notifyIfMissing);
     if (session == null) return;
+    final silent = !notifyIfMissing;
     final caps = session.capabilities;
     if (CapabilityGate.canRead(caps?.language)) {
-      final lang = await _logged('readLanguage', session.settings.readLanguage);
+      final lang = await _logged('readLanguage', session.settings.readLanguage, silentUnsupported: silent);
       if (lang != null) _emit(_ui.copyWith(language: lang));
-      final list = await _logged('readSupportedLanguages', session.settings.readSupportedLanguages);
+      final list = await _logged('readSupportedLanguages', session.settings.readSupportedLanguages, silentUnsupported: silent);
       if (list != null) _emit(_ui.copyWith(supportedLanguages: list));
     }
     if (CapabilityGate.canRead(caps?.displayFormat)) {
-      final format = await _logged('readDisplayFormat', session.settings.readDisplayFormat);
+      final format = await _logged('readDisplayFormat', session.settings.readDisplayFormat, silentUnsupported: silent);
       if (format != null) _emit(_ui.copyWith(displayFormat: format));
     }
     if (CapabilityGate.canRead(caps?.units)) {
-      final units = await _logged('readUnits', session.settings.readUnits);
+      final units = await _logged('readUnits', session.settings.readUnits, silentUnsupported: silent);
       if (units != null) _emit(_ui.copyWith(units: units));
     }
     if (CapabilityGate.canRead(caps?.screenDuration)) {
-      final seconds = await _logged('readScreenDuration', session.settings.readScreenDuration);
+      final seconds = await _logged('readScreenDuration', session.settings.readScreenDuration, silentUnsupported: silent);
       if (seconds != null) _emit(_ui.copyWith(screenDuration: seconds));
     }
     if (CapabilityGate.canRead(caps?.raiseToWake)) {
-      final cfg = await _logged('readRaiseToWake', session.settings.readRaiseToWake);
+      final cfg = await _logged('readRaiseToWake', session.settings.readRaiseToWake, silentUnsupported: silent);
       if (cfg != null) _emit(_ui.copyWith(raiseToWake: cfg));
     }
     if (CapabilityGate.canRead(caps?.doNotDisturb)) {
-      final cfg = await _logged('readDoNotDisturb', session.settings.readDoNotDisturb);
+      final cfg = await _logged('readDoNotDisturb', session.settings.readDoNotDisturb, silentUnsupported: silent);
       if (cfg != null) _emit(_ui.copyWith(doNotDisturb: cfg));
     }
-    final goals = await _logged('readGoals', session.settings.readGoals);
+    final goals = await _logged('readGoals', session.settings.readGoals, silentUnsupported: silent);
     if (goals != null) _emit(_ui.copyWith(goals: goals));
     if (CapabilityGate.canRead(caps?.sedentaryReminder)) {
       final cfg = await _logged(
         'readIntervalReminder.sedentary',
         () => session.settings.readIntervalReminder(WSReminderType.sedentary),
+        silentUnsupported: silent,
       );
       if (cfg != null) _emit(_ui.copyWith(sedentary: cfg));
     }
@@ -685,6 +699,7 @@ class WSBleDemoController extends ChangeNotifier {
       final cfg = await _logged(
         'readIntervalReminder.drinkWater',
         () => session.settings.readIntervalReminder(WSReminderType.drinkWater),
+        silentUnsupported: silent,
       );
       if (cfg != null) _emit(_ui.copyWith(drinkWater: cfg));
     }
@@ -1258,10 +1273,17 @@ class WSBleDemoController extends ChangeNotifier {
     return session;
   }
 
-  Future<T?> _logged<T>(String _, Future<T> Function() block) async {
+  Future<T?> _logged<T>(
+    String _,
+    Future<T> Function() block, {
+    bool silentUnsupported = false,
+  }) async {
     try {
       return await block();
     } on WSError catch (error) {
+      if (silentUnsupported && error.code == WSErrorCode.FEATURE_NOT_SUPPORTED) {
+        return null;
+      }
       toast(WSErrorFormatter.format(error));
       return null;
     } catch (error) {
@@ -1287,20 +1309,20 @@ class WSBleDemoController extends ChangeNotifier {
     final caps = session.capabilities;
     if (CapabilityGate.canRead(caps?.heartRate.highAlert) ||
         CapabilityGate.canRead(caps?.heartRate.lowAlert)) {
-      final cfg = await _logged('readHeartRateAlert', session.measure.readHeartRateAlert);
+      final cfg = await _logged('readHeartRateAlert', session.measure.readHeartRateAlert, silentUnsupported: true);
       if (cfg != null) _emit(_ui.copyWith(heartRateAlert: cfg));
     }
     if (CapabilityGate.canRead(caps?.spO2.lowAlert)) {
-      final cfg = await _logged('readSpO2Alert', session.measure.readSpO2Alert);
+      final cfg = await _logged('readSpO2Alert', session.measure.readSpO2Alert, silentUnsupported: true);
       if (cfg != null) _emit(_ui.copyWith(spo2Alert: cfg));
     }
     if (CapabilityGate.canRead(caps?.temperature.highAlert)) {
-      final cfg = await _logged('readTemperatureAlert', session.measure.readTemperatureAlert);
+      final cfg = await _logged('readTemperatureAlert', session.measure.readTemperatureAlert, silentUnsupported: true);
       if (cfg != null) _emit(_ui.copyWith(temperatureAlert: cfg));
     }
     if (CapabilityGate.canRead(caps?.bloodPressure.highAlert) ||
         CapabilityGate.canRead(caps?.bloodPressure.lowAlert)) {
-      final cfg = await _logged('readBloodPressureAlert', session.measure.readBloodPressureAlert);
+      final cfg = await _logged('readBloodPressureAlert', session.measure.readBloodPressureAlert, silentUnsupported: true);
       if (cfg != null) _emit(_ui.copyWith(bloodPressureAlert: cfg));
     }
   }
