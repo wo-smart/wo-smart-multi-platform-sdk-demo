@@ -31,6 +31,7 @@
           wx:for="{{vm.spotMetrics}}"
           wx:key="metric"
           class="metric-chip {{item.metric === vm.selectedMetric ? 'selected' : ''}} {{!item.supported ? 'unsupported' : ''}}"
+          style="{{item.metric === vm.selectedMetric ? 'background:' + vm.measureAccentColor + ';border-color:' + vm.measureAccentColor + ';' : ''}}"
           data-metric="{{item.metric}}"
           bindtap="onSelectMetric"
         >
@@ -39,18 +40,39 @@
       </view>
     </scroll-view>
 
-    <view class="card measure-stage">
-      <view class="pulse-ring {{vm.measuring ? 'pulsing' : ''}}">
-        <view class="pulse-inner">
-          <view class="pulse-val">{{vm.measureValueText}}</view>
-          <view class="pulse-unit">{{vm.measureUnitText}}</view>
+    <view
+      class="card measure-stage"
+      style="--metric-color: {{vm.measureAccentColor}}; --metric-soft: {{vm.measureAccentSoft}};"
+    >
+      <view class="bio-dial {{vm.measureDialState || (vm.measuring ? 'measuring' : 'idle')}}">
+        <view class="bio-glow"></view>
+        <view class="bio-ticks"></view>
+        <view class="bio-sweep">
+          <view class="bio-sweep-arc"></view>
+        </view>
+        <view class="bio-core">
+          <view class="bio-status-pill">
+            <view class="bio-status-dot"></view>
+            <text>{{vm.measureDialState === 'measuring' ? vm.t.dialMeasuring : (vm.measureDialState === 'completed' ? vm.t.dialCompleted : (vm.measureDialState === 'failed' ? vm.t.dialFailed : vm.t.dialIdle))}}</text>
+          </view>
+          <view class="bio-val-row">
+            <view class="pulse-val {{vm.measureValueText.length > 4 ? 'pulse-val-compact' : ''}}">{{vm.measureValueText}}</view>
+            <view class="pulse-unit">{{vm.measureUnitText}}</view>
+          </view>
+          <view class="bio-wave">
+            <view class="bio-wave-bar"></view>
+            <view class="bio-wave-bar"></view>
+            <view class="bio-wave-bar"></view>
+            <view class="bio-wave-bar"></view>
+            <view class="bio-wave-bar"></view>
+          </view>
         </view>
       </view>
       <view class="measure-status">{{vm.measureStatusText}}</view>
       <view wx:if="{{vm.measureErrorText}}" class="measure-err">{{vm.measureErrorText}}</view>
 
       <view class="btn-row" style="width: 100%; margin-top: 28rpx;">
-        <view wx:if="{{!vm.measuring}}" class="btn btn-primary" bindtap="onStartMeasure">{{vm.t.btnStartMeasure}}</view>
+        <view wx:if="{{!vm.measuring}}" class="btn btn-primary" style="background: {{vm.measureAccentColor}};" bindtap="onStartMeasure">{{vm.t.btnStartMeasure}}</view>
         <view wx:else class="btn btn-danger" bindtap="onStopMeasure">{{vm.t.btnStopMeasure}}</view>
       </view>
     </view>

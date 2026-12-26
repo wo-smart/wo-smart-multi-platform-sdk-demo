@@ -47,51 +47,307 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 40rpx 28rpx;
+  padding: 36rpx 28rpx 32rpx;
+  --metric-color: #F43F5E;
+  --metric-soft: rgba(244, 63, 94, 0.14);
 }
 
-.pulse-ring {
-  width: 280rpx;
-  height: 280rpx;
-  border-radius: 50%;
-  background: var(--rose-soft);
+.bio-dial {
+  width: 432rpx;
+  height: 432rpx;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 24rpx;
+  margin-bottom: 20rpx;
 }
 
-.pulse-ring.pulsing {
-  box-shadow: 0 0 0 18rpx rgba(244, 63, 94, 0.14);
+/* L1: Breathing radial glow */
+.bio-glow {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  bottom: 8rpx;
+  left: 8rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--metric-soft) 0%, transparent 70%);
+  opacity: 0.45;
+  transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
-.pulse-inner {
-  width: 224rpx;
-  height: 224rpx;
+.bio-dial.measuring .bio-glow {
+  opacity: 1;
+  animation: bioBreath 1.8s infinite ease-in-out;
+}
+
+@keyframes bioBreath {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+/* L2: 36-tick perimeter ring */
+.bio-ticks {
+  position: absolute;
+  top: 24rpx;
+  right: 24rpx;
+  bottom: 24rpx;
+  left: 24rpx;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(148, 163, 184, 0.35) 0deg 2deg,
+    transparent 2deg 10deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14rpx), #000 calc(100% - 12rpx));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 14rpx), #000 calc(100% - 12rpx));
+  transition: opacity 0.3s ease;
+}
+
+.bio-dial.completed .bio-ticks {
+  background: repeating-conic-gradient(
+    from 0deg,
+    var(--metric-color) 0deg 3deg,
+    transparent 3deg 10deg
+  );
+  opacity: 0.65;
+}
+
+/* L3: Rotating 110-degree conic gradient scanner arc + glowing head dot */
+.bio-sweep {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  bottom: 20rpx;
+  left: 20rpx;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.bio-sweep-arc {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 246deg,
+    var(--metric-color) 356deg,
+    transparent 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 10rpx), #000 calc(100% - 8rpx));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 10rpx), #000 calc(100% - 8rpx));
+}
+
+.bio-sweep::after {
+  content: '';
+  position: absolute;
+  top: -4rpx;
+  left: 50%;
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: var(--metric-color);
+  box-shadow: 0 0 20rpx var(--metric-color);
+}
+
+.bio-dial.measuring .bio-sweep {
+  opacity: 1;
+  animation: bioSpin 1.6s linear infinite;
+}
+
+@keyframes bioSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* L4: Centered circular core */
+.bio-core {
+  width: 312rpx;
+  height: 312rpx;
   border-radius: 50%;
   background: var(--card);
-  border: 6rpx solid var(--rose);
+  border: 3rpx solid var(--border);
+  box-shadow: 0 20rpx 56rpx rgba(15, 23, 42, 0.08);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 8rpx;
+  position: relative;
+  z-index: 2;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.pulse-val {
-  font-size: 60rpx;
-  font-weight: 800;
-  color: var(--rose);
+.page-root.dark .bio-core {
+  box-shadow: 0 20rpx 56rpx rgba(0, 0, 0, 0.36);
 }
 
-.pulse-unit {
-  font-size: 22rpx;
+.bio-dial.completed .bio-core {
+  border-color: var(--metric-color);
+  box-shadow: 0 0 0 8rpx var(--metric-soft), 0 20rpx 56rpx rgba(15, 23, 42, 0.08);
+}
+
+.page-root.dark .bio-dial.completed .bio-core {
+  box-shadow: 0 0 0 8rpx var(--metric-soft), 0 20rpx 56rpx rgba(0, 0, 0, 0.36);
+}
+
+.bio-dial.failed .bio-core {
+  border-color: var(--amber);
+}
+
+.bio-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 4rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 700;
+  background: var(--subtle);
   color: var(--text2);
 }
 
-.measure-status {
-  font-size: 26rpx;
-  font-weight: 600;
+.bio-dial.measuring .bio-status-pill {
+  background: var(--metric-soft);
+  color: var(--metric-color);
+}
+
+.bio-dial.completed .bio-status-pill {
+  background: var(--emerald-soft);
+  color: var(--emerald);
+}
+
+.bio-dial.failed .bio-status-pill {
+  background: var(--amber-soft);
+  color: #D97706;
+}
+
+.page-root.dark .bio-dial.failed .bio-status-pill {
+  color: var(--amber);
+}
+
+.bio-status-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.bio-dial.measuring .bio-status-dot {
+  animation: bioDot 1s infinite ease-in-out;
+}
+
+@keyframes bioDot {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.bio-val-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8rpx;
+  max-width: 276rpx;
+}
+
+.pulse-val {
+  font-size: 80rpx;
+  font-weight: 900;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -2rpx;
   color: var(--text1);
+  transition: color 0.25s ease;
+}
+
+.pulse-val-compact {
+  font-size: 56rpx;
+  letter-spacing: -1rpx;
+}
+
+.bio-dial.measuring .pulse-val,
+.bio-dial.completed .pulse-val {
+  color: var(--metric-color);
+}
+
+.pulse-unit {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--text2);
+}
+
+.bio-wave {
+  display: flex;
+  align-items: flex-end;
+  gap: 6rpx;
+  height: 28rpx;
+  margin-top: 4rpx;
+}
+
+.bio-wave-bar {
+  width: 6rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: var(--border);
+  transition: background 0.25s ease;
+}
+
+.bio-dial.measuring .bio-wave-bar {
+  background: var(--metric-color);
+  animation: bioEq 0.9s infinite ease-in-out;
+}
+
+.bio-dial.measuring .bio-wave-bar:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.bio-dial.measuring .bio-wave-bar:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.bio-dial.measuring .bio-wave-bar:nth-child(4) {
+  animation-delay: 0.36s;
+}
+
+.bio-dial.measuring .bio-wave-bar:nth-child(5) {
+  animation-delay: 0.48s;
+}
+
+@keyframes bioEq {
+  0%, 100% {
+    height: 8rpx;
+    opacity: 0.45;
+  }
+  50% {
+    height: 26rpx;
+    opacity: 1;
+  }
+}
+
+.measure-status {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: var(--text2);
+  text-align: center;
 }
 
 .measure-err {

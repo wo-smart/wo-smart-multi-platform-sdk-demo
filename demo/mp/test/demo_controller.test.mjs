@@ -17,7 +17,7 @@ import {
   buildHeartRateTrend,
   buildLatestVitals,
 } from '../services/health_dashboard.js';
-import { WSBleMpDemoController, mergeStableScanDevices } from '../services/demo_controller.js';
+import { WSBleMpDemoController, mergeStableScanDevices, METRIC_ACCENTS, metricAccent } from '../services/demo_controller.js';
 
 test('display_labels strips NUL and ASCII control characters safely', () => {
   assert.equal(sanitizeText('ET572\u0000\u0000'), 'ET572');
@@ -286,8 +286,45 @@ test('WSBleMpDemoController full 4-tab workflow: multi-device isolation, sync+co
 
   // Spot measure + Sport lifecycle + Settings + Locale switch
   ctrl.selectSession('AA:01');
+  assert.equal(ctrl.getSnapshot().measureDialState, 'idle');
+  assert.equal(ctrl.getSnapshot().measureAccentColor, '#F43F5E');
+
+  ctrl.selectMetric(WSMetricType.spO2);
+  assert.equal(ctrl.getSnapshot().measureDialState, 'idle');
+  assert.equal(ctrl.getSnapshot().measureAccentColor, '#0EA5E9');
+  assert.equal(ctrl.getSnapshot().measureAccentSoft, 'rgba(14, 165, 233, 0.14)');
+
+  ctrl.selectMetric(WSMetricType.bloodPressure);
+  assert.equal(ctrl.getSnapshot().measureAccentColor, '#6366F1');
+  ctrl.selectMetric(WSMetricType.temperature);
+  assert.equal(ctrl.getSnapshot().measureAccentColor, '#F59E0B');
+  ctrl.selectMetric(WSMetricType.pressure);
+  assert.equal(ctrl.getSnapshot().measureAccentColor, '#8B5CF6');
+  ctrl.selectMetric(WSMetricType.hrv);
+  assert.equal(ctrl.getSnapshot().measureAccentColor, '#10B981');
+  ctrl.selectMetric(WSMetricType.bloodGlucose);
+  assert.equal(ctrl.getSnapshot().measureAccentColor, '#14B8A6');
+  assert.equal(metricAccent('unknown').color, METRIC_ACCENTS[WSMetricType.heartRate].color);
+
+  ctrl.selectMetric(WSMetricType.heartRate);
   await ctrl.startSpotMeasure();
   assert.equal(ctrl.getSnapshot().measureValueText, '82');
+  assert.equal(ctrl.getSnapshot().measureDialState, 'completed');
+
+  // Verify failed state transition on measure error
+  s1.measure.startSpO2Measure = async (cb) => {
+    cb.onFailed?.({ code: WSErrorCode.MEASURE_NOT_WORN });
+  };
+  ctrl.selectMetric(WSMetricType.spO2);
+  await ctrl.startSpotMeasure();
+  assert.equal(ctrl.getSnapshot().measureDialState, 'failed');
+  assert.equal(ctrl.getSnapshot().measuring, false);
+
+  // Stop resets dial to idle
+  s1.measure.stopSpO2Measure = async () => {};
+  await ctrl.stopSpotMeasure();
+  assert.equal(ctrl.getSnapshot().measureDialState, 'idle');
+  ctrl.selectMetric(WSMetricType.heartRate);
 
   // Toggle zh <-> en and verify sport chips never render raw numeric codes
   assert.ok(ctrl.getSnapshot().sportChips.every((c) => !/^\d+$/.test(c.label)));

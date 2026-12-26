@@ -1,10 +1,13 @@
 package com.wosmart.ble.demo.ui.tabs
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,10 +18,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,13 +42,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import com.wosmart.ble.demo.DemoUiState
 import com.wosmart.ble.demo.DemoViewModel
 import com.wosmart.ble.demo.sdk.CapabilityGate
@@ -103,13 +118,13 @@ private fun SpotMeasurePane(
     val supported = !capabilitiesReady || CapabilityGate.canSpotMeasure(state.capabilities, metric)
     val ui = state.measures[metric]
     val measuring = ui?.running == true
-    val pulse = rememberInfiniteTransition(label = "pulse")
-    val scale by pulse.animateFloat(
-        initialValue = 1f,
-        targetValue = if (measuring) 1.03f else 1f,
-        animationSpec = infiniteRepeatable(tween(1400), RepeatMode.Reverse),
-        label = "pulseScale",
-    )
+    val accent = metricAccent(metric)
+    val dialState = when {
+        measuring -> DialState.Measuring
+        !ui?.errorText.isNullOrBlank() -> DialState.Failed
+        !ui?.resultText.isNullOrBlank() -> DialState.Completed
+        else -> DialState.Idle
+    }
     Row(
         Modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -117,6 +132,7 @@ private fun SpotMeasurePane(
         DemoViewModel.SPOT_METRICS.forEach { item ->
             val itemSupported = state.capabilities == null || CapabilityGate.canSpotMeasure(state.capabilities, item)
             val active = item == metric
+            val itemAccent = metricAccent(item)
             Text(
                 DisplayLabels.metric(item) + if (!itemSupported) DisplayLabels.t(" (不支持)", " (N/A)") else "",
                 color = when {
@@ -128,8 +144,8 @@ private fun SpotMeasurePane(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .clip(RoundedCornerShape(999.dp))
-                    .background(if (active) palette.coral else palette.card)
-                    .border(1.dp, if (active) palette.coral else palette.border, RoundedCornerShape(999.dp))
+                    .background(if (active) itemAccent else palette.card)
+                    .border(1.dp, if (active) itemAccent else palette.border, RoundedCornerShape(999.dp))
                     .clickable {
                         if (!itemSupported) {
                             vm.startMeasure(item)
@@ -137,8 +153,7 @@ private fun SpotMeasurePane(
                             onSelect(item)
                         }
                     }
-                    .padding(horizontal = 12.dp, vertical = 7.dp)
-                    .then(if (!itemSupported) Modifier else Modifier),
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
             )
         }
     }
@@ -149,32 +164,24 @@ private fun SpotMeasurePane(
             trailing = { WsButton(DisplayLabels.t("查状态", "Status"), { vm.queryMeasureStatus() }, tone = WsButtonTone.Subtle, compact = true) },
         )
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                Modifier
-                    .padding(vertical = 12.dp)
-                    .size(148.dp)
-                    .scale(if (measuring) scale else 1f)
-                    .clip(CircleShape)
-                    .background(palette.coralSoft)
-                    .border(2.dp, palette.coral, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        measureValue(ui?.realtimeText, ui?.resultText),
-                        color = palette.coral,
-                        fontSize = 36.sp,
-                        fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.Monospace,
-                    )
-                    Text(measureUnit(metric), color = palette.text2, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                }
-            }
+            BioSensorDial(
+                valueText = measureValue(ui?.realtimeText, ui?.resultText),
+                unitText = measureUnit(metric),
+                accent = accent,
+                dialState = dialState,
+            )
             Text(
-                ui?.errorText
-                    ?: if (measuring) DisplayLabels.t("正在实时采样，请保持静止并贴合皮肤…", "Sampling in real time, stay still and keep snug…")
-                    else DisplayLabels.t("请保持设备贴合皮肤，点击下方开始测量", "Keep device snug on skin and tap Start below"),
-                color = if (ui?.errorText != null) palette.coral else palette.text2,
+                when (dialState) {
+                    DialState.Failed -> ui?.errorText.orEmpty()
+                    DialState.Measuring -> DisplayLabels.t("正在实时采样，请保持静止并贴合皮肤…", "Sampling in real time, stay still and keep snug…")
+                    DialState.Completed -> DisplayLabels.t("测量完成，结果已锁定", "Measurement complete, result locked")
+                    DialState.Idle -> DisplayLabels.t("请保持设备贴合皮肤，点击下方开始测量", "Keep device snug on skin and tap Start below")
+                },
+                color = when (dialState) {
+                    DialState.Failed -> palette.amber
+                    DialState.Completed -> accent
+                    else -> palette.text2
+                },
                 fontSize = 12.sp,
             )
             Text(
@@ -400,10 +407,385 @@ private fun SportCell(label: String, value: String, modifier: Modifier = Modifie
     }
 }
 
+private enum class DialState { Idle, Measuring, Completed, Failed }
+
+@Composable
+private fun BioSensorDial(
+    valueText: String,
+    unitText: String,
+    accent: Color,
+    dialState: DialState,
+) {
+    val palette = LocalWsPalette.current
+    val transition = rememberInfiniteTransition(label = "bioSensorDial")
+    val rotationDeg by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "scannerRotation",
+    )
+    val breath by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1500, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "breathGlow",
+    )
+    val wavePhase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1100, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "pulseWave",
+    )
+
+    Box(
+        modifier = Modifier
+            .padding(vertical = 10.dp)
+            .size(216.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val outerRadius = size.minDimension / 2f
+
+            // L1: Soft breathing radial glow when measuring (subtle ambient halo on completed/failed)
+            when (dialState) {
+                DialState.Measuring -> {
+                    val glowRadius = outerRadius * (0.88f + 0.12f * breath)
+                    val glowAlpha = 0.14f + 0.14f * breath
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                accent.copy(alpha = glowAlpha),
+                                accent.copy(alpha = glowAlpha * 0.35f),
+                                Color.Transparent,
+                            ),
+                            center = center,
+                            radius = glowRadius,
+                        ),
+                        radius = glowRadius,
+                        center = center,
+                    )
+                }
+                DialState.Completed -> {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                accent.copy(alpha = 0.15f),
+                                accent.copy(alpha = 0.04f),
+                                Color.Transparent,
+                            ),
+                            center = center,
+                            radius = outerRadius * 0.96f,
+                        ),
+                        radius = outerRadius * 0.96f,
+                        center = center,
+                    )
+                }
+                DialState.Failed -> {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                palette.amber.copy(alpha = 0.13f),
+                                Color.Transparent,
+                            ),
+                            center = center,
+                            radius = outerRadius * 0.92f,
+                        ),
+                        radius = outerRadius * 0.92f,
+                        center = center,
+                    )
+                }
+                DialState.Idle -> Unit
+            }
+
+            // L2: 36 precision perimeter ticks
+            val tickCount = 36
+            val tickOuterR = outerRadius - 3.dp.toPx()
+            val headAngleDeg = (rotationDeg + 110f) % 360f
+            for (i in 0 until tickCount) {
+                val angleDeg = i * (360f / tickCount)
+                val isMajor = i % 3 == 0
+                val tickLen = if (isMajor) 7.5.dp.toPx() else 4.5.dp.toPx()
+                val tickStroke = if (isMajor) 1.8.dp.toPx() else 1.2.dp.toPx()
+                val tickColor = when (dialState) {
+                    DialState.Idle -> palette.text3.copy(alpha = if (isMajor) 0.38f else 0.20f)
+                    DialState.Completed -> accent.copy(alpha = if (isMajor) 0.92f else 0.52f)
+                    DialState.Failed -> palette.amber.copy(alpha = if (isMajor) 0.65f else 0.32f)
+                    DialState.Measuring -> {
+                        val trailDelta = (headAngleDeg - angleDeg + 360f) % 360f
+                        val trailBoost = if (trailDelta <= 110f) 1f - (trailDelta / 110f) else 0f
+                        val baseAlpha = if (isMajor) 0.32f else 0.16f
+                        accent.copy(alpha = (baseAlpha + trailBoost * 0.63f).coerceIn(0f, 1f))
+                    }
+                }
+                val rad = Math.toRadians(angleDeg.toDouble())
+                val cosA = cos(rad).toFloat()
+                val sinA = sin(rad).toFloat()
+                val start = Offset(
+                    center.x + (tickOuterR - tickLen) * cosA,
+                    center.y + (tickOuterR - tickLen) * sinA,
+                )
+                val end = Offset(
+                    center.x + tickOuterR * cosA,
+                    center.y + tickOuterR * sinA,
+                )
+                drawLine(
+                    color = tickColor,
+                    start = start,
+                    end = end,
+                    strokeWidth = tickStroke,
+                    cap = StrokeCap.Round,
+                )
+            }
+
+            // L3: Subtle base track + rotating 110-degree sweepGradient scanner arc & glowing head dot
+            val arcRadius = outerRadius - 18.dp.toPx()
+            drawCircle(
+                color = palette.border,
+                radius = arcRadius,
+                center = center,
+                style = Stroke(width = 2.dp.toPx()),
+            )
+            when (dialState) {
+                DialState.Measuring -> {
+                    val arcTopLeft = Offset(center.x - arcRadius, center.y - arcRadius)
+                    val arcSize = Size(arcRadius * 2f, arcRadius * 2f)
+                    val sweepBrush = Brush.sweepGradient(
+                        colorStops = arrayOf(
+                            0.00f to Color.Transparent,
+                            0.06f to accent.copy(alpha = 0.08f),
+                            0.20f to accent.copy(alpha = 0.45f),
+                            0.305f to accent,
+                            0.32f to Color.Transparent,
+                            1.00f to Color.Transparent,
+                        ),
+                        center = center,
+                    )
+                    rotate(degrees = rotationDeg, pivot = center) {
+                        drawArc(
+                            brush = sweepBrush,
+                            startAngle = 0f,
+                            sweepAngle = 110f,
+                            useCenter = false,
+                            topLeft = arcTopLeft,
+                            size = arcSize,
+                            style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round),
+                        )
+                        val headRad = Math.toRadians(110.0)
+                        val headPos = Offset(
+                            center.x + arcRadius * cos(headRad).toFloat(),
+                            center.y + arcRadius * sin(headRad).toFloat(),
+                        )
+                        val haloRadius = (9.dp + 3.dp * breath).toPx()
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(accent.copy(alpha = 0.55f), Color.Transparent),
+                                center = headPos,
+                                radius = haloRadius,
+                            ),
+                            radius = haloRadius,
+                            center = headPos,
+                        )
+                        drawCircle(
+                            color = accent,
+                            radius = 4.5.dp.toPx(),
+                            center = headPos,
+                        )
+                        drawCircle(
+                            color = Color.White,
+                            radius = 2.dp.toPx(),
+                            center = headPos,
+                        )
+                    }
+                }
+                DialState.Completed -> {
+                    drawCircle(
+                        color = accent,
+                        radius = arcRadius,
+                        center = center,
+                        style = Stroke(width = 3.5.dp.toPx()),
+                    )
+                }
+                DialState.Failed -> {
+                    drawCircle(
+                        color = palette.amber.copy(alpha = 0.72f),
+                        radius = arcRadius,
+                        center = center,
+                        style = Stroke(width = 2.5.dp.toPx()),
+                    )
+                }
+                DialState.Idle -> Unit
+            }
+        }
+
+        // L4: Centered circular core (156.dp)
+        val coreBorderColor = when (dialState) {
+            DialState.Completed -> accent
+            DialState.Failed -> palette.amber
+            DialState.Measuring -> accent.copy(alpha = 0.42f)
+            DialState.Idle -> palette.borderStrong
+        }
+        val coreBorderWidth = if (dialState == DialState.Completed || dialState == DialState.Failed) 2.dp else 1.dp
+        val shadowTint = when (dialState) {
+            DialState.Measuring, DialState.Completed -> accent.copy(alpha = 0.28f)
+            DialState.Failed -> palette.amber.copy(alpha = 0.24f)
+            DialState.Idle -> Color(0x180F172A)
+        }
+        Box(
+            modifier = Modifier
+                .size(156.dp)
+                .shadow(
+                    elevation = if (palette.isDark) 8.dp else 6.dp,
+                    shape = CircleShape,
+                    ambientColor = shadowTint,
+                    spotColor = shadowTint,
+                )
+                .clip(CircleShape)
+                .background(palette.card)
+                .border(coreBorderWidth, coreBorderColor, CircleShape)
+                .padding(horizontal = 10.dp, vertical = 14.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                // Top status pill
+                val pillBg = when (dialState) {
+                    DialState.Idle -> palette.subtle
+                    DialState.Measuring, DialState.Completed -> accent.copy(alpha = 0.14f)
+                    DialState.Failed -> palette.amberSoft
+                }
+                val pillFg = when (dialState) {
+                    DialState.Idle -> palette.text2
+                    DialState.Measuring, DialState.Completed -> accent
+                    DialState.Failed -> palette.amber
+                }
+                val pillText = when (dialState) {
+                    DialState.Idle -> DisplayLabels.t("就绪", "Ready")
+                    DialState.Measuring -> DisplayLabels.t("采集中", "Measuring")
+                    DialState.Completed -> DisplayLabels.t("✓ 已锁定", "✓ Locked")
+                    DialState.Failed -> DisplayLabels.t("失败", "Failed")
+                }
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(pillBg)
+                        .padding(horizontal = 9.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    if (dialState == DialState.Measuring) {
+                        Box(
+                            Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(accent.copy(alpha = 0.45f + 0.55f * breath)),
+                        )
+                    }
+                    Text(
+                        text = pillText,
+                        color = pillFg,
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+
+                // Center large bold tabular numeric readout + unit beside it
+                val valueFontSize = when {
+                    valueText.length >= 6 -> 26.sp
+                    valueText.length == 5 -> 30.sp
+                    else -> 38.sp
+                }
+                val valueColor = when {
+                    dialState == DialState.Failed -> palette.amber
+                    valueText == "--" -> palette.text3
+                    else -> accent
+                }
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = valueText,
+                        color = valueColor,
+                        style = TextStyle(
+                            fontSize = valueFontSize,
+                            fontWeight = FontWeight.Black,
+                            fontFeatureSettings = "tnum",
+                            letterSpacing = (-0.5).sp,
+                        ),
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                    if (unitText.isNotBlank()) {
+                        Text(
+                            text = unitText,
+                            color = palette.text2,
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(start = 3.dp, bottom = 5.dp),
+                        )
+                    }
+                }
+
+                // Bottom 5-bar animated micro pulse waveform when measuring
+                if (dialState == DialState.Measuring) {
+                    val envelope = floatArrayOf(0.65f, 0.88f, 1.0f, 0.88f, 0.65f)
+                    Row(
+                        modifier = Modifier.height(18.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        for (i in 0 until 5) {
+                            val norm = ((sin(wavePhase * 2.0 * PI + i * 0.95) + 1.0) / 2.0).toFloat()
+                            val barHeight = (4f + 12f * norm * envelope[i]).dp
+                            Box(
+                                modifier = Modifier
+                                    .width(3.dp)
+                                    .height(barHeight)
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(accent.copy(alpha = 0.45f + 0.55f * norm)),
+                            )
+                        }
+                    }
+                } else {
+                    Spacer(Modifier.height(18.dp))
+                }
+            }
+        }
+    }
+}
+
+private fun metricAccent(metric: WSMetricType): Color = when (metric) {
+    WSMetricType.heartRate -> Color(0xFFF43F5E)
+    WSMetricType.spO2 -> Color(0xFF0EA5E9)
+    WSMetricType.bloodPressure -> Color(0xFF6366F1)
+    WSMetricType.temperature -> Color(0xFFF59E0B)
+    WSMetricType.pressure -> Color(0xFF8B5CF6)
+    WSMetricType.hrv -> Color(0xFF10B981)
+    WSMetricType.bloodGlucose -> Color(0xFF14B8A6)
+    else -> Color(0xFFF43F5E)
+}
+
 private fun measureValue(realtime: String?, result: String?): String {
     val raw = realtime?.takeIf { it.isNotBlank() && it != "测量中…" && it != "Measuring…" } ?: result
     if (raw.isNullOrBlank()) return "--"
-    return raw.substringBefore(" ").ifBlank { raw }
+    val numericMatch = Regex("""\d+(?:[./]\d+)?""").find(raw)
+    return numericMatch?.value ?: raw.substringBefore(" ").ifBlank { raw }
 }
 
 private fun measureUnit(metric: WSMetricType): String = when (metric) {
