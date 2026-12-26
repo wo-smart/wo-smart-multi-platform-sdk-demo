@@ -1,0 +1,22 @@
+PODS:
+  - FlutterMacOS (1.0.0)
+  - ws_ble_sdk (1.1.5):
+    - FlutterMacOS
+
+DEPENDENCIES:
+  - FlutterMacOS (from `Flutter/ephemeral`)
+  - ws_ble_sdk (from `Flutter/ephemeral/.symlinks/plugins/ws_ble_sdk/macos`)
+
+EXTERNAL SOURCES:
+  FlutterMacOS:
+    :path: Flutter/ephemeral
+  ws_ble_sdk:
+    :path: Flutter/ephemeral/.symlinks/plugins/ws_ble_sdk/macos
+
+SPEC CHECKSUMS:
+  FlutterMacOS: c232990155153907050900a2e175c7773903ba4e
+  ws_ble_sdk: 678901f96515f831b1fa3f94164e9df529fae6ec
+
+PODFILE CHECKSUM: 1e95c36afbfd1cb6423ceca4de7a8e1b256fb6ac
+
+COCOAPODS: 1.17.0

@@ -22,3 +22,9 @@ flutter:
         pluginClass: WsBleSdkPlugin
       ios:
         pluginClass: WsBleSdkPlugin
+      macos:
+        ffiPlugin: true
+      windows:
+        ffiPlugin: true
+      linux:
+        ffiPlugin: true

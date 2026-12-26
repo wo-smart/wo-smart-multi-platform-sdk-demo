@@ -172,7 +172,10 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
         child: Scaffold(
           backgroundColor: palette.canvas,
           body: SafeArea(
-            child: Stack(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: Stack(
               children: [
                 Column(
                   children: [
@@ -295,6 +298,8 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
                     ),
                   ),
               ],
+            ),
+              ),
             ),
           ),
         ),
