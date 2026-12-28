@@ -2,6 +2,14 @@
 
 # Changelog
 
+## v1.2.1 (2026-12-28)
+
+### Fixed
+- **Complete 5-Platform Closed-Source Release Packaging (`libs/c` & Flutter Desktop)**:
+  - Updated `libs/c/` with the latest stripped macOS closed-source binaries (`libws_ble_sdk.dylib` / `libws_ble_sdk.a`) and public `include/` headers (preserving existing Linux/Windows directories, zero source code included).
+  - Restored and updated Flutter desktop bindings (`libs/flutter/{macos,windows,linux}`, including `macos/Frameworks/libws_ble_sdk.dylib`).
+  - Added the 5th GitHub Release asset `ws-ble-sdk-c-1.2.1.zip`.
+
 ## v1.2.0 (2026-12-28)
 
 ### Changed

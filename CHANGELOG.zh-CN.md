@@ -2,6 +2,14 @@
 
 # Changelog
 
+## v1.2.1 (2026-12-28)
+
+### 修复
+- **五端闭源发版产物补齐（`libs/c` 与 Flutter 桌面端插件）**：
+  - 同步最新 `libs/c/` 闭源二进制（`strip -x` 后 macOS `libws_ble_sdk.dylib` / `libws_ble_sdk.a` + 公开 `include/` 头文件，保留既有 Linux/Windows 目录，不含任何源码）；
+  - 恢复并同步 Flutter 桌面端插件绑定目录（`libs/flutter/{macos,windows,linux}`，含最新 `macos/Frameworks/libws_ble_sdk.dylib`）；
+  - 新增第 5 个 GitHub Release 附件 `ws-ble-sdk-c-1.2.1.zip`。
+
 ## v1.2.0 (2026-12-28)
 
 ### 变更

@@ -2,7 +2,7 @@
 
 # Flutter (Dart) Quickstart Guide
 
-> **SDK Version**: `1.2.0` | **Target Platform**: Flutter (Dart)
+> **SDK Version**: `1.2.1` | **Target Platform**: Flutter (Dart)
 
 
 This guide is intended for developers integrating the `ws_ble_sdk` Flutter package.

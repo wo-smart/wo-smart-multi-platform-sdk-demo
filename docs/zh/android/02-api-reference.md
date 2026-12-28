@@ -2,7 +2,7 @@
 
 # API 参考（Android (Kotlin)）
 
-> **SDK 版本**：`1.2.0` ｜ **目标平台**：Android (Kotlin)
+> **SDK 版本**：`1.2.1` ｜ **目标平台**：Android (Kotlin)
 
 
 ## 目录

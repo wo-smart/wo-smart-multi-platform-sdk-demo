@@ -2,7 +2,7 @@
 
 # 枚举与错误码（iOS (Swift)）
 
-> **SDK 版本**：`1.2.0` ｜ **目标平台**：iOS (Swift)
+> **SDK 版本**：`1.2.1` ｜ **目标平台**：iOS (Swift)
 
 
 ## 一、统一错误码（`WSErrorCode`）
