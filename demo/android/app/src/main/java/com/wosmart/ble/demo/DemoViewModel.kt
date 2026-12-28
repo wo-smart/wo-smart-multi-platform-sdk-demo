@@ -322,9 +322,47 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectSession(sessionKey: String) {
-        _ui.update { it.copy(currentSessionKey = sessionKey, syncCommitted = false, syncCounts = emptyMap()) }
-        currentSession()?.let { session ->
-            viewModelScope.launch { refreshPortrait(session) }
+        val nextSession = client.getSession(sessionKey)
+        _ui.update {
+            it.copy(
+                currentSessionKey = sessionKey,
+                capabilities = nextSession?.capabilities,
+                syncCommitted = false,
+                syncCounts = emptyMap(),
+                autoMeasures = emptyList(),
+                heartRateAlert = null,
+                spo2Alert = null,
+                temperatureAlert = null,
+                bloodPressureAlert = null,
+                supportedSports = emptyList(),
+                selectedSport = null,
+                language = null,
+                supportedLanguages = emptyList(),
+                displayFormat = null,
+                units = null,
+                screenDuration = null,
+                raiseToWake = null,
+                doNotDisturb = null,
+                goals = null,
+                sedentary = null,
+                drinkWater = null,
+                alarms = emptyList(),
+                alarmCapacity = 0,
+                supportedChannels = emptySet(),
+                notificationConfig = null,
+                findingDevice = false,
+                cameraMode = false,
+            )
+        }
+        nextSession?.let { session ->
+            viewModelScope.launch {
+                refreshPortrait(session)
+                if (session.sessionKey == _ui.value.currentSessionKey &&
+                    session.state.phase == WSSessionPhase.ready
+                ) {
+                    loadSettings(notifyIfMissing = false)
+                }
+            }
         }
         loadHealthDashboard()
         queryHistory()
@@ -801,7 +839,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                     _ui.update { it.copy(doNotDisturb = cfg) }
                 }
             }
-            logged("readGoals") { session.settings.readGoals() }?.let { goals ->
+            logged("readGoals", silentUnsupported = !notifyIfMissing) { session.settings.readGoals() }?.let { goals ->
                 _ui.update { it.copy(goals = goals) }
             }
             if (CapabilityGate.canRead(caps?.sedentaryReminder)) {
@@ -1273,7 +1311,12 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
     private suspend fun refreshPortrait(session: WSSession, force: Boolean = false) {
         if (session.state.phase != WSSessionPhase.ready) return
         val key = session.sessionKey
-        if (!force && portraitLoadedKeys.contains(key)) return
+        if (!force && portraitLoadedKeys.contains(key)) {
+            if (session.sessionKey == _ui.value.currentSessionKey) {
+                _ui.update { it.copy(capabilities = session.capabilities) }
+            }
+            return
+        }
         if (!refreshingPortraitKeys.add(key)) return
         try {
             val info = logged("readDeviceInfo") { session.readDeviceInfo() }
@@ -1336,11 +1379,17 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         return session
     }
 
-    private suspend fun <T> logged(@Suppress("UNUSED_PARAMETER") name: String, block: suspend () -> T): T? {
+    private suspend fun <T> logged(
+        @Suppress("UNUSED_PARAMETER") name: String,
+        silentUnsupported: Boolean = false,
+        block: suspend () -> T,
+    ): T? {
         return try {
             withContext(Dispatchers.IO) { block() }
         } catch (error: WSError) {
-            toast(WSErrorFormatter.format(error))
+            if (!(silentUnsupported && error.code == com.wosmart.ble.sdk.generated.WSErrorCode.FEATURE_NOT_SUPPORTED)) {
+                toast(WSErrorFormatter.format(error))
+            }
             null
         } catch (error: Exception) {
             toast(WSErrorFormatter.formatThrowable(error))

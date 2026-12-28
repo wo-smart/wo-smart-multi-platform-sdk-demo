@@ -170,16 +170,45 @@ final class DemoController: ObservableObject {
         ui.currentSessionKey = sessionKey
         ui.syncCommitted = false
         ui.syncCounts = [:]
+        ui.autoMeasures = []
+        ui.heartRateAlert = nil
+        ui.spo2Alert = nil
+        ui.temperatureAlert = nil
+        ui.bloodPressureAlert = nil
+        ui.supportedSports = []
+        ui.selectedSport = nil
+        ui.language = nil
+        ui.supportedLanguages = []
+        ui.displayFormat = nil
+        ui.units = nil
+        ui.screenDuration = nil
+        ui.raiseToWake = nil
+        ui.doNotDisturb = nil
+        ui.goals = nil
+        ui.sedentary = nil
+        ui.drinkWater = nil
+        ui.alarms = []
+        ui.alarmCapacity = 0
+        ui.supportedChannels = []
+        ui.notificationConfig = nil
+        ui.findingDevice = false
+        ui.cameraMode = false
         if let session = currentSession() {
             ui.deviceInfo = session.state.deviceInfo
             ui.battery = session.state.battery
             ui.capabilities = session.capabilities
             Task {
                 await refreshPortrait(session)
+                if session.sessionKey == ui.currentSessionKey && session.state.phase == .ready {
+                    await loadSettings(notifyIfMissing: false)
+                }
                 await loadHealthDashboard()
                 await queryHistory()
             }
         } else {
+            ui.deviceInfo = nil
+            ui.battery = nil
+            ui.capabilities = nil
             Task {
                 await loadHealthDashboard()
                 await queryHistory()
@@ -677,7 +706,7 @@ final class DemoController: ObservableObject {
                 ui.doNotDisturb = cfg
             }
         }
-        if let goals = await logged("readGoals", { try await session.settings.readGoals() }) {
+        if let goals = await logged("readGoals", silentUnsupported: !notifyIfMissing, { try await session.settings.readGoals() }) {
             ui.goals = goals
         }
         if CapabilityGate.canRead(caps?.sedentaryReminder) {
@@ -1339,9 +1368,14 @@ final class DemoController: ObservableObject {
     }
 
     @discardableResult
-    private func logged<T>(_ name: String, _ block: () async throws -> T) async -> T? {
+    private func logged<T>(_ name: String, silentUnsupported: Bool = false, _ block: () async throws -> T) async -> T? {
         do {
             return try await block()
+        } catch let error as WSError {
+            if !(silentUnsupported && error.code == .FEATURE_NOT_SUPPORTED) {
+                toast(WSErrorFormatter.format(error))
+            }
+            return nil
         } catch {
             toast(WSErrorFormatter.formatObject(error))
             return nil
