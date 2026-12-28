@@ -197,6 +197,7 @@ int ws_db_exec_bound(
 /**
  * Query any of the 17 tables with strict `user_id` + case-insensitive `device_mac` + time-range isolation,
  * returning a heap-allocated JSON array string (`[{...}, ...]`).
+ * Pass `start_sec <= 0` / `end_sec <= 0` (e.g. `0` or `-1`) to ignore the respective time bound.
  * Caller MUST free the returned string with `ws_db_free_str()`.
  * Returns NULL on error.
  */

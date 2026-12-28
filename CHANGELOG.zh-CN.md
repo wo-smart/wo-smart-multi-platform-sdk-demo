@@ -2,6 +2,16 @@
 
 # Changelog
 
+## v1.2.2 (2026-12-28)
+
+### 修复
+- **JW 步数卡路里单位与 Android `queryLocalHistory` 补齐（Android / iOS / 小程序）**：修复 JW `syncHealthData` 步数卡路里未除 `1000.0`（`cal → kcal`）导致入库放大 1000 倍的问题；补齐 Android `queryLocalHistory` 对血压、血糖、压力、HRV、代谢与运动表的完整查询。
+- **CV `queryTodaySummary` 距离/卡路里兼容（Android / iOS / C）**：修正 `0xA8` 卡路里单位（`/ 10.0`），并在固件省略距离/卡路里字段时提供步数估算兜底。
+- **C99 核心公开 API 修复与 macOS 闭源动态库加固**：
+  - 修复 `ws_db_upsert_spo2` 列名映射（`spo2_percent`）、统一 `ws_db_query_json` 传 `<= 0`（含 `0` 与 `-1`）忽略时间边界、修复 `ws_jw_framer_feed` / `ws_cm_framer_feed` 对 1 字节/3 字节任意切片的流式分包重组、对齐 `ws_sleep_calculator_aggregate_points` 过滤孤立点与 0 分钟清醒段；
+  - 将 macOS `libws_ble_sdk.dylib` 最低部署版本降至 `macOS 12.0` 并严格收敛导出符号至仅公开 `ws_*`（零内部 `sqlite3_*` / 驱动符号暴露）。
+- **Flutter macOS 桌面桥接补齐**：接入磁盘 `ws_watch.db` 持久化（杀进程重启后数据不丢失）、补齐 `data.queryTodaySummary` 与 `WSSyncCommitHook.commit()` 反向回调。
+
 ## v1.2.1 (2026-12-28)
 
 ### 修复

@@ -2,7 +2,7 @@
 
 # 数据模型与联合类型（Flutter (Dart)）
 
-> **SDK 版本**：`1.2.1` ｜ **目标平台**：Flutter (Dart)
+> **SDK 版本**：`1.2.2` ｜ **目标平台**：Flutter (Dart)
 
 
 ## 目录

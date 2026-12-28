@@ -2,7 +2,7 @@
 
 # Data Models & Union Types (Standard C99 (macOS / Windows / Linux))
 
-> **SDK Version**: `1.2.1` | **Target Platform**: Standard C99 (macOS / Windows / Linux)
+> **SDK Version**: `1.2.2` | **Target Platform**: Standard C99 (macOS / Windows / Linux)
 
 
 ## Table of Contents

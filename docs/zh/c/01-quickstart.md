@@ -2,7 +2,7 @@
 
 # 标准 C99 SDK 快速接入指南（macOS / Windows / Linux）
 
-> **SDK 版本**：`1.2.1` ｜ **目标平台**：标准 C99 (macOS / Windows / Linux)
+> **SDK 版本**：`1.2.2` ｜ **目标平台**：标准 C99 (macOS / Windows / Linux)
 
 
 本文介绍如何在 **macOS / Windows / Linux** 桌面或嵌入式 C/C++ 工程中接入 **Wo-Smart 统一蓝牙 SDK（C99 闭源共享库）**，完成蓝牙扫描、建连、健康数据增量同步与实时单次点测。

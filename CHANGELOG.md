@@ -2,6 +2,16 @@
 
 # Changelog
 
+## v1.2.2 (2026-12-28)
+
+### Fixed
+- **JW Step Calories & Android `queryLocalHistory` (Android / iOS / MP)**: Fixed JW `syncHealthData` step calories unit conversion (`cal -> kcal` `/ 1000.0`) so synced database calories match `queryTodaySummary`; completed Android `queryLocalHistory` queries across blood pressure, blood glucose, stress, HRV, metabolic, and sport tables.
+- **CV `queryTodaySummary` Distance & Calories (Android / iOS / C)**: Fixed `0xA8` calorie scaling (`/ 10.0`) and added step-based distance/calorie fallback when firmware omits those fields.
+- **C99 Core Public APIs & macOS Closed-Source Binary Hardening**:
+  - Fixed `ws_db_upsert_spo2` column mapping (`spo2_percent`), unified `ws_db_query_json` (`<= 0` ignores time bounds), fixed 1-byte / 3-byte arbitrary slice streaming reassembly in `ws_jw_framer_feed` / `ws_cm_framer_feed`, and aligned `ws_sleep_calculator_aggregate_points` to filter orphan points and 0-minute awake segments.
+  - Lowered macOS `libws_ble_sdk.dylib` deployment target to `macOS 12.0` and restricted exported symbols strictly to public `ws_*` APIs (zero internal `sqlite3_*` or driver symbols exported).
+- **Flutter macOS Desktop Bridge**: Wired persistent on-disk `ws_watch.db` (survives app restart), `data.queryTodaySummary`, and reverse `WSSyncCommitHook.commit()` callback.
+
 ## v1.2.1 (2026-12-28)
 
 ### Fixed

@@ -497,6 +497,24 @@ class _NativeBleClient implements WSBleClient, WsBridgeHost {
           final listener = syncId == null ? null : _syncCbs[syncId]?.listener;
           if (listener != null) _dispatchSyncBatch(listener, ev);
           break;
+        case 'sync.commit':
+          final syncId = ev['syncId'] as String?;
+          if (syncId != null && _isDesktopFfi) {
+            final hook = _syncCbs[syncId]?.commitHook;
+            () async {
+              var ok = true;
+              try {
+                if (hook != null) {
+                  await hook.commit();
+                }
+              } catch (_) {
+                ok = false;
+              } finally {
+                WsDesktopFfiChannel.instance.resolveCommit(syncId, ok);
+              }
+            }();
+          }
+          break;
       }
     });
   }

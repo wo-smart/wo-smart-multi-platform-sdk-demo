@@ -217,7 +217,7 @@ size_t ws_codec_cv_encode_units_rmw(
 /** CV LE u32 reader that maps sentinel 0xFFFFFFFF to 0. */
 uint32_t ws_codec_cv_read_u32_le(const uint8_t *p);
 
-/** CV 0xB1 Set Screen Duration frame (20B: [0xB1, 0x01, seconds, ...]). */
+/** CV 0xB4 Set Screen Duration frame (20B: [0xB4, 0x01, seconds, ...]). */
 size_t ws_codec_cv_encode_set_screen_duration(uint8_t seconds, uint8_t *out, size_t max_out);
 
 /* ==================== Pure Stateless-Handle Streaming Framers ==================== */

@@ -2,7 +2,7 @@
 
 # 枚举与错误码（Flutter (Dart)）
 
-> **SDK 版本**：`1.2.1` ｜ **目标平台**：Flutter (Dart)
+> **SDK 版本**：`1.2.2` ｜ **目标平台**：Flutter (Dart)
 
 
 ## 一、统一错误码（`WSErrorCode`）
