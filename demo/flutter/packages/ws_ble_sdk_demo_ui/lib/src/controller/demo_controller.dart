@@ -152,10 +152,24 @@ class WSBleDemoController extends ChangeNotifier {
   }
 
   void selectSession(String sessionKey) {
-    _emit(_ui.copyWith(currentSessionKey: sessionKey, syncCommitted: false, syncCounts: const {}));
-    final session = currentSession();
+    final session = client.getSession(sessionKey);
+    _emit(
+      _ui.copyWith(
+        currentSessionKey: sessionKey,
+        clearDeviceScoped: true,
+        capabilities: session?.capabilities,
+        syncCommitted: false,
+        syncCounts: const {},
+      ),
+    );
     if (session != null) {
-      unawaited(_refreshPortrait(session));
+      unawaited(() async {
+        await _refreshPortrait(session);
+        if (session.sessionKey == _ui.currentSessionKey &&
+            session.state.phase == WSSessionPhase.ready) {
+          await loadSettings(notifyIfMissing: false);
+        }
+      }());
     }
     unawaited(loadHealthDashboard());
     unawaited(queryHistory());
@@ -1223,7 +1237,12 @@ class WSBleDemoController extends ChangeNotifier {
     if (session.state.phase != WSSessionPhase.ready) return;
     final key = session.sessionKey;
     if (_refreshingPortraitKeys.contains(key)) return;
-    if (!force && _portraitLoadedKeys.contains(key)) return;
+    if (!force && _portraitLoadedKeys.contains(key)) {
+      if (session.sessionKey == _ui.currentSessionKey) {
+        _emit(_ui.copyWith(capabilities: session.capabilities));
+      }
+      return;
+    }
     _refreshingPortraitKeys.add(key);
     try {
       await _logged('readDeviceInfo', session.readDeviceInfo);

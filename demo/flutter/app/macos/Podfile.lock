@@ -1,6 +1,6 @@
 PODS:
   - FlutterMacOS (1.0.0)
-  - ws_ble_sdk (1.1.5):
+  - ws_ble_sdk (1.2.2):
     - FlutterMacOS
 
 DEPENDENCIES:
@@ -15,7 +15,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   FlutterMacOS: c232990155153907050900a2e175c7773903ba4e
-  ws_ble_sdk: 678901f96515f831b1fa3f94164e9df529fae6ec
+  ws_ble_sdk: 8f443cbc648dacb2f78c48fa476e4c47726b0f53
 
 PODFILE CHECKSUM: 1e95c36afbfd1cb6423ceca4de7a8e1b256fb6ac
 
