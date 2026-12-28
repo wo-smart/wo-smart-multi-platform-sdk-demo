@@ -2,6 +2,24 @@
 
 # Changelog
 
+## v1.2.0 (2026-12-28)
+
+### 变更
+- **统一 C99 核心引擎（协议编解码 + 流式组帧 + 内嵌 17 表 SQLite）**：
+  - 将无状态字节协议编解码、流式分包重组与 17 表本地数据库（`ws_watch.db`，内嵌 SQLite WAL + 单事务批量写入）统一沉淀至 C99 核心层，Android Release AAR 内嵌 `arm64-v8a`/`armeabi-v7a`/`x86_64` 原生库，iOS 二进制 `WSBleSDK.xcframework` 内嵌私有 C 核心并剥离全部调试符号，Flutter 闭源薄壳原生插件与 C 桌面端直接复用，显著提升多端一致性与闭源安全性。
+  - 引入跨端黄金测试向量自动化门禁，确保全协议族与多端实现字节级一致。
+
+### 新增
+- **Android / iOS / Flutter / 小程序四端核心业务能力全面齐平**：
+  - 补齐睡眠汇总写回（`pushSleepSummary`）、今日汇总查询（`queryTodaySummary`）、天气推送（`pushWeather`）、来电提醒（`pushIncomingCall`）、音乐控制状态更新（`updateMusicState`）、内置表盘切换（`setBuiltInWatchFace`）、连续心率开关（`setContinuousHeartRate`）、私人血压校准（`readCalibration`/`setCalibration`）、屏幕亮度（`readBrightness`/`setBrightness`）、佩戴手（`readWearingWrist`/`setWearingWrist`）、女性健康（`readFemaleHealth`/`setFemaleHealth`）及喝水/久坐提醒；
+  - 补齐智能戒指历史体温同步（`onTemperaturesReceived`）及小程序端智能戒指睡眠历史同步；
+  - 不支持对应能力的硬件/机型统一显式抛出 `FEATURE_NOT_SUPPORTED (4002)`。
+
+### 修复
+- **多端协议一致性与多设备并发稳定性修复**：
+  - 修复多设备并发连接隔离、亮度/亮屏时长/时间同步/闹钟/天气/UTF-8 中文截断边界问题及 Flutter 原生 OTA 传参问题；
+  - 优化低功耗建连首包超时韧性，并统一 `unbind(confirmed: false)` 参数保护校验。
+
 ## v1.1.5 (2026-12-25)
 
 ### 修复

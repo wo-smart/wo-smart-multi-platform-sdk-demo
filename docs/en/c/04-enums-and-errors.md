@@ -2,7 +2,7 @@
 
 # Enums & Error Codes (Standard C99 (macOS / Windows / Linux))
 
-> **SDK Version**: `1.1.5` | **Target Platform**: Standard C99 (macOS / Windows / Linux)
+> **SDK Version**: `1.2.0` | **Target Platform**: Standard C99 (macOS / Windows / Linux)
 
 
 ## 1. Unified Error Codes (`WSErrorCode`)

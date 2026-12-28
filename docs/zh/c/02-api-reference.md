@@ -2,7 +2,7 @@
 
 # API 参考（标准 C99 (macOS / Windows / Linux)）
 
-> **SDK 版本**：`1.1.5` ｜ **目标平台**：标准 C99 (macOS / Windows / Linux)
+> **SDK 版本**：`1.2.0` ｜ **目标平台**：标准 C99 (macOS / Windows / Linux)
 
 
 ## 目录

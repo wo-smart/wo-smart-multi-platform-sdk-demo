@@ -2,14 +2,14 @@
 
 # Wo-Smart 统一蓝牙 SDK 开发文档（标准 C99 (macOS / Windows / Linux)）
 
-> **SDK 版本**：`1.1.5` ｜ **目标平台**：标准 C99 (macOS / Windows / Linux)
+> **SDK 版本**：`1.2.0` ｜ **目标平台**：标准 C99 (macOS / Windows / Linux)
 
 
 ## 基本信息
 
 | 项目 | 说明 |
 | :--- | :--- |
-| **SDK 版本** | `1.1.5` |
+| **SDK 版本** | `1.2.0` |
 | **目标语言** | Standard C99 (macOS / Windows / Linux) |
 | **产物路径** | `libs/c/include/ws/ + libs/c/lib/{macos,windows,linux}/libws_ble_sdk.{dylib,dll,so}` |
 | **异步风格** | `Synchronous int status (WS_ERR_*) + out-param` |

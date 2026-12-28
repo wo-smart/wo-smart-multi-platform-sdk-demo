@@ -2,14 +2,14 @@
 
 # Wo-Smart Unified BLE SDK Developer Documentation (Standard C99 (macOS / Windows / Linux))
 
-> **SDK Version**: `1.1.5` | **Target Platform**: Standard C99 (macOS / Windows / Linux)
+> **SDK Version**: `1.2.0` | **Target Platform**: Standard C99 (macOS / Windows / Linux)
 
 
 ## Basic Information
 
 | Item | Description |
 | :--- | :--- |
-| **SDK Version** | `1.1.5` |
+| **SDK Version** | `1.2.0` |
 | **Target Language** | Standard C99 (macOS / Windows / Linux) |
 | **Artifact Path** | `libs/c/include/ws/ + libs/c/lib/{macos,windows,linux}/libws_ble_sdk.{dylib,dll,so}` |
 | **Async Style** | `Synchronous int status (WS_ERR_*) + out-param` |

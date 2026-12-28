@@ -2,6 +2,24 @@
 
 # Changelog
 
+## v1.2.0 (2026-12-28)
+
+### Changed
+- **Unified C99 Core Engine (Protocol Codec + Streaming Framers + Embedded 17-Table SQLite)**:
+  - Consolidated stateless byte protocol encoding/decoding, streaming packet reassembly, and the 17-table local database (`ws_watch.db`, embedded SQLite WAL with single-transaction batch writes) into a single C99 core shared by Android (`libws_core_jni.so` for `arm64-v8a` / `armeabi-v7a` / `x86_64`), iOS (`WSBleSDK.xcframework` with `@_implementationOnly` C core and stripped symbols), Flutter (thin closed-source native plugin), and C desktop targets.
+  - Hardened cross-platform protocol consistency with automated golden test vector verification across all supported device families.
+
+### Added
+- **Expanded Business Domain Parity across Android, iOS, Flutter, and Mini Program**:
+  - Added `session.data.pushSleepSummary`, `session.data.queryTodaySummary`, `session.interact.pushWeather`, `session.interact.pushIncomingCall`, `session.interact.updateMusicState`, `session.watchFace.setBuiltInWatchFace`, `session.measure.setContinuousHeartRate`, `session.measure.readCalibration`/`setCalibration` (private BP calibration), `session.settings.readBrightness`/`setBrightness`, `readWearingWrist`/`setWearingWrist`, `readFemaleHealth`/`setFemaleHealth`, and drink-water / sedentary interval reminders.
+  - Added smart ring historical temperature sync (`onTemperaturesReceived`) and expanded smart ring sleep history support on Mini Program.
+  - Unsupported hardware/device combinations now consistently throw `FEATURE_NOT_SUPPORTED (4002)`.
+
+### Fixed
+- **Cross-platform Protocol & Multi-Device Stability Fixes**:
+  - Fixed multi-device concurrent connection isolation, brightness/screen-duration/time-sync/alarm/weather/UTF-8 truncation edge cases across all platforms, and Flutter native OTA payload handling.
+  - Improved low-power initial handshake timeout resilience and fixed `unbind(confirmed: false)` argument validation guard.
+
 ## v1.1.5 (2026-12-25)
 
 ### Fixed

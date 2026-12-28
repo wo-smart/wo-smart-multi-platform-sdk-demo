@@ -4,7 +4,6 @@
 // swift-module-flags-ignorable:  -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4.2
 import CoreBluetooth
 import Foundation
-import SQLite3
 import Swift
 import _Concurrency
 import _StringProcessing
@@ -316,6 +315,7 @@ final public class WSHistoryRepositoryImpl : WSBleSDK::WSHistoryRepository {
   override final public func readHeartRateAlert() async throws -> WSBleSDK::WSHeartRateAlertConfig
   override final public func setHeartRateAlert(_ config: WSBleSDK::WSHeartRateAlertConfig) async throws -> WSBleSDK::WSOperationReceipt
   override final public func readCapabilities() async throws -> WSBleSDK::WSDeviceCapabilities
+  override final public func readAllAutoMeasures() async throws -> [WSBleSDK::WSAutoMeasureConfig]
   override final public func readAutoMeasure(_ metric: WSBleSDK::WSMetricType) async throws -> WSBleSDK::WSAutoMeasureConfig
   override final public func setAutoMeasure(_ metric: WSBleSDK::WSMetricType, params: WSBleSDK::WSAutoMeasureParams) async throws -> WSBleSDK::WSOperationReceipt
   override final public func startSpot(_ metric: WSBleSDK::WSMetricType, calibrationMode: Swift::Bool = false) async throws -> WSBleSDK::WSOperationReceipt
@@ -332,6 +332,18 @@ final public class WSHistoryRepositoryImpl : WSBleSDK::WSHistoryRepository {
   override final public func readSupportedMessageChannels() async throws -> Swift::Set<WSBleSDK::WSAppChannel>
   override final public func pushMessage(_ message: WSBleSDK::WSAppMessage) async throws -> WSBleSDK::WSOperationReceipt
   override final public func readWatchFaceState() async throws -> WSBleSDK::WSWatchFaceState
+  override final public func setBuiltInWatchFace(_ slotIndex: Swift::Int) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func pushWeather(_ weather: WSBleSDK::WSWeatherPayload) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func readBrightness() async throws -> Swift::Int
+  override final public func setBrightness(_ percent: Swift::Int) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func readWearingWrist() async throws -> WSBleSDK::WSWearingWrist
+  override final public func setWearingWrist(_ wrist: WSBleSDK::WSWearingWrist) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func readFemaleHealth() async throws -> WSBleSDK::WSFemaleHealthConfig
+  override final public func setFemaleHealth(_ config: WSBleSDK::WSFemaleHealthConfig) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func pushIncomingCall(_ call: WSBleSDK::WSIncomingCall) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func updateMusicState(_ state: WSBleSDK::WSMusicState) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func setContinuousHeartRate(_ enabled: Swift::Bool) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func queryTodaySummary() async throws -> WSBleSDK::WSTodaySummary
   override final public func factoryReset() async throws -> WSBleSDK::WSOperationReceipt
   override final public func clearData() async throws -> WSBleSDK::WSOperationReceipt
   override final public func shutdown() async throws -> WSBleSDK::WSOperationReceipt
@@ -385,6 +397,20 @@ final public class WSHistoryRepositoryImpl : WSBleSDK::WSHistoryRepository {
   override final public func setBloodPressureAlert(_ config: WSBleSDK::WSBloodPressureAlertConfig) async throws -> WSBleSDK::WSOperationReceipt
   override final public func readCapabilities() async throws -> WSBleSDK::WSDeviceCapabilities
   override final public func readWatchFaceState() async throws -> WSBleSDK::WSWatchFaceState
+  override final public func setBuiltInWatchFace(_ slotIndex: Swift::Int) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func pushWeather(_ weather: WSBleSDK::WSWeatherPayload) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func readBrightness() async throws -> Swift::Int
+  override final public func setBrightness(_ percent: Swift::Int) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func readFemaleHealth() async throws -> WSBleSDK::WSFemaleHealthConfig
+  override final public func setFemaleHealth(_ config: WSBleSDK::WSFemaleHealthConfig) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func pushIncomingCall(_ call: WSBleSDK::WSIncomingCall) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func updateMusicState(_ state: WSBleSDK::WSMusicState) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func readIntervalReminder(_ type: WSBleSDK::WSReminderType) async throws -> WSBleSDK::WSIntervalReminderConfig
+  override final public func setIntervalReminder(_ config: WSBleSDK::WSIntervalReminderConfig) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func setContinuousHeartRate(_ enabled: Swift::Bool) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func readCalibration(_ metric: WSBleSDK::WSMetricType) async throws -> any WSBleSDK::WSCalibrationConfig
+  override final public func setCalibration(_ config: any WSBleSDK::WSCalibrationConfig) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func queryTodaySummary() async throws -> WSBleSDK::WSTodaySummary
   override final public func factoryReset() async throws -> WSBleSDK::WSOperationReceipt
   override final public func clearData() async throws -> WSBleSDK::WSOperationReceipt
   override final public func shutdown() async throws -> WSBleSDK::WSOperationReceipt
@@ -440,6 +466,17 @@ final public class WSHistoryRepositoryImpl : WSBleSDK::WSHistoryRepository {
   override final public func setSpO2Alert(_ config: WSBleSDK::WSSpO2AlertConfig) async throws -> WSBleSDK::WSOperationReceipt
   override final public func readCapabilities() async throws -> WSBleSDK::WSDeviceCapabilities
   override final public func readWatchFaceState() async throws -> WSBleSDK::WSWatchFaceState
+  override final public func setBuiltInWatchFace(_ slotIndex: Swift::Int) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func pushWeather(_ weather: WSBleSDK::WSWeatherPayload) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func readBrightness() async throws -> Swift::Int
+  override final public func setBrightness(_ percent: Swift::Int) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func setWearingWrist(_ wrist: WSBleSDK::WSWearingWrist) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func setFemaleHealth(_ config: WSBleSDK::WSFemaleHealthConfig) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func pushIncomingCall(_ call: WSBleSDK::WSIncomingCall) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func updateMusicState(_ state: WSBleSDK::WSMusicState) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func setContinuousHeartRate(_ enabled: Swift::Bool) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func pushSleepSummary(_ summary: WSBleSDK::WSSleepSummarySyncPayload) async throws -> WSBleSDK::WSOperationReceipt
+  override final public func queryTodaySummary() async throws -> WSBleSDK::WSTodaySummary
   override final public func readAutoMeasure(_ metric: WSBleSDK::WSMetricType) async throws -> WSBleSDK::WSAutoMeasureConfig
   override final public func setAutoMeasure(_ metric: WSBleSDK::WSMetricType, params: WSBleSDK::WSAutoMeasureParams) async throws -> WSBleSDK::WSOperationReceipt
   override final public func startSpot(_ metric: WSBleSDK::WSMetricType, calibrationMode: Swift::Bool = false) async throws -> WSBleSDK::WSOperationReceipt
@@ -520,12 +557,21 @@ open class BaseVendorDriver {
   open func setIntervalReminder(_ config: WSBleSDK::WSIntervalReminderConfig) async throws -> WSBleSDK::WSOperationReceipt
   open func readScreenDuration() async throws -> Swift::Int
   open func setScreenDuration(_ seconds: Swift::Int) async throws -> WSBleSDK::WSOperationReceipt
+  open func readBrightness() async throws -> Swift::Int
+  open func setBrightness(_ percent: Swift::Int) async throws -> WSBleSDK::WSOperationReceipt
+  open func readWearingWrist() async throws -> WSBleSDK::WSWearingWrist
+  open func setWearingWrist(_ wrist: WSBleSDK::WSWearingWrist) async throws -> WSBleSDK::WSOperationReceipt
+  open func readFemaleHealth() async throws -> WSBleSDK::WSFemaleHealthConfig
+  open func setFemaleHealth(_ config: WSBleSDK::WSFemaleHealthConfig) async throws -> WSBleSDK::WSOperationReceipt
   open func readAlarms() async throws -> WSBleSDK::WSAlarmList
   open func addAlarm(_ alarm: WSBleSDK::WSAlarm) async throws -> WSBleSDK::WSOperationReceipt
   open func modifyAlarm(_ alarm: WSBleSDK::WSAlarm) async throws -> WSBleSDK::WSOperationReceipt
   open func deleteAlarm(_ alarmId: Swift::Int) async throws -> WSBleSDK::WSOperationReceipt
   open func startSpot(_ metric: WSBleSDK::WSMetricType, calibrationMode: Swift::Bool = false) async throws -> WSBleSDK::WSOperationReceipt
   open func stopSpot(_ metric: WSBleSDK::WSMetricType) async throws -> WSBleSDK::WSOperationReceipt
+  open func setContinuousHeartRate(_ enabled: Swift::Bool) async throws -> WSBleSDK::WSOperationReceipt
+  open func readCalibration(_ metric: WSBleSDK::WSMetricType) async throws -> any WSBleSDK::WSCalibrationConfig
+  open func setCalibration(_ config: any WSBleSDK::WSCalibrationConfig) async throws -> WSBleSDK::WSOperationReceipt
   open func queryMeasureStatus() async throws -> WSBleSDK::WSMeasureStatus?
   open func readAutoMeasure(_ metric: WSBleSDK::WSMetricType) async throws -> WSBleSDK::WSAutoMeasureConfig
   open func setAutoMeasure(_ metric: WSBleSDK::WSMetricType, params: WSBleSDK::WSAutoMeasureParams) async throws -> WSBleSDK::WSOperationReceipt
@@ -550,7 +596,13 @@ open class BaseVendorDriver {
   open func findDevice(_ start: Swift::Bool) async throws -> WSBleSDK::WSOperationReceipt
   open func setCameraMode(_ enabled: Swift::Bool) async throws -> WSBleSDK::WSOperationReceipt
   open func pushMessage(_ message: WSBleSDK::WSAppMessage) async throws -> WSBleSDK::WSOperationReceipt
+  open func pushIncomingCall(_ call: WSBleSDK::WSIncomingCall) async throws -> WSBleSDK::WSOperationReceipt
+  open func updateMusicState(_ state: WSBleSDK::WSMusicState) async throws -> WSBleSDK::WSOperationReceipt
+  open func pushWeather(_ weather: WSBleSDK::WSWeatherPayload) async throws -> WSBleSDK::WSOperationReceipt
   open func readWatchFaceState() async throws -> WSBleSDK::WSWatchFaceState
+  open func setBuiltInWatchFace(_ slotIndex: Swift::Int) async throws -> WSBleSDK::WSOperationReceipt
+  open func queryTodaySummary() async throws -> WSBleSDK::WSTodaySummary
+  open func pushSleepSummary(_ summary: WSBleSDK::WSSleepSummarySyncPayload) async throws -> WSBleSDK::WSOperationReceipt
   open func resetSyncCursor() async throws -> WSBleSDK::WSOperationReceipt
   open func syncHealthData(userId: Swift::String, onBatch: (WSBleSDK::WSHistoryBundle) -> Swift::Void, commitSync: () async throws -> Swift::Void) async throws
   open func handleUnsolicitedFrame(_ frame: WSBleSDK::ProtocolFrame)

@@ -169,6 +169,33 @@ public class WsBleSdkPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
         }
     }
 
+    private func mapErrorToWSError(_ error: Error) -> WSError {
+        if let e = error as? WSError { return e }
+        if error is CancellationError {
+            return WSError(.CONNECT_CANCELLED, error.localizedDescription)
+        }
+        if let te = error as? TransportException {
+            let mappedCodeName = te.transportCode == "TRANSPORT_DISCONNECTED" ? WSErrorCode.NOT_CONNECTED.codeName : te.transportCode
+            let code = WSErrorCode.allCases.first { $0.codeName == mappedCodeName } ?? .WRITE_FAILED
+            return WSError(code, te.message)
+        }
+        let msg = error.localizedDescription
+        let lower = msg.lowercased()
+        let fallbackCode: WSErrorCode
+        if lower.contains("powered off") {
+            fallbackCode = .BLE_POWERED_OFF
+        } else if lower.contains("unauthorized") {
+            fallbackCode = .BLE_UNAUTHORIZED
+        } else if lower.contains("timed out") || lower.contains("timeout") {
+            fallbackCode = .REPLY_TIMEOUT
+        } else if lower.contains("not connected") || lower.contains("disconnected") {
+            fallbackCode = .NOT_CONNECTED
+        } else {
+            fallbackCode = .PROTOCOL_DECODE_ERROR
+        }
+        return WSError(fallbackCode, msg)
+    }
+
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let args = GeneratedCodec.asStrMap(call.arguments)
         Task { [weak self] in
@@ -176,12 +203,8 @@ public class WsBleSdkPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
             do {
                 let res = try await self.handleMethod(call.method, args: args)
                 DispatchQueue.main.async { result(res) }
-            } catch let e as WSError {
-                DispatchQueue.main.async {
-                    result(FlutterError(code: e.code.codeName, message: e.message, details: GeneratedCodec.wsErrorToMap(e)))
-                }
             } catch {
-                let e = WSError(.PROTOCOL_DECODE_ERROR, error.localizedDescription)
+                let e = self.mapErrorToWSError(error)
                 DispatchQueue.main.async {
                     result(FlutterError(code: e.code.codeName, message: e.message, details: GeneratedCodec.wsErrorToMap(e)))
                 }
@@ -395,7 +418,7 @@ public class WsBleSdkPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
         case "ota.startOta":
             let s = try requireSession((args["sessionKey"] as? String) ?? "")
             let prog: WSProgressCallback? = (args["progressId"] as? String).map { BridgeProgressCallback($0) { [weak self] p in self?.emit(p) } }
-            let fw = GeneratedCodec.asData(args["firmware"])
+            let fw = GeneratedCodec.asData(args["firmwareBytes"] ?? args["firmware"])
             let opts = GeneratedCodec.isNull(args["options"]) ? nil : GeneratedCodec.fromMapWSOtaOptions(GeneratedCodec.asStrMap(args["options"]))
             try await s.ota.startOta(firmwareBytes: fw, options: opts, onProgress: prog)
             return nil

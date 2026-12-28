@@ -125,16 +125,43 @@ class WsBleSdkPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
         }
     }
 
+    private fun mapThrowableToWSError(t: Throwable): WSError {
+        if (t is WSError) return t
+        if (t is kotlinx.coroutines.TimeoutCancellationException) {
+            return WSError(WSErrorCode.REPLY_TIMEOUT, t.message ?: "Operation timed out")
+        }
+        if (t is kotlinx.coroutines.CancellationException) {
+            return WSError(WSErrorCode.CONNECT_CANCELLED, t.message ?: "Operation cancelled")
+        }
+        if (t is com.wosmart.ble.transport.TransportException) {
+            val mappedCodeName = when (t.transportCode) {
+                "TRANSPORT_DISCONNECTED" -> WSErrorCode.NOT_CONNECTED.codeName
+                else -> t.transportCode
+            }
+            val code = WSErrorCode.entries.firstOrNull { it.codeName == mappedCodeName }
+                ?: WSErrorCode.WRITE_FAILED
+            return WSError(code, t.message, nativeCode = t.nativeCode)
+        }
+        val msg = t.message ?: t.toString()
+        val fallbackCode = when {
+            msg.contains("powered off", ignoreCase = true) -> WSErrorCode.BLE_POWERED_OFF
+            msg.contains("unauthorized", ignoreCase = true) -> WSErrorCode.BLE_UNAUTHORIZED
+            msg.contains("timed out", ignoreCase = true) || msg.contains("timeout", ignoreCase = true) -> WSErrorCode.REPLY_TIMEOUT
+            msg.contains("not connected", ignoreCase = true) || msg.contains("disconnected", ignoreCase = true) -> WSErrorCode.NOT_CONNECTED
+            msg.contains("writeCharacteristic", ignoreCase = true) -> WSErrorCode.WRITE_FAILED
+            else -> WSErrorCode.PROTOCOL_DECODE_ERROR
+        }
+        return WSError(fallbackCode, msg)
+    }
+
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         val args = asStrMap(call.arguments)
         scope.launch {
             try {
                 val res = handleMethod(call.method, args)
                 mainHandler.post { result.success(res) }
-            } catch (e: WSError) {
-                mainHandler.post { result.error(e.code.codeName, e.message, wsErrorToMap(e)) }
             } catch (t: Throwable) {
-                val err = WSError(WSErrorCode.PROTOCOL_DECODE_ERROR, t.message ?: t.toString())
+                val err = mapThrowableToWSError(t)
                 mainHandler.post { result.error(err.code.codeName, err.message, wsErrorToMap(err)) }
             }
         }
@@ -359,7 +386,7 @@ class WsBleSdkPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
             }
             "ota.startOta" -> {
                 val s = requireSession(args["sessionKey"] as? String ?: "")
-                val fw = asByteArray(args["firmware"])
+                val fw = asByteArray(args["firmwareBytes"] ?: args["firmware"])
                 val opts = args["options"]?.let { fromMapWSOtaOptions(asStrMap(it)) }
                 s.ota.startOta(fw, opts, makeProgressCallback(args["progressId"] as? String))
                 return null
