@@ -2,6 +2,19 @@
 
 # Changelog
 
+## v1.2.3 (2026-12-28)
+
+### 修复
+- **睡眠聚合跨段阈值对齐（C99 / Android）**：`ws_sleep_calculator_aggregate_points` 与 Android `WSSleepCalculatorImpl` 统一对齐 iOS 切分规则（`awake` 间隔 ≥ 45 分钟或硬间隔 ≥ 180 分钟才切段），修复 `04:00 light → 06:30 awake`（150 分钟）被提前截断的问题。
+- **CV 增量同步防步数翻倍（Android / iOS / 小程序）**：`CVDriver.syncHealthData` 的 `0xA8` 今日总步数兜底改为仅在当日完全无 `0xDF` 分桶（`savedPkg == 0 && maxPkg == 0`）时触发，并锚定到本地当日 `00:00:00`（`86400s`），消除二次增量同步写入 `dist=0 / kcal=0` 重复行导致步数翻倍的问题。
+- **C 端 CM 历史步数字段与桌面桥接游标落库（C / Flutter 桌面端）**：
+  - `ws_driver_cm` 补齐 CM 手表（GATT `step`）与 CM 戒指（`0x0D`）步数记录的距离与热量字段并锚定当日 `00:00:00`；
+  - `ws_desktop_bridge` 在 `data.syncHealthData` 提交确认后写入 `ws_sync_cursors`，并在 `data.resetSyncCursor` 时清理对应设备游标。
+- **CM 戒指不支持指令拦截、Android CCCD 重试与 iOS 本地历史补齐（Android / iOS）**：
+  - Android / iOS `CMDriver.setLanguage` 补齐 `isRing` 前置拦截（直接返回 `4002 FEATURE_NOT_SUPPORTED`）；
+  - Android `writeDescriptor(CCCD)` 返回 `false` 时增加最多 2 次 150ms 退避重试，提升延迟通道订阅稳定性；
+  - iOS `WSSessionImpl.queryLocalHistory` 补齐血压、血氧、血糖、体温、压力、HRV、代谢与运动表的完整本地查询。
+
 ## v1.2.2 (2026-12-28)
 
 ### 修复

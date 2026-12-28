@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'ws_ble_sdk'
-  s.version          = '1.2.2'
+  s.version          = '1.2.3'
   s.summary          = 'Wo-Smart Multi-Platform Unified BLE SDK (macOS closed-source C FFI binary).'
   s.description      = 'Closed-source macOS CoreBluetooth C shared library bridged by Dart FFI.'
   s.homepage         = 'https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo'

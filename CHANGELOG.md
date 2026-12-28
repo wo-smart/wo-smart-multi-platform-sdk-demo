@@ -2,6 +2,19 @@
 
 # Changelog
 
+## v1.2.3 (2026-12-28)
+
+### Fixed
+- **Sleep Aggregation Boundary Alignment (C99 / Android)**: Aligned `ws_sleep_calculator_aggregate_points` and Android `WSSleepCalculatorImpl` with iOS split rules (`awake` gap ≥ 45 min or hard gap ≥ 180 min), fixing premature truncation of long light-sleep tails (e.g. `04:00 light → 06:30 awake`).
+- **CV Incremental Sync Step Deduplication (Android / iOS / MP)**: Restricted `CVDriver.syncHealthData` `0xA8` daily total-step fallback to only run when no `0xDF` buckets were synced today (`savedPkg == 0 && maxPkg == 0`) and anchored it to local midnight (`86400s`), preventing duplicate zero-distance/zero-calorie rows from doubling daily steps on incremental sync.
+- **C SDK CM Step Distance/Calories & Desktop Sync Cursor Persistence (C / Flutter Desktop)**:
+  - Parsed and populated `distance_m` and `calories_cal` for CM watch (`step` characteristic) and CM ring (`0x0D`) step records, anchored to local midnight.
+  - Persisted `ws_sync_cursors` in `ws_desktop_bridge` after `data.syncHealthData` commit confirmation and cleared cursors on `data.resetSyncCursor`.
+- **CM Ring Guard, Android CCCD Retry & iOS Local History Parity (Android / iOS)**:
+  - Added `isRing` guard to `CMDriver.setLanguage` (immediately returns `4002 FEATURE_NOT_SUPPORTED`).
+  - Added up to 2 retries with 150ms backoff when Android `writeDescriptor(CCCD)` returns `false` on deferred notify channels.
+  - Completed iOS `WSSessionImpl.queryLocalHistory` queries across blood pressure, SpO2, blood glucose, temperature, stress, HRV, metabolic, and sport tables.
+
 ## v1.2.2 (2026-12-28)
 
 ### Fixed
