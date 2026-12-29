@@ -22,15 +22,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.MonitorHeart
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -52,23 +48,26 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wosmart.ble.demo.DemoTab
+import com.wosmart.ble.demo.DemoUiState
 import com.wosmart.ble.demo.DemoViewModel
+import com.wosmart.ble.demo.sdk.DeviceCategory
 import com.wosmart.ble.demo.sdk.DisplayLabels
 import com.wosmart.ble.demo.ui.components.WsButton
 import com.wosmart.ble.demo.ui.components.WsButtonTone
-import com.wosmart.ble.demo.ui.tabs.DeviceTab
-import com.wosmart.ble.demo.ui.tabs.HealthTab
-import com.wosmart.ble.demo.ui.tabs.MeasureTab
+import com.wosmart.ble.demo.ui.hub.DeviceHubScreen
 import com.wosmart.ble.demo.ui.tabs.ScanDeviceList
-import com.wosmart.ble.demo.ui.tabs.SettingsTab
 import com.wosmart.ble.demo.ui.theme.LocalWsPalette
 import com.wosmart.ble.demo.ui.theme.WsDemoTheme
+import com.wosmart.ble.demo.ui.workspace.CategoryWorkspaceScreen
+import com.wosmart.ble.demo.ui.workspace.SportDetailScreen
 import com.wosmart.ble.sdk.generated.WSBleAdapterState
 import com.wosmart.ble.sdk.generated.WSSessionPhase
+import com.wosmart.ble.sdk.generated.WSSportRecord
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,10 +76,11 @@ fun DemoApp(
     onRequestPermission: () -> Unit,
 ) {
     val state by vm.ui.collectAsStateWithLifecycle()
-    var tab by rememberSaveable { mutableStateOf(DemoTab.Device) }
+    var tab by rememberSaveable { mutableStateOf(DemoTab.Hub) }
     var scanVisible by rememberSaveable { mutableStateOf(false) }
     var isEnglish by rememberSaveable { mutableStateOf(false) }
-    com.wosmart.ble.demo.sdk.DisplayLabels.isEnglish = isEnglish
+    var detailWorkout by remember { mutableStateOf<WSSportRecord?>(null) }
+    DisplayLabels.isEnglish = isEnglish
     val snackbar = remember { SnackbarHostState() }
 
     LaunchedEffect(state.snackbar) {
@@ -89,14 +89,10 @@ fun DemoApp(
         vm.consumeSnackbar()
     }
 
-    LaunchedEffect(tab) {
-        if (tab != DemoTab.Device) {
-            scanVisible = false
+    LaunchedEffect(tab, scanVisible) {
+        if (tab != DemoTab.Hub && !scanVisible) {
             vm.stopScan()
-        }
-        if (tab == DemoTab.Health) {
             vm.loadHealthDashboard()
-            vm.queryHistory()
         }
     }
 
@@ -104,6 +100,7 @@ fun DemoApp(
         val palette = LocalWsPalette.current
         val onlineCount = state.sessions.count { it.snapshot.state.phase == WSSessionPhase.ready }
         val btOn = state.adapterState == WSBleAdapterState.poweredOn
+
         Scaffold(
             containerColor = palette.canvas,
             snackbarHost = { SnackbarHost(snackbar) },
@@ -115,88 +112,88 @@ fun DemoApp(
                     .padding(padding)
                     .windowInsetsPadding(WindowInsets.statusBars),
             ) {
-                Column(Modifier.fillMaxSize()) {
-                    AppTopBar(
-                        title = tabTitle(tab, isEnglish),
-                        bluetoothOn = btOn,
-                        bluetoothLabel = bluetoothLabel(state.adapterState, onlineCount, isEnglish),
-                        darkTheme = state.darkTheme,
-                        isEnglish = isEnglish,
-                        onBluetoothClick = {
-                            vm.showHint(bluetoothLabel(state.adapterState, onlineCount, isEnglish))
-                        },
-                        onToggleLocale = {
-                            isEnglish = !isEnglish
-                            com.wosmart.ble.demo.sdk.DisplayLabels.isEnglish = isEnglish
-                        },
-                        onToggleTheme = { vm.toggleDarkTheme() },
-                    )
-                    Box(Modifier.weight(1f).padding(bottom = 96.dp)) {
-                        when (tab) {
-                            DemoTab.Device -> DeviceTab(
-                                state = state,
-                                vm = vm,
-                                onRequestPermission = onRequestPermission,
-                                onOpenScan = {
-                                    scanVisible = true
-                                    vm.startScan()
-                                },
-                            )
-                            DemoTab.Health -> HealthTab(state, vm)
-                            DemoTab.Measure -> MeasureTab(state, vm)
-                            DemoTab.Settings -> SettingsTab(state, vm)
-                        }
-                    }
-                }
-                FloatingBottomNav(
-                    tab = tab,
-                    isEnglish = isEnglish,
-                    onSelect = { tab = it },
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .windowInsetsPadding(WindowInsets.navigationBars)
-                        .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                )
-            }
-        }
-
-        if (scanVisible) {
-            ModalBottomSheet(
-                onDismissRequest = {
-                    scanVisible = false
-                    vm.stopScan()
-                },
-                containerColor = palette.card,
-            ) {
-                DisposableEffect(Unit) {
-                    onDispose { vm.stopScan() }
-                }
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 18.dp, vertical = 8.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column {
-                            Text(DisplayLabels.t("扫描附近设备", "Scan Nearby Devices"), color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            Text(DisplayLabels.t("发现附近可连接设备", "Discover connectable BLE devices nearby"), color = palette.text2, fontSize = 11.5.sp)
-                        }
-                        WsButton(DisplayLabels.t("停扫关闭", "Stop & Close"), {
-                            scanVisible = false
-                            vm.stopScan()
-                        }, tone = WsButtonTone.Subtle, compact = true)
-                    }
-                    ScanDeviceList(
+                val activeDetail = detailWorkout
+                if (scanVisible) {
+                    ScanDeviceScreen(
                         devices = state.scanDevices,
                         scanning = state.scanning,
+                        onStartScan = { vm.startScan() },
+                        onStopScan = { vm.stopScan() },
+                        onBack = {
+                            scanVisible = false
+                            vm.stopScan()
+                        },
                         onConnect = { device ->
                             scanVisible = false
+                            val cat = DeviceCategory.fromDeviceType(device.deviceType)
                             vm.connect(device)
+                            vm.selectCategory(cat)
+                            tab = DemoTab.Workspace
                         },
                     )
-                    WsButton(DisplayLabels.t("重新扫描", "Rescan"), { vm.startScan() }, tone = WsButtonTone.Soft)
+                } else if (activeDetail != null) {
+                    val activeDev = state.sessions.firstOrNull { it.snapshot.sessionKey == state.currentSessionKey }
+                    val devName = activeDev?.let { DisplayLabels.displayText(it.name, it.snapshot.deviceId) } ?: state.activeCategory.title()
+                    SportDetailScreen(
+                        record = activeDetail,
+                        deviceName = devName,
+                        onBack = { detailWorkout = null },
+                    )
+                } else {
+                    Column(Modifier.fillMaxSize()) {
+                        AppTopBar(
+                            title = if (tab == DemoTab.Hub) DisplayLabels.t("设备", "Devices") else state.activeCategory.title(),
+                            bluetoothOn = btOn,
+                            bluetoothLabel = bluetoothLabel(state.adapterState, onlineCount, isEnglish),
+                            darkTheme = state.darkTheme,
+                            isEnglish = isEnglish,
+                            onScanClick = {
+                                if (!state.permissionsGranted) onRequestPermission()
+                                else scanVisible = true
+                            },
+                            onBluetoothClick = {
+                                vm.showHint(bluetoothLabel(state.adapterState, onlineCount, isEnglish))
+                            },
+                            onToggleLocale = {
+                                isEnglish = !isEnglish
+                                DisplayLabels.isEnglish = isEnglish
+                            },
+                            onToggleTheme = { vm.toggleDarkTheme() },
+                        )
+                        Box(Modifier.weight(1f).padding(bottom = 94.dp)) {
+                            when (tab) {
+                                DemoTab.Hub -> DeviceHubScreen(
+                                    state = state,
+                                    onRequestPermission = onRequestPermission,
+                                    onOpenScan = { scanVisible = true },
+                                    onOpenCategory = { cat ->
+                                        vm.selectCategory(cat)
+                                        tab = DemoTab.Workspace
+                                    },
+                                )
+                                DemoTab.Workspace -> CategoryWorkspaceScreen(
+                                    state = state,
+                                    vm = vm,
+                                    onOpenScan = {
+                                        if (!state.permissionsGranted) onRequestPermission()
+                                        else scanVisible = true
+                                    },
+                                    onOpenSportDetail = { record -> detailWorkout = record },
+                                )
+                            }
+                        }
+                    }
+
+                    FloatingTwoTabNav(
+                        tab = tab,
+                        state = state,
+                        onlineCount = onlineCount,
+                        onSelect = { tab = it },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
+                    )
                 }
             }
         }
@@ -225,12 +222,7 @@ fun DemoApp(
                 title = { Text(DisplayLabels.t("输入设备密码", "Enter Device Password")) },
                 text = {
                     Column {
-                        Text(
-                            DisplayLabels.t(
-                                "${prompt.deviceLabel} 需要密码后才能完成鉴权。",
-                                "${prompt.deviceLabel} requires a password to complete authentication.",
-                            ),
-                        )
+                        Text(DisplayLabels.t("${prompt.deviceLabel} 需要密码后才能完成鉴权。", "${prompt.deviceLabel} requires a password to authenticate."))
                         OutlinedTextField(value = password, onValueChange = { password = it }, label = { Text(DisplayLabels.t("密码", "Password")) })
                     }
                 },
@@ -253,14 +245,7 @@ fun DemoApp(
             AlertDialog(
                 onDismissRequest = { vm.resolveResetCursor(false) },
                 title = { Text(DisplayLabels.t("重置同步游标", "Reset Sync Cursor")) },
-                text = {
-                    Text(
-                        DisplayLabels.t(
-                            "重置后下一次同步将重新全量拉取历史数据，是否继续？",
-                            "Resetting will cause the next sync to perform a full historical pull. Continue?",
-                        ),
-                    )
-                },
+                text = { Text(DisplayLabels.t("重置后下一次同步将重新全量拉取历史数据，是否继续？", "Resetting triggers a full historical pull next sync. Continue?")) },
                 confirmButton = { TextButton(onClick = { vm.resolveResetCursor(true) }) { Text(DisplayLabels.t("确认重置", "Confirm Reset")) } },
                 dismissButton = { TextButton(onClick = { vm.resolveResetCursor(false) }) { Text(DisplayLabels.t("取消", "Cancel")) } },
             )
@@ -275,6 +260,7 @@ private fun AppTopBar(
     bluetoothLabel: String,
     darkTheme: Boolean,
     isEnglish: Boolean,
+    onScanClick: () -> Unit,
     onBluetoothClick: () -> Unit,
     onToggleLocale: () -> Unit,
     onToggleTheme: () -> Unit,
@@ -283,12 +269,12 @@ private fun AppTopBar(
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, color = palette.text1, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, color = palette.text1, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(
                 Modifier
                     .clip(RoundedCornerShape(999.dp))
@@ -298,12 +284,7 @@ private fun AppTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                Box(
-                    Modifier
-                        .size(6.dp)
-                        .clip(CircleShape)
-                        .background(if (bluetoothOn) palette.emerald else palette.coral),
-                )
+                Box(Modifier.size(6.dp).clip(CircleShape).background(if (bluetoothOn) palette.emerald else palette.coral))
                 Text(
                     bluetoothLabel,
                     color = if (bluetoothOn) palette.emerald else palette.coral,
@@ -312,26 +293,22 @@ private fun AppTopBar(
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+            WsButton(if (isEnglish) "+ Scan" else "＋ 扫描", onScanClick, compact = true)
             Box(
                 Modifier
-                    .height(38.dp)
-                    .shadow(2.dp, RoundedCornerShape(12.dp))
-                    .clip(RoundedCornerShape(12.dp))
+                    .height(34.dp)
+                    .shadow(2.dp, RoundedCornerShape(11.dp))
+                    .clip(RoundedCornerShape(11.dp))
                     .background(palette.card)
-                    .border(1.dp, palette.border, RoundedCornerShape(12.dp))
+                    .border(1.dp, palette.border, RoundedCornerShape(11.dp))
                     .clickable(onClick = onToggleLocale)
-                    .padding(horizontal = 10.dp),
+                    .padding(horizontal = 9.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    if (isEnglish) "中" else "EN",
-                    color = palette.primary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                )
+                Text(if (isEnglish) "中" else "EN", color = palette.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
-            IconTile(if (darkTheme) Icons.Filled.LightMode else Icons.Filled.DarkMode, if (isEnglish) "Toggle Theme" else "切换深浅色", onToggleTheme)
+            IconTile(if (darkTheme) Icons.Filled.LightMode else Icons.Filled.DarkMode, if (isEnglish) "Theme" else "深浅色", onToggleTheme)
         }
     }
 }
@@ -341,79 +318,191 @@ private fun IconTile(icon: ImageVector, description: String, onClick: () -> Unit
     val palette = LocalWsPalette.current
     Box(
         Modifier
-            .size(38.dp)
-            .shadow(2.dp, RoundedCornerShape(12.dp))
-            .clip(RoundedCornerShape(12.dp))
+            .size(34.dp)
+            .shadow(2.dp, RoundedCornerShape(11.dp))
+            .clip(RoundedCornerShape(11.dp))
             .background(palette.card)
-            .border(1.dp, palette.border, RoundedCornerShape(12.dp))
+            .border(1.dp, palette.border, RoundedCornerShape(11.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = description, tint = palette.text1, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = description, tint = palette.text1, modifier = Modifier.size(17.dp))
     }
 }
 
 @Composable
-private fun FloatingBottomNav(
+private fun FloatingTwoTabNav(
     tab: DemoTab,
-    isEnglish: Boolean,
+    state: DemoUiState,
+    onlineCount: Int,
     onSelect: (DemoTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalWsPalette.current
+    val cat = state.activeCategory
+    val catSessions = state.sessions.filter { DeviceCategory.fromDeviceType(it.snapshot.deviceType) == cat }
+    val active = catSessions.firstOrNull { it.snapshot.sessionKey == state.currentSessionKey } ?: catSessions.firstOrNull()
+    val tab2Title = if (active != null) {
+        "${cat.shortTitle()} · ${DisplayLabels.displayText(active.name, active.snapshot.deviceId)}"
+    } else {
+        cat.title()
+    }
+    val tab2Sub = if (active != null && active.snapshot.state.phase == WSSessionPhase.ready) {
+        val bat = active.snapshot.state.battery?.percent?.let { " · $it%" } ?: ""
+        DisplayLabels.t("已连接", "Online") + bat
+    } else {
+        DisplayLabels.t("未连接 · 点击查看", "Offline · Preview")
+    }
+
     Row(
         modifier
             .fillMaxWidth()
-            .height(66.dp)
-            .shadow(16.dp, RoundedCornerShape(24.dp), ambientColor = Color(0x240F172A), spotColor = Color(0x240F172A))
-            .clip(RoundedCornerShape(24.dp))
+            .height(68.dp)
+            .shadow(16.dp, RoundedCornerShape(26.dp), ambientColor = Color(0x240F172A), spotColor = Color(0x240F172A))
+            .clip(RoundedCornerShape(26.dp))
             .background(palette.elevated)
-            .border(1.dp, palette.borderStrong, RoundedCornerShape(24.dp))
+            .border(1.dp, palette.borderStrong, RoundedCornerShape(26.dp))
             .padding(6.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        NavItem(DemoTab.Device, tab, if (isEnglish) "Devices" else "设备", Icons.Filled.Watch, onSelect)
-        NavItem(DemoTab.Health, tab, if (isEnglish) "Health" else "健康", Icons.Filled.Favorite, onSelect)
-        NavItem(DemoTab.Measure, tab, if (isEnglish) "Measure" else "点测运动", Icons.Filled.MonitorHeart, onSelect)
-        NavItem(DemoTab.Settings, tab, if (isEnglish) "Settings" else "设置交互", Icons.Filled.Settings, onSelect)
+        // Tab 1: Device Hub
+        val hubActive = tab == DemoTab.Hub
+        Row(
+            Modifier
+                .weight(0.88f)
+                .fillMaxSize()
+                .clip(RoundedCornerShape(20.dp))
+                .background(if (hubActive) palette.primary else Color.Transparent)
+                .clickable { onSelect(DemoTab.Hub) }
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Icon(Icons.Filled.GridView, contentDescription = null, tint = if (hubActive) Color.White else palette.text2, modifier = Modifier.size(18.dp))
+            Column(Modifier.padding(start = 7.dp)) {
+                Text(DisplayLabels.t("设备", "Devices"), color = if (hubActive) Color.White else palette.text1, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                Text(
+                    DisplayLabels.t("4 类 · $onlineCount 在线", "4 Types · $onlineCount"),
+                    color = if (hubActive) Color.White.copy(alpha = 0.85f) else palette.text3,
+                    fontSize = 10.sp,
+                )
+            }
+        }
+
+        // Tab 2: Active Category Workspace (Wider & Prominent)
+        val wsActive = tab == DemoTab.Workspace
+        Row(
+            Modifier
+                .weight(1.42f)
+                .fillMaxSize()
+                .clip(RoundedCornerShape(20.dp))
+                .background(if (wsActive) palette.primary else palette.primarySoft.copy(alpha = 0.45f))
+                .clickable { onSelect(DemoTab.Workspace) }
+                .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Text(cat.emoji, fontSize = 18.sp)
+            Column(Modifier.padding(start = 8.dp)) {
+                Text(
+                    tab2Title,
+                    color = if (wsActive) Color.White else palette.text1,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    if (active != null && active.snapshot.state.phase == WSSessionPhase.ready) {
+                        Box(
+                            Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(if (wsActive) Color(0xFF34D399) else palette.emerald),
+                        )
+                    }
+                    Text(
+                        tab2Sub,
+                        color = if (wsActive) Color.White.copy(alpha = 0.92f) else palette.text1.copy(alpha = 0.78f),
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.NavItem(
-    value: DemoTab,
-    current: DemoTab,
-    label: String,
-    icon: ImageVector,
-    onSelect: (DemoTab) -> Unit,
+private fun ScanDeviceScreen(
+    devices: List<com.wosmart.ble.sdk.generated.WSScanDevice>,
+    scanning: Boolean,
+    onStartScan: () -> Unit,
+    onStopScan: () -> Unit,
+    onBack: () -> Unit,
+    onConnect: (com.wosmart.ble.sdk.generated.WSScanDevice) -> Unit,
 ) {
     val palette = LocalWsPalette.current
-    val selected = value == current
+    LaunchedEffect(Unit) {
+        onStartScan()
+    }
+    DisposableEffect(Unit) {
+        onDispose { onStopScan() }
+    }
     Column(
         Modifier
-            .weight(1f)
-            .clip(RoundedCornerShape(18.dp))
-            .background(if (selected) palette.primarySoft else Color.Transparent)
-            .clickable { onSelect(value) }
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+            .fillMaxSize()
+            .background(palette.canvas)
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(icon, contentDescription = label, tint = if (selected) palette.primary else palette.text3, modifier = Modifier.size(18.dp))
-        Text(label, color = if (selected) palette.primary else palette.text3, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                DisplayLabels.t("← 返回", "← Back"),
+                color = palette.primary,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(palette.card)
+                    .clickable(onClick = onBack)
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+            )
+            Text(
+                DisplayLabels.t("扫描附近设备", "Scan Nearby Devices"),
+                color = palette.text1,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 15.sp,
+            )
+            WsButton(
+                text = if (scanning) DisplayLabels.t("停止", "Stop") else DisplayLabels.t("重扫", "Rescan"),
+                onClick = { if (scanning) onStopScan() else onStartScan() },
+                tone = if (scanning) WsButtonTone.Subtle else WsButtonTone.Soft,
+                compact = true,
+            )
+        }
+        Box(Modifier.weight(1f)) {
+            ScanDeviceList(
+                devices = devices,
+                scanning = scanning,
+                onConnect = onConnect,
+            )
+        }
     }
 }
 
-private fun tabTitle(tab: DemoTab, isEnglish: Boolean): String = when (tab) {
-    DemoTab.Device -> if (isEnglish) "Device & Connection" else "设备与连接"
-    DemoTab.Health -> if (isEnglish) "Health & Sync" else "健康与同步"
-    DemoTab.Measure -> if (isEnglish) "Measure & Sport" else "点测与运动"
-    DemoTab.Settings -> if (isEnglish) "Settings & Interact" else "设置与交互"
-}
-
 private fun bluetoothLabel(state: WSBleAdapterState, online: Int, isEnglish: Boolean): String = when (state) {
-    WSBleAdapterState.poweredOn -> if (isEnglish) "Bluetooth On · $online Online" else "蓝牙已开启 · ${online} 台在线"
+    WSBleAdapterState.poweredOn -> if (isEnglish) "Bluetooth On · $online Online" else "蓝牙已开启 · $online 台在线"
     WSBleAdapterState.poweredOff -> if (isEnglish) "Bluetooth Off" else "系统蓝牙已关闭"
     WSBleAdapterState.unauthorized -> if (isEnglish) "Permission Required" else "缺少蓝牙权限"
     WSBleAdapterState.unknown -> if (isEnglish) "Bluetooth Unknown" else "蓝牙状态未知"

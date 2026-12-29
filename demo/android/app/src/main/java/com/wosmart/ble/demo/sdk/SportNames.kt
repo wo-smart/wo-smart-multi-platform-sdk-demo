@@ -230,4 +230,45 @@ internal object SportNames {
         val pair = code?.let { table[it] } ?: return null
         return if (isEnglish) pair.second else pair.first
     }
+
+    enum class SportCategory(val zh: String, val en: String, val icon: String) {
+        All("全部", "All", "🏅"),
+        RunWalk("跑步健走", "Run & Walk", "🏃"),
+        Cycling("骑行", "Cycling", "🚴"),
+        Ball("球类", "Ball", "🏀"),
+        Fitness("健身", "Fitness", "🏋️"),
+        Water("水上", "Water", "🏊"),
+        Outdoor("户外", "Outdoor", "🏔️"),
+        Other("其他", "Other", "⚡");
+
+        fun label(): String = DisplayLabels.t(zh, en)
+    }
+
+    fun categoryAndIcon(code: Int?): Pair<SportCategory, String> {
+        val zh = code?.let { table[it]?.first } ?: ""
+        return when {
+            zh.contains("泳") || zh.contains("水") || zh.contains("冲浪") || zh.contains("划船") || zh.contains("皮划艇") || zh.contains("桨板") || zh.contains("帆船") || zh.contains("摩托艇") || zh.contains("潜水") ->
+                SportCategory.Water to "🏊"
+            zh.contains("骑行") || zh.contains("单车") ->
+                SportCategory.Cycling to "🚴"
+            zh.contains("跑") || zh.contains("步") || zh.contains("走") || zh.contains("竞走") ->
+                SportCategory.RunWalk to if (zh.contains("走") || zh.contains("散步")) "🚶" else "🏃"
+            zh.contains("羽毛球") -> SportCategory.Ball to "🏸"
+            zh.contains("篮球") -> SportCategory.Ball to "🏀"
+            zh.contains("足球") -> SportCategory.Ball to "⚽"
+            zh.contains("乒乓") -> SportCategory.Ball to "🏓"
+            zh.contains("网球") -> SportCategory.Ball to "🎾"
+            zh.contains("高尔夫") -> SportCategory.Ball to "⛳"
+            zh.contains("球") -> SportCategory.Ball to "🏐"
+            zh.contains("登山") || zh.contains("徒步") || zh.contains("攀岩") || zh.contains("越野") || zh.contains("滑雪") || zh.contains("滑板") || zh.contains("轮滑") || zh.contains("跳伞") || zh.contains("蹦极") || zh.contains("铁人") ->
+                SportCategory.Outdoor to "🏔️"
+            zh.contains("瑜伽") || zh.contains("普拉提") -> SportCategory.Fitness to "🧘"
+            zh.contains("跳绳") -> SportCategory.Fitness to "🪢"
+            zh.contains("拳击") || zh.contains("格斗") || zh.contains("跆拳道") || zh.contains("空手道") -> SportCategory.Fitness to "🥊"
+            zh.contains("舞") -> SportCategory.Fitness to "💃"
+            zh.contains("训练") || zh.contains("健身") || zh.contains("哑铃") || zh.contains("杠铃") || zh.contains("硬拉") || zh.contains("推举") || zh.contains("划船机") || zh.contains("椭圆机") || zh.contains("踏步") || zh.contains("爬楼") || zh.contains("平板") || zh.contains("拉伸") || zh.contains("操") || zh.contains("呼吸") ->
+                SportCategory.Fitness to "🏋️"
+            else -> SportCategory.Other to "⚡"
+        }
+    }
 }

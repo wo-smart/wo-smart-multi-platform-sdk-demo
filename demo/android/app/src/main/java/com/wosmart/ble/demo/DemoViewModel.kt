@@ -5,13 +5,21 @@ import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.wosmart.ble.demo.sdk.BlePermissionHelper
+import com.wosmart.ble.demo.sdk.BloodPressurePoint
 import com.wosmart.ble.demo.sdk.CapabilityGate
+import com.wosmart.ble.demo.sdk.DeviceCategory
 import com.wosmart.ble.demo.sdk.DisplayLabels
 import com.wosmart.ble.demo.sdk.HealthDashboard
+import com.wosmart.ble.demo.sdk.HeartRateDayRange
 import com.wosmart.ble.demo.sdk.HeartRatePoint
+import com.wosmart.ble.demo.sdk.HrvPoint
 import com.wosmart.ble.demo.sdk.LatestVitals
 import com.wosmart.ble.demo.sdk.SleepChartData
+import com.wosmart.ble.demo.sdk.SleepDayBar
+import com.wosmart.ble.demo.sdk.Spo2Point
 import com.wosmart.ble.demo.sdk.StepChartData
+import com.wosmart.ble.demo.sdk.StressPoint
+import com.wosmart.ble.demo.sdk.TemperaturePoint
 import com.wosmart.ble.demo.sdk.WSErrorFormatter
 import com.wosmart.ble.sdk.core.WSBleSdk
 import com.wosmart.ble.sdk.generated.WSActivityGoals
@@ -55,6 +63,7 @@ import com.wosmart.ble.sdk.generated.WSSortOrder
 import com.wosmart.ble.sdk.generated.WSSpO2AlertConfig
 import com.wosmart.ble.sdk.generated.WSSportEvent
 import com.wosmart.ble.sdk.generated.WSSportRealtimeUpdatedEvent
+import com.wosmart.ble.sdk.generated.WSSportRecord
 import com.wosmart.ble.sdk.generated.WSSportRunState
 import com.wosmart.ble.sdk.generated.WSSportSessionState
 import com.wosmart.ble.sdk.generated.WSSportStateChangedEvent
@@ -75,9 +84,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -87,7 +100,7 @@ import java.util.Calendar
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
-enum class DemoTab { Device, Health, Measure, Settings }
+enum class DemoTab { Hub, Workspace }
 
 enum class HistoryKind { Steps, Sleeps, HeartRates, SpO2s, BloodPressures, Temperatures, Pressures, Hrvs, Sports }
 
@@ -137,6 +150,7 @@ data class DemoUiState(
     val scanDevices: List<WSScanDevice> = emptyList(),
     val sessions: List<SessionCard> = emptyList(),
     val currentSessionKey: String? = null,
+    val activeCategory: DeviceCategory = DeviceCategory.Watch,
     val capabilities: WSDeviceCapabilities? = null,
     val snackbar: String? = null,
     val forceBindPrompt: ForceBindPrompt? = null,
@@ -148,7 +162,8 @@ data class DemoUiState(
     val syncCounts: Map<String, Int> = emptyMap(),
     val historyKind: HistoryKind = HistoryKind.Steps,
     val historyRows: List<HistoryRow> = emptyList(),
-    val historyDays: Int = 7,
+    val historyDays: Int = 1,
+    val historyOffset: Int = 0,
     val measures: Map<WSMetricType, MeasureUi> = emptyMap(),
     val measureStatusText: String = "",
     val autoMeasures: List<WSAutoMeasureConfig> = emptyList(),
@@ -181,7 +196,15 @@ data class DemoUiState(
     val darkTheme: Boolean = false,
     val stepChart: StepChartData = StepChartData(),
     val sleepChart: SleepChartData? = null,
+    val sleepDailyBars: List<SleepDayBar> = emptyList(),
     val heartRatePoints: List<HeartRatePoint> = emptyList(),
+    val heartRateRanges: List<HeartRateDayRange> = emptyList(),
+    val spo2Points: List<Spo2Point> = emptyList(),
+    val bpPoints: List<BloodPressurePoint> = emptyList(),
+    val tempPoints: List<TemperaturePoint> = emptyList(),
+    val stressPoints: List<StressPoint> = emptyList(),
+    val hrvPoints: List<HrvPoint> = emptyList(),
+    val sportRecords: List<WSSportRecord> = emptyList(),
     val latestVitals: LatestVitals = LatestVitals(),
     val sportHeartRate: Int? = null,
     val sportSteps: Int? = null,
@@ -231,6 +254,8 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
 
     private val client: WSBleClient = WSBleSdk.createClient(application.applicationContext)
     private val sessionJobs = ConcurrentHashMap<String, Job>()
+    private val scannedDeviceNames = ConcurrentHashMap<String, String>()
+    private val autoSyncedKeys = ConcurrentHashMap.newKeySet<String>()
     private val refreshingPortraitKeys = ConcurrentHashMap.newKeySet<String>()
     private val portraitLoadedKeys = ConcurrentHashMap.newKeySet<String>()
     private val bootstrapMutex = Mutex()
@@ -281,8 +306,10 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             if (!ensureReadyForRadio()) return@launch
             _ui.update { it.copy(scanDevices = emptyList()) }
-            logged("startScan") {
-                client.startScan(WSScanOptions(timeoutMs = 15_000, allowDuplicates = true))
+            withContext(Dispatchers.IO) {
+                logged("startScan") {
+                    client.startScan(WSScanOptions(timeoutMs = 15_000, allowDuplicates = false))
+                }
             }
             _ui.update { it.copy(scanning = client.isScanning) }
         }
@@ -296,6 +323,11 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             if (!ensureReadyForRadio()) return@launch
             stopScanInternal()
+            val cleanName = device.name?.trim()?.takeIf { it.isNotBlank() }
+            if (cleanName != null) {
+                scannedDeviceNames[device.deviceId] = cleanName
+                device.mac?.let { scannedDeviceNames[it] = cleanName }
+            }
             val session = logged("openSession") {
                 client.openSession(
                     WSSessionTarget(
@@ -303,10 +335,13 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                         deviceId = device.deviceId,
                         vendor = device.vendor,
                         deviceType = device.deviceType,
-                        name = device.name,
+                        name = cleanName ?: device.name,
                     ),
                 )
             } ?: return@launch
+            if (cleanName != null) {
+                scannedDeviceNames[session.sessionKey] = cleanName
+            }
             _ui.update { it.copy(currentSessionKey = session.sessionKey) }
             observeSession(session)
             logged("connect") {
@@ -550,8 +585,32 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         queryHistory()
     }
 
+    fun selectCategory(category: DeviceCategory) {
+        val current = _ui.value.sessions.firstOrNull { it.snapshot.sessionKey == _ui.value.currentSessionKey }
+        val inCat = _ui.value.sessions.filter { DeviceCategory.fromDeviceType(it.snapshot.deviceType) == category }
+        val preferred = when {
+            current != null && DeviceCategory.fromDeviceType(current.snapshot.deviceType) == category -> current
+            inCat.isNotEmpty() -> inCat.firstOrNull { it.snapshot.state.phase == WSSessionPhase.ready } ?: inCat.first()
+            else -> null
+        }
+        _ui.update { it.copy(activeCategory = category) }
+        if (preferred != null && preferred.snapshot.sessionKey != _ui.value.currentSessionKey) {
+            selectSession(preferred.snapshot.sessionKey)
+        } else {
+            loadHealthDashboard()
+        }
+    }
+
     fun setHistoryDays(days: Int) {
-        _ui.update { it.copy(historyDays = days) }
+        _ui.update { it.copy(historyDays = days, historyOffset = 0) }
+        queryHistory()
+        loadHealthDashboard()
+    }
+
+    fun stepHistoryDate(delta: Int) {
+        val next = (_ui.value.historyOffset + delta).coerceAtMost(0)
+        if (next == _ui.value.historyOffset) return
+        _ui.update { it.copy(historyOffset = next) }
         queryHistory()
         loadHealthDashboard()
     }
@@ -559,8 +618,9 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
     fun loadHealthDashboard() {
         viewModelScope.launch {
             if (!_ui.value.initialized) return@launch
-            val endSec = System.currentTimeMillis() / 1000
-            val startSec = endSec - _ui.value.historyDays * 24L * 3600L
+            val days = _ui.value.historyDays
+            val offset = _ui.value.historyOffset
+            val (startSec, endSec) = HealthDashboard.timeWindowSec(days, offset)
             val query = WSHistoryQuery(
                 userId = DEMO_USER_ID,
                 deviceMac = currentSession()?.mac,
@@ -569,20 +629,38 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                 limit = 2000,
                 order = WSSortOrder.asc,
             )
+            val sportQuery = WSHistoryQuery(
+                userId = DEMO_USER_ID,
+                deviceMac = currentSession()?.mac,
+                startSec = (System.currentTimeMillis() / 1000) - 90L * 24L * 3600L,
+                endSec = System.currentTimeMillis() / 1000,
+                limit = 50,
+                order = WSSortOrder.desc,
+            )
             val steps = logged("history.querySteps") { client.history.querySteps(query) }.orEmpty()
             val sleeps = logged("history.querySleeps") { client.history.querySleeps(query) }.orEmpty()
             val heartRates = logged("history.queryHeartRates") { client.history.queryHeartRates(query) }.orEmpty()
             val spo2s = logged("history.querySpO2s") { client.history.querySpO2s(query) }.orEmpty()
             val bloodPressures = logged("history.queryBloodPressures") { client.history.queryBloodPressures(query) }.orEmpty()
+            val temperatures = logged("history.queryTemperatures") { client.history.queryTemperatures(query) }.orEmpty()
             val hrvs = logged("history.queryHrvs") { client.history.queryHrvs(query) }.orEmpty()
             val pressures = logged("history.queryPressures") { client.history.queryPressures(query) }.orEmpty()
+            val sports = logged("history.querySports") { client.history.querySports(sportQuery) }.orEmpty()
             val goal = _ui.value.goals?.steps ?: 8000
             _ui.update {
                 it.copy(
-                    stepChart = HealthDashboard.buildStepChart(steps, it.historyDays, goal),
+                    stepChart = HealthDashboard.buildStepChart(steps, days, goal, offset),
                     sleepChart = HealthDashboard.buildSleepChart(sleeps),
+                    sleepDailyBars = HealthDashboard.buildSleepDailyBars(sleeps, days, offset),
                     heartRatePoints = HealthDashboard.buildHeartRatePoints(heartRates),
-                    latestVitals = HealthDashboard.buildLatestVitals(spo2s, bloodPressures, hrvs, pressures),
+                    heartRateRanges = HealthDashboard.buildHeartRateDayRanges(heartRates, days, offset),
+                    spo2Points = HealthDashboard.buildSpo2Points(spo2s),
+                    bpPoints = HealthDashboard.buildBpPoints(bloodPressures),
+                    tempPoints = HealthDashboard.buildTemperaturePoints(temperatures),
+                    stressPoints = HealthDashboard.buildStressPoints(pressures),
+                    hrvPoints = HealthDashboard.buildHrvPoints(hrvs),
+                    sportRecords = sports,
+                    latestVitals = HealthDashboard.buildLatestVitals(spo2s, bloodPressures, hrvs, pressures, temperatures),
                 )
             }
         }
@@ -763,12 +841,15 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         _ui.update { it.copy(selectedSport = type) }
     }
 
-    fun startSport() {
+    fun startSport(overrideType: WSSportType? = null) {
         viewModelScope.launch {
             val session = requireReadySession() ?: return@launch
-            val type = _ui.value.selectedSport ?: run {
+            val type = overrideType ?: _ui.value.selectedSport ?: run {
                 toast(DisplayLabels.t("请先选择运动类型", "Please select a sport type first"))
                 return@launch
+            }
+            if (overrideType != null) {
+                _ui.update { it.copy(selectedSport = overrideType) }
             }
             if (session.capabilities?.controlDeviceSport != true && session.capabilities?.sport != true) {
                 toast(DisplayLabels.t("当前设备不支持运动控制", "Sport control is not supported by this device"))
@@ -1178,21 +1259,15 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                 _ui.update { it.copy(adapterState = state) }
             }
         }
+        @OptIn(FlowPreview::class)
         scanCollectJob = viewModelScope.launch {
-            client.onScanResults.collect { devices ->
-                pendingScan = devices
-                val now = SystemClock.elapsedRealtime()
-                if (now - lastScanEmitMs >= 350) {
-                    lastScanEmitMs = now
-                    publishScan(devices)
-                } else {
-                    delay(350)
-                    if (pendingScan === devices || pendingScan == devices) {
-                        lastScanEmitMs = SystemClock.elapsedRealtime()
-                        publishScan(pendingScan)
-                    }
+            client.onScanResults
+                .sample(450)
+                .map { devices -> mergeStableScanDevices(_ui.value.scanDevices, devices) }
+                .flowOn(Dispatchers.Default)
+                .collect { merged ->
+                    _ui.update { it.copy(scanDevices = merged, scanning = client.isScanning) }
                 }
-            }
         }
         viewModelScope.launch {
             client.onScanError.collect { error ->
@@ -1202,9 +1277,13 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             client.onSessionsChanged.collect { snapshots ->
                 val cards = snapshots.map { snap ->
+                    val resolvedName = snap.state.deviceInfo?.name?.trim()?.takeIf { it.isNotBlank() }
+                        ?: scannedDeviceNames[snap.sessionKey]
+                        ?: snap.mac?.let { scannedDeviceNames[it] }
+                        ?: scannedDeviceNames[snap.deviceId]
                     SessionCard(
                         snapshot = snap,
-                        name = com.wosmart.ble.demo.sdk.DisplayLabels.displayText(snap.state.deviceInfo?.name, snap.deviceId),
+                        name = DisplayLabels.displayText(resolvedName, snap.deviceId),
                     )
                 }
                 _ui.update { state ->
@@ -1229,6 +1308,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                     lastPhase = state.phase
                     if (state.phase != WSSessionPhase.ready) {
                         portraitLoadedKeys.remove(session.sessionKey)
+                        autoSyncedKeys.remove(session.sessionKey)
                     }
                     if (state.sessionKey == _ui.value.currentSessionKey || _ui.value.currentSessionKey == null) {
                         _ui.update { it.copy(capabilities = state.capabilities ?: it.capabilities) }
@@ -1245,8 +1325,11 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                             ),
                         )
                     }
-                    if (enteredReady && session.sessionKey == _ui.value.currentSessionKey) {
-                        refreshPortrait(session)
+                    if (enteredReady) {
+                        autoSyncTimeOnce(session)
+                        if (session.sessionKey == _ui.value.currentSessionKey) {
+                            refreshPortrait(session)
+                        }
                     }
                 }
             }
@@ -1271,6 +1354,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
     private suspend fun handlePostConnect(session: WSSession) {
         when (session.state.phase) {
             WSSessionPhase.ready -> {
+                autoSyncTimeOnce(session)
                 refreshPortrait(session)
                 loadHealthDashboard()
                 queryHistory()
@@ -1305,6 +1389,13 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
             }
             WSAuthAction.confirmOnDevice -> toast(DisplayLabels.t("请在设备上确认绑定：$label", "Please confirm pairing on device: $label"))
             WSAuthAction.none -> Unit
+        }
+    }
+
+    private fun autoSyncTimeOnce(session: WSSession) {
+        if (!autoSyncedKeys.add(session.sessionKey)) return
+        viewModelScope.launch {
+            runCatching { session.settings.syncTime() }
         }
     }
 

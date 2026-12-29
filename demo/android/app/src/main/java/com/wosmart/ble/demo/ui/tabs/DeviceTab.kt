@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -289,30 +291,36 @@ fun ScanDeviceList(
                     "No devices found yet. Ensure your device is advertising nearby.",
                 ),
             )
-        }
-        devices.forEach { device ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(palette.subtle)
-                    .padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
+        } else {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        DisplayLabels.displayText(device.name, DisplayLabels.t("未命名设备", "Unnamed Device")),
-                        color = palette.text1,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                    )
-                    Text(
-                        "${device.mac ?: device.deviceId} · ${device.rssi} dBm · ${DisplayLabels.vendor(device.vendor)} ${DisplayLabels.deviceType(device.deviceType)}",
-                        color = palette.text2,
-                        fontSize = 11.5.sp,
-                    )
+                items(devices, key = { it.deviceId }) { device ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(palette.subtle)
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                DisplayLabels.displayText(device.name, DisplayLabels.t("未命名设备", "Unnamed Device")),
+                                color = palette.text1,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                            )
+                            Text(
+                                "${device.mac ?: device.deviceId} · ${device.rssi} dBm · ${DisplayLabels.vendor(device.vendor)} ${DisplayLabels.deviceType(device.deviceType)}",
+                                color = palette.text2,
+                                fontSize = 11.5.sp,
+                            )
+                        }
+                        WsButton(DisplayLabels.t("连接", "Connect"), { onConnect(device) }, compact = true)
+                    }
                 }
-                WsButton(DisplayLabels.t("连接", "Connect"), { onConnect(device) }, compact = true)
             }
         }
     }
