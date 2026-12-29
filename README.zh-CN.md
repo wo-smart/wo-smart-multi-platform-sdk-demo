@@ -14,13 +14,37 @@
 
 ---
 
-## 官方 Demo 界面预览
+## 在线安装与扫码体验（FitKeep）
 
-全部原生 Demo 工程（`demo/android`、`demo/ios`、`demo/flutter`、`demo/mp`）均遵循统一 4 Tab 架构，支持 **简体中文 / English** 双语、**浅色 / 深色** 主题、多设备并发会话、健康数据增量同步与图表可视化，以及光电生物传感器点测表盘：
+无需本地编译环境，可直接通过下方链接或手机扫码体验 **FitKeep** 官方多端应用（支持智能手表、智能戒指、无屏手环）：
 
-| 设备与连接 | 健康与同步 | 点测与运动 | 设置与交互 |
-| :---: | :---: | :---: | :---: |
-| <img src="assets/screenshots/tab-device-zh.png" alt="设备与连接" width="210" /> | <img src="assets/screenshots/tab-health-zh.png" alt="健康与同步" width="210" /> | <img src="assets/screenshots/tab-measure-zh.png" alt="点测与运动" width="210" /> | <img src="assets/screenshots/tab-settings-zh.png" alt="设置与交互" width="210" /> |
+<table>
+  <tr>
+    <td align="center" width="240">
+      <a href="https://config.wo-smart.com/fitkeep/index.html">
+        <img src="assets/fitkeep-download-qr-zh.png" alt="扫码下载体验 FitKeep" width="220" />
+      </a>
+    </td>
+    <td>
+      <ul>
+        <li><strong>在线下载汇总页（自动识别系统与微信环境）</strong>：<br/><a href="https://config.wo-smart.com/fitkeep/index.html">https://config.wo-smart.com/fitkeep/index.html</a></li>
+        <li><strong>Android 安装包直链（v1.3.0）</strong>：<br/><a href="https://config.wo-smart.com/fitkeep/FitKeep-android-v1.3.0.apk">https://config.wo-smart.com/fitkeep/FitKeep-android-v1.3.0.apk</a></li>
+        <li><strong>微信小程序</strong>：微信扫描左侧二维码，或直接打开 <a href="https://config.wo-smart.com/fitkeep/FitKeepMP.png">FitKeep 小程序码</a>（免安装即扫即用）</li>
+        <li><strong>iOS（App Store）</strong>：审核上架中，过审后下载页将自动开放商店直达入口</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 官方 Demo 界面预览（V3 多品类架构）
+
+全部原生 Demo 工程（`demo/android`、`demo/ios`、`demo/flutter`、`demo/mp`）均采用 **设备 / 当前设备 / 我的** 三 Tab 多品类独立架构，支持 **简体中文 / English** 双语、**浅色 / 深色** 主题、多设备并发切换、8 项健康趋势图与二级详情页、生物传感点测、分组二级设置以及本地个人档案（连接设备自动下发）：
+
+| 设备大厅 | 健康数据 | 点测监测 | 分组设置 | 我的档案 |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="assets/screenshots/tab-device-zh.png" alt="设备大厅" width="175" /> | <img src="assets/screenshots/tab-health-zh.png" alt="健康数据" width="175" /> | <img src="assets/screenshots/tab-measure-zh.png" alt="点测监测" width="175" /> | <img src="assets/screenshots/tab-settings-zh.png" alt="分组设置" width="175" /> | <img src="assets/screenshots/tab-me-zh.png" alt="我的档案" width="175" /> |
 
 ---
 

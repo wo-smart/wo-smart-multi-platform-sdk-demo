@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,6 +7,33 @@ plugins {
 }
 
 val useLocalAar = (findProperty("useLocalAar") as String?)?.equals("true", ignoreCase = true) == true
+val rootEnvFile = rootProject.file("../../.env")
+val rootEnv = Properties().apply {
+    if (rootEnvFile.exists()) {
+        rootEnvFile.inputStream().use { load(it) }
+    }
+}
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.exists()) {
+        keystorePropsFile.inputStream().use { load(it) }
+    }
+}
+fun signingValue(envKey: String, propKey: String): String? =
+    System.getenv(envKey)?.takeIf { it.isNotBlank() }
+        ?: rootEnv.getProperty(envKey)?.takeIf { it.isNotBlank() }
+        ?: keystoreProps.getProperty(propKey)?.takeIf { it.isNotBlank() }
+
+val releaseKeystoreFile: File? = run {
+    val envPath = System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+        ?: rootEnv.getProperty("ANDROID_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+    val propPath = keystoreProps.getProperty("storeFile")?.takeIf { it.isNotBlank() }
+    when {
+        envPath != null -> rootProject.file("../../$envPath").takeIf { it.exists() } ?: file(envPath).takeIf { it.exists() }
+        propPath != null -> rootProject.file(propPath).takeIf { it.exists() }
+        else -> null
+    }
+}
 
 android {
     namespace = "com.wosmart.ble.demo"
@@ -14,13 +43,30 @@ android {
         applicationId = "com.wosmart.ble.demo"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.2.6"
+        versionCode = 2
+        versionName = "1.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        val storePwd = signingValue("ANDROID_STORE_PASSWORD", "storePassword")
+        val alias = signingValue("ANDROID_KEYSTORE_ALIAS", "keyAlias")
+        val keyPwd = signingValue("ANDROID_KEY_PASSWORD", "keyPassword")
+        if (releaseKeystoreFile != null && storePwd != null && alias != null && keyPwd != null) {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = storePwd
+                keyAlias = alias
+                keyPassword = keyPwd
+            }
+        }
     }
 
     buildTypes {
         release {
+            if (signingConfigs.findByName("release") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

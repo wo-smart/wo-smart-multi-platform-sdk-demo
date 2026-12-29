@@ -7,3 +7,9 @@ build/
 DerivedData/
 .build/
 node_modules/
+*.jks
+*.keystore
+keystore.properties
+demo/android/keystore/
+.env
+.env.local
