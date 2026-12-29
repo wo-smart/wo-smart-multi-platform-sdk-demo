@@ -2,7 +2,7 @@
 
 # API Reference (iOS (Swift))
 
-> **SDK Version**: `1.2.4` | **Target Platform**: iOS (Swift)
+> **SDK Version**: `1.2.5` | **Target Platform**: iOS (Swift)
 
 
 ## Table of Contents

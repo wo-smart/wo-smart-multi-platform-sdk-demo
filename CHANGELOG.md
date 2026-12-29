@@ -2,6 +2,12 @@
 
 # Changelog
 
+## v1.2.5 (2026-12-29)
+
+### Fixed
+- **Single-Session Spot Measurement Exclusivity (MP / Android / iOS / Flutter / C)**:
+  - Enforced a single active spot measurement per session across all 5 SDKs. Starting another spot measurement while one is already active now immediately throws `WSError(DEVICE_NACK_OR_BUSY, 4007)` without overwriting existing callbacks or sending conflicting BLE sensor commands to firmware.
+
 ## v1.2.4 (2026-12-29)
 
 ### Fixed
