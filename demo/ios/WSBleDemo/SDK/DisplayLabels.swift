@@ -338,6 +338,76 @@ enum DisplayLabels {
         "breathTraining": ("呼吸训练", "Breathing Training"),
     ]
 
+    enum SportCategory: String, CaseIterable, Identifiable {
+        case all
+        case runWalk
+        case cycling
+        case ball
+        case fitness
+        case water
+        case outdoor
+        case other
+
+        var id: String { rawValue }
+
+        var icon: String {
+            switch self {
+            case .all: return "🏅"
+            case .runWalk: return "🏃"
+            case .cycling: return "🚴"
+            case .ball: return "🏀"
+            case .fitness: return "🏋️"
+            case .water: return "🏊"
+            case .outdoor: return "🏔️"
+            case .other: return "⚡"
+            }
+        }
+
+        var label: String {
+            switch self {
+            case .all: return DisplayLabels.t("全部", "All")
+            case .runWalk: return DisplayLabels.t("跑步健走", "Run & Walk")
+            case .cycling: return DisplayLabels.t("骑行", "Cycling")
+            case .ball: return DisplayLabels.t("球类", "Ball")
+            case .fitness: return DisplayLabels.t("健身", "Fitness")
+            case .water: return DisplayLabels.t("水上", "Water")
+            case .outdoor: return DisplayLabels.t("户外", "Outdoor")
+            case .other: return DisplayLabels.t("其他", "Other")
+            }
+        }
+    }
+
+    static func sportCategoryAndIcon(_ type: WSSportType) -> (SportCategory, String) {
+        let zh = sportNames[type.rawValue]?.0 ?? ""
+        if zh.contains("泳") || zh.contains("水") || zh.contains("冲浪") || zh.contains("划船") || zh.contains("皮划艇") || zh.contains("桨板") || zh.contains("帆船") || zh.contains("摩托艇") || zh.contains("潜水") {
+            return (.water, "🏊")
+        }
+        if zh.contains("骑行") || zh.contains("单车") {
+            return (.cycling, "🚴")
+        }
+        if zh.contains("跑") || zh.contains("步") || zh.contains("走") || zh.contains("竞走") {
+            return (.runWalk, (zh.contains("走") || zh.contains("散步")) ? "🚶" : "🏃")
+        }
+        if zh.contains("羽毛球") { return (.ball, "🏸") }
+        if zh.contains("篮球") { return (.ball, "🏀") }
+        if zh.contains("足球") { return (.ball, "⚽") }
+        if zh.contains("乒乓") { return (.ball, "🏓") }
+        if zh.contains("网球") { return (.ball, "🎾") }
+        if zh.contains("高尔夫") { return (.ball, "⛳") }
+        if zh.contains("球") { return (.ball, "🏐") }
+        if zh.contains("登山") || zh.contains("徒步") || zh.contains("攀岩") || zh.contains("越野") || zh.contains("滑雪") || zh.contains("滑板") || zh.contains("轮滑") || zh.contains("跳伞") || zh.contains("蹦极") || zh.contains("铁人") {
+            return (.outdoor, "🏔️")
+        }
+        if zh.contains("瑜伽") || zh.contains("普拉提") { return (.fitness, "🧘") }
+        if zh.contains("跳绳") { return (.fitness, "🪢") }
+        if zh.contains("拳击") || zh.contains("格斗") || zh.contains("跆拳道") || zh.contains("空手道") { return (.fitness, "🥊") }
+        if zh.contains("舞") { return (.fitness, "💃") }
+        if zh.contains("训练") || zh.contains("健身") || zh.contains("哑铃") || zh.contains("杠铃") || zh.contains("硬拉") || zh.contains("推举") || zh.contains("划船机") || zh.contains("椭圆机") || zh.contains("踏步") || zh.contains("爬楼") || zh.contains("平板") || zh.contains("拉伸") || zh.contains("操") || zh.contains("呼吸") {
+            return (.fitness, "🏋️")
+        }
+        return (.other, "⚡")
+    }
+
     static func sport(_ type: WSSportType) -> String {
         if let pair = sportNames[type.rawValue] {
             return isEnglish ? pair.1 : pair.0

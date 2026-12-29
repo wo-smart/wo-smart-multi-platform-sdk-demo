@@ -1,0 +1,32 @@
+<view wx:if="{{!hidden}}" class="tabbar-wrap {{theme === 'dark' ? 'dark' : ''}}">
+  <view class="tabbar-pill">
+    <!-- Tab 1: Device Hub -->
+    <view
+      class="tab-item tab-hub {{activeTab === 'device' ? 'active' : ''}}"
+      data-tab="device"
+      bindtap="onTapTab"
+    >
+      <text class="tab-icon">⊞</text>
+      <view class="tab-texts">
+        <text class="tab-title">{{tabDevice}}</text>
+        <text class="tab-sub">{{hubSub}}</text>
+      </view>
+    </view>
+
+    <!-- Tab 2: Active Category Workspace (Wider & Prominent) -->
+    <view
+      class="tab-item tab-ws {{activeTab === 'workspace' ? 'active' : ''}}"
+      data-tab="workspace"
+      bindtap="onTapTab"
+    >
+      <text class="tab-emoji">{{tab2Emoji}}</text>
+      <view class="tab-texts">
+        <text class="tab-title">{{tab2Title}}</text>
+        <view class="tab-sub-row">
+          <view wx:if="{{tab2Online}}" class="online-dot {{activeTab === 'workspace' ? 'on-primary' : ''}}"></view>
+          <text class="tab-sub">{{tab2Sub}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

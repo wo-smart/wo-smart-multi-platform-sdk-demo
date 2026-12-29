@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -119,17 +120,12 @@ fun CategoryWorkspaceScreen(
         }
     }
 
-    if (category == DeviceCategory.Glasses) {
-        GlassesWorkspace(activeSession = activeSession, onOpenScan = onOpenScan)
-        return
-    }
-
     val subTabs = when (category) {
         DeviceCategory.Watch -> listOf(
             DisplayLabels.t("健康数据", "Health"),
             DisplayLabels.t("点测监测", "Measure"),
             DisplayLabels.t("运动", "Sport"),
-            DisplayLabels.t("表盘设置", "Settings"),
+            DisplayLabels.t("设置", "Settings"),
         )
         DeviceCategory.Ring -> listOf(
             DisplayLabels.t("健康数据", "Health"),
@@ -142,7 +138,6 @@ fun CategoryWorkspaceScreen(
             DisplayLabels.t("运动", "Sport"),
             DisplayLabels.t("手环设置", "Settings"),
         )
-        DeviceCategory.Glasses -> emptyList()
     }
     val safeSub = subIndex.coerceIn(0, (subTabs.size - 1).coerceAtLeast(0))
 
@@ -200,7 +195,6 @@ fun CategoryWorkspaceScreen(
                 }, onOpenDetail = onOpenSportDetail)
                 else -> ScreenlessBandSettingsPane(state, vm)
             }
-            DeviceCategory.Glasses -> Unit
         }
     }
 
@@ -230,7 +224,6 @@ private fun ActiveDeviceBanner(
         DeviceCategory.Watch -> palette.primary
         DeviceCategory.Ring -> palette.violet
         DeviceCategory.ScreenlessBand -> palette.emerald
-        DeviceCategory.Glasses -> palette.violet
     }
     Column(
         Modifier
@@ -252,7 +245,7 @@ private fun ActiveDeviceBanner(
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
-                    painter = painterResource(category.imageRes),
+                    painter = painterResource(category.singleImageRes),
                     contentDescription = category.title(),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize(),
@@ -370,33 +363,35 @@ private fun CategoryHealthStream(
                     fontSize = 11.sp,
                 )
             }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Box(
                     Modifier
                         .clip(RoundedCornerShape(10.dp))
                         .background(Color.White.copy(alpha = 0.24f))
                         .clickable(enabled = !state.syncing) { vm.syncHealth() }
-                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                        .padding(horizontal = 13.dp, vertical = 7.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        if (state.syncing) DisplayLabels.t("同步中...", "Syncing...") else DisplayLabels.t("一键同步", "Sync Now"),
+                        if (state.syncing) DisplayLabels.t("同步中…", "Syncing…") else DisplayLabels.t("同步", "Sync"),
                         color = Color.White,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                     )
                 }
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color.White.copy(alpha = 0.14f))
-                        .clickable(enabled = !state.syncing) { vm.requestResetCursor() }
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color.White.copy(alpha = 0.16f))
+                        .clickable(enabled = !state.syncing) { vm.requestResetCursor() },
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        DisplayLabels.t("重置游标", "Reset Cursor"),
-                        color = Color.White.copy(alpha = 0.92f),
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        "↺",
+                        color = Color.White.copy(alpha = 0.94f),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
                     )
                 }
             }
@@ -661,6 +656,8 @@ private fun CategorySportPane(
         }
         Text(
             HealthDashboard.formatDurationSec(state.sportDurationSec),
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
             color = Color.White,
             style = MonoDigits.copy(fontSize = 34.sp),
         )
@@ -873,6 +870,10 @@ private fun WatchSettingsPane(state: DemoUiState, vm: DemoViewModel) {
 
 @Composable
 private fun RingSettingsPane(state: DemoUiState, vm: DemoViewModel) {
+    val caps = state.capabilities
+    val showFind = caps == null || caps.findDevice
+    val showCamera = caps == null || caps.camera
+    val showAlarm = caps != null && (CapabilityGate.canRead(caps.alarm) || CapabilityGate.canWrite(caps.alarm))
     WsCard {
         SectionHead(
             title = DisplayLabels.t("戒指基础与专属设置", "Ring Controls & Settings"),
@@ -880,23 +881,31 @@ private fun RingSettingsPane(state: DemoUiState, vm: DemoViewModel) {
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             WsButton(DisplayLabels.t("一键对时", "Sync Time"), { vm.syncTime() }, Modifier.weight(1f), WsButtonTone.Soft, compact = true)
-            WsButton(
-                if (state.findingDevice) DisplayLabels.t("停止查找", "Stop Find") else DisplayLabels.t("查找戒指", "Find Ring"),
-                { vm.setFindDevice(!state.findingDevice) },
-                Modifier.weight(1f),
-                WsButtonTone.Subtle,
-                compact = true,
-            )
+            if (showFind) {
+                WsButton(
+                    if (state.findingDevice) DisplayLabels.t("停止查找", "Stop Find") else DisplayLabels.t("查找戒指", "Find Ring"),
+                    { vm.setFindDevice(!state.findingDevice) },
+                    Modifier.weight(1f),
+                    WsButtonTone.Subtle,
+                    compact = true,
+                )
+            }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            WsButton(
-                if (state.cameraMode) DisplayLabels.t("关闭拍照", "Exit Camera") else DisplayLabels.t("遥控拍照", "Remote Shutter"),
-                { vm.setCameraMode(!state.cameraMode) },
-                Modifier.weight(1f),
-                WsButtonTone.Subtle,
-                compact = true,
-            )
-            WsButton(DisplayLabels.t("刷新闹钟", "Read Alarms"), { vm.loadAlarms() }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
+        if (showCamera || showAlarm) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (showCamera) {
+                    WsButton(
+                        if (state.cameraMode) DisplayLabels.t("关闭拍照", "Exit Camera") else DisplayLabels.t("遥控拍照", "Remote Shutter"),
+                        { vm.setCameraMode(!state.cameraMode) },
+                        Modifier.weight(1f),
+                        WsButtonTone.Subtle,
+                        compact = true,
+                    )
+                }
+                if (showAlarm) {
+                    WsButton(DisplayLabels.t("刷新闹钟", "Read Alarms"), { vm.loadAlarms() }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
+                }
+            }
         }
         HintText(
             DisplayLabels.t(
@@ -943,67 +952,6 @@ private fun LifecycleActionsCard(vm: DemoViewModel) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             WsButton(DisplayLabels.t("解除绑定", "Unbind"), { vm.requestHighRisk(HighRiskAction.Unbind) }, Modifier.weight(1f), WsButtonTone.Danger, compact = true)
             WsButton(DisplayLabels.t("恢复出厂", "Factory Reset"), { vm.requestHighRisk(HighRiskAction.FactoryReset) }, Modifier.weight(1f), WsButtonTone.Danger, compact = true)
-        }
-    }
-}
-
-@Composable
-private fun GlassesWorkspace(
-    activeSession: SessionCard?,
-    onOpenScan: () -> Unit,
-) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF0F172A), Color(0xFF312E81))))
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(DisplayLabels.t("AI 音频 & UV 智能眼镜", "AI Audio & UV Glasses"), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                    Text(
-                        if (activeSession != null) DisplayLabels.displayText(activeSession.name, activeSession.snapshot.deviceId)
-                        else DisplayLabels.t("未绑定设备 · 独立模块骨架占位", "Unbound · Dedicated Module Placeholder"),
-                        color = Color.White.copy(alpha = 0.8f),
-                        fontSize = 11.sp,
-                    )
-                }
-                WsButton(DisplayLabels.t("扫描绑定", "Pair"), onOpenScan, tone = WsButtonTone.Soft, compact = true)
-            }
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(116.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color.White.copy(alpha = 0.08f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(
-                    painter = painterResource(DeviceCategory.Glasses.imageRes),
-                    contentDescription = "Smart Glasses",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.height(100.dp),
-                )
-            }
-        }
-
-        WsCard {
-            SectionHead(
-                title = DisplayLabels.t("音频、交互与环境传感（占位）", "Audio, Interaction & UV (Placeholder)"),
-                subtitle = DisplayLabels.t("独立交互与音频通道", "Audio & environmental sensors"),
-            )
-            HintText(DisplayLabels.t("• 实时语音流 / AI 同声翻译", "• Live audio stream & AI translation"))
-            HintText(DisplayLabels.t("• 镜腿触控拍照 / 语音唤醒", "• Temple touch shutter & wake-up"))
-            HintText(DisplayLabels.t("• 户外紫外线 UV 暴露监测与提醒", "• Outdoor UV exposure monitoring & alerts"))
         }
     }
 }

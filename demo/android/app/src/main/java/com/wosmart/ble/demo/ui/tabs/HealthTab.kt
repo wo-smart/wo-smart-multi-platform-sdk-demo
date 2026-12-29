@@ -161,7 +161,7 @@ fun HealthTab(state: DemoUiState, vm: DemoViewModel) {
                 onSelect = { index -> vm.setHistoryDays(listOf(1, 7, 30)[index]) },
                 modifier = Modifier.weight(1f),
             )
-            WsButton(DisplayLabels.t("重置游标", "Reset Cursor"), { vm.requestResetCursor() }, tone = WsButtonTone.Subtle, compact = true)
+            WsButton(DisplayLabels.t("全量同步", "Full Sync"), { vm.requestResetCursor() }, tone = WsButtonTone.Subtle, compact = true)
         }
 
         WsCard {

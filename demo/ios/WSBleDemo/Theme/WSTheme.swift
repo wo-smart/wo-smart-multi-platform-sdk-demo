@@ -1,8 +1,10 @@
 import SwiftUI
 
 struct WSPalette {
+    let isDark: Bool
     let canvas: Color
     let card: Color
+    let elevated: Color
     let subtle: Color
     let border: Color
     let borderStrong: Color
@@ -22,10 +24,14 @@ struct WSPalette {
     let sky: Color
     let skySoft: Color
     let deepSleep: Color
+    let lightSleep: Color
+    let remSleep: Color
 
     static let light = WSPalette(
+        isDark: false,
         canvas: Color(hex: 0xF4F6FA),
         card: Color(hex: 0xFFFFFF),
+        elevated: Color(hex: 0xFFFFFF, alpha: 0.96),
         subtle: Color(hex: 0xF0F3F9),
         border: Color(hex: 0x0F172A, alpha: 0.07),
         borderStrong: Color(hex: 0x0F172A, alpha: 0.13),
@@ -44,12 +50,16 @@ struct WSPalette {
         amberSoft: Color(hex: 0xF59E0B, alpha: 0.13),
         sky: Color(hex: 0x0EA5E9),
         skySoft: Color(hex: 0x0EA5E9, alpha: 0.12),
-        deepSleep: Color(hex: 0x4F46E5)
+        deepSleep: Color(hex: 0x4F46E5),
+        lightSleep: Color(hex: 0x38BDF8),
+        remSleep: Color(hex: 0x8B5CF6)
     )
 
     static let dark = WSPalette(
+        isDark: true,
         canvas: Color(hex: 0x0B1120),
         card: Color(hex: 0x131C31),
+        elevated: Color(hex: 0x162038, alpha: 0.96),
         subtle: Color(hex: 0x1B2640),
         border: Color(hex: 0x94A3B8, alpha: 0.12),
         borderStrong: Color(hex: 0x94A3B8, alpha: 0.22),
@@ -68,7 +78,9 @@ struct WSPalette {
         amberSoft: Color(hex: 0xFBBF24, alpha: 0.16),
         sky: Color(hex: 0x38BDF8),
         skySoft: Color(hex: 0x38BDF8, alpha: 0.16),
-        deepSleep: Color(hex: 0x818CF8)
+        deepSleep: Color(hex: 0x818CF8),
+        lightSleep: Color(hex: 0x38BDF8),
+        remSleep: Color(hex: 0xA78BFA)
     )
 }
 

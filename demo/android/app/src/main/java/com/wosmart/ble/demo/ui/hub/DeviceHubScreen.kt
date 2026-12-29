@@ -110,16 +110,6 @@ fun DeviceHubScreen(
                 onClick = { onOpenCategory(DeviceCategory.ScreenlessBand) },
             )
         }
-
-        // 3. Full-Width Card: Smart Glasses
-        CategoryHeroCard(
-            category = DeviceCategory.Glasses,
-            sessions = byCat[DeviceCategory.Glasses].orEmpty(),
-            selected = state.activeCategory == DeviceCategory.Glasses,
-            imageHeight = 122.dp,
-            placeholderHint = DisplayLabels.t("音频 / AI 占位模块", "Audio / AI Module"),
-            onClick = { onOpenCategory(DeviceCategory.Glasses) },
-        )
     }
 }
 
@@ -199,7 +189,7 @@ private fun CategoryHeroCard(
             } else {
                 WsPill(
                     placeholderHint ?: DisplayLabels.t("未连接 · 点击预览", "Not Connected · Preview"),
-                    if (category == DeviceCategory.Glasses) PillTone.Violet else PillTone.Muted,
+                    PillTone.Muted,
                 )
             }
         }

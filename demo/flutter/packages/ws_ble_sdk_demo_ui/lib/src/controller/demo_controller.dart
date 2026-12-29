@@ -5,6 +5,8 @@ import 'package:ws_ble_sdk/ws_ble_sdk.dart';
 
 import '../sdk/ble_permission_helper.dart';
 import '../sdk/capability_gate.dart';
+import '../sdk/cm_ring_capabilities.dart';
+import '../sdk/device_category.dart';
 import '../sdk/display_labels.dart';
 import '../sdk/health_dashboard.dart';
 import '../sdk/ws_error_formatter.dart';
@@ -38,8 +40,11 @@ class WSBleDemoController extends ChangeNotifier {
 
   final List<StreamSubscription<dynamic>> _clientSubs = [];
   final Map<String, List<StreamSubscription<dynamic>>> _sessionSubs = {};
+  final Map<String, String> _knownDeviceNames = {};
   final Set<String> _refreshingPortraitKeys = {};
   final Set<String> _portraitLoadedKeys = {};
+  final Set<String> _autoTimeSyncedKeys = {};
+  final Set<String> _autoHealthSyncedKeys = {};
   Timer? _scanThrottle;
   List<WSScanDevice> _pendingScan = const [];
   DateTime _lastScanEmit = DateTime.fromMillisecondsSinceEpoch(0);
@@ -119,7 +124,7 @@ class WSBleDemoController extends ChangeNotifier {
     if (!await _ensureReadyForRadio()) return;
     _emit(_ui.copyWith(scanDevices: const []));
     await _logged('startScan', () {
-      return client.startScan(const WSScanOptions(timeoutMs: 15000, allowDuplicates: true));
+      return client.startScan(const WSScanOptions(timeoutMs: 15000, allowDuplicates: false));
     });
     _emit(_ui.copyWith(scanning: client.isScanning));
   }
@@ -129,6 +134,11 @@ class WSBleDemoController extends ChangeNotifier {
   Future<void> connect(WSScanDevice device) async {
     if (!await _ensureReadyForRadio()) return;
     await _stopScanInternal();
+    final scannedName = DisplayLabels.sanitizeText(device.name);
+    if (scannedName != null) {
+      _knownDeviceNames[device.deviceId] = scannedName;
+      if (device.mac != null) _knownDeviceNames[device.mac!] = scannedName;
+    }
     final session = await _logged('openSession', () {
       return client.openSession(
         WSSessionTarget(
@@ -141,7 +151,21 @@ class WSBleDemoController extends ChangeNotifier {
       );
     });
     if (session == null) return;
-    _emit(_ui.copyWith(currentSessionKey: session.sessionKey));
+    if (scannedName != null) {
+      _knownDeviceNames[session.sessionKey] = scannedName;
+    }
+    final category = DeviceCategory.fromDeviceType(device.deviceType);
+    _emit(_ui.copyWith(
+      currentSessionKey: session.sessionKey,
+      activeCategory: category,
+      clearDeviceScoped: true,
+      capabilities: session.capabilities,
+      syncCommitted: false,
+      syncCounts: const {},
+    ));
+    if (session.state.phase != WSSessionPhase.ready) {
+      _clearHealthDashboardState();
+    }
     _observeSession(session);
     await _logged('connect', () {
       return session.connect(
@@ -149,6 +173,54 @@ class WSBleDemoController extends ChangeNotifier {
       );
     });
     await _handlePostConnect(session);
+  }
+
+  void _clearHealthDashboardState() {
+    _emit(_ui.copyWith(
+      historyRows: const [],
+      stepChart: const StepChartData(),
+      clearSleepChart: true,
+      sleepDailyBars: const [],
+      heartRatePoints: const [],
+      heartRateRanges: const [],
+      spo2Points: const [],
+      bpPoints: const [],
+      tempPoints: const [],
+      stressPoints: const [],
+      hrvPoints: const [],
+      sportRecords: const [],
+      latestVitals: const LatestVitals(),
+    ));
+  }
+
+  void selectCategory(DeviceCategory category) {
+    final current = _ui.sessions.where((c) => c.snapshot.sessionKey == _ui.currentSessionKey).firstOrNull;
+    final inCat = _ui.sessions
+        .where((c) => DeviceCategory.fromDeviceType(c.snapshot.deviceType) == category)
+        .toList();
+    SessionCard? preferred;
+    if (current != null && DeviceCategory.fromDeviceType(current.snapshot.deviceType) == category) {
+      preferred = current;
+    } else if (inCat.isNotEmpty) {
+      preferred = inCat.where((c) => c.snapshot.state.phase == WSSessionPhase.ready).firstOrNull ?? inCat.first;
+    }
+    if (preferred == null) {
+      _emit(_ui.copyWith(
+        activeCategory: category,
+        clearCurrentSession: true,
+        clearDeviceScoped: true,
+        syncCommitted: false,
+        syncCounts: const {},
+      ));
+      _clearHealthDashboardState();
+      return;
+    }
+    _emit(_ui.copyWith(activeCategory: category));
+    if (preferred.snapshot.sessionKey != _ui.currentSessionKey) {
+      selectSession(preferred.snapshot.sessionKey);
+    } else {
+      unawaited(loadHealthDashboard());
+    }
   }
 
   void selectSession(String sessionKey) {
@@ -162,6 +234,7 @@ class WSBleDemoController extends ChangeNotifier {
         syncCounts: const {},
       ),
     );
+    _clearHealthDashboardState();
     if (session != null) {
       unawaited(() async {
         await _refreshPortrait(session);
@@ -282,8 +355,9 @@ class WSBleDemoController extends ChangeNotifier {
     toast('广播对时：成功 ${report.succeeded.length}，跳过 ${report.skipped.length}，失败 ${report.failed.length}');
   }
 
-  Future<void> syncHealth() async {
-    final session = _requireReadySession();
+  Future<void> syncHealth({bool silent = false}) async {
+    if (_ui.syncing) return;
+    final session = _requireReadySession(notifyIfMissing: !silent);
     if (session == null) return;
     final counts = <String, int>{
       '步数': 0,
@@ -306,7 +380,6 @@ class WSBleDemoController extends ChangeNotifier {
     });
     await _logged('syncHealthData', () => session.data.syncHealthData(listener, hook));
     _emit(_ui.copyWith(syncing: false, syncCounts: Map.of(counts)));
-    if (_ui.syncCommitted) toast('同步完成并已调用 commit()');
     await loadHealthDashboard();
     await queryHistory();
   }
@@ -322,7 +395,8 @@ class WSBleDemoController extends ChangeNotifier {
     final session = _requireReadySession();
     if (session == null) return;
     if (await _logged('resetSyncCursor', session.data.resetSyncCursor) != null) {
-      toast('同步游标已重置，下次同步将全量拉取');
+      toast(DisplayLabels.t('正在全量同步历史数据…', 'Starting full sync…'));
+      await syncHealth();
     }
   }
 
@@ -332,14 +406,50 @@ class WSBleDemoController extends ChangeNotifier {
   }
 
   void setHistoryDays(int days) {
-    _emit(_ui.copyWith(historyDays: days));
+    _emit(_ui.copyWith(historyDays: days, historyOffset: 0));
+    unawaited(queryHistory());
+    unawaited(loadHealthDashboard());
+  }
+
+  void stepHistoryDate(int delta) {
+    final next = (_ui.historyOffset + delta).clamp(-9999, 0);
+    if (next == _ui.historyOffset) return;
+    _emit(_ui.copyWith(historyOffset: next));
     unawaited(queryHistory());
     unawaited(loadHealthDashboard());
   }
 
   Future<void> loadHealthDashboard() async {
     if (!_ui.initialized) return;
-    final query = _historyQuery(limit: 2000, order: WSSortOrder.asc);
+    final session = currentSession();
+    final mac = session?.mac;
+    if (session == null ||
+        session.state.phase != WSSessionPhase.ready ||
+        mac == null ||
+        mac.isEmpty) {
+      _clearHealthDashboardState();
+      return;
+    }
+    final days = _ui.historyDays;
+    final offset = _ui.historyOffset;
+    final (startSec, endSec) = HealthDashboard.timeWindowSec(days, offset);
+    final query = WSHistoryQuery(
+      userId: demoUserId,
+      deviceMac: mac,
+      startSec: startSec,
+      endSec: endSec,
+      limit: 2000,
+      order: WSSortOrder.asc,
+    );
+    final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final sportQuery = WSHistoryQuery(
+      userId: demoUserId,
+      deviceMac: mac,
+      startSec: nowSec - 90 * 24 * 3600,
+      endSec: nowSec,
+      limit: 50,
+      order: WSSortOrder.desc,
+    );
     final steps = await _logged('history.querySteps', () => client.history.querySteps(query)) ?? const [];
     final sleeps = await _logged('history.querySleeps', () => client.history.querySleeps(query)) ?? const [];
     final heartRates =
@@ -348,27 +458,55 @@ class WSBleDemoController extends ChangeNotifier {
     final bloodPressures =
         await _logged('history.queryBloodPressures', () => client.history.queryBloodPressures(query)) ??
             const [];
+    final temperatures =
+        await _logged('history.queryTemperatures', () => client.history.queryTemperatures(query)) ??
+            const [];
     final hrvs = await _logged('history.queryHrvs', () => client.history.queryHrvs(query)) ?? const [];
     final pressures =
         await _logged('history.queryPressures', () => client.history.queryPressures(query)) ?? const [];
+    final sports =
+        await _logged('history.querySports', () => client.history.querySports(sportQuery)) ?? const [];
     final goal = _ui.goals?.steps ?? 8000;
+    final sleepChart = HealthDashboard.buildSleepChart(sleeps);
+    if (_ui.currentSessionKey != session.sessionKey ||
+        session.state.phase != WSSessionPhase.ready) {
+      return;
+    }
     _emit(_ui.copyWith(
-      stepChart: HealthDashboard.buildStepChart(steps, _ui.historyDays, goalSteps: goal),
-      sleepChart: HealthDashboard.buildSleepChart(sleeps),
-      clearSleepChart: HealthDashboard.buildSleepChart(sleeps) == null,
+      stepChart: HealthDashboard.buildStepChart(steps, days, goalSteps: goal, offset: offset),
+      sleepChart: sleepChart,
+      clearSleepChart: sleepChart == null,
+      sleepDailyBars: HealthDashboard.buildSleepDailyBars(sleeps, days, offset: offset),
       heartRatePoints: HealthDashboard.buildHeartRatePoints(heartRates),
+      heartRateRanges: HealthDashboard.buildHeartRateDayRanges(heartRates, days, offset: offset),
+      spo2Points: HealthDashboard.buildSpo2Points(spo2s),
+      bpPoints: HealthDashboard.buildBpPoints(bloodPressures),
+      tempPoints: HealthDashboard.buildTemperaturePoints(temperatures),
+      stressPoints: HealthDashboard.buildStressPoints(pressures),
+      hrvPoints: HealthDashboard.buildHrvPoints(hrvs),
+      sportRecords: sports,
       latestVitals: HealthDashboard.buildLatestVitals(
         spo2s: spo2s,
         pressures: bloodPressures,
         hrvs: hrvs,
         stresses: pressures,
+        temperatures: temperatures,
       ),
     ));
   }
 
   Future<void> queryHistory() async {
     if (!_ui.initialized) return;
-    final query = _historyQuery(limit: 200, order: WSSortOrder.desc);
+    final session = currentSession();
+    final mac = session?.mac;
+    if (session == null ||
+        session.state.phase != WSSessionPhase.ready ||
+        mac == null ||
+        mac.isEmpty) {
+      _clearHealthDashboardState();
+      return;
+    }
+    final query = _historyQuery(deviceMac: mac, limit: 200, order: WSSortOrder.desc);
     final rows = switch (_ui.historyKind) {
       HistoryKind.steps => (await _logged('history.querySteps', () => client.history.querySteps(query)) ??
               const <WSStepRecord>[])
@@ -420,12 +558,25 @@ class WSBleDemoController extends ChangeNotifier {
               ))
           .toList(),
     };
+    if (_ui.currentSessionKey != session.sessionKey ||
+        session.state.phase != WSSessionPhase.ready) {
+      return;
+    }
     _emit(_ui.copyWith(historyRows: rows));
   }
 
   Future<void> startMeasure(WSMetricType metric) async {
     final session = _requireReadySession();
     if (session == null) return;
+    if (_ui.syncing || session.state.isSyncingHealth) {
+      toast(
+        DisplayLabels.t(
+          '正在同步数据，请等待同步完成后再进行点测',
+          'Syncing data, please wait until sync finishes',
+        ),
+      );
+      return;
+    }
     if (!CapabilityGate.canSpotMeasure(session.capabilities, metric)) {
       toast('当前设备不支持${DisplayLabels.metric(metric)}点测');
       return;
@@ -631,21 +782,42 @@ class WSBleDemoController extends ChangeNotifier {
 
   void selectSport(WSSportType type) => _emit(_ui.copyWith(selectedSport: type));
 
-  Future<void> startSport() async {
+  Future<void> startSport([WSSportType? overrideType]) async {
     final session = _requireReadySession();
     if (session == null) return;
-    final type = _ui.selectedSport;
+    final curRun = _ui.sportState?.runState;
+    if (curRun == WSSportRunState.running || curRun == WSSportRunState.paused) {
+      toast(DisplayLabels.t('设备当前正在运动中，请先结束当前运动', 'A workout is already in progress on the device'));
+      return;
+    }
+    final type = overrideType ?? _ui.selectedSport;
     if (type == null) {
-      toast('请先选择运动类型');
+      toast(DisplayLabels.t('请先选择运动类型', 'Select a sport type first'));
       return;
     }
-    if (session.capabilities?.controlDeviceSport != true && session.capabilities?.sport != true) {
-      toast('当前设备不支持运动控制');
+    if (overrideType != null) {
+      _emit(_ui.copyWith(selectedSport: overrideType));
+    }
+    if (session.capabilities?.controlDeviceSport == false) {
+      toast(DisplayLabels.t('当前设备不支持 App 遥控开启运动', 'This device does not support remote sport start'));
       return;
     }
-    await _logged('startSport', () => session.sport.startSport(type));
+    final receipt = await _logged('startSport', () => session.sport.startSport(type));
+    if (receipt == null) return;
+    _emit(
+      _ui.copyWith(
+        selectedSport: type,
+        sportState: WSSportSessionState(
+          runState: WSSportRunState.running,
+          sportType: type,
+          activeDurationSec: 0,
+        ),
+      ),
+    );
     final state = await _logged('querySportState', session.sport.querySportState);
-    if (state != null) _emit(_ui.copyWith(sportState: state));
+    if (state != null && state.runState != WSSportRunState.idle) {
+      _emit(_ui.copyWith(sportState: state));
+    }
   }
 
   Future<void> pauseSport() => _sportAction('pauseSport', (session) => session.sport.pauseSport());
@@ -828,33 +1000,40 @@ class WSBleDemoController extends ChangeNotifier {
     _emit(_ui.copyWith(doNotDisturb: next));
   }
 
-  Future<void> saveDemoProfile() async {
+  Future<void> saveDemoProfile({
+    WSGender gender = WSGender.male,
+    int birthYear = 1995,
+    double heightCm = 175,
+    double weightKg = 70,
+  }) async {
     final session = _requireReadySession();
     if (session == null) return;
-    const profile = WSUserProfile(
-      gender: WSGender.male,
-      birthYear: 1995,
+    final profile = WSUserProfile(
+      gender: gender,
+      birthYear: birthYear.clamp(1930, 2020),
       birthMonth: 1,
       birthDay: 1,
-      heightCm: 175,
-      weightKg: 70,
+      heightCm: heightCm.clamp(100, 230).toDouble(),
+      weightKg: weightKg.clamp(25, 200).toDouble(),
     );
     if (await _logged('setUserProfile', () => session.settings.setUserProfile(profile)) != null) {
-      toast('已写入示例用户资料');
+      toast(DisplayLabels.t('用户资料已同步到设备', 'User profile saved'));
     }
   }
 
-  Future<void> saveDemoGoals() async {
+  Future<void> saveDemoGoals([int steps = 8000]) async {
     final session = _requireReadySession();
     if (session == null) return;
-    const goals = WSActivityGoals(
-      steps: 8000,
+    final clamped = steps.clamp(1000, 100000);
+    final goals = WSActivityGoals(
+      steps: clamped,
       caloriesKcal: 300,
       distanceMeters: 5000,
       durationMinutes: 30,
     );
     await _logged('setGoals', () => session.settings.setGoals(goals));
     _emit(_ui.copyWith(goals: goals));
+    toast(DisplayLabels.t('每日步数目标已设为 $clamped 步', 'Daily step goal set to $clamped'));
   }
 
   Future<void> toggleReminder(WSReminderType type) async {
@@ -883,17 +1062,33 @@ class WSBleDemoController extends ChangeNotifier {
   Future<void> loadAlarms({bool notifyIfMissing = true}) async {
     final session = _requireReadySession(notifyIfMissing: notifyIfMissing);
     if (session == null) return;
-    if (!CapabilityGate.canRead(session.capabilities?.alarm)) return;
-    final list = await _logged('readAlarms', session.settings.readAlarms);
+    if (!CapabilityGate.canRead(session.capabilities?.alarm)) {
+      if (notifyIfMissing) {
+        toast(DisplayLabels.t('当前设备不支持读取闹钟', 'Reading alarms is not supported'));
+      }
+      return;
+    }
+    final list = await _logged(
+      'readAlarms',
+      session.settings.readAlarms,
+      silentUnsupported: !notifyIfMissing,
+    );
     if (list == null) return;
     _emit(_ui.copyWith(alarms: list.items, alarmCapacity: list.maxCapacity));
+    if (notifyIfMissing) {
+      toast(
+        list.items.isEmpty
+            ? DisplayLabels.t('设备暂无闹钟', 'No alarms on device')
+            : DisplayLabels.t('已读取 ${list.items.length} 条闹钟', 'Loaded ${list.items.length} alarm(s)'),
+      );
+    }
   }
 
-  Future<void> addAlarm() async {
+  Future<void> addAlarm({int? hour, int? minute, String? label, int repeatDaysMask = 0}) async {
     final session = _requireReadySession();
     if (session == null) return;
     if (!CapabilityGate.canWrite(session.capabilities?.alarm)) {
-      toast('当前设备闹钟不可写');
+      toast(DisplayLabels.t('当前设备闹钟不可写', 'Alarms are not writable'));
       return;
     }
     final used = _ui.alarms.map((item) => item.id).toSet();
@@ -908,20 +1103,24 @@ class WSBleDemoController extends ChangeNotifier {
       }
     }
     if (slot == null) {
-      toast('闹钟槽位已满');
+      toast(DisplayLabels.t('闹钟槽位已满', 'Alarm slots are full'));
       return;
     }
     final when = DateTime.now().add(const Duration(minutes: 10));
+    final h = (hour ?? when.hour).clamp(0, 23);
+    final m = (minute ?? when.minute).clamp(0, 59);
     final alarm = WSAlarm(
       id: slot,
       enabled: true,
-      hour: when.hour,
-      minute: when.minute,
-      repeatDaysMask: 0,
-      label: 'Demo',
+      hour: h,
+      minute: m,
+      repeatDaysMask: repeatDaysMask & 0x7f,
+      label: (label?.trim().isNotEmpty ?? false) ? label!.trim() : 'Demo',
     );
     await _logged('addAlarm', () => session.settings.addAlarm(alarm));
-    await loadAlarms();
+    await loadAlarms(notifyIfMissing: false);
+    final timeStr = '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
+    toast(DisplayLabels.t('已新增 $timeStr 闹钟', 'Added alarm $timeStr'));
   }
 
   Future<void> toggleAlarm(WSAlarm alarm) async {
@@ -956,11 +1155,18 @@ class WSBleDemoController extends ChangeNotifier {
       if (notifyIfMissing) toast('当前设备不支持消息通知');
       return;
     }
-    final channels =
-        await _logged('readSupportedMessageChannels', session.interact.readSupportedMessageChannels) ??
-            <WSAppChannel>{};
+    final channels = await _logged(
+          'readSupportedMessageChannels',
+          session.interact.readSupportedMessageChannels,
+          silentUnsupported: !notifyIfMissing,
+        ) ??
+        <WSAppChannel>{};
     _emit(_ui.copyWith(supportedChannels: channels));
-    final config = await _logged('readNotificationConfig', session.interact.readNotificationConfig);
+    final config = await _logged(
+      'readNotificationConfig',
+      session.interact.readNotificationConfig,
+      silentUnsupported: !notifyIfMissing,
+    );
     if (config != null) _emit(_ui.copyWith(notificationConfig: config));
   }
 
@@ -1051,8 +1257,11 @@ class WSBleDemoController extends ChangeNotifier {
       }
     }
     _sessionSubs.clear();
+    _knownDeviceNames.clear();
     _refreshingPortraitKeys.clear();
     _portraitLoadedKeys.clear();
+    _autoTimeSyncedKeys.clear();
+    _autoHealthSyncedKeys.clear();
     _clientFlowsStarted = false;
     unawaited(() async {
       try {
@@ -1091,12 +1300,21 @@ class WSBleDemoController extends ChangeNotifier {
       toast(WSErrorFormatter.format(error));
     }));
     _clientSubs.add(client.onSessionsChanged.listen((snapshots) {
-      final cards = snapshots
-          .map((snap) => SessionCard(
-                snapshot: snap,
-                name: DisplayLabels.displayText(snap.state.deviceInfo?.name, snap.deviceId),
-              ))
-          .toList();
+      final cards = snapshots.map((snap) {
+        final infoName = DisplayLabels.sanitizeText(snap.state.deviceInfo?.name);
+        if (infoName != null) {
+          _knownDeviceNames[snap.sessionKey] = infoName;
+          _knownDeviceNames[snap.deviceId] = infoName;
+          if (snap.mac != null) _knownDeviceNames[snap.mac!] = infoName;
+        }
+        final cached = _knownDeviceNames[snap.sessionKey] ??
+            _knownDeviceNames[snap.deviceId] ??
+            (snap.mac != null ? _knownDeviceNames[snap.mac!] : null);
+        return SessionCard(
+          snapshot: snap,
+          name: infoName ?? cached ?? snap.deviceId,
+        );
+      }).toList();
       final current = _ui.currentSessionKey ?? (cards.isEmpty ? null : cards.first.snapshot.sessionKey);
       _emit(_ui.copyWith(sessions: cards, currentSessionKey: current));
       for (final snap in snapshots) {
@@ -1158,11 +1376,17 @@ class WSBleDemoController extends ChangeNotifier {
     final subs = <StreamSubscription<dynamic>>[];
     subs.add(session.onStateChanged.listen((state) {
       final enteredReady = lastPhase != WSSessionPhase.ready && state.phase == WSSessionPhase.ready;
+      final leftReady = lastPhase == WSSessionPhase.ready && state.phase != WSSessionPhase.ready;
       lastPhase = state.phase;
       if (state.phase != WSSessionPhase.ready) {
         _portraitLoadedKeys.remove(session.sessionKey);
+        _autoTimeSyncedKeys.remove(session.sessionKey);
+        _autoHealthSyncedKeys.remove(session.sessionKey);
+        if (leftReady && state.sessionKey == _ui.currentSessionKey) {
+          _clearHealthDashboardState();
+        }
       }
-      if (state.sessionKey == _ui.currentSessionKey || _ui.currentSessionKey == null) {
+      if (state.sessionKey == _ui.currentSessionKey) {
         _emit(_ui.copyWith(capabilities: state.capabilities ?? _ui.capabilities));
       }
       if (state.phase == WSSessionPhase.authRejected) {
@@ -1175,8 +1399,8 @@ class WSBleDemoController extends ChangeNotifier {
           state: state,
         ));
       }
-      if (enteredReady && session.sessionKey == _ui.currentSessionKey) {
-        unawaited(_refreshPortrait(session));
+      if (enteredReady) {
+        _onSessionEnteredReady(session);
       }
     }));
     subs.add(session.sport.onSportEvent.listen((event) {
@@ -1193,7 +1417,7 @@ class WSBleDemoController extends ChangeNotifier {
   Future<void> _handlePostConnect(WSSession session) async {
     switch (session.state.phase) {
       case WSSessionPhase.ready:
-        await _refreshPortrait(session);
+        _onSessionEnteredReady(session);
         await loadHealthDashboard();
         await queryHistory();
       case WSSessionPhase.authRejected:
@@ -1208,6 +1432,64 @@ class WSBleDemoController extends ChangeNotifier {
       default:
         break;
     }
+  }
+
+  String? _resolveSessionName(WSSession session) {
+    return DisplayLabels.sanitizeText(session.state.deviceInfo?.name) ??
+        _knownDeviceNames[session.sessionKey] ??
+        _knownDeviceNames[session.deviceId] ??
+        (session.mac != null ? _knownDeviceNames[session.mac!] : null);
+  }
+
+  void _onSessionEnteredReady(WSSession session) {
+    final key = session.sessionKey;
+    final overrideCaps = CmRingCapabilities.resolveOverride(
+      session.vendor ?? session.state.vendor,
+      session.deviceType,
+      _resolveSessionName(session),
+    );
+    if (overrideCaps != null) {
+      session.overrideCapabilities(overrideCaps);
+      if (key == _ui.currentSessionKey) {
+        _emit(_ui.copyWith(capabilities: overrideCaps));
+      }
+    }
+    final shouldSyncTime = _autoTimeSyncedKeys.add(key);
+    final shouldAutoHealth = _autoHealthSyncedKeys.add(key);
+    if (!shouldSyncTime && !shouldAutoHealth) return;
+    unawaited(() async {
+      if (shouldSyncTime) {
+        try {
+          await session.settings.syncTime();
+        } catch (_) {}
+      }
+      if (key == _ui.currentSessionKey) {
+        await _refreshPortrait(session);
+        await _probeActiveSportState(session);
+        if (shouldAutoHealth && session.state.phase == WSSessionPhase.ready && !_ui.syncing) {
+          await syncHealth(silent: true);
+        }
+      }
+    }());
+  }
+
+  Future<void> _probeActiveSportState(WSSession session) async {
+    try {
+      final state = await session.sport.querySportState();
+      if (session.sessionKey != _ui.currentSessionKey) return;
+      if (state.runState == WSSportRunState.running || state.runState == WSSportRunState.paused) {
+        _emit(
+          _ui.copyWith(
+            sportState: state,
+            selectedSport: state.sportType ?? _ui.selectedSport,
+            sportDurationSec: state.activeDurationSec,
+          ),
+        );
+        try {
+          await session.sport.setRealtimeSubscribed(true);
+        } catch (_) {}
+      }
+    } catch (_) {}
   }
 
   void _maybePromptAuth(WSSessionSnapshot snapshot) {
@@ -1311,12 +1593,15 @@ class WSBleDemoController extends ChangeNotifier {
     }
   }
 
-  WSHistoryQuery _historyQuery({required int limit, required WSSortOrder order}) {
-    final endSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    final startSec = endSec - _ui.historyDays * 24 * 3600;
+  WSHistoryQuery _historyQuery({
+    required String deviceMac,
+    required int limit,
+    required WSSortOrder order,
+  }) {
+    final (startSec, endSec) = HealthDashboard.timeWindowSec(_ui.historyDays, _ui.historyOffset);
     return WSHistoryQuery(
       userId: demoUserId,
-      deviceMac: currentSession()?.mac,
+      deviceMac: deviceMac,
       startSec: startSec,
       endSec: endSec,
       limit: limit,

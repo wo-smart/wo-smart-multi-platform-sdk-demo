@@ -1,0 +1,1051 @@
+/* Active Device Banner & Same-Category Switcher */
+.device-banner {
+  background: var(--card);
+  border: 3rpx solid var(--primary);
+  border-radius: 34rpx;
+  padding: 24rpx;
+  margin-bottom: 22rpx;
+  box-shadow: 0 8rpx 26rpx rgba(15, 23, 42, 0.05);
+}
+
+.banner-top {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 18rpx;
+}
+
+.banner-thumb {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 24rpx;
+  background: var(--subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10rpx;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.banner-thumb-img {
+  width: 76rpx;
+  height: 76rpx;
+}
+
+.banner-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.banner-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.banner-name {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: var(--text1);
+  max-width: 340rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.banner-meta {
+  font-size: 21rpx;
+  color: var(--text2);
+  margin-top: 6rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.switcher-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.switcher-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.switcher-chip {
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: var(--subtle);
+  border: 1rpx solid var(--border-strong);
+  color: var(--text2);
+  font-size: 22rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.switcher-add-chip {
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 22rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Sync Hero */
+.sync-hero {
+  border-radius: 34rpx;
+  padding: 26rpx;
+  margin-bottom: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+  color: #FFFFFF;
+}
+
+.sync-hero-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.sync-hero-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.sync-hero-sub {
+  font-size: 21rpx;
+  color: rgba(255, 255, 255, 0.84);
+  margin-top: 6rpx;
+}
+
+.sync-hero-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.hero-btn-primary {
+  height: 64rpx;
+  padding: 0 28rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.hero-btn-reset {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 20rpx;
+  background: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 32rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Global Time Toolbar */
+.time-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 12rpx 14rpx;
+  border-radius: 24rpx;
+  background: var(--card);
+  border: 1rpx solid var(--border);
+  margin-bottom: 22rpx;
+}
+
+.range-pills {
+  display: flex;
+  background: var(--subtle);
+  border-radius: 16rpx;
+  padding: 4rpx;
+  gap: 4rpx;
+}
+
+.range-pill-item {
+  padding: 10rpx 18rpx;
+  border-radius: 12rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--text2);
+}
+
+.range-pill-item.active {
+  background: var(--card);
+  color: var(--primary);
+}
+
+.date-stepper {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.step-btn {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 14rpx;
+  background: var(--subtle);
+  border: 1rpx solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: var(--text1);
+}
+
+.step-btn.disabled {
+  color: var(--text3);
+  opacity: 0.45;
+}
+
+.step-label {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--text1);
+}
+
+/* Chart Typography & Fixed-Height Tooltips */
+.metric-big {
+  font-size: 34rpx;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.metric-big.primary { color: var(--primary); }
+.metric-big.violet { color: var(--violet); }
+.metric-big.rose { color: var(--rose); }
+.metric-big.sky { color: var(--sky); }
+.metric-big.amber { color: var(--amber); }
+.metric-big.emerald { color: var(--emerald); }
+
+.tooltip-fixed-row {
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 6rpx;
+}
+
+.tooltip-pill {
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 700;
+  background: #0F172A;
+  color: #FFFFFF;
+}
+
+.dark .tooltip-pill {
+  background: #1E293B;
+  color: #F8FAFC;
+  border: 1rpx solid rgba(148, 163, 184, 0.25);
+}
+
+.empty-chart-box {
+  padding: 36rpx 24rpx;
+  border-radius: 24rpx;
+  background: var(--subtle);
+  color: var(--text3);
+  font-size: 23rpx;
+  text-align: center;
+}
+
+.axis-indent {
+  padding-left: 84rpx;
+}
+
+.tooltip-chip {
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 700;
+}
+.tooltip-blue { background: var(--primary-soft); color: var(--primary); }
+.tooltip-violet { background: var(--violet-soft); color: var(--violet); }
+.tooltip-rose { background: var(--rose-soft); color: var(--rose); }
+.tooltip-sky { background: var(--sky-soft); color: var(--sky); }
+.tooltip-amber { background: var(--amber-soft); color: var(--amber); }
+.tooltip-emerald { background: var(--emerald-soft); color: var(--emerald); }
+
+/* Bar Charts (Steps / Sleep Stacked / HR 1D / Stress / HRV) */
+.bar-chart {
+  height: 200rpx;
+  display: flex;
+  align-items: flex-end;
+  gap: 6rpx;
+  padding-top: 12rpx;
+}
+
+.bar-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.bar-track {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.bar-fill {
+  width: 100%;
+  border-radius: 10rpx 10rpx 4rpx 4rpx;
+  position: relative;
+}
+
+.bar-primary { background: rgba(37, 99, 235, 0.35); }
+.bar-primary.is-peak,
+.bar-primary.is-selected { background: var(--primary); }
+
+.bar-rose { background: rgba(244, 63, 94, 0.35); }
+.bar-rose.is-peak,
+.bar-rose.is-selected { background: var(--rose); }
+
+.bar-emerald { background: rgba(16, 185, 129, 0.45); }
+.bar-emerald.is-selected { background: var(--emerald); }
+
+.stress-relaxed { background: #10B981; }
+.stress-normal { background: #38BDF8; }
+.stress-medium { background: #F59E0B; }
+.stress-high { background: #F43F5E; }
+.bar-fill.is-selected { opacity: 1; box-shadow: 0 0 0 3rpx rgba(15, 23, 42, 0.15); }
+
+.peak-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #FFFFFF;
+  position: absolute;
+  top: -8rpx;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dot-rose-ring { border: 3rpx solid var(--rose); }
+
+.sparse-axis {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10rpx;
+}
+
+.axis-lbl {
+  font-size: 20rpx;
+  color: var(--text3);
+}
+
+/* Sleep Hypnogram */
+.hypno-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.hypno-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  height: 36rpx;
+}
+
+.hypno-lbl {
+  width: 72rpx;
+  font-size: 20rpx;
+  color: var(--text3);
+  flex-shrink: 0;
+}
+
+.hypno-lane {
+  flex: 1;
+  height: 26rpx;
+  border-radius: 8rpx;
+  background: var(--subtle);
+  position: relative;
+  overflow: hidden;
+}
+
+.hypno-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 6rpx;
+}
+
+.seg-deep { background: #4F46E5; }
+.seg-light { background: #38BDF8; }
+.seg-rem { background: #A855F7; }
+.seg-awake { background: #F59E0B; }
+
+.sleep-prop-bar {
+  display: flex;
+  height: 14rpx;
+  border-radius: 999rpx;
+  overflow: hidden;
+  margin-top: 16rpx;
+  background: var(--subtle);
+}
+
+.sleep-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-top: 12rpx;
+}
+
+.leg-item {
+  font-size: 20rpx;
+  color: var(--text2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.leg-dot {
+  display: inline-block;
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  margin-right: 6rpx;
+}
+
+.sleep-stack-bar {
+  width: 100%;
+  border-radius: 8rpx;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* Range & Dumbbell Charts (HR 7D/30D, BP) */
+.range-chart {
+  height: 200rpx;
+  display: flex;
+  gap: 6rpx;
+  position: relative;
+}
+
+.range-col {
+  flex: 1;
+  height: 100%;
+  position: relative;
+}
+
+.range-pill {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  border-radius: 999rpx;
+}
+
+.range-rose {
+  background: linear-gradient(180deg, #F43F5E, #FB7185);
+}
+
+.dumbbell-bar {
+  position: absolute;
+  left: 50%;
+  width: 6rpx;
+  transform: translateX(-50%);
+  background: var(--violet);
+}
+
+.dumbbell-cap {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.cap-sys { top: -8rpx; background: #7C3AED; }
+.cap-dia { bottom: -8rpx; background: #38BDF8; }
+
+/* Scatter / Line Charts (SpO2, Temp) */
+.scatter-chart {
+  height: 190rpx;
+  display: flex;
+  position: relative;
+  border-bottom: 1rpx solid var(--border);
+}
+
+.scatter-ref-line,
+.temp-baseline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2rpx dashed var(--border-strong);
+  pointer-events: none;
+}
+
+.temp-baseline {
+  border-top-color: var(--amber);
+}
+
+.scatter-col {
+  flex: 1;
+  height: 100%;
+  position: relative;
+}
+
+.scatter-stem {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 4rpx;
+  transform: translateX(-50%);
+  background: var(--sky-soft);
+}
+
+.scatter-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, 50%);
+}
+
+.dot-sky { background: var(--sky); }
+.dot-amber { background: var(--amber); }
+.scatter-dot.is-selected { transform: translate(-50%, 50%) scale(1.35); }
+
+/* Spot Measure & Auto */
+.metric-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 24rpx;
+}
+
+.metric-chip {
+  padding: 12rpx 22rpx;
+  border-radius: 999rpx;
+  background: var(--subtle);
+  color: var(--text2);
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.metric-chip.active {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.metric-chip.unsupported {
+  opacity: 0.4;
+}
+
+.measure-dial-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 20rpx 0 28rpx;
+}
+
+.measure-dial {
+  width: 260rpx;
+  height: 260rpx;
+  border-radius: 50%;
+  border: 10rpx solid var(--rose);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.measure-val {
+  font-size: 64rpx;
+  font-weight: 800;
+}
+
+.measure-unit {
+  font-size: 24rpx;
+  color: var(--text2);
+  margin-top: 6rpx;
+}
+
+.auto-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.auto-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid var(--border);
+}
+
+.auto-name {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--text1);
+}
+
+.auto-sub {
+  font-size: 21rpx;
+  color: var(--text2);
+  margin-top: 4rpx;
+}
+
+/* Sport Console & History */
+.sport-console {
+  background: linear-gradient(135deg, #0F172A, #1E293B);
+  border-radius: 36rpx;
+  padding: 30rpx;
+  margin-bottom: 22rpx;
+  color: #FFFFFF;
+}
+
+.sport-console-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sport-state-txt {
+  font-size: 22rpx;
+  color: #94A3B8;
+}
+
+.sport-timer {
+  font-size: 68rpx;
+  font-weight: 800;
+  color: #FFFFFF;
+  text-align: center;
+  margin: 16rpx 0 20rpx;
+}
+
+.sport-stats-row {
+  display: flex;
+  gap: 14rpx;
+  margin-bottom: 24rpx;
+}
+
+.sport-stat-box {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 22rpx;
+  padding: 16rpx 8rpx;
+  text-align: center;
+}
+
+.sport-stat-val {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.sport-stat-lbl {
+  font-size: 20rpx;
+  color: #94A3B8;
+  margin-top: 4rpx;
+}
+
+.sport-start-wrap {
+  display: flex;
+}
+
+.workout-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.workout-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
+  padding: 20rpx;
+  border-radius: 24rpx;
+  background: var(--subtle);
+}
+
+.workout-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.workout-name {
+  font-size: 27rpx;
+  font-weight: 800;
+  color: var(--text1);
+}
+
+.workout-meta {
+  font-size: 21rpx;
+  color: var(--text2);
+  margin-top: 6rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.workout-dur {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+/* Fixed-Height Sport Picker Bottom Sheet */
+.sheet-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.56);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sheet-panel {
+  width: 100%;
+  background: var(--card);
+  border-radius: 40rpx 40rpx 0 0;
+  padding: 28rpx 28rpx calc(28rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+
+.cat-scroll {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: 18rpx;
+}
+
+.cat-row {
+  display: inline-flex;
+  gap: 10rpx;
+}
+
+.cat-chip {
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: var(--subtle);
+  color: var(--text2);
+  font-size: 22rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.cat-chip.active {
+  background: var(--text1);
+  color: var(--card);
+}
+
+/* Fixed height so bottom Start button never jumps */
+.sport-grid-scroll {
+  height: 440rpx;
+  margin-bottom: 20rpx;
+}
+
+.sport-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12rpx;
+}
+
+.sport-grid-cell {
+  padding: 18rpx 10rpx;
+  border-radius: 22rpx;
+  background: var(--subtle);
+  border: 2rpx solid var(--border);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.sport-grid-cell.active {
+  background: var(--emerald-soft);
+  border-color: var(--emerald);
+}
+
+.sport-cell-icon {
+  font-size: 34rpx;
+}
+
+.sport-cell-lbl {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: var(--text1);
+  text-align: center;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sport-grid-cell.active .sport-cell-lbl {
+  color: var(--emerald);
+}
+
+.sheet-footer {
+  display: flex;
+}
+
+/* Settings Helpers */
+.wf-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.wf-chip {
+  padding: 12rpx 22rpx;
+  border-radius: 18rpx;
+  background: var(--subtle);
+  color: var(--text1);
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.wf-chip.active {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14rpx;
+}
+
+.quick-tile {
+  padding: 24rpx 18rpx;
+  border-radius: 24rpx;
+  background: var(--subtle);
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.quick-tile.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.quick-title {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--text1);
+}
+
+.quick-tile.active .quick-title {
+  color: var(--primary);
+}
+
+.inline-actions {
+  display: flex;
+  gap: 10rpx;
+}
+
+.flex-none {
+  flex: none;
+}
+
+.goal-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 16rpx;
+}
+
+.goal-chip {
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: var(--subtle);
+  color: var(--text2);
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.goal-chip-primary {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.alarm-form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--border);
+}
+
+.alarm-form-block {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--border);
+}
+
+.alarm-form-lbl {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--text2);
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.alarm-time-picker {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: var(--primary);
+  padding: 8rpx 20rpx;
+  border-radius: 16rpx;
+  background: var(--primary-soft);
+}
+
+.repeat-days-row {
+  display: flex;
+  gap: 10rpx;
+  flex-wrap: wrap;
+}
+
+.day-chip {
+  min-width: 64rpx;
+  height: 60rpx;
+  padding: 0 14rpx;
+  border-radius: 16rpx;
+  background: var(--subtle);
+  color: var(--text2);
+  font-size: 23rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.day-chip.active {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.alarm-label-input {
+  width: 100%;
+  height: 76rpx;
+  padding: 0 22rpx;
+  border-radius: 18rpx;
+  background: var(--subtle);
+  color: var(--text1);
+  font-size: 26rpx;
+  box-sizing: border-box;
+}
+
+.alarm-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.alarm-meta {
+  font-size: 21rpx;
+  color: var(--text2);
+}
+
+.alarm-actions {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.alarm-del-btn {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 18rpx;
+  background: var(--rose-soft);
+  color: var(--rose);
+  font-size: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14rpx;
+  padding: 20rpx 0;
+}
+
+.profile-field {
+  min-width: 0;
+}
+
+.mb-16 {
+  margin-bottom: 16rpx;
+}
+
+.mt-16 {
+  margin-top: 16rpx;
+}
+
+.alarm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.alarm-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid var(--border);
+}
+
+.alarm-time {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: var(--text1);
+}
+
+.alarm-lbl {
+  flex: 1;
+  font-size: 24rpx;
+  color: var(--text2);
+}
+
+.channel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}

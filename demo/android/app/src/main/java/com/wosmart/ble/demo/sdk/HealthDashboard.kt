@@ -182,7 +182,7 @@ object HealthDashboard {
         if (sessions.isEmpty() || days <= 1) return emptyList()
         val (_, endSec) = timeWindowSec(days, offset)
         val endDay = startOfDay(endSec)
-        val count = days.coerceAtMost(14)
+        val count = days.coerceAtMost(30)
         val startDay = endDay - (count - 1) * 24L * 3600L
         val byDay = sessions.groupBy { startOfDay(it.sleepEndSec) }
         return (0 until count).map { idx ->
@@ -213,7 +213,7 @@ object HealthDashboard {
         if (records.isEmpty() || days <= 1) return emptyList()
         val (_, endSec) = timeWindowSec(days, offset)
         val endDay = startOfDay(endSec)
-        val count = days.coerceAtMost(14)
+        val count = days.coerceAtMost(30)
         val startDay = endDay - (count - 1) * 24L * 3600L
         val byDay = records.groupBy { startOfDay(it.timestampSec) }
         return (0 until count).map { idx ->

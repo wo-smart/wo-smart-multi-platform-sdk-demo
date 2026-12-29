@@ -1,0 +1,314 @@
+<!-- Reusable 8 V2 Health Chart Templates (HiDPI 2D Canvas aligned with Android / iOS / Flutter V2) -->
+
+<!-- 1. Steps Chart -->
+<template name="chart-steps">
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{t.chartSteps}}</view>
+        <view class="section-sub">{{stepChart.totalDistanceKm}} km · {{stepChart.totalCalories}} kcal</view>
+      </view>
+      <text class="metric-big primary mono">{{stepChart.totalSteps}}</text>
+    </view>
+    <view class="tooltip-fixed-row">
+      <text wx:if="{{tooltips.steps}}" class="tooltip-pill">{{tooltips.steps}}</text>
+    </view>
+    <view wx:if="{{!stepChart.hasData}}" class="empty-chart-box">{{t.noDataSyncHint}}</view>
+    <block wx:else>
+      <ws-chart
+        type="steps"
+        chartData="{{stepChart}}"
+        theme="{{theme}}"
+        locale="{{locale}}"
+        selectedIndex="{{activeIdx.steps}}"
+        heightRpx="{{220}}"
+        data-chart="steps"
+        bind:select="onTapChartItem"
+      />
+      <view class="sparse-axis">
+        <text wx:for="{{stepChart.xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
+      </view>
+    </block>
+  </view>
+</template>
+
+<!-- 2. Sleep Chart (1D 4-stage Hypnogram / 7D-30D Stacked Bars) -->
+<template name="chart-sleep">
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{t.chartSleep}}</view>
+        <view class="section-sub">{{historyDays <= 1 ? t.chartSleep1dSub : t.chartSleepMultiSub}}</view>
+      </view>
+      <text class="metric-big violet mono">{{historyDays <= 1 ? (sleepChart ? sleepChart.totalLabel : '--') : sleepDailyBars.avgLabel}}</text>
+    </view>
+    <view class="tooltip-fixed-row">
+      <text wx:if="{{tooltips.sleep}}" class="tooltip-pill">{{tooltips.sleep}}</text>
+    </view>
+
+    <block wx:if="{{historyDays <= 1}}">
+      <view wx:if="{{!sleepChart || !sleepChart.hasData}}" class="empty-chart-box">{{t.noDataSyncHint}}</view>
+      <block wx:else>
+        <ws-chart
+          type="sleep1d"
+          chartData="{{sleepChart}}"
+          theme="{{theme}}"
+          locale="{{locale}}"
+          selectedIndex="{{activeIdx.sleep}}"
+          heightRpx="{{200}}"
+          data-chart="sleep"
+          bind:select="onTapChartItem"
+        />
+        <view class="sparse-axis axis-indent">
+          <text class="axis-lbl">{{sleepChart.startTime}}</text>
+          <text class="axis-lbl">{{sleepChart.endTime}}</text>
+        </view>
+        <view class="sleep-prop-bar">
+          <view class="seg-deep" style="width: {{sleepChart.deepPct}}%;"></view>
+          <view class="seg-light" style="width: {{sleepChart.lightPct}}%;"></view>
+          <view class="seg-rem" style="width: {{sleepChart.remPct}}%;"></view>
+          <view class="seg-awake" style="width: {{sleepChart.awakePct}}%;"></view>
+        </view>
+        <view class="sleep-legend">
+          <text class="leg-item"><text class="leg-dot seg-deep"></text>{{t.deep}} {{sleepChart.deepMinutes}}m</text>
+          <text class="leg-item"><text class="leg-dot seg-light"></text>{{t.light}} {{sleepChart.lightMinutes}}m</text>
+          <text class="leg-item"><text class="leg-dot seg-rem"></text>{{t.rem}} {{sleepChart.remMinutes}}m</text>
+          <text class="leg-item"><text class="leg-dot seg-awake"></text>{{t.awake}} {{sleepChart.awakeMinutes}}m</text>
+        </view>
+      </block>
+    </block>
+
+    <block wx:else>
+      <view wx:if="{{!sleepDailyBars.hasData}}" class="empty-chart-box">{{t.noDataSyncHint}}</view>
+      <block wx:else>
+        <ws-chart
+          type="sleepMulti"
+          chartData="{{sleepDailyBars}}"
+          theme="{{theme}}"
+          locale="{{locale}}"
+          selectedIndex="{{activeIdx.sleep}}"
+          heightRpx="{{220}}"
+          data-chart="sleep"
+          bind:select="onTapChartItem"
+        />
+        <view class="sparse-axis">
+          <text wx:for="{{sleepDailyBars.xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
+        </view>
+      </block>
+    </block>
+  </view>
+</template>
+
+<!-- 3. Heart Rate Chart (1D Smooth Area Curve / 7D-30D Min-Max Range) -->
+<template name="chart-hr">
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{t.chartHr}}</view>
+        <view class="section-sub">{{historyDays <= 1 ? t.chartHr1dSub : t.chartHrMultiSub}}</view>
+      </view>
+      <text class="metric-big rose mono">{{historyDays <= 1 ? (hrChart ? hrChart.latestBpm + ' bpm' : '--') : (hrDayRanges.latestBpm ? hrDayRanges.latestBpm + ' bpm' : '--')}}</text>
+    </view>
+    <view class="tooltip-fixed-row">
+      <text wx:if="{{tooltips.hr}}" class="tooltip-pill">{{tooltips.hr}}</text>
+    </view>
+
+    <block wx:if="{{historyDays <= 1}}">
+      <view wx:if="{{!hrChart || !hrChart.hasData}}" class="empty-chart-box">{{t.noDataSyncHint}}</view>
+      <block wx:else>
+        <ws-chart
+          type="hr1d"
+          chartData="{{hrChart}}"
+          theme="{{theme}}"
+          locale="{{locale}}"
+          selectedIndex="{{activeIdx.hr}}"
+          heightRpx="{{220}}"
+          data-chart="hr"
+          bind:select="onTapChartItem"
+        />
+        <view class="sparse-axis">
+          <text wx:for="{{hrChart.xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
+        </view>
+      </block>
+    </block>
+
+    <block wx:else>
+      <view wx:if="{{!hrDayRanges.hasData}}" class="empty-chart-box">{{t.noDataSyncHint}}</view>
+      <block wx:else>
+        <ws-chart
+          type="hrMulti"
+          chartData="{{hrDayRanges}}"
+          theme="{{theme}}"
+          locale="{{locale}}"
+          selectedIndex="{{activeIdx.hr}}"
+          heightRpx="{{220}}"
+          data-chart="hr"
+          bind:select="onTapChartItem"
+        />
+        <view class="sparse-axis">
+          <text wx:for="{{hrDayRanges.xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
+        </view>
+      </block>
+    </block>
+  </view>
+</template>
+
+<!-- 4. SpO2 Chart (90%-100% Smooth Line) -->
+<template name="chart-spo2">
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{t.chartSpo2}}</view>
+        <view class="section-sub">{{t.chartSpo2Sub}}</view>
+      </view>
+      <text class="metric-big sky mono">{{spo2Chart.latestText}}</text>
+    </view>
+    <view class="tooltip-fixed-row">
+      <text wx:if="{{tooltips.spo2}}" class="tooltip-pill">{{tooltips.spo2}}</text>
+    </view>
+    <view wx:if="{{!spo2Chart.hasData}}" class="empty-chart-box">{{t.noDataSyncHint}}</view>
+    <block wx:else>
+      <ws-chart
+        type="spo2"
+        chartData="{{spo2Chart}}"
+        theme="{{theme}}"
+        locale="{{locale}}"
+        selectedIndex="{{activeIdx.spo2}}"
+        heightRpx="{{200}}"
+        data-chart="spo2"
+        bind:select="onTapChartItem"
+      />
+      <view class="sparse-axis">
+        <text wx:for="{{spo2Chart.xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
+      </view>
+    </block>
+  </view>
+</template>
+
+<!-- 5. Blood Pressure Dumbbell Chart -->
+<template name="chart-bp">
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{t.chartBp}}</view>
+        <view class="section-sub">{{t.chartBpSub}}</view>
+      </view>
+      <text class="metric-big violet mono">{{bpChart.latestText}}</text>
+    </view>
+    <view class="tooltip-fixed-row">
+      <text wx:if="{{tooltips.bp}}" class="tooltip-pill">{{tooltips.bp}}</text>
+    </view>
+    <view wx:if="{{!bpChart.hasData}}" class="empty-chart-box">{{t.noDataSyncHint}}</view>
+    <block wx:else>
+      <ws-chart
+        type="bp"
+        chartData="{{bpChart}}"
+        theme="{{theme}}"
+        locale="{{locale}}"
+        selectedIndex="{{activeIdx.bp}}"
+        heightRpx="{{200}}"
+        data-chart="bp"
+        bind:select="onTapChartItem"
+      />
+      <view class="sparse-axis">
+        <text wx:for="{{bpChart.xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
+      </view>
+    </block>
+  </view>
+</template>
+
+<!-- 6. Temperature Chart (36.5°C Baseline Smooth Line) -->
+<template name="chart-temp">
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{t.chartTemp}}</view>
+        <view class="section-sub">{{t.chartTempSub}}</view>
+      </view>
+      <text class="metric-big amber mono">{{tempChart.latestText}}</text>
+    </view>
+    <view class="tooltip-fixed-row">
+      <text wx:if="{{tooltips.temp}}" class="tooltip-pill">{{tooltips.temp}}</text>
+    </view>
+    <view wx:if="{{!tempChart.hasData}}" class="empty-chart-box">{{t.noDataSyncHint}}</view>
+    <block wx:else>
+      <ws-chart
+        type="temp"
+        chartData="{{tempChart}}"
+        theme="{{theme}}"
+        locale="{{locale}}"
+        selectedIndex="{{activeIdx.temp}}"
+        heightRpx="{{200}}"
+        data-chart="temp"
+        bind:select="onTapChartItem"
+      />
+      <view class="sparse-axis">
+        <text wx:for="{{tempChart.xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
+      </view>
+    </block>
+  </view>
+</template>
+
+<!-- 7. Stress 4-Zone Bar Chart -->
+<template name="chart-stress">
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{t.chartStress}}</view>
+        <view class="section-sub">{{t.chartStressSub}}</view>
+      </view>
+      <text class="metric-big violet mono">{{stressChart.latestText}}</text>
+    </view>
+    <view class="tooltip-fixed-row">
+      <text wx:if="{{tooltips.stress}}" class="tooltip-pill">{{tooltips.stress}}</text>
+    </view>
+    <view wx:if="{{!stressChart.hasData}}" class="empty-chart-box">{{t.noDataSyncHint}}</view>
+    <block wx:else>
+      <ws-chart
+        type="stress"
+        chartData="{{stressChart}}"
+        theme="{{theme}}"
+        locale="{{locale}}"
+        selectedIndex="{{activeIdx.stress}}"
+        heightRpx="{{200}}"
+        data-chart="stress"
+        bind:select="onTapChartItem"
+      />
+      <view class="sparse-axis">
+        <text wx:for="{{stressChart.xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
+      </view>
+    </block>
+  </view>
+</template>
+
+<!-- 8. HRV Recovery Trend Chart -->
+<template name="chart-hrv">
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{t.chartHrv}}</view>
+        <view class="section-sub">{{t.chartHrvSub}}</view>
+      </view>
+      <text class="metric-big emerald mono">{{hrvChart.latestText}}</text>
+    </view>
+    <view class="tooltip-fixed-row">
+      <text wx:if="{{tooltips.hrv}}" class="tooltip-pill">{{tooltips.hrv}}</text>
+    </view>
+    <view wx:if="{{!hrvChart.hasData}}" class="empty-chart-box">{{t.noDataSyncHint}}</view>
+    <block wx:else>
+      <ws-chart
+        type="hrv"
+        chartData="{{hrvChart}}"
+        theme="{{theme}}"
+        locale="{{locale}}"
+        selectedIndex="{{activeIdx.hrv}}"
+        heightRpx="{{200}}"
+        data-chart="hrv"
+        bind:select="onTapChartItem"
+      />
+      <view class="sparse-axis">
+        <text wx:for="{{hrvChart.xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
+      </view>
+    </block>
+  </view>
+</template>

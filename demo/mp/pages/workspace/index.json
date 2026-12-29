@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "设备工作区",
+  "usingComponents": {
+    "ws-chart": "../../components/ws-chart/index"
+  }
+}

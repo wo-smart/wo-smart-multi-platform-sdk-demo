@@ -1,0 +1,44 @@
+<view class="page-root secondary-page {{theme === 'dark' ? 'dark' : ''}}">
+  <!-- Secondary Scan Header -->
+  <view class="scan-header">
+    <view class="back-btn" bindtap="onBack">{{t.btnBack}}</view>
+    <view class="scan-header-title">{{t.scanTitle}}</view>
+    <view class="scan-action-btn {{scanning ? 'is-stop' : 'is-start'}}" bindtap="onToggleScan">
+      {{scanning ? t.btnStop : t.btnRescan}}
+    </view>
+  </view>
+
+  <view class="scan-status-bar">
+    <view class="dot {{scanning ? 'dot-emerald' : 'dot-muted'}}"></view>
+    <text class="scan-status-text">{{scanning ? t.scanRunning : t.scanStopped}}</text>
+    <text class="scan-count mono">{{scanDevices.length}}</text>
+  </view>
+
+  <view wx:if="{{toastMessage}}" class="toast-banner toast-{{toastTone}}">{{toastMessage}}</view>
+
+  <view wx:if="{{scanDevices.length === 0}}" class="card scan-empty-card">
+    <text class="hint-text">{{t.scanEmpty}}</text>
+  </view>
+
+  <view wx:else class="scan-list">
+    <view
+      wx:for="{{scanDevices}}"
+      wx:key="deviceId"
+      class="scan-item"
+      data-index="{{index}}"
+      bindtap="onConnect"
+    >
+      <view class="scan-thumb">
+        <image class="scan-thumb-img" src="{{item.categoryImage}}" mode="aspectFit" />
+      </view>
+      <view class="scan-info">
+        <view class="scan-name">{{item.name}}</view>
+        <view class="scan-meta mono">{{item.mac}} · {{item.deviceTypeText}}</view>
+      </view>
+      <view class="scan-right">
+        <text class="scan-rssi mono">{{item.rssi}} dBm</text>
+        <view class="scan-connect-chip">{{t.btnConnect}}</view>
+      </view>
+    </view>
+  </view>
+</view>

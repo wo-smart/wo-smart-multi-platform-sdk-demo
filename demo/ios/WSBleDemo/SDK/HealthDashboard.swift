@@ -36,9 +36,48 @@ struct SleepChartData: Equatable {
     var hasData: Bool { totalSleepMinutes > 0 || !stages.isEmpty }
 }
 
+struct SleepDayBar: Equatable {
+    let label: String
+    let totalMinutes: Int
+    let deepMinutes: Int
+}
+
 struct HeartRatePoint: Equatable {
     let timestampSec: Int64
     let bpm: Int
+}
+
+struct HeartRateDayRange: Equatable {
+    let label: String
+    let minBpm: Int
+    let maxBpm: Int
+    let avgBpm: Int
+}
+
+struct Spo2Point: Equatable {
+    let timestampSec: Int64
+    let percent: Int
+}
+
+struct BloodPressurePoint: Equatable {
+    let timestampSec: Int64
+    let systolic: Int
+    let diastolic: Int
+}
+
+struct TemperaturePoint: Equatable {
+    let timestampSec: Int64
+    let celsius: Double
+}
+
+struct StressPoint: Equatable {
+    let timestampSec: Int64
+    let score: Int
+}
+
+struct HrvPoint: Equatable {
+    let timestampSec: Int64
+    let rmssdMs: Int
 }
 
 struct LatestVitals: Equatable {
@@ -51,26 +90,62 @@ struct LatestVitals: Equatable {
     var hrvMs: Int?
     var pressure: Int?
     var pressureAvg: Int?
+    var tempCelsius: Double?
 }
 
 enum HealthDashboard {
+    /// 计算 (days, offset) 对应的起止 Unix 秒。offset=0 表示当前周期，offset=-1 表示上一天/周/月。
+    static func timeWindowSec(days: Int, offset: Int, now: Date = Date()) -> (Int64, Int64) {
+        let cal = Calendar.current
+        var comps = cal.dateComponents([.year, .month, .day], from: now)
+        comps.hour = 23
+        comps.minute = 59
+        comps.second = 59
+        let todayEnd = cal.date(from: comps) ?? now
+        if days <= 1 {
+            let shifted = cal.date(byAdding: .day, value: offset, to: todayEnd) ?? todayEnd
+            let endSec = Int64(shifted.timeIntervalSince1970)
+            let startSec = endSec - 24 * 3600 + 1
+            return (startSec, endSec)
+        }
+        let shifted = cal.date(byAdding: .day, value: offset * days, to: todayEnd) ?? todayEnd
+        let endSec = Int64(shifted.timeIntervalSince1970)
+        let startSec = endSec - Int64(days) * 24 * 3600 + 1
+        return (startSec, endSec)
+    }
+
+    static func formatWindowLabel(days: Int, offset: Int, now: Date = Date()) -> String {
+        let (startSec, endSec) = timeWindowSec(days: days, offset: offset, now: now)
+        if days <= 1 {
+            switch offset {
+            case 0: return DisplayLabels.t("今天", "Today")
+            case -1: return DisplayLabels.t("昨天", "Yesterday")
+            default: return formatShortDate(endSec)
+            }
+        }
+        return "\(formatShortDate(startSec))-\(formatShortDate(endSec))"
+    }
+
     static func buildStepChart(
         _ records: [WSStepRecord],
         days: Int,
         goalSteps: Int = 8000,
-        now: Date = Date()
+        now: Date = Date(),
+        offset: Int = 0
     ) -> StepChartData {
         if records.isEmpty { return StepChartData(goalSteps: goalSteps) }
         let totalSteps = records.reduce(0) { $0 + $1.steps }
         let distance = records.reduce(0) { $0 + $1.distanceMeters }
         let calories = records.reduce(0.0) { $0 + $1.caloriesKcal }
+        let (_, endSec) = timeWindowSec(days: days, offset: offset, now: now)
+        let endDate = Date(timeIntervalSince1970: TimeInterval(endSec))
         let bars: [StepBar]
         if days <= 1 {
             bars = bucketToday(records)
         } else if days <= 7 {
-            bars = bucketByDay(records, days: days, now: now)
+            bars = bucketByDay(records, days: days, now: endDate)
         } else {
-            bars = bucketThirtyDays(records, now: now)
+            bars = bucketThirtyDays(records, now: endDate)
         }
         return StepChartData(
             totalSteps: totalSteps,
@@ -101,28 +176,102 @@ enum HealthDashboard {
         )
     }
 
+    static func buildSleepDailyBars(
+        _ sessions: [WSSleepSession],
+        days: Int,
+        offset: Int = 0,
+        now: Date = Date()
+    ) -> [SleepDayBar] {
+        guard !sessions.isEmpty, days > 1 else { return [] }
+        let (_, endSec) = timeWindowSec(days: days, offset: offset, now: now)
+        let endDay = startOfDaySec(Date(timeIntervalSince1970: TimeInterval(endSec)))
+        let count = min(days, 30)
+        let startDay = endDay - Int64(count - 1) * 24 * 3600
+        let byDay = Dictionary(grouping: sessions) { startOfDaySec(Date(timeIntervalSince1970: TimeInterval($0.sleepEndSec))) }
+        return (0..<count).map { idx in
+            let day = startDay + Int64(idx) * 24 * 3600
+            let items = byDay[day] ?? []
+            let lbl = count <= 7 ? weekdayLabel(day) : formatShortDate(day)
+            return SleepDayBar(
+                label: lbl,
+                totalMinutes: items.reduce(0) { $0 + $1.totalSleepMinutes },
+                deepMinutes: items.reduce(0) { $0 + $1.deepMinutes }
+            )
+        }
+    }
+
     static func buildHeartRatePoints(_ records: [WSHeartRateRecord], maxPoints: Int = 64) -> [HeartRatePoint] {
-        let sorted = records.sorted { $0.timestampSec < $1.timestampSec }
-        if sorted.count <= maxPoints {
-            return sorted.map { HeartRatePoint(timestampSec: $0.timestampSec, bpm: $0.bpm) }
+        downsample(records.sorted { $0.timestampSec < $1.timestampSec }, maxPoints: maxPoints)
+            .map { HeartRatePoint(timestampSec: $0.timestampSec, bpm: $0.bpm) }
+    }
+
+    static func buildHeartRateDayRanges(
+        _ records: [WSHeartRateRecord],
+        days: Int,
+        offset: Int = 0,
+        now: Date = Date()
+    ) -> [HeartRateDayRange] {
+        guard !records.isEmpty, days > 1 else { return [] }
+        let (_, endSec) = timeWindowSec(days: days, offset: offset, now: now)
+        let endDay = startOfDaySec(Date(timeIntervalSince1970: TimeInterval(endSec)))
+        let count = min(days, 30)
+        let startDay = endDay - Int64(count - 1) * 24 * 3600
+        let byDay = Dictionary(grouping: records) { startOfDaySec(Date(timeIntervalSince1970: TimeInterval($0.timestampSec))) }
+        return (0..<count).map { idx in
+            let day = startDay + Int64(idx) * 24 * 3600
+            let items = byDay[day] ?? []
+            let lbl = count <= 7 ? weekdayLabel(day) : formatShortDate(day)
+            if items.isEmpty {
+                return HeartRateDayRange(label: lbl, minBpm: 0, maxBpm: 0, avgBpm: 0)
+            }
+            let bpms = items.map(\.bpm)
+            let avg = Int((Double(bpms.reduce(0, +)) / Double(bpms.count)).rounded())
+            return HeartRateDayRange(
+                label: lbl,
+                minBpm: bpms.min() ?? 0,
+                maxBpm: bpms.max() ?? 0,
+                avgBpm: avg
+            )
         }
-        let step = Double(sorted.count - 1) / Double(max(1, maxPoints - 1))
-        return (0..<maxPoints).map { index in
-            let record = sorted[min(sorted.count - 1, max(0, Int((Double(index) * step).rounded())))]
-            return HeartRatePoint(timestampSec: record.timestampSec, bpm: record.bpm)
-        }
+    }
+
+    static func buildSpo2Points(_ records: [WSSpO2Record], maxPoints: Int = 32) -> [Spo2Point] {
+        downsample(records.sorted { $0.timestampSec < $1.timestampSec }, maxPoints: maxPoints)
+            .map { Spo2Point(timestampSec: $0.timestampSec, percent: $0.spo2Percent) }
+    }
+
+    static func buildBpPoints(_ records: [WSBloodPressureRecord], maxPoints: Int = 16) -> [BloodPressurePoint] {
+        downsample(records.sorted { $0.timestampSec < $1.timestampSec }, maxPoints: maxPoints)
+            .map { BloodPressurePoint(timestampSec: $0.timestampSec, systolic: $0.systolicMmHg, diastolic: $0.diastolicMmHg) }
+    }
+
+    static func buildTemperaturePoints(_ records: [WSTemperatureRecord], maxPoints: Int = 32) -> [TemperaturePoint] {
+        downsample(records.sorted { $0.timestampSec < $1.timestampSec }, maxPoints: maxPoints)
+            .map { TemperaturePoint(timestampSec: $0.timestampSec, celsius: $0.bodyCelsius) }
+    }
+
+    static func buildStressPoints(_ records: [WSPressureRecord], maxPoints: Int = 24) -> [StressPoint] {
+        downsample(records.sorted { $0.timestampSec < $1.timestampSec }, maxPoints: maxPoints)
+            .map { StressPoint(timestampSec: $0.timestampSec, score: $0.stressScore) }
+    }
+
+    static func buildHrvPoints(_ records: [WSHrvRecord], maxPoints: Int = 24) -> [HrvPoint] {
+        downsample(records.sorted { $0.timestampSec < $1.timestampSec }, maxPoints: maxPoints)
+            .map { HrvPoint(timestampSec: $0.timestampSec, rmssdMs: $0.rmssdMs) }
     }
 
     static func buildLatestVitals(
         spo2s: [WSSpO2Record],
         pressures: [WSBloodPressureRecord],
         hrvs: [WSHrvRecord],
-        stresses: [WSPressureRecord]
+        stresses: [WSPressureRecord],
+        temperatures: [WSTemperatureRecord] = []
     ) -> LatestVitals {
         let latestSpo2 = spo2s.max { $0.timestampSec < $1.timestampSec }
         let latestBp = pressures.max { $0.timestampSec < $1.timestampSec }
         let latestHrv = hrvs.max { $0.timestampSec < $1.timestampSec }
         let latestStress = stresses.max { $0.timestampSec < $1.timestampSec }
+        let latestTemp = temperatures.max { $0.timestampSec < $1.timestampSec }
         let spo2Values = spo2s.map(\.spo2Percent)
         let pressureAvg: Int?
         if stresses.isEmpty {
@@ -139,7 +288,8 @@ enum HealthDashboard {
             bpTimeSec: latestBp?.timestampSec,
             hrvMs: latestHrv?.rmssdMs,
             pressure: latestStress?.stressScore,
-            pressureAvg: pressureAvg
+            pressureAvg: pressureAvg,
+            tempCelsius: latestTemp?.bodyCelsius
         )
     }
 
@@ -152,8 +302,49 @@ enum HealthDashboard {
         return "\(mins)m"
     }
 
+    static func formatDurationSec(_ seconds: Int) -> String {
+        let clamped = max(0, seconds)
+        let h = clamped / 3600
+        let m = (clamped % 3600) / 60
+        let s = clamped % 60
+        if h > 0 {
+            return String(format: "%d:%02d:%02d", h, m, s)
+        }
+        return String(format: "%02d:%02d", m, s)
+    }
+
+    static func formatClock(_ sec: Int64) -> String {
+        DisplayLabels.clock(sec)
+    }
+
+    static func formatShortDate(_ sec: Int64) -> String {
+        let date = Date(timeIntervalSince1970: TimeInterval(sec))
+        let cal = Calendar.current
+        let m = cal.component(.month, from: date)
+        let d = cal.component(.day, from: date)
+        return "\(m)/\(d)"
+    }
+
     static func formatKm(_ meters: Int) -> String {
-        String(format: "%.1f", Double(meters) / 1000.0)
+        String(format: "%.2f", Double(meters) / 1000.0)
+    }
+
+    private static func downsample<T>(_ sorted: [T], maxPoints: Int) -> [T] {
+        if sorted.count <= maxPoints { return sorted }
+        let step = Double(sorted.count - 1) / Double(max(1, maxPoints - 1))
+        return (0..<maxPoints).map { index in
+            sorted[min(sorted.count - 1, max(0, Int((Double(index) * step).rounded())))]
+        }
+    }
+
+    private static func weekdayLabel(_ daySec: Int64) -> String {
+        let weekdays = DisplayLabels.isEnglish
+            ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+            : ["一", "二", "三", "四", "五", "六", "日"]
+        let date = Date(timeIntervalSince1970: TimeInterval(daySec))
+        let weekday = Calendar.current.component(.weekday, from: date)
+        let mondayBased = (weekday + 5) % 7
+        return weekdays[mondayBased]
     }
 
     private static func bucketToday(_ records: [WSStepRecord]) -> [StepBar] {
@@ -179,14 +370,8 @@ enum HealthDashboard {
                 totals[index].1 += record.steps
             }
         }
-        let weekdays = DisplayLabels.isEnglish
-            ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-            : ["一", "二", "三", "四", "五", "六", "日"]
         return totals.map { entry in
-            let date = Date(timeIntervalSince1970: TimeInterval(entry.0))
-            let weekday = Calendar.current.component(.weekday, from: date)
-            let mondayBased = (weekday + 5) % 7
-            return StepBar(label: weekdays[mondayBased], value: entry.1)
+            StepBar(label: weekdayLabel(entry.0), value: entry.1)
         }
     }
 
@@ -203,10 +388,7 @@ enum HealthDashboard {
         }
         return (0..<30).map { index in
             let day = startDay + Int64(index) * 24 * 3600
-            let date = Date(timeIntervalSince1970: TimeInterval(day))
-            let month = Calendar.current.component(.month, from: date)
-            let dayOfMonth = Calendar.current.component(.day, from: date)
-            let label = (index == 29 || index % 5 == 0) ? "\(month)/\(dayOfMonth)" : ""
+            let label = (index == 29 || index % 5 == 0) ? formatShortDate(day) : ""
             return StepBar(label: label, value: daily[index])
         }
     }

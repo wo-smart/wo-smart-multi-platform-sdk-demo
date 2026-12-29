@@ -10,7 +10,7 @@ final class DemoController: ObservableObject {
     ]
 
     @Published var ui: DemoUiState
-    @Published var selectedTab: DemoTab = .device
+    @Published var selectedTab: DemoTab = .hub
     @Published var scanVisible = false
     @Published var passwordDraft = ""
 
@@ -20,6 +20,9 @@ final class DemoController: ObservableObject {
     private let logSink = DemoLogSink()
     private var clientTasks: [Task<Void, Never>] = []
     private var sessionTasks: [String: [Task<Void, Never>]] = [:]
+    private var scannedNames: [String: String] = [:]
+    private var autoSyncedSessions = Set<String>()
+    private var autoHealthSyncedSessions = Set<String>()
     private var scanThrottleTask: Task<Void, Never>?
     private var pendingScan: [WSScanDevice] = []
     private var lastScanEmit = Date.distantPast
@@ -107,12 +110,37 @@ final class DemoController: ObservableObject {
         ui.darkTheme.toggle()
     }
 
-    func setMeasurePane(_ pane: MeasurePane) {
-        ui.measurePane = pane
+    func toggleLocale() {
+        let next = !ui.isEnglish
+        DisplayLabels.isEnglish = next
+        ui.isEnglish = next
     }
 
     func selectMetric(_ metric: WSMetricType) {
         ui.selectedMetric = metric
+    }
+
+    func selectCategory(_ category: DeviceCategory) {
+        ui.activeCategory = category
+        let catSessions = ui.sessions.filter { DeviceCategory.fromDeviceType($0.snapshot.deviceType) == category }
+        if let current = ui.currentSessionKey, catSessions.contains(where: { $0.snapshot.sessionKey == current }) {
+            Task { await loadHealthDashboard() }
+        } else if let first = catSessions.first {
+            selectSession(first.snapshot.sessionKey)
+        } else {
+            ui.currentSessionKey = nil
+            clearPerDeviceState()
+        }
+    }
+
+    func selectTab(_ tab: DemoTab) async {
+        if tab != .hub {
+            await closeScanPage()
+        }
+        selectedTab = tab
+        if tab == .workspace {
+            await loadHealthDashboard()
+        }
     }
 
     func startScan() async {
@@ -120,7 +148,7 @@ final class DemoController: ObservableObject {
         ui.scanDevices = []
         await logged("startScan") {
             try await self.client.startScan(
-                options: WSScanOptions(timeoutMs: 15_000, allowDuplicates: true)
+                options: WSScanOptions(timeoutMs: 15_000, allowDuplicates: false)
             )
         }
         ui.scanning = client.isScanning
@@ -130,12 +158,11 @@ final class DemoController: ObservableObject {
         await stopScanInternal()
     }
 
-    func openScanSheet() async {
+    func openScanPage() {
         scanVisible = true
-        await startScan()
     }
 
-    func closeScanSheet() async {
+    func closeScanPage() async {
         scanVisible = false
         await stopScanInternal()
     }
@@ -144,6 +171,15 @@ final class DemoController: ObservableObject {
         guard await ensureReadyForRadio() else { return }
         await stopScanInternal()
         scanVisible = false
+        if let cleanName = DisplayLabels.sanitizeText(device.name) {
+            scannedNames[device.deviceId] = cleanName
+            if let mac = device.mac {
+                scannedNames[mac] = cleanName
+            }
+        }
+        let category = DeviceCategory.fromDeviceType(device.deviceType)
+        ui.activeCategory = category
+        selectedTab = .workspace
         let session = await logged("openSession") {
             try await self.client.openSession(
                 target: WSSessionTarget(
@@ -156,7 +192,11 @@ final class DemoController: ObservableObject {
             )
         }
         guard let session else { return }
+        if let cleanName = DisplayLabels.sanitizeText(device.name) {
+            scannedNames[session.sessionKey] = cleanName
+        }
         ui.currentSessionKey = session.sessionKey
+        clearHealthDashboardState()
         observeSession(session)
         await logged("connect") {
             try await session.connect(
@@ -166,8 +206,22 @@ final class DemoController: ObservableObject {
         await handlePostConnect(session)
     }
 
-    func selectSession(_ sessionKey: String) {
-        ui.currentSessionKey = sessionKey
+    func clearHealthDashboardState() {
+        ui.stepChart = StepChartData()
+        ui.sleepChart = nil
+        ui.sleepDailyBars = []
+        ui.heartRatePoints = []
+        ui.heartRateRanges = []
+        ui.spo2Points = []
+        ui.bpPoints = []
+        ui.tempPoints = []
+        ui.stressPoints = []
+        ui.hrvPoints = []
+        ui.sportRecords = []
+        ui.latestVitals = LatestVitals()
+    }
+
+    private func clearPerDeviceState() {
         ui.syncCommitted = false
         ui.syncCounts = [:]
         ui.autoMeasures = []
@@ -177,6 +231,12 @@ final class DemoController: ObservableObject {
         ui.bloodPressureAlert = nil
         ui.supportedSports = []
         ui.selectedSport = nil
+        ui.sportState = nil
+        ui.sportRealtimeText = ""
+        ui.sportHeartRate = nil
+        ui.sportSteps = nil
+        ui.sportDistanceMeters = nil
+        ui.sportDurationSec = 0
         ui.language = nil
         ui.supportedLanguages = []
         ui.displayFormat = nil
@@ -193,6 +253,15 @@ final class DemoController: ObservableObject {
         ui.notificationConfig = nil
         ui.findingDevice = false
         ui.cameraMode = false
+        ui.deviceInfo = nil
+        ui.battery = nil
+        ui.capabilities = nil
+        clearHealthDashboardState()
+    }
+
+    func selectSession(_ sessionKey: String) {
+        ui.currentSessionKey = sessionKey
+        clearPerDeviceState()
         if let session = currentSession() {
             ui.deviceInfo = session.state.deviceInfo
             ui.battery = session.state.battery
@@ -203,40 +272,18 @@ final class DemoController: ObservableObject {
                     await loadSettings(notifyIfMissing: false)
                 }
                 await loadHealthDashboard()
-                await queryHistory()
-            }
-        } else {
-            ui.deviceInfo = nil
-            ui.battery = nil
-            ui.capabilities = nil
-            Task {
-                await loadHealthDashboard()
-                await queryHistory()
             }
         }
     }
 
     func disconnectCurrent() async {
         guard let session = currentSession() else {
-            toast("请先连接并选择一台设备")
+            toast(DisplayLabels.t("请先连接并选择一台设备", "Please connect and select a device first"))
             return
         }
+        autoSyncedSessions.remove(session.sessionKey)
         await logged("disconnect") { try await session.disconnect() }
         await loadHealthDashboard()
-        await queryHistory()
-    }
-
-    func readRssi(_ sessionKey: String) async {
-        guard let session = client.getSession(macOrDeviceId: sessionKey) else { return }
-        await logged("readRssi") { try await session.readRssi() }
-    }
-
-    func refreshPortrait(force: Bool = true) async {
-        guard let session = currentSession() else {
-            toast("请先连接并选择一台设备")
-            return
-        }
-        await refreshPortrait(session, force: force)
     }
 
     func confirmForceBind(_ accepted: Bool) async {
@@ -271,16 +318,36 @@ final class DemoController: ObservableObject {
 
     func requestHighRisk(_ action: HighRiskAction) {
         guard let session = currentSession() else {
-            toast("请先选择一台已连接设备")
+            toast(DisplayLabels.t("请先选择一台已连接设备", "Please select a connected device first"))
             return
         }
         let copy: (String, String)
         switch action {
-        case .unbind: copy = ("确认解绑", "解绑将清除绑定关系并销毁会话，是否继续？")
-        case .reboot: copy = ("确认重启", "设备将立即重启，是否继续？")
-        case .factoryReset: copy = ("确认恢复出厂", "恢复出厂会擦除设备侧数据，是否继续？")
-        case .shutdown: copy = ("确认关机", "设备将关机，是否继续？")
-        case .clearData: copy = ("确认清空数据", "将清空设备侧健康缓存，是否继续？")
+        case .unbind:
+            copy = (
+                DisplayLabels.t("确认解绑", "Confirm Unbind"),
+                DisplayLabels.t("解绑将清除绑定关系并销毁会话，是否继续？", "Unbinding clears pairing and closes this session. Continue?")
+            )
+        case .reboot:
+            copy = (
+                DisplayLabels.t("确认重启", "Confirm Reboot"),
+                DisplayLabels.t("设备将立即重启，是否继续？", "The device will reboot immediately. Continue?")
+            )
+        case .factoryReset:
+            copy = (
+                DisplayLabels.t("确认恢复出厂", "Confirm Factory Reset"),
+                DisplayLabels.t("恢复出厂会擦除设备侧数据，是否继续？", "Factory reset will erase all data on the device. Continue?")
+            )
+        case .shutdown:
+            copy = (
+                DisplayLabels.t("确认关机", "Confirm Shutdown"),
+                DisplayLabels.t("设备将关机，是否继续？", "The device will power off. Continue?")
+            )
+        case .clearData:
+            copy = (
+                DisplayLabels.t("确认清空数据", "Confirm Clear Data"),
+                DisplayLabels.t("将清空设备侧健康缓存，是否继续？", "This will clear cached health data on the device. Continue?")
+            )
         }
         ui.confirmRequest = ConfirmRequest(
             title: copy.0,
@@ -297,6 +364,7 @@ final class DemoController: ObservableObject {
         let options = WSConfirmOptions(confirmed: true)
         switch request.action {
         case .unbind:
+            autoSyncedSessions.remove(session.sessionKey)
             await logged("unbind") { try await session.unbind(options: options) }
         case .reboot:
             await logged("reboot") { try await session.reboot(options: options) }
@@ -309,21 +377,10 @@ final class DemoController: ObservableObject {
         }
     }
 
-    func broadcastSyncTime() async {
-        let report = await logged("broadcast.syncTime") {
-            try await self.client.broadcast.syncTime(time: nil)
-        }
-        guard let report else { return }
-        toast("广播对时：成功 \(report.succeeded.count)，跳过 \(report.skipped.count)，失败 \(report.failed.count)")
-    }
-
-    func syncHealth() async {
-        guard let session = requireReadySession() else { return }
-        var counts: [String: Int] = [
-            "步数": 0, "睡眠": 0, "睡眠点": 0, "心率": 0, "血氧": 0, "血压": 0,
-            "血糖": 0, "体温": 0, "压力": 0, "HRV": 0, "代谢": 0, "运动": 0,
-            "体能": 0, "呼吸率": 0, "睡眠呼吸暂停": 0,
-        ]
+    func syncHealth(silent: Bool = false) async {
+        if ui.syncing { return }
+        guard let session = requireReadySession(notifyIfMissing: !silent) else { return }
+        var counts: [String: Int] = [:]
         ui.syncing = true
         ui.syncCommitted = false
         ui.syncCounts = counts
@@ -344,11 +401,7 @@ final class DemoController: ObservableObject {
         }
         ui.syncing = false
         ui.syncCounts = counts
-        if ui.syncCommitted {
-            toast("同步完成并已调用 commit()")
-        }
         await loadHealthDashboard()
-        await queryHistory()
     }
 
     func requestResetCursor() {
@@ -360,98 +413,117 @@ final class DemoController: ObservableObject {
         ui.resetCursorConfirm = false
         guard confirmed, let session = requireReadySession() else { return }
         if await logged("resetSyncCursor", { try await session.data.resetSyncCursor() }) != nil {
-            toast("同步游标已重置，下次同步将全量拉取")
+            toast(DisplayLabels.t("正在全量同步历史数据…", "Starting full sync…"))
+            await syncHealth()
         }
-    }
-
-    func setHistoryKind(_ kind: HistoryKind) {
-        ui.historyKind = kind
-        Task { await queryHistory() }
     }
 
     func setHistoryDays(_ days: Int) {
         ui.historyDays = days
-        Task {
-            await queryHistory()
-            await loadHealthDashboard()
-        }
+        ui.historyOffset = 0
+        Task { await loadHealthDashboard() }
+    }
+
+    func stepHistoryDate(_ delta: Int) {
+        let next = min(0, ui.historyOffset + delta)
+        if next == ui.historyOffset { return }
+        ui.historyOffset = next
+        Task { await loadHealthDashboard() }
     }
 
     func loadHealthDashboard() async {
-        guard ui.initialized else { return }
-        let query = historyQuery(limit: 2000, order: .asc)
+        guard ui.initialized else {
+            clearHealthDashboardState()
+            return
+        }
+        guard let session = currentSession(),
+              session.state.phase == .ready,
+              let mac = session.mac?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !mac.isEmpty else {
+            clearHealthDashboardState()
+            return
+        }
+        let sessionKey = session.sessionKey
+        let (startSec, endSec) = HealthDashboard.timeWindowSec(days: ui.historyDays, offset: ui.historyOffset)
+        let query = WSHistoryQuery(
+            userId: Self.demoUserId,
+            deviceMac: mac,
+            startSec: startSec,
+            endSec: endSec,
+            limit: 2000,
+            order: .asc
+        )
+        let nowSec = Int64(Date().timeIntervalSince1970)
+        let sportQuery = WSHistoryQuery(
+            userId: Self.demoUserId,
+            deviceMac: mac,
+            startSec: nowSec - 30 * 86400,
+            endSec: nowSec,
+            limit: 100,
+            order: .desc
+        )
         let steps = await logged("history.querySteps") { try await self.client.history.querySteps(query: query) } ?? []
         let sleeps = await logged("history.querySleeps") { try await self.client.history.querySleeps(query: query) } ?? []
         let heartRates = await logged("history.queryHeartRates") { try await self.client.history.queryHeartRates(query: query) } ?? []
         let spo2s = await logged("history.querySpO2s") { try await self.client.history.querySpO2s(query: query) } ?? []
         let bloodPressures = await logged("history.queryBloodPressures") { try await self.client.history.queryBloodPressures(query: query) } ?? []
+        let temperatures = await logged("history.queryTemperatures") { try await self.client.history.queryTemperatures(query: query) } ?? []
         let hrvs = await logged("history.queryHrvs") { try await self.client.history.queryHrvs(query: query) } ?? []
         let pressures = await logged("history.queryPressures") { try await self.client.history.queryPressures(query: query) } ?? []
-        ui.stepChart = HealthDashboard.buildStepChart(steps, days: ui.historyDays, goalSteps: ui.goals?.steps ?? 8000)
+        let sports = await logged("history.querySports") { try await self.client.history.querySports(query: sportQuery) } ?? []
+
+        guard ui.currentSessionKey == sessionKey,
+              currentSession()?.state.phase == .ready else {
+            clearHealthDashboardState()
+            return
+        }
+
+        ui.stepChart = HealthDashboard.buildStepChart(
+            steps,
+            days: ui.historyDays,
+            goalSteps: ui.goals?.steps ?? 8000,
+            offset: ui.historyOffset
+        )
         ui.sleepChart = HealthDashboard.buildSleepChart(sleeps)
+        ui.sleepDailyBars = HealthDashboard.buildSleepDailyBars(sleeps, days: ui.historyDays, offset: ui.historyOffset)
         ui.heartRatePoints = HealthDashboard.buildHeartRatePoints(heartRates)
+        ui.heartRateRanges = HealthDashboard.buildHeartRateDayRanges(heartRates, days: ui.historyDays, offset: ui.historyOffset)
+        ui.spo2Points = HealthDashboard.buildSpo2Points(spo2s)
+        ui.bpPoints = HealthDashboard.buildBpPoints(bloodPressures)
+        ui.tempPoints = HealthDashboard.buildTemperaturePoints(temperatures)
+        ui.stressPoints = HealthDashboard.buildStressPoints(pressures)
+        ui.hrvPoints = HealthDashboard.buildHrvPoints(hrvs)
+        ui.sportRecords = sports
         ui.latestVitals = HealthDashboard.buildLatestVitals(
             spo2s: spo2s,
             pressures: bloodPressures,
             hrvs: hrvs,
-            stresses: pressures
+            stresses: pressures,
+            temperatures: temperatures
         )
-    }
-
-    func queryHistory() async {
-        guard ui.initialized else { return }
-        let query = historyQuery(limit: 200, order: .desc)
-        switch ui.historyKind {
-        case .steps:
-            let rows = await logged("history.querySteps") { try await self.client.history.querySteps(query: query) } ?? []
-            ui.historyRows = rows.map { HistoryRow(title: "\($0.steps) 步", subtitle: "\(DisplayLabels.timeSec($0.bucketStartSec))  \($0.distanceMeters) m") }
-        case .sleeps:
-            let rows = await logged("history.querySleeps") { try await self.client.history.querySleeps(query: query) } ?? []
-            ui.historyRows = rows.map {
-                HistoryRow(
-                    title: "\($0.date)  \($0.totalSleepMinutes) 分钟",
-                    subtitle: "深睡 \($0.deepMinutes) / 浅睡 \($0.lightMinutes) / REM \($0.remMinutes)"
-                )
-            }
-        case .heartRates:
-            let rows = await logged("history.queryHeartRates") { try await self.client.history.queryHeartRates(query: query) } ?? []
-            ui.historyRows = rows.map { HistoryRow(title: "\($0.bpm) bpm", subtitle: DisplayLabels.timeSec($0.timestampSec)) }
-        case .spo2s:
-            let rows = await logged("history.querySpO2s") { try await self.client.history.querySpO2s(query: query) } ?? []
-            ui.historyRows = rows.map { HistoryRow(title: "\($0.spo2Percent) %", subtitle: DisplayLabels.timeSec($0.timestampSec)) }
-        case .bloodPressures:
-            let rows = await logged("history.queryBloodPressures") { try await self.client.history.queryBloodPressures(query: query) } ?? []
-            ui.historyRows = rows.map {
-                HistoryRow(title: "\($0.systolicMmHg)/\($0.diastolicMmHg) mmHg", subtitle: DisplayLabels.timeSec($0.timestampSec))
-            }
-        case .temperatures:
-            let rows = await logged("history.queryTemperatures") { try await self.client.history.queryTemperatures(query: query) } ?? []
-            ui.historyRows = rows.map { HistoryRow(title: "\($0.bodyCelsius) °C", subtitle: DisplayLabels.timeSec($0.timestampSec)) }
-        case .pressures:
-            let rows = await logged("history.queryPressures") { try await self.client.history.queryPressures(query: query) } ?? []
-            ui.historyRows = rows.map { HistoryRow(title: "压力 \($0.stressScore)", subtitle: DisplayLabels.timeSec($0.timestampSec)) }
-        case .hrvs:
-            let rows = await logged("history.queryHrvs") { try await self.client.history.queryHrvs(query: query) } ?? []
-            ui.historyRows = rows.map { HistoryRow(title: "RMSSD \($0.rmssdMs) ms", subtitle: DisplayLabels.timeSec($0.timestampSec)) }
-        case .sports:
-            let rows = await logged("history.querySports") { try await self.client.history.querySports(query: query) } ?? []
-            ui.historyRows = rows.map {
-                HistoryRow(title: DisplayLabels.sport($0.sportType), subtitle: "\(DisplayLabels.timeSec($0.startTimeSec))  \($0.steps) 步")
-            }
-        }
     }
 
     func startMeasure(_ metric: WSMetricType) async {
         guard let session = requireReadySession() else { return }
+        if ui.syncing || session.state.isSyncingHealth {
+            toast(DisplayLabels.t(
+                "正在同步数据，请等待同步完成后再进行点测",
+                "Syncing data, please wait until sync finishes"
+            ))
+            return
+        }
         if !CapabilityGate.canSpotMeasure(session.capabilities, type: metric) {
-            toast("当前设备不支持\(DisplayLabels.metric(metric))点测")
+            toast(DisplayLabels.t(
+                "当前设备不支持\(DisplayLabels.metric(metric))点测",
+                "\(DisplayLabels.metric(metric)) spot measure is not supported"
+            ))
             return
         }
         updateMeasure(metric) { item in
             item.running = true
             item.errorText = nil
             item.resultText = ""
-            item.realtimeText = "测量中…"
+            item.realtimeText = DisplayLabels.t("测量中…", "Measuring...")
         }
         switch metric {
         case .heartRate:
@@ -482,13 +554,13 @@ final class DemoController: ObservableObject {
         case .pressure:
             await logged("startPressureMeasure") {
                 try await session.measure.startPressureMeasure(
-                    callback: self.measureCallback(metric) { "压力 \($0.stressScore)" }
+                    callback: self.measureCallback(metric) { "\($0.stressScore)" }
                 )
             }
         case .hrv:
             await logged("startHrvMeasure") {
                 try await session.measure.startHrvMeasure(
-                    callback: self.measureCallback(metric) { "RMSSD \($0.rmssdMs) ms" }
+                    callback: self.measureCallback(metric) { "\($0.rmssdMs) ms" }
                 )
             }
         case .bloodGlucose:
@@ -531,12 +603,13 @@ final class DemoController: ObservableObject {
         guard let status else { return }
         let wearing: String
         if let isWearing = status.isWearing {
-            wearing = isWearing ? "已佩戴" : "未佩戴"
+            wearing = isWearing ? DisplayLabels.t("已佩戴", "Worn") : DisplayLabels.t("未佩戴", "Not Worn")
         } else {
-            wearing = "佩戴未知"
+            wearing = DisplayLabels.t("佩戴未知", "Wear Unknown")
         }
-        let active = status.activeMetric.map(DisplayLabels.metric) ?? "无"
-        ui.measureStatusText = "忙碌 \(status.isBusy ? "是" : "否") · \(wearing) · 当前 \(active)"
+        let active = status.activeMetric.map(DisplayLabels.metric) ?? DisplayLabels.t("无", "None")
+        let busyText = status.isBusy ? DisplayLabels.t("忙碌", "Busy") : DisplayLabels.t("空闲", "Idle")
+        ui.measureStatusText = "\(busyText) · \(wearing) · \(active)"
     }
 
     func loadAutoMeasures(notifyIfMissing: Bool = true) async {
@@ -581,7 +654,7 @@ final class DemoController: ObservableObject {
     func toggleHeartRateAlert(_ highEnabled: Bool) async {
         guard let session = requireReadySession() else { return }
         if !CapabilityGate.canWrite(session.capabilities?.heartRate.highAlert) {
-            toast("当前设备心率高预警不可写")
+            toast(DisplayLabels.t("当前设备心率高预警不可写", "High HR alert is not writable"))
             return
         }
         let current = ui.heartRateAlert ?? WSHeartRateAlertConfig()
@@ -600,16 +673,10 @@ final class DemoController: ObservableObject {
         await loadAlerts(session)
     }
 
-    func toggleLocale() {
-        let next = !ui.isEnglish
-        DisplayLabels.isEnglish = next
-        ui.isEnglish = next
-    }
-
     func loadSports(notifyIfMissing: Bool = true) async {
         guard let session = requireReadySession(notifyIfMissing: notifyIfMissing) else { return }
         if session.capabilities?.controlDeviceSport != true && session.capabilities?.sport != true {
-            if notifyIfMissing { toast("当前设备不支持运动控制") }
+            if notifyIfMissing { toast(DisplayLabels.t("当前设备不支持运动控制", "Sport control is not supported")) }
             return
         }
         let rawSports = await logged("readSupportedSports") { try await session.sport.readSupportedSports() } ?? []
@@ -619,7 +686,7 @@ final class DemoController: ObservableObject {
         do {
             _ = try await session.sport.setRealtimeSubscribed(enabled: true)
         } catch {
-            // CM 等不支持实时运动流的设备静默忽略，避免误弹报错。
+            // Silently ignore if realtime sport stream is unsupported.
         }
         ui.supportedSports = sports
         if ui.selectedSport == nil {
@@ -635,38 +702,43 @@ final class DemoController: ObservableObject {
         ui.selectedSport = type
     }
 
-    func startSport() async {
+    func startSport(_ type: WSSportType? = nil) async {
+        if let curRun = ui.sportState?.runState, curRun == .running || curRun == .paused {
+            toast(DisplayLabels.t("设备当前正在运动中，请先结束当前运动", "A workout is already in progress on the device"))
+            return
+        }
+        if let type {
+            ui.selectedSport = type
+        }
         guard let session = requireReadySession() else { return }
-        guard let type = ui.selectedSport else {
-            toast("请先选择运动类型")
+        guard let sportType = ui.selectedSport else {
+            toast(DisplayLabels.t("请先选择运动类型", "Please select a sport first"))
             return
         }
-        if session.capabilities?.controlDeviceSport != true && session.capabilities?.sport != true {
-            toast("当前设备不支持运动控制")
+        if session.capabilities?.controlDeviceSport == false {
+            toast(DisplayLabels.t("当前设备不支持 App 遥控开启运动", "This device does not support remote sport start"))
             return
         }
-        await logged("startSport") { try await session.sport.startSport(sportType: type) }
-        if let state = await logged("querySportState", { try await session.sport.querySportState() }) {
+        guard await logged("startSport", { try await session.sport.startSport(sportType: sportType) }) != nil else { return }
+        ui.selectedSport = sportType
+        ui.sportState = WSSportSessionState(runState: .running, sportType: sportType, activeDurationSec: 0)
+        if let state = await logged("querySportState", { try await session.sport.querySportState() }),
+           state.runState != .idle {
             ui.sportState = state
         }
     }
 
     func pauseSport() async { await sportAction("pauseSport") { try await $0.sport.pauseSport() } }
     func resumeSport() async { await sportAction("resumeSport") { try await $0.sport.resumeSport() } }
-    func stopSport() async { await sportAction("stopSport") { try await $0.sport.stopSport() } }
-
-    func querySportState() async {
-        guard let session = requireReadySession() else { return }
-        if let state = await logged("querySportState", { try await session.sport.querySportState() }) {
-            ui.sportState = state
-            ui.sportDurationSec = state.activeDurationSec
-        }
+    func stopSport() async {
+        await sportAction("stopSport") { try await $0.sport.stopSport() }
+        await loadHealthDashboard()
     }
 
     func syncTime() async {
         guard let session = requireReadySession() else { return }
         if await logged("syncTime", { try await session.settings.syncTime(params: nil) }) != nil {
-            toast("已同步设备时间")
+            toast(DisplayLabels.t("已同步设备时间", "Device time synced"))
         }
     }
 
@@ -726,7 +798,7 @@ final class DemoController: ObservableObject {
     func setLanguage(_ language: WSLanguage) async {
         guard let session = requireReadySession() else { return }
         if !CapabilityGate.canWrite(session.capabilities?.language) {
-            toast("当前设备语言项不可写")
+            toast(DisplayLabels.t("当前设备语言项不可写", "Language setting is not writable"))
             return
         }
         await logged("setLanguage") { try await session.settings.setLanguage(language: language) }
@@ -735,10 +807,7 @@ final class DemoController: ObservableObject {
 
     func toggleHourFormat() async {
         guard let session = requireReadySession(), let current = ui.displayFormat else { return }
-        if !CapabilityGate.canWrite(session.capabilities?.displayFormat) {
-            toast("当前设备显示格式不可写")
-            return
-        }
+        if !CapabilityGate.canWrite(session.capabilities?.displayFormat) { return }
         let next = WSDisplayFormat(isMetric: current.isMetric, is24Hour: !current.is24Hour, dateFormat: current.dateFormat)
         await logged("setDisplayFormat") { try await session.settings.setDisplayFormat(format: next) }
         ui.displayFormat = next
@@ -746,10 +815,7 @@ final class DemoController: ObservableObject {
 
     func toggleMetric() async {
         guard let session = requireReadySession(), let current = ui.displayFormat else { return }
-        if !CapabilityGate.canWrite(session.capabilities?.displayFormat) {
-            toast("当前设备显示格式不可写")
-            return
-        }
+        if !CapabilityGate.canWrite(session.capabilities?.displayFormat) { return }
         let next = WSDisplayFormat(isMetric: !current.isMetric, is24Hour: current.is24Hour, dateFormat: current.dateFormat)
         await logged("setDisplayFormat") { try await session.settings.setDisplayFormat(format: next) }
         ui.displayFormat = next
@@ -809,26 +875,33 @@ final class DemoController: ObservableObject {
         ui.doNotDisturb = next
     }
 
-    func saveDemoProfile() async {
+    func saveDemoProfile(
+        gender: WSGender = .male,
+        birthYear: Int = 1995,
+        heightCm: Double = 175,
+        weightKg: Double = 70
+    ) async {
         guard let session = requireReadySession() else { return }
         let profile = WSUserProfile(
-            gender: .male,
-            birthYear: 1995,
+            gender: gender,
+            birthYear: max(1930, min(2020, birthYear)),
             birthMonth: 1,
             birthDay: 1,
-            heightCm: 175,
-            weightKg: 70
+            heightCm: max(100, min(230, heightCm)),
+            weightKg: max(25, min(200, weightKg))
         )
         if await logged("setUserProfile", { try await session.settings.setUserProfile(profile: profile) }) != nil {
-            toast("已写入示例用户资料")
+            toast(DisplayLabels.t("用户资料已同步到设备", "User profile saved"))
         }
     }
 
-    func saveDemoGoals() async {
+    func saveDemoGoals(steps: Int = 8000) async {
         guard let session = requireReadySession() else { return }
-        let goals = WSActivityGoals(steps: 8000, caloriesKcal: 300, distanceMeters: 5000, durationMinutes: 30)
+        let clamped = max(1000, min(100_000, steps))
+        let goals = WSActivityGoals(steps: clamped, caloriesKcal: 300, distanceMeters: 5000, durationMinutes: 30)
         await logged("setGoals") { try await session.settings.setGoals(goals: goals) }
         ui.goals = goals
+        toast(DisplayLabels.t("每日步数目标已设为 \(clamped) 步", "Daily step goal set to \(clamped)"))
     }
 
     func toggleReminder(_ type: WSReminderType) async {
@@ -855,16 +928,26 @@ final class DemoController: ObservableObject {
 
     func loadAlarms(notifyIfMissing: Bool = true) async {
         guard let session = requireReadySession(notifyIfMissing: notifyIfMissing) else { return }
-        if !CapabilityGate.canRead(session.capabilities?.alarm) { return }
+        if !CapabilityGate.canRead(session.capabilities?.alarm) {
+            if notifyIfMissing {
+                toast(DisplayLabels.t("当前设备不支持读取闹钟", "Reading alarms is not supported"))
+            }
+            return
+        }
         guard let list = await logged("readAlarms", { try await session.settings.readAlarms() }) else { return }
         ui.alarms = list.items
         ui.alarmCapacity = list.maxCapacity
+        if notifyIfMissing {
+            toast(list.items.isEmpty
+                  ? DisplayLabels.t("设备暂无闹钟", "No alarms on device")
+                  : DisplayLabels.t("已读取 \(list.items.count) 条闹钟", "Loaded \(list.items.count) alarm(s)"))
+        }
     }
 
-    func addAlarm() async {
+    func addAlarm(hour: Int? = nil, minute: Int? = nil, label: String? = nil, repeatDaysMask: Int = 0) async {
         guard let session = requireReadySession() else { return }
         if !CapabilityGate.canWrite(session.capabilities?.alarm) {
-            toast("当前设备闹钟不可写")
+            toast(DisplayLabels.t("当前设备闹钟不可写", "Alarms are not writable"))
             return
         }
         let used = Set(ui.alarms.map(\.id))
@@ -875,21 +958,26 @@ final class DemoController: ObservableObject {
             break
         }
         guard let slot else {
-            toast("闹钟槽位已满")
+            toast(DisplayLabels.t("闹钟槽位已满", "Alarm slots are full"))
             return
         }
         let when = Date().addingTimeInterval(10 * 60)
         let calendar = Calendar.current
+        let h = max(0, min(23, hour ?? calendar.component(.hour, from: when)))
+        let m = max(0, min(59, minute ?? calendar.component(.minute, from: when)))
+        let cleanLabel = (label ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let alarm = WSAlarm(
             id: slot,
             enabled: true,
-            hour: calendar.component(.hour, from: when),
-            minute: calendar.component(.minute, from: when),
-            repeatDaysMask: 0,
-            label: "Demo"
+            hour: h,
+            minute: m,
+            repeatDaysMask: repeatDaysMask & 0x7f,
+            label: cleanLabel.isEmpty ? "Demo" : cleanLabel
         )
         await logged("addAlarm") { try await session.settings.addAlarm(alarm: alarm) }
-        await loadAlarms()
+        await loadAlarms(notifyIfMissing: false)
+        let timeStr = String(format: "%02d:%02d", h, m)
+        toast(DisplayLabels.t("已新增 \(timeStr) 闹钟", "Added alarm \(timeStr)"))
     }
 
     func toggleAlarm(_ alarm: WSAlarm) async {
@@ -918,7 +1006,7 @@ final class DemoController: ObservableObject {
     func loadNotifications(notifyIfMissing: Bool = true) async {
         guard let session = requireReadySession(notifyIfMissing: notifyIfMissing) else { return }
         if session.capabilities?.notifications != true {
-            if notifyIfMissing { toast("当前设备不支持消息通知") }
+            if notifyIfMissing { toast(DisplayLabels.t("当前设备不支持消息通知", "Notifications are not supported")) }
             return
         }
         let channels = await logged("readSupportedMessageChannels") {
@@ -953,7 +1041,7 @@ final class DemoController: ObservableObject {
     func pushTestMessage() async {
         guard let session = requireReadySession() else { return }
         if session.capabilities?.notifications != true {
-            toast("当前设备不支持消息通知")
+            toast(DisplayLabels.t("当前设备不支持消息通知", "Notifications are not supported"))
             return
         }
         let channel = ui.supportedChannels.first ?? .other
@@ -961,18 +1049,18 @@ final class DemoController: ObservableObject {
             messageId: Int(Date().timeIntervalSince1970) % 0x7fffffff,
             channel: channel,
             title: "WS Demo",
-            body: "这是一条官方 Demo 测试通知",
+            body: DisplayLabels.t("这是一条测试通知", "This is a test notification"),
             timestampSec: Int64(Date().timeIntervalSince1970)
         )
         if await logged("pushMessage", { try await session.interact.pushMessage(message: message) }) != nil {
-            toast("已推送测试通知")
+            toast(DisplayLabels.t("已推送测试通知", "Test notification sent"))
         }
     }
 
     func setFindDevice(_ start: Bool) async {
         guard let session = requireReadySession() else { return }
         if session.capabilities?.findDevice != true {
-            toast("当前设备不支持查找设备")
+            toast(DisplayLabels.t("当前设备不支持查找设备", "Find device is not supported"))
             return
         }
         await logged("findDevice") { try await session.interact.findDevice(start: start) }
@@ -982,7 +1070,7 @@ final class DemoController: ObservableObject {
     func setCameraMode(_ open: Bool) async {
         guard let session = requireReadySession() else { return }
         if session.capabilities?.camera != true {
-            toast("当前设备不支持遥控拍照")
+            toast(DisplayLabels.t("当前设备不支持遥控拍照", "Remote camera is not supported"))
             return
         }
         await logged("setCameraMode") { try await session.interact.setCameraMode(open: open) }
@@ -992,24 +1080,6 @@ final class DemoController: ObservableObject {
     func currentSession() -> (any WSSession)? {
         guard let key = ui.currentSessionKey else { return nil }
         return client.getSession(macOrDeviceId: key)
-    }
-
-    func selectTab(_ tab: DemoTab) async {
-        if tab != .device {
-            await closeScanSheet()
-        }
-        selectedTab = tab
-        switch tab {
-        case .health:
-            await loadHealthDashboard()
-            await queryHistory()
-        case .measure:
-            await loadSports(notifyIfMissing: false)
-        case .settings:
-            await loadSettings(notifyIfMissing: false)
-        case .device:
-            break
-        }
     }
 
     private func sportAction(_ name: String, _ block: (any WSSession) async throws -> WSOperationReceipt) async {
@@ -1084,6 +1154,17 @@ final class DemoController: ObservableObject {
         ui.measures[metric] = item
     }
 
+    private func resolveSessionName(_ snap: WSSessionSnapshot) -> String {
+        if let infoName = DisplayLabels.sanitizeText(snap.state.deviceInfo?.name) {
+            scannedNames[snap.sessionKey] = infoName
+            return infoName
+        }
+        if let cached = scannedNames[snap.sessionKey] { return cached }
+        if let cached = scannedNames[snap.deviceId] { return cached }
+        if let mac = snap.mac, let cached = scannedNames[mac] { return cached }
+        return snap.deviceId
+    }
+
     private func ensureClientFlows() {
         guard client.isInitialized, !clientFlowsStarted else { return }
         clientFlowsStarted = true
@@ -1113,11 +1194,19 @@ final class DemoController: ObservableObject {
             guard let self else { return }
             for await snapshots in self.client.onSessionsChanged {
                 let cards = snapshots.map { snap in
-                    SessionCard(snapshot: snap, name: DisplayLabels.displayText(snap.state.deviceInfo?.name, fallback: snap.deviceId))
+                    SessionCard(snapshot: snap, name: self.resolveSessionName(snap))
                 }
                 self.ui.sessions = cards
+                if let currentKey = self.ui.currentSessionKey,
+                   !cards.contains(where: { $0.snapshot.sessionKey == currentKey }) {
+                    self.ui.currentSessionKey = nil
+                    self.clearPerDeviceState()
+                }
                 if self.ui.currentSessionKey == nil {
-                    self.ui.currentSessionKey = cards.first?.snapshot.sessionKey
+                    let catMatch = cards.first { DeviceCategory.fromDeviceType($0.snapshot.deviceType) == self.ui.activeCategory }
+                    if let catMatch {
+                        self.ui.currentSessionKey = catMatch.snapshot.sessionKey
+                    }
                 }
                 for snap in snapshots {
                     if let session = self.client.getSession(macOrDeviceId: snap.sessionKey) {
@@ -1177,6 +1266,56 @@ final class DemoController: ObservableObject {
         ui.scanning = client.isScanning
     }
 
+    private func applyCmRingCapabilityOverride(_ session: any WSSession, deviceName: String? = nil) {
+        let resolvedName = deviceName
+            ?? session.state.deviceInfo?.name
+            ?? scannedNames[session.sessionKey]
+            ?? scannedNames[session.deviceId]
+            ?? session.mac.flatMap { scannedNames[$0] }
+        if let overrideCaps = CmRingCapabilities.resolveOverride(
+            vendor: session.vendor ?? session.state.vendor,
+            deviceType: session.deviceType,
+            deviceName: resolvedName
+        ) {
+            session.overrideCapabilities(capabilities: overrideCaps)
+            if session.sessionKey == ui.currentSessionKey {
+                ui.capabilities = overrideCaps
+            }
+        }
+    }
+
+    private func onSessionEnteredReady(_ session: any WSSession) async {
+        guard session.state.phase == .ready else { return }
+        applyCmRingCapabilityOverride(session)
+        let key = session.sessionKey
+        let shouldSyncTime = autoSyncedSessions.insert(key).inserted
+        let shouldAutoHealth = autoHealthSyncedSessions.insert(key).inserted
+        guard shouldSyncTime || shouldAutoHealth else { return }
+        if shouldSyncTime {
+            _ = try? await session.settings.syncTime(params: nil)
+        }
+        if key == ui.currentSessionKey {
+            await refreshPortrait(session)
+            await probeActiveSportState(session)
+            if shouldAutoHealth && session.state.phase == .ready && !ui.syncing {
+                await syncHealth(silent: true)
+            }
+        }
+    }
+
+    private func probeActiveSportState(_ session: any WSSession) async {
+        guard let state = try? await session.sport.querySportState() else { return }
+        guard session.sessionKey == ui.currentSessionKey else { return }
+        if state.runState == .running || state.runState == .paused {
+            ui.sportState = state
+            if let st = state.sportType {
+                ui.selectedSport = st
+            }
+            ui.sportDurationSec = state.activeDurationSec
+            _ = try? await session.sport.setRealtimeSubscribed(enabled: true)
+        }
+    }
+
     private func observeSession(_ session: any WSSession) {
         if sessionTasks[session.sessionKey] != nil { return }
         portraitGuard.seed(sessionKey: session.sessionKey, phase: session.state.phase)
@@ -1185,6 +1324,9 @@ final class DemoController: ObservableObject {
             guard let self else { return }
             for await state in session.onStateChanged {
                 let enteredReady = self.portraitGuard.onPhaseChanged(sessionKey: session.sessionKey, phase: state.phase)
+                if state.phase == .disconnected || state.phase == .failed || state.phase == .disposed {
+                    self.autoSyncedSessions.remove(session.sessionKey)
+                }
                 if state.sessionKey == self.ui.currentSessionKey || self.ui.currentSessionKey == nil {
                     self.ui.capabilities = state.capabilities ?? self.ui.capabilities
                     self.ui.battery = state.battery ?? self.ui.battery
@@ -1202,8 +1344,15 @@ final class DemoController: ObservableObject {
                         )
                     )
                 }
-                if enteredReady && session.sessionKey == self.ui.currentSessionKey {
-                    await self.refreshPortrait(session)
+                if state.phase != .ready {
+                    self.autoSyncedSessions.remove(session.sessionKey)
+                    self.autoHealthSyncedSessions.remove(session.sessionKey)
+                    if session.sessionKey == self.ui.currentSessionKey {
+                        self.clearHealthDashboardState()
+                    }
+                }
+                if enteredReady {
+                    await self.onSessionEnteredReady(session)
                 }
             }
         })
@@ -1230,7 +1379,7 @@ final class DemoController: ObservableObject {
             ui.sportSteps = realtime.data.steps
             ui.sportDistanceMeters = realtime.data.distanceMeters
             ui.sportDurationSec = realtime.data.durationSec
-            ui.sportRealtimeText = "心率 \(realtime.data.heartRateBpm ?? 0) · 步数 \(realtime.data.steps ?? 0) · 距离 \(realtime.data.distanceMeters ?? 0) m"
+            ui.sportRealtimeText = "\(DisplayLabels.t("心率", "HR")) \(realtime.data.heartRateBpm ?? 0) · \(DisplayLabels.t("步数", "Steps")) \(realtime.data.steps ?? 0) · \(realtime.data.distanceMeters ?? 0) m"
         } else if let changed = event as? WSSportStateChangedEvent {
             ui.sportState = changed.state
             ui.sportDurationSec = changed.state.activeDurationSec
@@ -1239,28 +1388,27 @@ final class DemoController: ObservableObject {
 
     private func handleInteract(_ event: any WSInteractEvent) {
         if event is WSCameraShutterEvent {
-            ui.lastShutterText = "收到快门事件 \(DisplayLabels.timeSec(Int64(Date().timeIntervalSince1970)))"
-            toast("设备触发了遥控拍照快门")
+            ui.lastShutterText = DisplayLabels.t("收到快门事件 \(DisplayLabels.timeSec(Int64(Date().timeIntervalSince1970)))", "Shutter \(DisplayLabels.timeSec(Int64(Date().timeIntervalSince1970)))")
+            toast(DisplayLabels.t("设备触发了遥控拍照快门", "Remote camera shutter triggered"))
         } else if event is WSCameraExitedEvent {
             ui.cameraMode = false
-            ui.lastShutterText = "设备已退出拍照模式"
+            ui.lastShutterText = DisplayLabels.t("设备已退出拍照模式", "Device exited camera mode")
         } else if let findPhone = event as? WSFindPhoneEvent {
-            toast(findPhone.started ? "设备正在查找手机" : "设备已停止查找手机")
+            toast(findPhone.started ? DisplayLabels.t("设备正在查找手机", "Device is ringing phone") : DisplayLabels.t("设备已停止查找手机", "Device stopped finding phone"))
         } else if let call = event as? WSCallActionEvent {
-            toast("来电操作：\(call.action)")
+            toast("\(DisplayLabels.t("来电操作", "Call Action")): \(call.action)")
         } else if let music = event as? WSMusicActionEvent {
-            toast("音乐控制：\(music.action)")
+            toast("\(DisplayLabels.t("音乐控制", "Music Control")): \(music.action)")
         } else if event is WSWeatherRefreshRequestedEvent {
-            toast("设备请求刷新天气")
+            toast(DisplayLabels.t("设备请求刷新天气", "Device requested weather refresh"))
         }
     }
 
     private func handlePostConnect(_ session: any WSSession) async {
         switch session.state.phase {
         case .ready:
-            await refreshPortrait(session)
+            await onSessionEnteredReady(session)
             await loadHealthDashboard()
-            await queryHistory()
         case .authRejected:
             maybePromptAuth(
                 WSSessionSnapshot(
@@ -1279,7 +1427,7 @@ final class DemoController: ObservableObject {
 
     private func maybePromptAuth(_ snapshot: WSSessionSnapshot) {
         guard snapshot.state.phase == .authRejected else { return }
-        let label = snapshot.state.deviceInfo?.name ?? snapshot.deviceId
+        let label = resolveSessionName(snapshot)
         switch snapshot.state.requiredAuthAction {
         case .confirmForceBind:
             if ui.forceBindPrompt?.sessionKey != snapshot.sessionKey {
@@ -1290,11 +1438,11 @@ final class DemoController: ObservableObject {
                 ui.passwordPrompt = PasswordPrompt(sessionKey: snapshot.sessionKey, deviceLabel: label)
             }
         case .confirmOnDevice:
-            toast("请在设备上确认绑定：\(label)")
+            toast(DisplayLabels.t("请在设备上确认绑定：\(label)", "Confirm binding on device: \(label)"))
         case .none:
             break
         @unknown default:
-            toast("设备要求完成额外鉴权：\(label)")
+            toast(DisplayLabels.t("设备要求完成额外鉴权：\(label)", "Additional authentication required: \(label)"))
         }
     }
 
@@ -1308,10 +1456,14 @@ final class DemoController: ObservableObject {
         let battery = await logged("readBattery") { try await session.readBattery() }
         let caps = await logged("readCapabilities") { try await session.readCapabilities() }
         success = info != nil || battery != nil || caps != nil
+        if let infoName = DisplayLabels.sanitizeText(info?.name) {
+            scannedNames[key] = infoName
+        }
+        applyCmRingCapabilityOverride(session, deviceName: info?.name)
         if session.sessionKey == ui.currentSessionKey {
             ui.deviceInfo = info ?? session.state.deviceInfo
             ui.battery = battery ?? session.state.battery
-            ui.capabilities = caps ?? session.capabilities
+            ui.capabilities = session.capabilities ?? caps
         }
     }
 
@@ -1331,7 +1483,7 @@ final class DemoController: ObservableObject {
         }
         if !ui.initialized { await bootstrap() }
         if ui.adapterState == .poweredOff {
-            toast("系统蓝牙已关闭，请先打开蓝牙后再扫描或连接。")
+            toast(DisplayLabels.t("系统蓝牙已关闭，请先打开蓝牙后再扫描或连接。", "Bluetooth is off. Turn on Bluetooth to scan or connect."))
             return false
         }
         if ui.adapterState == .unauthorized {
@@ -1344,7 +1496,7 @@ final class DemoController: ObservableObject {
 
     private func requireReadySession(notifyIfMissing: Bool = true) -> (any WSSession)? {
         guard let session = currentSession() else {
-            if notifyIfMissing { toast("请先连接并选择一台设备") }
+            if notifyIfMissing { toast(DisplayLabels.t("请先连接并选择一台设备", "Please connect and select a device first")) }
             return nil
         }
         if session.state.phase != .ready {
@@ -1352,19 +1504,6 @@ final class DemoController: ObservableObject {
             return nil
         }
         return session
-    }
-
-    private func historyQuery(limit: Int, order: WSSortOrder) -> WSHistoryQuery {
-        let now = Int64(Date().timeIntervalSince1970)
-        let days = max(1, ui.historyDays)
-        return WSHistoryQuery(
-            userId: Self.demoUserId,
-            deviceMac: currentSession()?.mac,
-            startSec: now - Int64(days) * 86400,
-            endSec: now,
-            limit: limit,
-            order: order
-        )
     }
 
     @discardableResult

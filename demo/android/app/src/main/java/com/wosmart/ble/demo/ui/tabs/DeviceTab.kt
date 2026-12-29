@@ -1,5 +1,6 @@
 package com.wosmart.ble.demo.ui.tabs
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,6 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -39,6 +42,7 @@ import com.wosmart.ble.demo.DemoUiState
 import com.wosmart.ble.demo.DemoViewModel
 import com.wosmart.ble.demo.HighRiskAction
 import com.wosmart.ble.demo.SessionCard
+import com.wosmart.ble.demo.sdk.DeviceCategory
 import com.wosmart.ble.demo.sdk.DisplayLabels
 import com.wosmart.ble.demo.ui.components.CapabilityChip
 import com.wosmart.ble.demo.ui.components.HintText
@@ -297,6 +301,7 @@ fun ScanDeviceList(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(devices, key = { it.deviceId }) { device ->
+                    val cat = DeviceCategory.fromDeviceType(device.deviceType)
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -304,7 +309,23 @@ fun ScanDeviceList(
                             .background(palette.subtle)
                             .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
+                        Box(
+                            Modifier
+                                .size(44.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(palette.card)
+                                .padding(4.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Image(
+                                painter = painterResource(cat.singleImageRes),
+                                contentDescription = cat.title(),
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
                         Column(Modifier.weight(1f)) {
                             Text(
                                 DisplayLabels.displayText(device.name, DisplayLabels.t("未命名设备", "Unnamed Device")),

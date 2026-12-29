@@ -31,84 +31,9 @@ class MeasureTab extends StatelessWidget {
           },
         ),
         const SizedBox(height: 14),
-        if (state.measurePane == MeasurePane.spot) _spot(context, controller, state),
+        if (state.measurePane == MeasurePane.spot) SpotMeasurePane(controller: controller),
         if (state.measurePane == MeasurePane.sport) _sport(context, controller, state),
-        if (state.measurePane == MeasurePane.auto) _auto(context, controller, state),
-      ],
-    );
-  }
-
-  Widget _spot(BuildContext context, WSBleDemoController controller, DemoUiState state) {
-    final palette = WsThemeScope.of(context);
-    final metric = state.selectedMetric;
-    final measure = state.measures[metric] ?? MeasureUi(metric: metric);
-    final supported = CapabilityGate.canSpotMeasure(state.capabilities, metric);
-    final accent = _metricAccent(metric, palette);
-    return Column(
-      children: [
-        SizedBox(
-          height: 40,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final item in WSBleDemoController.spotMetrics)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Center(
-                    child: GestureDetector(
-                      onTap: () => controller.selectMetric(item),
-                      child: Builder(
-                        builder: (context) {
-                          final itemAccent = _metricAccent(item, palette);
-                          final selected = item == metric;
-                          return WsPill(
-                            DisplayLabels.metric(item),
-                            color: selected ? itemAccent : palette.text2,
-                            background: selected ? itemAccent.withValues(alpha: 0.14) : palette.subtle,
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        WsCard(
-          child: Column(
-            children: [
-              const SizedBox(height: 4),
-              _BioSensorDial(
-                metric: metric,
-                measure: measure,
-                accent: accent,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                DisplayLabels.metric(metric),
-                style: TextStyle(color: palette.text2, fontSize: 13, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 10),
-              if (!supported) HintText(DisplayLabels.t('当前设备不支持该项点测，入口已置灰。', 'Spot measurement not supported on this device.')),
-              if (measure.errorText != null) HintText(measure.errorText!),
-              HintText(
-                state.measureStatusText.isEmpty
-                    ? DisplayLabels.t('尚未查询测量状态', 'Measurement status not queried yet')
-                    : state.measureStatusText,
-              ),
-              Row(
-                children: [
-                  Expanded(child: WsButton(DisplayLabels.t('开始', 'Start'), enabled: supported && !measure.running, onPressed: () => controller.startMeasure(metric), expand: true)),
-                  const SizedBox(width: 8),
-                  Expanded(child: WsButton(DisplayLabels.t('停止', 'Stop'), tone: WsButtonTone.ghost, enabled: measure.running, onPressed: () => controller.stopMeasure(metric), expand: true)),
-                  const SizedBox(width: 8),
-                  Expanded(child: WsButton(DisplayLabels.t('查询状态', 'Status'), tone: WsButtonTone.ghost, onPressed: controller.queryMeasureStatus, expand: true)),
-                ],
-              ),
-            ],
-          ),
-        ),
+        if (state.measurePane == MeasurePane.auto) AutoMeasurePane(controller: controller),
       ],
     );
   }
@@ -205,25 +130,149 @@ class MeasureTab extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _auto(BuildContext context, WSBleDemoController controller, DemoUiState state) {
+class SpotMeasurePane extends StatelessWidget {
+  const SpotMeasurePane({super.key, required this.controller});
+  final WSBleDemoController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = controller.ui;
+    final palette = WsThemeScope.of(context);
+    final metric = state.selectedMetric;
+    final measure = state.measures[metric] ?? MeasureUi(metric: metric);
+    final supported = CapabilityGate.canSpotMeasure(state.capabilities, metric);
+    final activeSession = state.sessions
+        .where((c) => c.snapshot.sessionKey == state.currentSessionKey)
+        .firstOrNull;
+    final isSyncing = state.syncing || (activeSession?.snapshot.state.isSyncingHealth ?? false);
+    final accent = _metricAccent(metric, palette);
+    return Column(
+      children: [
+        SizedBox(
+          height: 40,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (final item in WSBleDemoController.spotMetrics)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Center(
+                    child: GestureDetector(
+                      onTap: () => controller.selectMetric(item),
+                      child: Builder(
+                        builder: (context) {
+                          final itemAccent = _metricAccent(item, palette);
+                          final selected = item == metric;
+                          return WsPill(
+                            DisplayLabels.metric(item),
+                            color: selected ? itemAccent : palette.text2,
+                            background: selected ? itemAccent.withValues(alpha: 0.14) : palette.subtle,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        WsCard(
+          child: Column(
+            children: [
+              const SizedBox(height: 4),
+              _BioSensorDial(
+                metric: metric,
+                measure: measure,
+                accent: accent,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                DisplayLabels.metric(metric),
+                style: TextStyle(color: palette.text2, fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 10),
+              if (!supported)
+                HintText(DisplayLabels.t('当前设备不支持该项点测。', 'Spot measurement not supported on this device.')),
+              if (isSyncing && !measure.running)
+                HintText(
+                  DisplayLabels.t(
+                    '数据同步中，同步完成后可开始点测',
+                    'Syncing health data; spot measure unlocks once finished',
+                  ),
+                ),
+              if (measure.errorText != null) HintText(measure.errorText!),
+              if (state.measureStatusText.isNotEmpty) HintText(state.measureStatusText),
+              Row(
+                children: [
+                  Expanded(
+                    child: WsButton(
+                      isSyncing && !measure.running
+                          ? DisplayLabels.t('同步中，请稍候…', 'Syncing…')
+                          : DisplayLabels.t('开始', 'Start'),
+                      enabled: supported && !measure.running && !isSyncing,
+                      onPressed: isSyncing && !measure.running
+                          ? null
+                          : () => controller.startMeasure(metric),
+                      expand: true,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: WsButton(
+                      DisplayLabels.t('停止', 'Stop'),
+                      tone: WsButtonTone.ghost,
+                      enabled: measure.running,
+                      onPressed: () => controller.stopMeasure(metric),
+                      expand: true,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: WsButton(
+                      DisplayLabels.t('查询状态', 'Status'),
+                      tone: WsButtonTone.ghost,
+                      onPressed: controller.queryMeasureStatus,
+                      expand: true,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class AutoMeasurePane extends StatelessWidget {
+  const AutoMeasurePane({super.key, required this.controller});
+  final WSBleDemoController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = controller.ui;
     return WsCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHead(
-            DisplayLabels.t('自动监测', 'Auto Monitoring'),
-            DisplayLabels.t('readAllAutoMeasures 聚合加载', 'Batch loaded via readAllAutoMeasures'),
+            DisplayLabels.t('自动监测与预警', 'Auto Monitoring & Alerts'),
+            DisplayLabels.t('按设备支持能力自动展示', 'Shown based on device capabilities'),
             WsButton(DisplayLabels.t('刷新', 'Refresh'), tone: WsButtonTone.ghost, onPressed: controller.loadAutoMeasures),
           ),
-          if (state.autoMeasures.isEmpty) HintText(DisplayLabels.t('尚未加载自动监测配置。连接就绪后点刷新。', 'Auto monitoring config not loaded yet. Tap Refresh when ready.')),
+          if (state.autoMeasures.isEmpty)
+            HintText(DisplayLabels.t('连接就绪后可刷新查看自动监测配置。', 'Tap Refresh when connected to load auto monitoring.')),
           for (final config in state.autoMeasures)
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(DisplayLabels.metric(config.metric)),
               subtitle: Text(
                 config.intervalMinutes == null
-                    ? DisplayLabels.t('无间隔配置', 'No interval configured')
+                    ? DisplayLabels.t('全天自动监测', 'All-day monitoring')
                     : DisplayLabels.t('间隔 ${config.intervalMinutes} 分钟', 'Every ${config.intervalMinutes} min'),
               ),
               value: config.enabled,
@@ -238,7 +287,7 @@ class MeasureTab extends StatelessWidget {
             subtitle: Text(
               CapabilityGate.canRead(state.capabilities?.heartRate.highAlert)
                   ? DisplayLabels.t('阈值 ${state.heartRateAlert?.highBpm ?? 120} bpm', 'Threshold ${state.heartRateAlert?.highBpm ?? 120} bpm')
-                  : DisplayLabels.t('当前设备该项不可读，已跳过 readHeartRateAlert', 'Not readable on this device; skipped readHeartRateAlert'),
+                  : DisplayLabels.t('当前设备不支持读取阈值', 'Threshold not readable on this device'),
             ),
             value: state.heartRateAlert?.highEnabled ?? false,
             onChanged: CapabilityGate.canWrite(state.capabilities?.heartRate.highAlert)
