@@ -1,6 +1,7 @@
 package com.wosmart.ble.demo
 
 import android.app.Application
+import android.net.Uri
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -14,12 +15,14 @@ import com.wosmart.ble.demo.sdk.HeartRateDayRange
 import com.wosmart.ble.demo.sdk.HeartRatePoint
 import com.wosmart.ble.demo.sdk.HrvPoint
 import com.wosmart.ble.demo.sdk.LatestVitals
+import com.wosmart.ble.demo.sdk.LocalUserProfile
 import com.wosmart.ble.demo.sdk.SleepChartData
 import com.wosmart.ble.demo.sdk.SleepDayBar
 import com.wosmart.ble.demo.sdk.Spo2Point
 import com.wosmart.ble.demo.sdk.StepChartData
 import com.wosmart.ble.demo.sdk.StressPoint
 import com.wosmart.ble.demo.sdk.TemperaturePoint
+import com.wosmart.ble.demo.sdk.UserProfileStore
 import com.wosmart.ble.demo.sdk.WSErrorFormatter
 import com.wosmart.ble.sdk.core.WSBleSdk
 import com.wosmart.ble.sdk.generated.WSActivityGoals
@@ -100,7 +103,7 @@ import java.util.Calendar
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
-enum class DemoTab { Hub, Workspace }
+enum class DemoTab { Hub, Workspace, Me }
 
 enum class HistoryKind { Steps, Sleeps, HeartRates, SpO2s, BloodPressures, Temperatures, Pressures, Hrvs, Sports }
 
@@ -210,6 +213,9 @@ data class DemoUiState(
     val sportSteps: Int? = null,
     val sportDistanceMeters: Int? = null,
     val sportDurationSec: Int = 0,
+    val userProfile: LocalUserProfile = LocalUserProfile(),
+    val avatarVersion: Long = 0L,
+    val lastProfileSyncText: String? = null,
 )
 
 class DemoViewModel(application: Application) : AndroidViewModel(application) {
@@ -257,6 +263,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
     private val scannedDeviceNames = ConcurrentHashMap<String, String>()
     private val autoSyncedKeys = ConcurrentHashMap.newKeySet<String>()
     private val autoHealthSyncedKeys = ConcurrentHashMap.newKeySet<String>()
+    private val autoProfileSyncedKeys = ConcurrentHashMap.newKeySet<String>()
     private val refreshingPortraitKeys = ConcurrentHashMap.newKeySet<String>()
     private val portraitLoadedKeys = ConcurrentHashMap.newKeySet<String>()
     private val bootstrapMutex = Mutex()
@@ -269,6 +276,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         DemoUiState(
             permissionsGranted = BlePermissionHelper.hasAll(application),
             measures = SPOT_METRICS.associateWith { MeasureUi(it) },
+            userProfile = UserProfileStore.load(application),
         ),
     )
     val ui: StateFlow<DemoUiState> = _ui.asStateFlow()
@@ -301,6 +309,96 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
 
     fun toggleDarkTheme() {
         _ui.update { it.copy(darkTheme = !it.darkTheme) }
+    }
+
+    fun updateUserProfile(
+        transform: (LocalUserProfile) -> LocalUserProfile,
+        syncToDevice: Boolean = false,
+        showSavedToast: Boolean = true,
+    ) {
+        val next = transform(_ui.value.userProfile)
+        UserProfileStore.save(getApplication(), next)
+        _ui.update { it.copy(userProfile = next) }
+        if (syncToDevice) {
+            syncProfileToDevices(silentIfNoDevice = !showSavedToast)
+        } else if (showSavedToast) {
+            toast(DisplayLabels.t("已保存本地设置", "Preferences saved locally"))
+        }
+    }
+
+    fun updateLocalAvatar(sourceUri: Uri) {
+        viewModelScope.launch {
+            val path = withContext(Dispatchers.IO) {
+                UserProfileStore.saveLocalAvatar(getApplication(), sourceUri)
+            }
+            if (path == null) {
+                toast(DisplayLabels.t("头像保存失败，请重试", "Failed to save avatar"))
+                return@launch
+            }
+            val next = _ui.value.userProfile.copy(avatarFilePath = path)
+            UserProfileStore.save(getApplication(), next)
+            _ui.update { it.copy(userProfile = next, avatarVersion = System.currentTimeMillis()) }
+            toast(DisplayLabels.t("头像已更新", "Avatar updated"))
+        }
+    }
+
+    fun selectAvatarPreset(presetId: Int) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { UserProfileStore.deleteLocalAvatar(getApplication()) }
+            val next = _ui.value.userProfile.copy(avatarPresetId = presetId, avatarFilePath = null)
+            UserProfileStore.save(getApplication(), next)
+            _ui.update { it.copy(userProfile = next, avatarVersion = System.currentTimeMillis()) }
+        }
+    }
+
+    fun syncProfileToDevices(silentIfNoDevice: Boolean = false) {
+        viewModelScope.launch {
+            val readySessions = _ui.value.sessions
+                .filter { it.snapshot.state.phase == WSSessionPhase.ready }
+                .mapNotNull { client.getSession(it.snapshot.sessionKey) }
+            if (readySessions.isEmpty()) {
+                if (!silentIfNoDevice) {
+                    toast(DisplayLabels.t("已保存到本地，连接设备后将自动下发", "Saved locally; will auto-sync when connected"))
+                }
+                return@launch
+            }
+            val profile = _ui.value.userProfile
+            var synced = 0
+            for (session in readySessions) {
+                if (pushLocalProfileToSession(session, profile)) {
+                    synced++
+                    autoProfileSyncedKeys.add(session.sessionKey)
+                }
+            }
+            val stamp = DisplayLabels.t("已同步至 $synced 台设备", "Synced to $synced device(s)")
+            _ui.update { it.copy(lastProfileSyncText = stamp) }
+            toast(stamp)
+            loadHealthDashboard()
+        }
+    }
+
+    private suspend fun pushLocalProfileToSession(session: WSSession, profile: LocalUserProfile): Boolean {
+        if (session.state.phase != WSSessionPhase.ready) return false
+        val wsProfile = WSUserProfile(
+            gender = profile.gender,
+            birthYear = profile.birthYear.coerceIn(1930, 2020),
+            birthMonth = 1,
+            birthDay = 1,
+            heightCm = profile.heightCm.toDouble().coerceIn(100.0, 230.0),
+            weightKg = profile.weightKg.toDouble().coerceIn(25.0, 200.0),
+        )
+        val wsGoals = WSActivityGoals(
+            steps = profile.stepGoal.coerceIn(1000, 100_000),
+            caloriesKcal = profile.calorieGoal.coerceIn(100, 5000),
+            distanceMeters = (profile.stepGoal * 0.65).toInt().coerceIn(500, 100_000),
+            durationMinutes = 30,
+        )
+        val okProfile = withContext(Dispatchers.IO) { runCatching { session.settings.setUserProfile(wsProfile) }.isSuccess }
+        val okGoals = withContext(Dispatchers.IO) { runCatching { session.settings.setGoals(wsGoals) }.isSuccess }
+        if (okGoals && session.sessionKey == _ui.value.currentSessionKey) {
+            _ui.update { it.copy(goals = wsGoals) }
+        }
+        return okProfile || okGoals
     }
 
     fun startScan() {
@@ -703,7 +801,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
             val hrvs = logged("history.queryHrvs") { client.history.queryHrvs(query) }.orEmpty()
             val pressures = logged("history.queryPressures") { client.history.queryPressures(query) }.orEmpty()
             val sports = logged("history.querySports") { client.history.querySports(sportQuery) }.orEmpty()
-            val goal = _ui.value.goals?.steps ?: 8000
+            val goal = _ui.value.goals?.steps ?: _ui.value.userProfile.stepGoal
             _ui.update {
                 it.copy(
                     stepChart = HealthDashboard.buildStepChart(steps, days, goal, offset),
@@ -1190,7 +1288,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                 hour = hour ?: calendar.get(Calendar.HOUR_OF_DAY),
                 minute = minute ?: calendar.get(Calendar.MINUTE),
                 repeatDaysMask = repeatDaysMask and 0x7f,
-                label = label ?: "Demo",
+                label = label ?: DisplayLabels.t("闹钟", "Alarm"),
             )
             logged("addAlarm") { session.settings.addAlarm(alarm) }
             loadAlarms()
@@ -1258,8 +1356,8 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
             val message = WSAppMessage(
                 messageId = (System.currentTimeMillis() % Int.MAX_VALUE).toInt(),
                 channel = channel,
-                title = "WS Demo",
-                body = DisplayLabels.t("这是一条官方 Demo 测试通知", "This is an official Demo test notification"),
+                title = "FitKeep",
+                body = DisplayLabels.t("这是一条来自 FitKeep 的测试通知", "This is a test notification from FitKeep"),
                 timestampSec = System.currentTimeMillis() / 1000,
             )
             if (logged("pushMessage") { session.interact.pushMessage(message) } != null) {
@@ -1401,6 +1499,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                         portraitLoadedKeys.remove(session.sessionKey)
                         autoSyncedKeys.remove(session.sessionKey)
                         autoHealthSyncedKeys.remove(session.sessionKey)
+                        autoProfileSyncedKeys.remove(session.sessionKey)
                         if (state.sessionKey == _ui.value.currentSessionKey) {
                             clearHealthDashboardState()
                         }
@@ -1503,10 +1602,21 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         val key = session.sessionKey
         val shouldSyncTime = autoSyncedKeys.add(key)
         val shouldAutoHealth = autoHealthSyncedKeys.add(key)
-        if (!shouldSyncTime && !shouldAutoHealth) return
+        val shouldAutoProfile = _ui.value.userProfile.autoSyncOnConnect && autoProfileSyncedKeys.add(key)
+        if (!shouldSyncTime && !shouldAutoHealth && !shouldAutoProfile) return
         viewModelScope.launch {
             if (shouldSyncTime) {
                 runCatching { session.settings.syncTime() }
+            }
+            if (shouldAutoProfile) {
+                val ok = pushLocalProfileToSession(session, _ui.value.userProfile)
+                if (ok) {
+                    _ui.update {
+                        it.copy(
+                            lastProfileSyncText = DisplayLabels.t("连接时已自动同步资料与目标", "Profile & goals auto-synced on connect"),
+                        )
+                    }
+                }
             }
             if (key == _ui.value.currentSessionKey) {
                 refreshPortrait(session)

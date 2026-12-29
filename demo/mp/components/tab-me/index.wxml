@@ -1,0 +1,140 @@
+<view class="tab-shell {{theme === 'dark' ? 'dark' : ''}}">
+  <!-- Top Bar: Title "我的" / "Me", hide + Scan and Bluetooth pill, keep language & theme toggles -->
+  <view class="top-bar">
+    <view class="top-left">
+      <view class="top-title">{{t.tabMe}}</view>
+    </view>
+    <view class="top-actions">
+      <view class="lang-btn" bindtap="onToggleLocale">{{t.langSwitch}}</view>
+      <view class="theme-btn" bindtap="onToggleTheme">{{theme === 'dark' ? '☀' : '◐'}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{toastMessage}}" class="toast-banner toast-{{toastTone}}">{{toastMessage}}</view>
+
+  <!-- High-Weight Hero Profile Card -->
+  <view class="card profile-hero-card">
+    <view class="profile-hero-top" data-section="profile" bindtap="onOpenMeDetail">
+      <view class="profile-avatar-wrap">
+        <image
+          wx:if="{{userProfile.avatarType === 'photo' && userProfile.avatarPath}}"
+          class="profile-avatar-img"
+          src="{{userProfile.avatarPath}}"
+          mode="aspectFill"
+        />
+        <view wx:else class="profile-avatar-preset" style="background: {{profileDerived.avatarPreset.bg}};">
+          <text class="profile-avatar-emoji">{{profileDerived.avatarPreset.emoji}}</text>
+        </view>
+      </view>
+      <view class="profile-hero-info">
+        <view class="profile-name-row">
+          <text class="profile-nickname">{{userProfile.nickname}}</text>
+          <view class="pill pill-{{profileDerived.bmiTone}}">BMI {{profileDerived.bmi}} · {{profileDerived.bmiStatus}}</view>
+        </view>
+        <view class="profile-meta">{{profileDerived.genderLabel}} · {{profileDerived.age}}{{locale === 'en' ? ' yrs' : '岁'}} · {{locale === 'en' ? 'Tap to edit' : '点击编辑资料 ›'}}</view>
+      </view>
+    </view>
+
+    <!-- 3-Box Summary: Height / Weight / Step Goal -->
+    <view class="stats-3-grid" data-section="profile" bindtap="onOpenMeDetail">
+      <view class="stat-box">
+        <view class="stat-box-val mono">{{userProfile.heightCm}} <text class="stat-unit">cm</text></view>
+        <view class="stat-box-lbl">{{locale === 'en' ? 'Height' : '身高'}}</view>
+      </view>
+      <view class="stat-box">
+        <view class="stat-box-val mono">{{userProfile.weightKg}} <text class="stat-unit">kg</text></view>
+        <view class="stat-box-lbl">{{locale === 'en' ? 'Weight' : '体重'}}</view>
+      </view>
+      <view class="stat-box">
+        <view class="stat-box-val mono">{{userProfile.stepGoal}}</view>
+        <view class="stat-box-lbl">{{locale === 'en' ? 'Step Goal' : '步数目标'}}</view>
+      </view>
+    </view>
+
+    <!-- Auto-Sync Status Bar + Manual Push Button -->
+    <view class="sync-status-bar">
+      <view class="sync-status-left">
+        <view class="dot {{userProfile.autoSyncOnConnect ? 'dot-emerald' : 'dot-muted'}}"></view>
+        <text class="sync-status-txt">
+          {{profileLastSyncedText ? profileLastSyncedText : (userProfile.autoSyncOnConnect ? (locale === 'en' ? 'Auto-sync profile on device connect' : '连接设备时自动下发资料与目标') : (locale === 'en' ? 'Auto-sync paused' : '已关闭自动下发'))}}
+        </text>
+      </view>
+      <view class="sync-now-pill" catchtap="onSyncProfileNow">
+        {{locale === 'en' ? 'Sync Now' : '立即下发'}}
+      </view>
+    </view>
+  </view>
+
+  <!-- Daily Goals Summary Card -->
+  <view class="card" data-section="goals" bindtap="onOpenMeDetail">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{locale === 'en' ? 'Daily Health Goals' : '每日健康目标'}}</view>
+        <view class="section-sub">{{locale === 'en' ? 'Synced automatically to connected wearables' : '连接手表 / 戒指 / 手环时自动下发同步'}}</view>
+      </view>
+      <text class="menu-chevron">›</text>
+    </view>
+    <view class="stats-3-grid">
+      <view class="stat-box">
+        <view class="stat-box-val primary mono">{{userProfile.stepGoal}}</view>
+        <view class="stat-box-lbl">{{locale === 'en' ? 'Steps' : '步数目标'}}</view>
+      </view>
+      <view class="stat-box">
+        <view class="stat-box-val violet mono">{{userProfile.sleepGoalHours}}h</view>
+        <view class="stat-box-lbl">{{locale === 'en' ? 'Sleep' : '睡眠时长'}}</view>
+      </view>
+      <view class="stat-box">
+        <view class="stat-box-val amber mono">{{userProfile.calorieGoal}}</view>
+        <view class="stat-box-lbl">{{locale === 'en' ? 'Active kcal' : '活动千卡'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Grouped Menu -> 5 Secondary Views -->
+  <view class="menu-card">
+    <view class="menu-row" data-section="profile" bindtap="onOpenMeDetail">
+      <view class="menu-ico menu-ico-blue">👤</view>
+      <view class="menu-main">
+        <view class="menu-title">{{locale === 'en' ? 'Profile & Avatar' : '个人资料与头像'}}</view>
+        <view class="menu-sub">{{locale === 'en' ? 'Local photo, preset avatar & body metrics' : '本地头像、昵称、性别与身高体重'}}</view>
+      </view>
+      <view class="menu-right"><text class="menu-chevron">›</text></view>
+    </view>
+
+    <view class="menu-row" data-section="goals" bindtap="onOpenMeDetail">
+      <view class="menu-ico menu-ico-emerald">🎯</view>
+      <view class="menu-main">
+        <view class="menu-title">{{locale === 'en' ? 'Daily Goals' : '每日健康目标'}}</view>
+        <view class="menu-sub">{{locale === 'en' ? 'Steps, sleep & active calories' : '步数、睡眠时长与活动热量目标'}}</view>
+      </view>
+      <view class="menu-right"><text class="menu-chevron">›</text></view>
+    </view>
+
+    <view class="menu-row" data-section="preferences" bindtap="onOpenMeDetail">
+      <view class="menu-ico menu-ico-amber">⚙️</view>
+      <view class="menu-main">
+        <view class="menu-title">{{locale === 'en' ? 'Units & Sync Preferences' : '单位与同步偏好'}}</view>
+        <view class="menu-sub">{{locale === 'en' ? 'Auto-sync, metric units, °C & 24-hour clock' : '连接自动下发、公制单位、°C 与 24 小时制'}}</view>
+      </view>
+      <view class="menu-right"><text class="menu-chevron">›</text></view>
+    </view>
+
+    <view class="menu-row" data-section="privacy" bindtap="onOpenMeDetail">
+      <view class="menu-ico menu-ico-violet">🛡️</view>
+      <view class="menu-main">
+        <view class="menu-title">{{locale === 'en' ? 'Privacy & Health Disclaimer' : '隐私政策与健康声明'}}</view>
+        <view class="menu-sub">{{locale === 'en' ? 'Local storage & non-medical wellness notice' : '本地数据存储说明与非医疗器械声明'}}</view>
+      </view>
+      <view class="menu-right"><text class="menu-chevron">›</text></view>
+    </view>
+
+    <view class="menu-row" data-section="about" bindtap="onOpenMeDetail">
+      <view class="menu-ico menu-ico-sky">✨</view>
+      <view class="menu-main">
+        <view class="menu-title">{{locale === 'en' ? 'About FitKeep' : '关于 FitKeep'}}</view>
+        <view class="menu-sub">{{locale === 'en' ? 'Version 1.3.0 · Multi-wearable wellness companion' : '版本 v1.3.0 · 多品类智能穿戴健康助手'}}</view>
+      </view>
+      <view class="menu-right"><text class="menu-chevron">›</text></view>
+    </view>
+  </view>
+</view>

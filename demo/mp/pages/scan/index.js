@@ -40,7 +40,7 @@ Page({
   onBack() {
     this._ctrl.stopScan();
     wx.navigateBack({
-      fail: () => wx.switchTab({ url: '/pages/device/index' }),
+      fail: () => wx.reLaunch({ url: '/pages/device/index' }),
     });
   },
 
@@ -59,6 +59,8 @@ Page({
     this._ctrl.setActiveTab('workspace');
     // Start connection (caches scanned name immediately) and switch to Workspace tab
     this._ctrl.connectDevice(dev);
-    wx.switchTab({ url: '/pages/workspace/index' });
+    wx.navigateBack({
+      fail: () => wx.reLaunch({ url: '/pages/device/index' }),
+    });
   },
 });

@@ -1,27 +1,18 @@
 {
   "pages": [
     "pages/device/index",
-    "pages/workspace/index",
     "pages/scan/index",
-    "pages/sport-detail/index"
+    "pages/sport-detail/index",
+    "pages/health-detail/index",
+    "pages/settings-detail/index",
+    "pages/me-detail/index"
   ],
   "window": {
     "backgroundTextStyle": "dark",
     "navigationBarBackgroundColor": "#F4F6FA",
-    "navigationBarTitleText": "WS BLE SDK Demo",
+    "navigationBarTitleText": "FitKeep",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#F4F6FA"
-  },
-  "tabBar": {
-    "custom": true,
-    "color": "#64748B",
-    "selectedColor": "#2563EB",
-    "backgroundColor": "#FFFFFF",
-    "borderStyle": "white",
-    "list": [
-      { "pagePath": "pages/device/index", "text": "设备" },
-      { "pagePath": "pages/workspace/index", "text": "工作区" }
-    ]
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json"

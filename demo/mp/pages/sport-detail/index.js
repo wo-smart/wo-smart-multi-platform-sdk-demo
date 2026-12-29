@@ -34,15 +34,22 @@ Page({
 
   onBack() {
     wx.navigateBack({
-      fail: () => wx.switchTab({ url: '/pages/workspace/index' }),
+      fail: () => wx.reLaunch({ url: '/pages/device/index' }),
     });
   },
 
   onTapHrPoint(e) {
     const rawIdx = e.detail && typeof e.detail.index === 'number' ? e.detail.index : e.currentTarget.dataset.index;
     const idx = Number(rawIdx);
+    if (Number.isNaN(idx) || idx < 0) {
+      this.setData({ activeHrIdx: -1, activeHrText: '' });
+      return;
+    }
     const pt = this.data.detail?.hrCurve?.[idx];
-    if (!pt) return;
+    if (!pt) {
+      this.setData({ activeHrIdx: -1, activeHrText: '' });
+      return;
+    }
     this.setData({
       activeHrIdx: idx,
       activeHrText: `#${idx + 1} · ${pt.bpm} bpm`,

@@ -2,8 +2,9 @@ import 'package:ws_ble_sdk/ws_ble_sdk.dart';
 
 import '../sdk/device_category.dart';
 import '../sdk/health_dashboard.dart';
+import 'user_profile.dart';
 
-enum DemoTab { hub, workspace }
+enum DemoTab { hub, workspace, me }
 
 enum MeasurePane { spot, sport, auto }
 
@@ -164,6 +165,8 @@ class DemoUiState {
     this.sportDurationSec = 0,
     this.measurePane = MeasurePane.spot,
     this.selectedMetric = WSMetricType.heartRate,
+    this.userProfile = const UserProfileData(),
+    this.lastProfileSyncTime,
   });
 
   final bool initialized;
@@ -237,6 +240,8 @@ class DemoUiState {
   final int sportDurationSec;
   final MeasurePane measurePane;
   final WSMetricType selectedMetric;
+  final UserProfileData userProfile;
+  final DateTime? lastProfileSyncTime;
 
   DemoUiState copyWith({
     bool? initialized,
@@ -316,6 +321,8 @@ class DemoUiState {
     int? sportDurationSec,
     MeasurePane? measurePane,
     WSMetricType? selectedMetric,
+    UserProfileData? userProfile,
+    DateTime? lastProfileSyncTime,
   }) {
     return DemoUiState(
       initialized: initialized ?? this.initialized,
@@ -391,6 +398,8 @@ class DemoUiState {
       sportDurationSec: sportDurationSec ?? this.sportDurationSec,
       measurePane: measurePane ?? this.measurePane,
       selectedMetric: selectedMetric ?? this.selectedMetric,
+      userProfile: userProfile ?? this.userProfile,
+      lastProfileSyncTime: lastProfileSyncTime ?? this.lastProfileSyncTime,
     );
   }
 }

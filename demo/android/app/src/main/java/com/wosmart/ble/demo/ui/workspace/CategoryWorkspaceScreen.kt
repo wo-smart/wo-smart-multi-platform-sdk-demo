@@ -60,6 +60,8 @@ import com.wosmart.ble.demo.ui.components.HeartRateAreaChart
 import com.wosmart.ble.demo.ui.components.HeartRateRangeChart
 import com.wosmart.ble.demo.ui.components.HintText
 import com.wosmart.ble.demo.ui.components.HrvBarChart
+import com.wosmart.ble.demo.ui.components.MenuRow
+import com.wosmart.ble.demo.ui.components.NonMedicalDisclaimer
 import com.wosmart.ble.demo.ui.components.PillTone
 import com.wosmart.ble.demo.ui.components.SectionHead
 import com.wosmart.ble.demo.ui.components.SegBar
@@ -74,7 +76,6 @@ import com.wosmart.ble.demo.ui.components.WsButtonTone
 import com.wosmart.ble.demo.ui.components.WsCard
 import com.wosmart.ble.demo.ui.components.WsPill
 import com.wosmart.ble.demo.ui.tabs.AutoMeasurePane
-import com.wosmart.ble.demo.ui.tabs.SettingsTab
 import com.wosmart.ble.demo.ui.tabs.SpotMeasurePane
 import com.wosmart.ble.demo.ui.theme.LocalWsPalette
 import com.wosmart.ble.demo.ui.theme.MonoDigits
@@ -92,6 +93,9 @@ fun CategoryWorkspaceScreen(
     vm: DemoViewModel,
     onOpenScan: () -> Unit,
     onOpenSportDetail: (WSSportRecord) -> Unit,
+    onOpenMetricDetail: (HealthMetricKind) -> Unit,
+    onOpenSettingsPage: (DeviceSettingsPage) -> Unit,
+    onOpenMeProfile: () -> Unit,
 ) {
     val category = state.activeCategory
     val catSessions = state.sessions.filter { DeviceCategory.fromDeviceType(it.snapshot.deviceType) == category }
@@ -164,36 +168,38 @@ fun CategoryWorkspaceScreen(
 
         when (category) {
             DeviceCategory.Watch -> when (safeSub) {
-                0 -> CategoryHealthStream(category, state, vm)
+                0 -> CategoryHealthStream(category, state, vm, onOpenMetricDetail)
                 1 -> {
                     SpotMeasurePane(state, vm, selectedMetric) { selectedMetricName = it.name }
                     AutoMeasurePane(state, vm)
+                    NonMedicalDisclaimer()
                 }
                 2 -> CategorySportPane(state, vm, onOpenPicker = {
                     vm.loadSports(notifyIfMissing = false)
                     showSportPicker = true
                 }, onOpenDetail = onOpenSportDetail)
-                else -> WatchSettingsPane(state, vm)
+                else -> WatchSettingsPane(state, vm, onOpenSettingsPage, onOpenMeProfile)
             }
             DeviceCategory.Ring -> when (safeSub) {
-                0 -> CategoryHealthStream(category, state, vm)
+                0 -> CategoryHealthStream(category, state, vm, onOpenMetricDetail)
                 1 -> {
                     SpotMeasurePane(state, vm, selectedMetric) { selectedMetricName = it.name }
                     AutoMeasurePane(state, vm)
+                    NonMedicalDisclaimer()
                 }
                 2 -> CategorySportPane(state, vm, onOpenPicker = {
                     vm.loadSports(notifyIfMissing = false)
                     showSportPicker = true
                 }, onOpenDetail = onOpenSportDetail)
-                else -> RingSettingsPane(state, vm)
+                else -> RingSettingsPane(state, vm, onOpenSettingsPage, onOpenMeProfile)
             }
             DeviceCategory.ScreenlessBand -> when (safeSub) {
-                0 -> CategoryHealthStream(category, state, vm)
+                0 -> CategoryHealthStream(category, state, vm, onOpenMetricDetail)
                 1 -> CategorySportPane(state, vm, onOpenPicker = {
                     vm.loadSports(notifyIfMissing = false)
                     showSportPicker = true
                 }, onOpenDetail = onOpenSportDetail)
-                else -> ScreenlessBandSettingsPane(state, vm)
+                else -> ScreenlessBandSettingsPane(state, vm, onOpenSettingsPage, onOpenMeProfile)
             }
         }
     }
@@ -331,6 +337,7 @@ private fun CategoryHealthStream(
     category: DeviceCategory,
     state: DemoUiState,
     vm: DemoViewModel,
+    onOpenMetricDetail: (HealthMetricKind) -> Unit,
 ) {
     val palette = LocalWsPalette.current
     val caps = state.capabilities
@@ -450,24 +457,26 @@ private fun CategoryHealthStream(
     val showHrv = category != DeviceCategory.Watch || caps?.hrv?.enabled == true || state.hrvPoints.isNotEmpty()
 
     if (category == DeviceCategory.Ring) {
-        SleepChartCard(state)
-        HeartRateChartCard(state)
-        if (showHrv) HrvChartCard(state)
-        Spo2ChartCard(state)
-        if (showTemp) TemperatureChartCard(state)
-        if (showStress) StressChartCard(state)
-        if (showBp) BloodPressureChartCard(state)
-        StepsChartCard(state)
+        SleepChartCard(state) { onOpenMetricDetail(HealthMetricKind.Sleep) }
+        HeartRateChartCard(state) { onOpenMetricDetail(HealthMetricKind.HeartRate) }
+        if (showHrv) HrvChartCard(state) { onOpenMetricDetail(HealthMetricKind.Hrv) }
+        Spo2ChartCard(state) { onOpenMetricDetail(HealthMetricKind.SpO2) }
+        if (showTemp) TemperatureChartCard(state) { onOpenMetricDetail(HealthMetricKind.Temperature) }
+        if (showStress) StressChartCard(state) { onOpenMetricDetail(HealthMetricKind.Stress) }
+        if (showBp) BloodPressureChartCard(state) { onOpenMetricDetail(HealthMetricKind.BloodPressure) }
+        StepsChartCard(state) { onOpenMetricDetail(HealthMetricKind.Steps) }
     } else {
-        StepsChartCard(state)
-        SleepChartCard(state)
-        HeartRateChartCard(state)
-        Spo2ChartCard(state)
-        if (category == DeviceCategory.Watch && showBp) BloodPressureChartCard(state)
-        if (category == DeviceCategory.Watch && showTemp) TemperatureChartCard(state)
-        if (showHrv) HrvChartCard(state)
-        if (showStress) StressChartCard(state)
+        StepsChartCard(state) { onOpenMetricDetail(HealthMetricKind.Steps) }
+        SleepChartCard(state) { onOpenMetricDetail(HealthMetricKind.Sleep) }
+        HeartRateChartCard(state) { onOpenMetricDetail(HealthMetricKind.HeartRate) }
+        Spo2ChartCard(state) { onOpenMetricDetail(HealthMetricKind.SpO2) }
+        if (category == DeviceCategory.Watch && showBp) BloodPressureChartCard(state) { onOpenMetricDetail(HealthMetricKind.BloodPressure) }
+        if (category == DeviceCategory.Watch && showTemp) TemperatureChartCard(state) { onOpenMetricDetail(HealthMetricKind.Temperature) }
+        if (showHrv) HrvChartCard(state) { onOpenMetricDetail(HealthMetricKind.Hrv) }
+        if (showStress) StressChartCard(state) { onOpenMetricDetail(HealthMetricKind.Stress) }
     }
+
+    NonMedicalDisclaimer()
 }
 
 @Composable
@@ -487,134 +496,185 @@ private fun StepperButton(symbol: String, enabled: Boolean, onClick: () -> Unit)
 }
 
 @Composable
-private fun StepsChartCard(state: DemoUiState) {
+private fun ChartDetailFooter(onOpenDetail: () -> Unit) {
     val palette = LocalWsPalette.current
-    WsCard {
-        SectionHead(
-            title = DisplayLabels.t("步数", "Steps"),
-            subtitle = "${HealthDashboard.formatKm(state.stepChart.distanceMeters)} km · ${String.format(Locale.CHINA, "%.0f", state.stepChart.caloriesKcal)} kcal",
-            trailing = {
-                Text("${state.stepChart.totalSteps}", color = palette.primary, style = MonoDigits.copy(fontSize = 19.sp))
-            },
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(palette.subtle)
+            .clickable(onClick = onOpenDetail)
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            DisplayLabels.t("查看统计摘要与监测设置", "View summary & monitoring settings"),
+            color = palette.text2,
+            fontSize = 11.sp,
         )
-        StepsBarChart(state.stepChart)
+        Text(
+            DisplayLabels.t("进入详情 ›", "Details ›"),
+            color = palette.primary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 
 @Composable
-private fun SleepChartCard(state: DemoUiState) {
+private fun StepsChartCard(state: DemoUiState, onOpenDetail: () -> Unit) {
     val palette = LocalWsPalette.current
     WsCard {
-        SectionHead(
-            title = DisplayLabels.t("睡眠分期", "Sleep Stages"),
-            subtitle = if (state.historyDays <= 1) DisplayLabels.t("四层阶梯分期图", "4-stage hypnogram") else DisplayLabels.t("每日睡眠时长堆叠", "Daily sleep duration"),
-            trailing = {
-                Text(
-                    state.sleepChart?.let { HealthDashboard.formatDuration(it.totalSleepMinutes) } ?: "--",
-                    color = palette.violet,
-                    style = MonoDigits.copy(fontSize = 18.sp),
-                )
-            },
-        )
+        Box(Modifier.fillMaxWidth().clickable(onClick = onOpenDetail)) {
+            SectionHead(
+                title = DisplayLabels.t("步数", "Steps"),
+                subtitle = "${HealthDashboard.formatKm(state.stepChart.distanceMeters)} km · ${String.format(Locale.CHINA, "%.0f", state.stepChart.caloriesKcal)} kcal",
+                trailing = {
+                    Text("${state.stepChart.totalSteps}", color = palette.primary, style = MonoDigits.copy(fontSize = 19.sp))
+                },
+            )
+        }
+        StepsBarChart(state.stepChart)
+        ChartDetailFooter(onOpenDetail)
+    }
+}
+
+@Composable
+private fun SleepChartCard(state: DemoUiState, onOpenDetail: () -> Unit) {
+    val palette = LocalWsPalette.current
+    WsCard {
+        Box(Modifier.fillMaxWidth().clickable(onClick = onOpenDetail)) {
+            SectionHead(
+                title = DisplayLabels.t("睡眠分期", "Sleep Stages"),
+                subtitle = if (state.historyDays <= 1) DisplayLabels.t("四层阶梯分期图", "4-stage hypnogram") else DisplayLabels.t("每日睡眠时长堆叠", "Daily sleep duration"),
+                trailing = {
+                    Text(
+                        state.sleepChart?.let { HealthDashboard.formatDuration(it.totalSleepMinutes) } ?: "--",
+                        color = palette.violet,
+                        style = MonoDigits.copy(fontSize = 18.sp),
+                    )
+                },
+            )
+        }
         if (state.historyDays <= 1) {
             SleepHypnogram(state.sleepChart ?: com.wosmart.ble.demo.sdk.SleepChartData())
         } else {
             SleepDurationBarsChart(state.sleepDailyBars)
         }
+        ChartDetailFooter(onOpenDetail)
     }
 }
 
 @Composable
-private fun HeartRateChartCard(state: DemoUiState) {
+private fun HeartRateChartCard(state: DemoUiState, onOpenDetail: () -> Unit) {
     val palette = LocalWsPalette.current
     val latest = state.heartRatePoints.lastOrNull()?.bpm
     WsCard {
-        SectionHead(
-            title = DisplayLabels.t("心率", "Heart Rate"),
-            subtitle = if (state.historyDays <= 1) DisplayLabels.t("全天心率面积曲线", "All-day HR curve") else DisplayLabels.t("每日最高-最低区间", "Daily min-max range"),
-            trailing = {
-                Text(latest?.let { "$it bpm" } ?: "--", color = palette.coral, style = MonoDigits.copy(fontSize = 18.sp))
-            },
-        )
+        Box(Modifier.fillMaxWidth().clickable(onClick = onOpenDetail)) {
+            SectionHead(
+                title = DisplayLabels.t("心率", "Heart Rate"),
+                subtitle = if (state.historyDays <= 1) DisplayLabels.t("全天心率面积曲线", "All-day HR curve") else DisplayLabels.t("每日最高-最低区间", "Daily min-max range"),
+                trailing = {
+                    Text(latest?.let { "$it bpm" } ?: "--", color = palette.coral, style = MonoDigits.copy(fontSize = 18.sp))
+                },
+            )
+        }
         if (state.historyDays <= 1) {
             HeartRateAreaChart(state.heartRatePoints)
         } else {
             HeartRateRangeChart(state.heartRateRanges)
         }
+        ChartDetailFooter(onOpenDetail)
     }
 }
 
 @Composable
-private fun Spo2ChartCard(state: DemoUiState) {
+private fun Spo2ChartCard(state: DemoUiState, onOpenDetail: () -> Unit) {
     val palette = LocalWsPalette.current
     WsCard {
-        SectionHead(
-            title = DisplayLabels.t("血氧饱和度", "SpO2"),
-            subtitle = DisplayLabels.t("Y 轴聚焦 90%-100%", "Focused 90%-100% scale"),
-            trailing = { Text(state.latestVitals.spo2?.let { "$it%" } ?: "--", color = palette.sky, style = MonoDigits.copy(fontSize = 18.sp)) },
-        )
+        Box(Modifier.fillMaxWidth().clickable(onClick = onOpenDetail)) {
+            SectionHead(
+                title = DisplayLabels.t("血氧饱和度", "SpO2"),
+                subtitle = DisplayLabels.t("Y 轴聚焦 90%-100%", "Focused 90%-100% scale"),
+                trailing = { Text(state.latestVitals.spo2?.let { "$it%" } ?: "--", color = palette.sky, style = MonoDigits.copy(fontSize = 18.sp)) },
+            )
+        }
         Spo2LineChart(state.spo2Points)
+        ChartDetailFooter(onOpenDetail)
     }
 }
 
 @Composable
-private fun BloodPressureChartCard(state: DemoUiState) {
+private fun BloodPressureChartCard(state: DemoUiState, onOpenDetail: () -> Unit) {
     val palette = LocalWsPalette.current
     val bpText = if (state.latestVitals.systolic != null && state.latestVitals.diastolic != null) {
         "${state.latestVitals.systolic}/${state.latestVitals.diastolic}"
     } else "--"
     WsCard {
-        SectionHead(
-            title = DisplayLabels.t("血压区间", "Blood Pressure"),
-            subtitle = DisplayLabels.t("收缩压 / 舒张压哑铃图", "Systolic / diastolic dumbbell"),
-            trailing = { Text(bpText, color = palette.violet, style = MonoDigits.copy(fontSize = 18.sp)) },
-        )
+        Box(Modifier.fillMaxWidth().clickable(onClick = onOpenDetail)) {
+            SectionHead(
+                title = DisplayLabels.t("血压区间", "Blood Pressure"),
+                subtitle = DisplayLabels.t("收缩压 / 舒张压哑铃图", "Systolic / diastolic dumbbell"),
+                trailing = { Text(bpText, color = palette.violet, style = MonoDigits.copy(fontSize = 18.sp)) },
+            )
+        }
         BloodPressureDumbbellChart(state.bpPoints)
+        ChartDetailFooter(onOpenDetail)
     }
 }
 
 @Composable
-private fun TemperatureChartCard(state: DemoUiState) {
+private fun TemperatureChartCard(state: DemoUiState, onOpenDetail: () -> Unit) {
     val palette = LocalWsPalette.current
     WsCard {
-        SectionHead(
-            title = DisplayLabels.t("体温趋势", "Temperature"),
-            subtitle = DisplayLabels.t("正常基准线 36.5°C", "36.5°C baseline"),
-            trailing = {
-                Text(
-                    state.latestVitals.tempCelsius?.let { String.format(Locale.CHINA, "%.1f°C", it) } ?: "--",
-                    color = palette.amber,
-                    style = MonoDigits.copy(fontSize = 18.sp),
-                )
-            },
-        )
+        Box(Modifier.fillMaxWidth().clickable(onClick = onOpenDetail)) {
+            SectionHead(
+                title = DisplayLabels.t("体温趋势", "Temperature"),
+                subtitle = DisplayLabels.t("正常基准线 36.5°C", "36.5°C baseline"),
+                trailing = {
+                    Text(
+                        state.latestVitals.tempCelsius?.let { String.format(Locale.CHINA, "%.1f°C", it) } ?: "--",
+                        color = palette.amber,
+                        style = MonoDigits.copy(fontSize = 18.sp),
+                    )
+                },
+            )
+        }
         TemperatureLineChart(state.tempPoints)
+        ChartDetailFooter(onOpenDetail)
     }
 }
 
 @Composable
-private fun StressChartCard(state: DemoUiState) {
+private fun StressChartCard(state: DemoUiState, onOpenDetail: () -> Unit) {
     val palette = LocalWsPalette.current
     WsCard {
-        SectionHead(
-            title = DisplayLabels.t("压力分布", "Stress"),
-            subtitle = DisplayLabels.t("放松 / 正常 / 中等 / 偏高四色分区", "4-zone color bars"),
-            trailing = { Text(state.latestVitals.pressure?.toString() ?: "--", color = palette.violet, style = MonoDigits.copy(fontSize = 18.sp)) },
-        )
+        Box(Modifier.fillMaxWidth().clickable(onClick = onOpenDetail)) {
+            SectionHead(
+                title = DisplayLabels.t("压力分布", "Stress"),
+                subtitle = DisplayLabels.t("放松 / 正常 / 中等 / 偏高四色分区", "4-zone color bars"),
+                trailing = { Text(state.latestVitals.pressure?.toString() ?: "--", color = palette.violet, style = MonoDigits.copy(fontSize = 18.sp)) },
+            )
+        }
         StressZoneBarChart(state.stressPoints)
+        ChartDetailFooter(onOpenDetail)
     }
 }
 
 @Composable
-private fun HrvChartCard(state: DemoUiState) {
+private fun HrvChartCard(state: DemoUiState, onOpenDetail: () -> Unit) {
     val palette = LocalWsPalette.current
     WsCard {
-        SectionHead(
-            title = DisplayLabels.t("HRV 恢复趋势", "HRV Recovery"),
-            subtitle = "RMSSD (ms)",
-            trailing = { Text(state.latestVitals.hrvMs?.let { "$it ms" } ?: "--", color = palette.emerald, style = MonoDigits.copy(fontSize = 18.sp)) },
-        )
+        Box(Modifier.fillMaxWidth().clickable(onClick = onOpenDetail)) {
+            SectionHead(
+                title = DisplayLabels.t("HRV 恢复趋势", "HRV Recovery"),
+                subtitle = "RMSSD (ms)",
+                trailing = { Text(state.latestVitals.hrvMs?.let { "$it ms" } ?: "--", color = palette.emerald, style = MonoDigits.copy(fontSize = 18.sp)) },
+            )
+        }
         HrvBarChart(state.hrvPoints)
+        ChartDetailFooter(onOpenDetail)
     }
 }
 
@@ -863,95 +923,270 @@ private fun SportPickerBottomSheet(
 }
 
 @Composable
-private fun WatchSettingsPane(state: DemoUiState, vm: DemoViewModel) {
-    SettingsTab(state, vm, scrollable = false)
-    LifecycleActionsCard(vm)
+private fun QuickActionTile(
+    icon: String,
+    title: String,
+    subtitle: String,
+    active: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val palette = LocalWsPalette.current
+    Column(
+        modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(if (active) palette.primarySoft else palette.card)
+            .border(1.dp, if (active) palette.primary else palette.border, RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick)
+            .padding(13.dp),
+    ) {
+        Text(icon, fontSize = 19.sp)
+        Text(title, color = palette.text1, fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp, modifier = Modifier.padding(top = 6.dp))
+        Text(subtitle, color = palette.text2, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+    }
 }
 
 @Composable
-private fun RingSettingsPane(state: DemoUiState, vm: DemoViewModel) {
+private fun WatchSettingsPane(
+    state: DemoUiState,
+    vm: DemoViewModel,
+    onOpenSettingsPage: (DeviceSettingsPage) -> Unit,
+    onOpenMeProfile: () -> Unit,
+) {
+    val palette = LocalWsPalette.current
     val caps = state.capabilities
-    val showFind = caps == null || caps.findDevice
-    val showCamera = caps == null || caps.camera
-    val showAlarm = caps != null && (CapabilityGate.canRead(caps.alarm) || CapabilityGate.canWrite(caps.alarm))
+    val profile = state.userProfile
+
+    // Quick Action Grid
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        QuickActionTile(
+            icon = "🕒",
+            title = DisplayLabels.t("一键对时", "Sync Time"),
+            subtitle = DisplayLabels.t("同步手机当前时间", "Sync phone time"),
+            active = false,
+            modifier = Modifier.weight(1f),
+        ) { vm.syncTime() }
+        QuickActionTile(
+            icon = "🔔",
+            title = DisplayLabels.t("查找设备", "Find Device"),
+            subtitle = if (state.findingDevice) DisplayLabels.t("震动中，点击停止", "Vibrating, tap to stop") else DisplayLabels.t("点击震动查找", "Tap to vibrate"),
+            active = state.findingDevice,
+            modifier = Modifier.weight(1f),
+        ) { vm.setFindDevice(!state.findingDevice) }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        QuickActionTile(
+            icon = "📸",
+            title = DisplayLabels.t("遥控拍照", "Remote Camera"),
+            subtitle = if (state.cameraMode) state.lastShutterText.ifBlank { DisplayLabels.t("等待快门触发", "Waiting shutter") } else DisplayLabels.t("抬手遥控快门", "Remote shutter"),
+            active = state.cameraMode,
+            modifier = Modifier.weight(1f),
+        ) { vm.setCameraMode(!state.cameraMode) }
+        QuickActionTile(
+            icon = "💬",
+            title = DisplayLabels.t("测试消息推送", "Test Push"),
+            subtitle = DisplayLabels.t("推送一条测试通知", "Send test notification"),
+            active = false,
+            modifier = Modifier.weight(1f),
+        ) {
+            if (state.currentSessionKey == null) {
+                vm.showHint(DisplayLabels.t("请先连接并选择一台设备", "Please connect and select a device first"))
+            } else if (caps?.notifications != true) {
+                vm.showHint(DisplayLabels.t("当前设备不支持消息通知", "Notifications are not supported by this device"))
+            } else {
+                vm.pushTestMessage()
+            }
+        }
+    }
+
+    // Grouped Settings Menu
     WsCard {
-        SectionHead(
-            title = DisplayLabels.t("戒指基础与专属设置", "Ring Controls & Settings"),
-            subtitle = DisplayLabels.t("无表盘/亮度/抬腕亮屏等手表专属项", "Tailored for screenless ring form factor"),
+        SectionHead(DisplayLabels.t("手表设置", "Watch Settings"))
+        MenuRow(
+            icon = "⏰",
+            title = DisplayLabels.t("闹钟管理", "Alarms"),
+            subtitle = DisplayLabels.t("管理设备震动闹钟与重复周期", "Manage device alarms & repeat schedules"),
+            valueText = if (state.alarms.isNotEmpty()) "${state.alarms.size}" else null,
+            accentBg = palette.amberSoft,
+            onClick = { onOpenSettingsPage(DeviceSettingsPage.Alarms) },
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            WsButton(DisplayLabels.t("一键对时", "Sync Time"), { vm.syncTime() }, Modifier.weight(1f), WsButtonTone.Soft, compact = true)
-            if (showFind) {
-                WsButton(
-                    if (state.findingDevice) DisplayLabels.t("停止查找", "Stop Find") else DisplayLabels.t("查找戒指", "Find Ring"),
-                    { vm.setFindDevice(!state.findingDevice) },
-                    Modifier.weight(1f),
-                    WsButtonTone.Subtle,
-                    compact = true,
-                )
-            }
-        }
-        if (showCamera || showAlarm) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (showCamera) {
-                    WsButton(
-                        if (state.cameraMode) DisplayLabels.t("关闭拍照", "Exit Camera") else DisplayLabels.t("遥控拍照", "Remote Shutter"),
-                        { vm.setCameraMode(!state.cameraMode) },
-                        Modifier.weight(1f),
-                        WsButtonTone.Subtle,
-                        compact = true,
-                    )
-                }
-                if (showAlarm) {
-                    WsButton(DisplayLabels.t("刷新闹钟", "Read Alarms"), { vm.loadAlarms() }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
-                }
-            }
-        }
-        HintText(
-            DisplayLabels.t(
-                "戒指扩展能力（触控手势远控、呼吸灯效、AI 端侧录音）随固件能力自动开放。",
-                "Ring extensions (touch gestures, indicator LED, on-device audio) unlock automatically.",
-            ),
+        MenuRow(
+            icon = "📱",
+            title = DisplayLabels.t("屏幕与显示设置", "Screen & Display"),
+            subtitle = DisplayLabels.t("语言、24 小时制、公英制、抬腕亮屏与时长", "Language, 24h, units, raise-to-wake & timeout"),
+            accentBg = palette.primarySoft,
+            onClick = { onOpenSettingsPage(DeviceSettingsPage.Display) },
+        )
+        MenuRow(
+            icon = "💧",
+            title = DisplayLabels.t("健康与生活提醒", "Health & Lifestyle Reminders"),
+            subtitle = DisplayLabels.t("久坐提醒、喝水提醒与勿扰模式", "Sedentary, hydration & do-not-disturb"),
+            accentBg = palette.emeraldSoft,
+            onClick = { onOpenSettingsPage(DeviceSettingsPage.Reminders) },
+        )
+        MenuRow(
+            icon = "🔔",
+            title = DisplayLabels.t("消息通知与交互", "Notifications"),
+            subtitle = DisplayLabels.t("管理微信、来电、短信等消息渠道", "Manage WeChat, calls, SMS & app channels"),
+            accentBg = palette.violetSoft,
+            onClick = { onOpenSettingsPage(DeviceSettingsPage.Notifications) },
+        )
+        MenuRow(
+            icon = "👤",
+            title = DisplayLabels.t("个人资料与每日目标", "Profile & Daily Goals"),
+            subtitle = "${profile.nickname} · ${profile.stepGoal} ${DisplayLabels.t("步", "steps")}",
+            accentBg = palette.skySoft,
+            onClick = onOpenMeProfile,
+        )
+        MenuRow(
+            icon = "🛠️",
+            title = DisplayLabels.t("设备管理", "Device Management"),
+            subtitle = DisplayLabels.t("设备信息、全量同步、断连与重置", "Device info, full re-sync, disconnect & reset"),
+            accentBg = palette.coralSoft,
+            onClick = { onOpenSettingsPage(DeviceSettingsPage.DeviceManagement) },
         )
     }
-    LifecycleActionsCard(vm)
 }
 
 @Composable
-private fun ScreenlessBandSettingsPane(state: DemoUiState, vm: DemoViewModel) {
+private fun RingSettingsPane(
+    state: DemoUiState,
+    vm: DemoViewModel,
+    onOpenSettingsPage: (DeviceSettingsPage) -> Unit,
+    onOpenMeProfile: () -> Unit,
+) {
+    val palette = LocalWsPalette.current
+    val caps = state.capabilities
+    val profile = state.userProfile
+    val showFind = caps == null || caps.findDevice
+    val showCamera = caps == null || caps.camera
+    val showAlarm = caps == null || CapabilityGate.canRead(caps.alarm) || CapabilityGate.canWrite(caps.alarm)
+
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        QuickActionTile(
+            icon = "🕒",
+            title = DisplayLabels.t("一键对时", "Sync Time"),
+            subtitle = DisplayLabels.t("同步手机时间", "Sync phone time"),
+            active = false,
+            modifier = Modifier.weight(1f),
+        ) { vm.syncTime() }
+        if (showFind) {
+            QuickActionTile(
+                icon = "💍",
+                title = DisplayLabels.t("查找戒指", "Find Ring"),
+                subtitle = if (state.findingDevice) DisplayLabels.t("查找中，点击停止", "Active, tap to stop") else DisplayLabels.t("触发指示灯/震动", "Locate your ring"),
+                active = state.findingDevice,
+                modifier = Modifier.weight(1f),
+            ) { vm.setFindDevice(!state.findingDevice) }
+        }
+    }
+    if (showCamera) {
+        QuickActionTile(
+            icon = "📸",
+            title = DisplayLabels.t("遥控拍照", "Remote Shutter"),
+            subtitle = if (state.cameraMode) DisplayLabels.t("点击退出拍照模式", "Tap to exit camera mode") else DisplayLabels.t("轻触戒指遥控手机拍照", "Tap ring to trigger shutter"),
+            active = state.cameraMode,
+            modifier = Modifier.fillMaxWidth(),
+        ) { vm.setCameraMode(!state.cameraMode) }
+    }
+
+    WsCard {
+        SectionHead(
+            title = DisplayLabels.t("戒指设置", "Ring Settings"),
+            subtitle = DisplayLabels.t("精简无屏交互，聚焦睡眠与健康监测", "Streamlined for screenless ring form factor"),
+        )
+        if (showAlarm) {
+            MenuRow(
+                icon = "⏰",
+                title = DisplayLabels.t("闹钟管理", "Alarms"),
+                subtitle = DisplayLabels.t("管理戒指震动闹钟", "Manage ring alarms"),
+                accentBg = palette.amberSoft,
+                onClick = { onOpenSettingsPage(DeviceSettingsPage.Alarms) },
+            )
+        }
+        MenuRow(
+            icon = "💧",
+            title = DisplayLabels.t("健康与生活提醒", "Health & Lifestyle Reminders"),
+            subtitle = DisplayLabels.t("久坐提醒、喝水提醒与勿扰模式", "Sedentary, hydration & do-not-disturb"),
+            accentBg = palette.emeraldSoft,
+            onClick = { onOpenSettingsPage(DeviceSettingsPage.Reminders) },
+        )
+        MenuRow(
+            icon = "👤",
+            title = DisplayLabels.t("个人资料与每日目标", "Profile & Daily Goals"),
+            subtitle = "${profile.nickname} · ${profile.stepGoal} ${DisplayLabels.t("步", "steps")}",
+            accentBg = palette.skySoft,
+            onClick = onOpenMeProfile,
+        )
+        MenuRow(
+            icon = "🛠️",
+            title = DisplayLabels.t("设备管理", "Device Management"),
+            subtitle = DisplayLabels.t("设备信息、全量同步、断连与重置", "Device info, full re-sync, disconnect & reset"),
+            accentBg = palette.coralSoft,
+            onClick = { onOpenSettingsPage(DeviceSettingsPage.DeviceManagement) },
+        )
+    }
+}
+
+@Composable
+private fun ScreenlessBandSettingsPane(
+    state: DemoUiState,
+    vm: DemoViewModel,
+    onOpenSettingsPage: (DeviceSettingsPage) -> Unit,
+    onOpenMeProfile: () -> Unit,
+) {
+    val palette = LocalWsPalette.current
+    val profile = state.userProfile
+
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        QuickActionTile(
+            icon = "🕒",
+            title = DisplayLabels.t("一键对时", "Sync Time"),
+            subtitle = DisplayLabels.t("同步手机时间", "Sync phone time"),
+            active = false,
+            modifier = Modifier.weight(1f),
+        ) { vm.syncTime() }
+        QuickActionTile(
+            icon = "📳",
+            title = DisplayLabels.t("震动找手环", "Find Band"),
+            subtitle = if (state.findingDevice) DisplayLabels.t("震动中，点击停止", "Vibrating, tap to stop") else DisplayLabels.t("震动定位手环", "Vibrate to locate"),
+            active = state.findingDevice,
+            modifier = Modifier.weight(1f),
+        ) { vm.setFindDevice(!state.findingDevice) }
+    }
+
     WsCard {
         SectionHead(
             title = DisplayLabels.t("无屏手环设置", "Screenless Band Settings"),
             subtitle = DisplayLabels.t("聚焦无声震动提醒与 24h 连续采集", "Focused on haptics & 24h continuous tracking"),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            WsButton(DisplayLabels.t("一键对时", "Sync Time"), { vm.syncTime() }, Modifier.weight(1f), WsButtonTone.Soft, compact = true)
-            WsButton(
-                if (state.findingDevice) DisplayLabels.t("停止震动", "Stop Find") else DisplayLabels.t("震动找手环", "Find Band"),
-                { vm.setFindDevice(!state.findingDevice) },
-                Modifier.weight(1f),
-                WsButtonTone.Subtle,
-                compact = true,
-            )
-        }
-    }
-    LifecycleActionsCard(vm)
-}
-
-@Composable
-private fun LifecycleActionsCard(vm: DemoViewModel) {
-    WsCard {
-        SectionHead(
-            title = DisplayLabels.t("设备生命周期（高危二次确认）", "Device Lifecycle"),
-            subtitle = DisplayLabels.t("支持断连、重启、解绑与恢复出厂", "Disconnect, reboot, unbind & factory reset"),
+        MenuRow(
+            icon = "⏰",
+            title = DisplayLabels.t("闹钟管理", "Alarms"),
+            subtitle = DisplayLabels.t("无声震动唤醒闹钟", "Silent haptic alarms"),
+            accentBg = palette.amberSoft,
+            onClick = { onOpenSettingsPage(DeviceSettingsPage.Alarms) },
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            WsButton(DisplayLabels.t("断开连接", "Disconnect"), { vm.disconnectCurrent() }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
-            WsButton(DisplayLabels.t("重启设备", "Reboot"), { vm.requestHighRisk(HighRiskAction.Reboot) }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            WsButton(DisplayLabels.t("解除绑定", "Unbind"), { vm.requestHighRisk(HighRiskAction.Unbind) }, Modifier.weight(1f), WsButtonTone.Danger, compact = true)
-            WsButton(DisplayLabels.t("恢复出厂", "Factory Reset"), { vm.requestHighRisk(HighRiskAction.FactoryReset) }, Modifier.weight(1f), WsButtonTone.Danger, compact = true)
-        }
+        MenuRow(
+            icon = "💧",
+            title = DisplayLabels.t("健康与生活提醒", "Health & Lifestyle Reminders"),
+            subtitle = DisplayLabels.t("久坐提醒、喝水提醒与勿扰模式", "Sedentary, hydration & do-not-disturb"),
+            accentBg = palette.emeraldSoft,
+            onClick = { onOpenSettingsPage(DeviceSettingsPage.Reminders) },
+        )
+        MenuRow(
+            icon = "👤",
+            title = DisplayLabels.t("个人资料与每日目标", "Profile & Daily Goals"),
+            subtitle = "${profile.nickname} · ${profile.stepGoal} ${DisplayLabels.t("步", "steps")}",
+            accentBg = palette.skySoft,
+            onClick = onOpenMeProfile,
+        )
+        MenuRow(
+            icon = "🛠️",
+            title = DisplayLabels.t("设备管理", "Device Management"),
+            subtitle = DisplayLabels.t("设备信息、全量同步、断连与重置", "Device info, full re-sync, disconnect & reset"),
+            accentBg = palette.coralSoft,
+            onClick = { onOpenSettingsPage(DeviceSettingsPage.DeviceManagement) },
+        )
     }
 }

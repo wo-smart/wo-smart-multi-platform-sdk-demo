@@ -34,6 +34,8 @@ class MeasureTab extends StatelessWidget {
         if (state.measurePane == MeasurePane.spot) SpotMeasurePane(controller: controller),
         if (state.measurePane == MeasurePane.sport) _sport(context, controller, state),
         if (state.measurePane == MeasurePane.auto) AutoMeasurePane(controller: controller),
+        const SizedBox(height: 12),
+        const MedicalDisclaimerBanner(),
       ],
     );
   }

@@ -353,6 +353,26 @@
   margin-top: 10rpx;
 }
 
+.card-detail-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid var(--border);
+}
+
+.card-detail-left {
+  font-size: 21rpx;
+  color: var(--text3);
+}
+
+.card-detail-right {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--primary);
+}
+
 .axis-lbl {
   font-size: 20rpx;
   color: var(--text3);

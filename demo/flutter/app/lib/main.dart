@@ -12,6 +12,7 @@ class WSBleSdkDemoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const MaterialApp(
+      title: 'FitKeep',
       debugShowCheckedModeBanner: false,
       home: WSBleDemoHomePage(),
     );

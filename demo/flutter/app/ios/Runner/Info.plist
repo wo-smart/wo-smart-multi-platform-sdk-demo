@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Ws Ble Sdk Demo App</string>
+	<string>FitKeep</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -27,9 +27,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>需要使用蓝牙扫描并连接 WS 穿戴设备。</string>
+	<string>FitKeep 需要使用蓝牙扫描并连接您的穿戴设备。</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>需要使用蓝牙与 WS 穿戴设备通信。</string>
+	<string>FitKeep 需要使用蓝牙与您的穿戴设备保持通信。</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

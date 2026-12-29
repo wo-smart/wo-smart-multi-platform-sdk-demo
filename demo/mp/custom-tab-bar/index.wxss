@@ -12,7 +12,7 @@
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: 10rpx;
   height: 124rpx;
   padding: 10rpx;
   border-radius: 44rpx;
@@ -34,20 +34,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12rpx;
-  padding: 0 18rpx;
+  gap: 10rpx;
+  padding: 0 14rpx;
   box-sizing: border-box;
   min-width: 0;
 }
 
-.tab-hub {
-  flex: 0.9;
+.tab-side {
+  flex: 0.72;
+  flex-direction: column;
+  gap: 4rpx;
   background: transparent;
 }
 
 .tab-ws {
-  flex: 1.45;
+  flex: 1.56;
   background: rgba(37, 99, 235, 0.09);
+  padding: 0 18rpx;
 }
 
 .dark .tab-ws {
@@ -63,7 +66,8 @@
 }
 
 .tab-icon {
-  font-size: 34rpx;
+  font-size: 32rpx;
+  line-height: 1;
   color: #475569;
   flex-shrink: 0;
 }
@@ -73,6 +77,21 @@
 }
 
 .tab-item.active .tab-icon {
+  color: #FFFFFF;
+}
+
+.tab-side-title {
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #0F172A;
+  white-space: nowrap;
+}
+
+.dark .tab-side-title {
+  color: #F8FAFC;
+}
+
+.tab-item.active .tab-side-title {
   color: #FFFFFF;
 }
 
@@ -87,9 +106,8 @@
   min-width: 0;
 }
 
-/* High-contrast dark text when unselected in light mode */
 .tab-title {
-  font-size: 26rpx;
+  font-size: 25rpx;
   font-weight: 800;
   color: #0F172A;
   white-space: nowrap;

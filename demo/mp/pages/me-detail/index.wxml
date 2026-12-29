@@ -1,0 +1,203 @@
+<view class="page-root secondary-page {{theme === 'dark' ? 'dark' : ''}}">
+  <!-- 1. Profile & Avatar -->
+  <block wx:if="{{section === 'profile'}}">
+    <view class="card">
+      <view class="section-head">
+        <view>
+          <view class="section-title">{{locale === 'en' ? 'Avatar' : '头像设置'}}</view>
+          <view class="section-sub">{{locale === 'en' ? 'Saved locally on this phone only, never uploaded' : '仅保存在本机，不会上传至云端'}}</view>
+        </view>
+      </view>
+
+      <view class="avatar-preview-row">
+        <view class="avatar-preview-lg">
+          <image wx:if="{{avatarType === 'photo' && avatarPath}}" class="avatar-img" src="{{avatarPath}}" mode="aspectFill" />
+          <view wx:else class="avatar-preset-fill" style="background: {{activePreset.bg}};">
+            <text class="avatar-emoji-lg">{{activePreset.emoji}}</text>
+          </view>
+        </view>
+        <view class="avatar-photo-actions">
+          <view class="btn btn-soft btn-compact" bindtap="onChooseLocalPhoto">
+            {{locale === 'en' ? 'Choose Local Photo' : '从相册选择照片'}}
+          </view>
+          <view class="hint-text mt-12">{{locale === 'en' ? 'Or pick a built-in preset below' : '也可直接选用下方预设头像'}}</view>
+        </view>
+      </view>
+
+      <view class="preset-row">
+        <view
+          wx:for="{{avatarPresets}}"
+          wx:key="id"
+          class="preset-circle {{avatarType === 'preset' && avatarPresetId === item.id ? 'active' : ''}}"
+          style="background: {{item.bg}};"
+          data-id="{{item.id}}"
+          bindtap="onPickAvatarPreset"
+        >{{item.emoji}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-head">
+        <view class="section-title">{{locale === 'en' ? 'Basic Information' : '基础资料'}}</view>
+      </view>
+
+      <view class="field-block">
+        <view class="form-lbl mb-8">{{locale === 'en' ? 'Nickname' : '昵称'}}</view>
+        <input class="form-input" maxlength="20" value="{{nickname}}" data-field="nickname" bindinput="onInput" placeholder="Alex" />
+      </view>
+
+      <view class="form-row">
+        <view class="form-lbl">{{locale === 'en' ? 'Gender' : '性别'}}</view>
+        <view class="chip-group">
+          <view class="chip {{gender === 'male' ? 'active' : ''}}" data-gender="male" bindtap="onPickGender">{{locale === 'en' ? 'Male' : '男'}}</view>
+          <view class="chip {{gender === 'female' ? 'active' : ''}}" data-gender="female" bindtap="onPickGender">{{locale === 'en' ? 'Female' : '女'}}</view>
+        </view>
+      </view>
+
+      <view class="grid-3 mt-16">
+        <view>
+          <view class="form-lbl mb-8">{{locale === 'en' ? 'Birth Year' : '出生年份'}}</view>
+          <input class="form-input mono" type="number" maxlength="4" value="{{birthYear}}" data-field="birthYear" bindinput="onInput" />
+        </view>
+        <view>
+          <view class="form-lbl mb-8">{{locale === 'en' ? 'Height (cm)' : '身高 (cm)'}}</view>
+          <input class="form-input mono" type="number" maxlength="3" value="{{heightCm}}" data-field="heightCm" bindinput="onInput" />
+        </view>
+        <view>
+          <view class="form-lbl mb-8">{{locale === 'en' ? 'Weight (kg)' : '体重 (kg)'}}</view>
+          <input class="form-input mono" type="number" maxlength="3" value="{{weightKg}}" data-field="weightKg" bindinput="onInput" />
+        </view>
+      </view>
+
+      <view class="btn-row mt-24">
+        <view class="btn btn-primary" bindtap="onSaveProfile">
+          {{locale === 'en' ? 'Save & Sync to Device' : '保存并同步到设备'}}
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 2. Daily Goals -->
+  <block wx:elif="{{section === 'goals'}}">
+    <view class="card">
+      <view class="section-head">
+        <view>
+          <view class="section-title">{{locale === 'en' ? 'Daily Step Goal' : '每日步数目标'}}</view>
+          <view class="section-sub">{{locale === 'en' ? 'Recommended 8,000 – 10,000 steps per day' : '建议每日步行 8,000 – 10,000 步'}}</view>
+        </view>
+      </view>
+      <input class="form-input mono" type="number" maxlength="6" value="{{stepGoal}}" data-field="stepGoal" bindinput="onInput" />
+      <view class="preset-chips">
+        <view class="chip {{stepGoal === '6000' ? 'active' : ''}}" data-val="6000" bindtap="onPickStepPreset">6000</view>
+        <view class="chip {{stepGoal === '8000' ? 'active' : ''}}" data-val="8000" bindtap="onPickStepPreset">8000</view>
+        <view class="chip {{stepGoal === '10000' ? 'active' : ''}}" data-val="10000" bindtap="onPickStepPreset">10000</view>
+        <view class="chip {{stepGoal === '12000' ? 'active' : ''}}" data-val="12000" bindtap="onPickStepPreset">12000</view>
+      </view>
+
+      <view class="grid-2 mt-24">
+        <view>
+          <view class="form-lbl mb-8">{{locale === 'en' ? 'Sleep Goal (hrs)' : '睡眠目标（小时）'}}</view>
+          <input class="form-input mono" type="digit" maxlength="4" value="{{sleepGoalHours}}" data-field="sleepGoalHours" bindinput="onInput" />
+        </view>
+        <view>
+          <view class="form-lbl mb-8">{{locale === 'en' ? 'Active kcal' : '活动热量（千卡）'}}</view>
+          <input class="form-input mono" type="number" maxlength="4" value="{{calorieGoal}}" data-field="calorieGoal" bindinput="onInput" />
+        </view>
+      </view>
+
+      <view class="btn-row mt-24">
+        <view class="btn btn-primary" bindtap="onSaveGoals">
+          {{locale === 'en' ? 'Save & Sync Goals' : '保存并同步目标'}}
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 3. Units & Sync Preferences -->
+  <block wx:elif="{{section === 'preferences'}}">
+    <view class="card">
+      <view class="form-row">
+        <view>
+          <view class="form-lbl">{{locale === 'en' ? 'Auto-Sync on Connect' : '连接设备自动下发资料与目标'}}</view>
+          <view class="form-desc">{{locale === 'en' ? 'Automatically sync profile & step goal when device connects' : '每次连上手表 / 戒指 / 手环后自动同步个人信息'}}</view>
+        </view>
+        <switch checked="{{autoSyncOnConnect}}" color="#2563EB" data-key="autoSyncOnConnect" bindchange="onTogglePref" />
+      </view>
+
+      <view class="form-row">
+        <view>
+          <view class="form-lbl">{{locale === 'en' ? 'Metric Units (km / cm / kg)' : '公制单位（km / cm / kg）'}}</view>
+          <view class="form-desc">{{locale === 'en' ? 'Display distance, height and weight in metric' : '距离、身高与体重使用公制显示'}}</view>
+        </view>
+        <switch checked="{{unitMetric}}" color="#2563EB" data-key="unitMetric" bindchange="onTogglePref" />
+      </view>
+
+      <view class="form-row">
+        <view>
+          <view class="form-lbl">{{locale === 'en' ? 'Temperature in °C' : '温度单位 °C'}}</view>
+          <view class="form-desc">{{locale === 'en' ? 'Use Celsius for body temperature trends' : '体温趋势默认使用摄氏度显示'}}</view>
+        </view>
+        <switch checked="{{tempCelsius}}" color="#2563EB" data-key="tempCelsius" bindchange="onTogglePref" />
+      </view>
+
+      <view class="form-row">
+        <view>
+          <view class="form-lbl">{{locale === 'en' ? '24-Hour Clock' : '24 小时制'}}</view>
+          <view class="form-desc">{{locale === 'en' ? 'Use 24-hour time format across charts and alarms' : '图表与闹钟时间统一使用 24 小时制'}}</view>
+        </view>
+        <switch checked="{{hour24}}" color="#2563EB" data-key="hour24" bindchange="onTogglePref" />
+      </view>
+    </view>
+  </block>
+
+  <!-- 4. Privacy & Health Disclaimer -->
+  <block wx:elif="{{section === 'privacy'}}">
+    <view class="card">
+      <view class="section-head">
+        <view class="section-title">{{locale === 'en' ? 'Local Data & Privacy' : '隐私与本地存储说明'}}</view>
+      </view>
+      <view class="body-para">
+        {{locale === 'en'
+          ? 'FitKeep respects your privacy. Your personal profile (avatar, nickname, height, weight), daily health trends, and workout history are stored locally on your device only. No account registration is required, and your local photos and health records are never uploaded to third-party servers without your consent.'
+          : 'FitKeep 尊重您的个人隐私。您的个人档案（头像、昵称、身高体重）、每日健康趋势与运动记录均仅保存在您的手机本地存储中，无需注册账号即可完整使用，不会在未经授权的情况下上传至第三方服务器。'}}
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-head">
+        <view class="section-title">{{locale === 'en' ? 'Non-Medical Wellness Notice' : '非医疗器械健康声明'}}</view>
+      </view>
+      <view class="disclaimer-banner">⚕️ {{t.disclaimerText}}</view>
+      <view class="body-para">
+        {{locale === 'en'
+          ? 'If you feel unwell or notice persistent abnormal readings, please consult a qualified healthcare professional.'
+          : '如您感到身体不适或发现数据持续异常，请及时前往正规医疗机构咨询专业医生。'}}
+      </view>
+    </view>
+  </block>
+
+  <!-- 5. About FitKeep -->
+  <block wx:else>
+    <view class="card about-hero">
+      <view class="about-logo">💚</view>
+      <view class="about-name">FitKeep</view>
+      <view class="about-ver">{{locale === 'en' ? 'Version 1.3.0' : '版本 v1.3.0'}}</view>
+      <view class="about-desc">
+        {{locale === 'en'
+          ? 'Multi-category smart wearable health companion for Smart Watches, Smart Rings, and Screenless Bands.'
+          : '支持智能手表、智能戒指与无屏健康手环的多品类穿戴健康助手。'}}
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="form-row">
+        <view class="form-lbl">{{locale === 'en' ? 'Data Storage' : '数据存储方式'}}</view>
+        <view class="form-desc">{{locale === 'en' ? 'On-device local storage' : '本机离线存储'}}</view>
+      </view>
+      <view class="form-row">
+        <view class="form-lbl">{{locale === 'en' ? 'Supported Wearables' : '支持品类'}}</view>
+        <view class="form-desc">{{locale === 'en' ? 'Watch · Ring · Band' : '手表 · 戒指 · 无屏手环'}}</view>
+      </view>
+    </view>
+  </block>
+</view>

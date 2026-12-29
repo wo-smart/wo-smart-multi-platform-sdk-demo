@@ -5,5 +5,7 @@
     class="ws-canvas"
     bindtouchstart="onTouch"
     bindtouchmove="onTouch"
+    bindtouchend="onTouchEnd"
+    bindtouchcancel="onTouchEnd"
   ></canvas>
 </view>

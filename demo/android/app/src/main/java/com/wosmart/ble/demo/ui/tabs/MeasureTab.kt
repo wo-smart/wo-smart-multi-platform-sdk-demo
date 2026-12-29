@@ -63,6 +63,7 @@ import com.wosmart.ble.demo.DemoViewModel
 import com.wosmart.ble.demo.sdk.CapabilityGate
 import com.wosmart.ble.demo.sdk.DisplayLabels
 import com.wosmart.ble.demo.ui.components.HintText
+import com.wosmart.ble.demo.ui.components.NonMedicalDisclaimer
 import com.wosmart.ble.demo.ui.components.SectionHead
 import com.wosmart.ble.demo.ui.components.SegBar
 import com.wosmart.ble.demo.ui.components.WsButton
@@ -103,6 +104,7 @@ fun MeasureTab(state: DemoUiState, vm: DemoViewModel) {
             1 -> SportPane(state, vm)
             else -> AutoMeasurePane(state, vm)
         }
+        NonMedicalDisclaimer()
     }
 }
 
@@ -210,7 +212,7 @@ internal fun SpotMeasurePane(
         if (isSyncing && !measuring) {
             HintText(DisplayLabels.t("数据同步中，同步完成后可开始点测。", "Syncing health data; spot measure unlocks once finished."))
         } else if (capabilitiesReady && !supported) {
-            HintText(DisplayLabels.t("当前设备不支持该点测，入口已按能力位柔和置灰。", "Not supported by this device; dimmed via capabilities."))
+            HintText(DisplayLabels.t("当前设备不支持该指标点测。", "This measurement is not supported by the connected device."))
         } else if (!capabilitiesReady) {
             HintText(
                 DisplayLabels.t(
@@ -281,7 +283,7 @@ private fun SportPane(state: DemoUiState, vm: DemoViewModel) {
         }
     }
     WsCard {
-        SectionHead(DisplayLabels.t("设备支持运动列表", "Supported Sports"), "readSupportedSports()")
+        SectionHead(DisplayLabels.t("设备支持运动列表", "Supported Sports"), DisplayLabels.t("选择设备支持的运动类型", "Select a supported workout"))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (state.supportedSports.isEmpty()) {
                 HintText(DisplayLabels.t("尚未读取运动类型。进入本页会自动尝试读取。", "No sports loaded yet. Opening this tab triggers a read."))
@@ -314,7 +316,7 @@ private fun SportPane(state: DemoUiState, vm: DemoViewModel) {
 internal fun AutoMeasurePane(state: DemoUiState, vm: DemoViewModel) {
     val palette = LocalWsPalette.current
     WsCard {
-        SectionHead(DisplayLabels.t("自动监测计划", "Auto Monitoring"), "readAllAutoMeasures()", trailing = {
+        SectionHead(DisplayLabels.t("自动监测计划", "Auto Monitoring"), DisplayLabels.t("定时后台采样与异常提醒", "Scheduled monitoring & alerts"), trailing = {
             WsButton(DisplayLabels.t("刷新", "Refresh"), { vm.loadAutoMeasures() }, tone = WsButtonTone.Soft, compact = true)
         })
         if (state.autoMeasures.isEmpty()) {
@@ -360,8 +362,8 @@ internal fun AutoMeasurePane(state: DemoUiState, vm: DemoViewModel) {
                     Text(DisplayLabels.t("心率过高预警", "High HR Alert"), color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
                     Text(
                         DisplayLabels.t(
-                            "阈值 ${alert.highBpm ?: 160} bpm · ${if (canWrite) "可写" else "只读/门控"}",
-                            "Threshold ${alert.highBpm ?: 160} bpm · ${if (canWrite) "Writable" else "Read-Only"}",
+                            "阈值 ${alert.highBpm ?: 160} bpm",
+                            "Threshold ${alert.highBpm ?: 160} bpm",
                         ),
                         color = palette.text2,
                         fontSize = 11.5.sp,

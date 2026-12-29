@@ -4,6 +4,15 @@ import WSBleSDK
 struct HomeView: View {
     @EnvironmentObject private var controller: DemoController
     @State private var detailWorkout: WSSportRecord?
+    @State private var detailHealthMetric: HealthMetricKind?
+    @State private var activeMeSubPage: MeSubPage?
+    @State private var activeSettingsSubPage: DeviceSettingsSubPage?
+
+    private var activeDeviceDisplayName: String {
+        let activeDev = controller.ui.sessions.first { $0.snapshot.sessionKey == controller.ui.currentSessionKey }
+        return activeDev.map { DisplayLabels.displayText($0.name, fallback: $0.snapshot.deviceId) }
+            ?? controller.ui.activeCategory.title
+    }
 
     var body: some View {
         let _ = controller.ui.isEnglish
@@ -21,13 +30,34 @@ struct HomeView: View {
                     }
                 )
             } else if let record = detailWorkout {
-                let activeDev = controller.ui.sessions.first { $0.snapshot.sessionKey == controller.ui.currentSessionKey }
-                let devName = activeDev.map { DisplayLabels.displayText($0.name, fallback: $0.snapshot.deviceId) }
-                    ?? controller.ui.activeCategory.title
                 SportDetailView(
                     record: record,
-                    deviceName: devName,
+                    deviceName: activeDeviceDisplayName,
                     onBack: { detailWorkout = nil }
+                )
+            } else if let mePage = activeMeSubPage {
+                MeSubPageView(
+                    page: mePage,
+                    backTitle: controller.selectedTab == .me
+                        ? DisplayLabels.t("← 我的", "← Me")
+                        : DisplayLabels.t("← 返回", "← Back"),
+                    onBack: { activeMeSubPage = nil }
+                )
+            } else if let metric = detailHealthMetric {
+                HealthMetricDetailView(
+                    metric: metric,
+                    deviceName: activeDeviceDisplayName,
+                    onBack: { detailHealthMetric = nil },
+                    onOpenGoals: {
+                        detailHealthMetric = nil
+                        activeMeSubPage = .goals
+                    }
+                )
+            } else if let settingsPage = activeSettingsSubPage {
+                DeviceSettingsDetailView(
+                    page: settingsPage,
+                    deviceName: activeDeviceDisplayName,
+                    onBack: { activeSettingsSubPage = nil }
                 )
             } else {
                 VStack(spacing: 0) {
@@ -50,14 +80,27 @@ struct HomeView: View {
                                 },
                                 onOpenSportDetail: { record in
                                     detailWorkout = record
+                                },
+                                onOpenHealthMetric: { metric in
+                                    detailHealthMetric = metric
+                                },
+                                onOpenSettingsPage: { page in
+                                    activeSettingsSubPage = page
+                                },
+                                onOpenMeProfile: {
+                                    activeMeSubPage = .profile
                                 }
                             )
+                        case .me:
+                            MeTabView { page in
+                                activeMeSubPage = page
+                            }
                         }
                     }
                     .padding(.bottom, 92)
                 }
 
-                floatingTwoTabNav(palette: palette, onlineCount: online)
+                floatingThreeTabNav(palette: palette, onlineCount: online)
             }
 
             dialogs
@@ -91,9 +134,14 @@ struct HomeView: View {
 
     private func topBar(palette: WSPalette, online: Int) -> some View {
         let btOn = controller.ui.adapterState == .poweredOn
-        let title = controller.selectedTab == .hub
-            ? DisplayLabels.t("设备", "Devices")
-            : controller.ui.activeCategory.title
+        let isMeTab = controller.selectedTab == .me
+        let title: String = {
+            switch controller.selectedTab {
+            case .hub: return DisplayLabels.t("设备", "Devices")
+            case .workspace: return controller.ui.activeCategory.title
+            case .me: return DisplayLabels.t("我的", "Me")
+            }
+        }()
         let btLabel = bluetoothLabel(state: controller.ui.adapterState, online: online)
 
         return HStack(alignment: .center, spacing: 8) {
@@ -103,39 +151,43 @@ struct HomeView: View {
                     .foregroundColor(palette.text1)
                     .lineLimit(1)
 
-                Button {
-                    controller.toast(btLabel)
-                } label: {
-                    HStack(spacing: 5) {
-                        Circle()
-                            .fill(btOn ? palette.emerald : palette.coral)
-                            .frame(width: 6, height: 6)
-                        Text(btLabel)
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundColor(btOn ? palette.emerald : palette.coral)
-                            .lineLimit(1)
+                if !isMeTab {
+                    Button {
+                        controller.toast(btLabel)
+                    } label: {
+                        HStack(spacing: 5) {
+                            Circle()
+                                .fill(btOn ? palette.emerald : palette.coral)
+                                .frame(width: 6, height: 6)
+                            Text(btLabel)
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundColor(btOn ? palette.emerald : palette.coral)
+                                .lineLimit(1)
+                        }
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(btOn ? palette.emeraldSoft : palette.coralSoft)
+                        .clipShape(Capsule())
                     }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(btOn ? palette.emeraldSoft : palette.coralSoft)
-                    .clipShape(Capsule())
+                    .accessibilityIdentifier("bluetooth_status_capsule")
                 }
-                .accessibilityIdentifier("bluetooth_status_capsule")
             }
 
             Spacer(minLength: 4)
 
             HStack(spacing: 7) {
-                WSButton(
-                    controller.ui.isEnglish ? "+ Scan" : "＋ 扫描",
-                    tone: .primary,
-                    compact: true,
-                    identifier: "top_scan_button"
-                ) {
-                    if !controller.ui.permissionsGranted {
-                        Task { await controller.requestPermissions() }
-                    } else {
-                        controller.openScanPage()
+                if !isMeTab {
+                    WSButton(
+                        controller.ui.isEnglish ? "+ Scan" : "＋ 扫描",
+                        tone: .primary,
+                        compact: true,
+                        identifier: "top_scan_button"
+                    ) {
+                        if !controller.ui.permissionsGranted {
+                            Task { await controller.requestPermissions() }
+                        } else {
+                            controller.openScanPage()
+                        }
                     }
                 }
 
@@ -173,7 +225,7 @@ struct HomeView: View {
         .padding(.bottom, 8)
     }
 
-    private func floatingTwoTabNav(palette: WSPalette, onlineCount: Int) -> some View {
+    private func floatingThreeTabNav(palette: WSPalette, onlineCount: Int) -> some View {
         let cat = controller.ui.activeCategory
         let catSessions = controller.ui.sessions.filter { DeviceCategory.fromDeviceType($0.snapshot.deviceType) == cat }
         let active = catSessions.first { $0.snapshot.sessionKey == controller.ui.currentSessionKey } ?? catSessions.first
@@ -186,74 +238,90 @@ struct HomeView: View {
                 let bat = active.snapshot.state.battery.map { " · \($0.percent)%" } ?? ""
                 return DisplayLabels.t("已连接", "Online") + bat
             }
-            return DisplayLabels.t("未连接 · 点击查看", "Offline · Preview")
+            return DisplayLabels.t("未连接 · 点击查看", "Offline · View")
         }()
 
         let hubActive = controller.selectedTab == .hub
         let wsActive = controller.selectedTab == .workspace
+        let meActive = controller.selectedTab == .me
 
         return GeometryReader { geo in
-            let innerWidth = max(0, geo.size.width - 18) // padding 6*2 + spacing 6
-            let tab1Width = innerWidth * (0.88 / 2.30)
-            let tab2Width = innerWidth * (1.42 / 2.30)
+            let innerWidth = max(0, geo.size.width - 24) // padding 6*2 + spacing 6*2
+            let sideWidth = innerWidth * 0.25
+            let centerWidth = innerWidth * 0.50
 
             HStack(spacing: 6) {
-                // Tab 1: Device Hub
+                // Tab 1: Devices
                 Button {
                     Task { await controller.selectTab(.hub) }
                 } label: {
-                    HStack(spacing: 7) {
+                    VStack(spacing: 3) {
                         Image(systemName: "square.grid.2x2.fill")
                             .font(.system(size: 16))
                             .foregroundColor(hubActive ? .white : palette.text2)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(DisplayLabels.t("设备", "Devices"))
-                                .font(.system(size: 13, weight: .heavy))
-                                .foregroundColor(hubActive ? .white : palette.text1)
-                            Text(DisplayLabels.t("3 类 · \(onlineCount) 在线", "3 Types · \(onlineCount)"))
-                                .font(.system(size: 10))
-                                .foregroundColor(hubActive ? Color.white.opacity(0.85) : palette.text3)
-                                .lineLimit(1)
-                        }
+                        Text(DisplayLabels.t("设备", "Devices"))
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundColor(hubActive ? .white : palette.text1)
+                            .lineLimit(1)
                     }
-                    .frame(width: tab1Width, height: 56)
+                    .frame(width: sideWidth, height: 56)
                     .background(hubActive ? palette.primary : Color.clear)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("tab_hub")
 
-                // Tab 2: Active Category Workspace (Wider & Prominent)
+                // Tab 2: Active Category Workspace (Wider Highlighted Pill)
                 Button {
                     Task { await controller.selectTab(.workspace) }
                 } label: {
-                    HStack(spacing: 8) {
-                        Text(cat.emoji).font(.system(size: 18))
+                    HStack(spacing: 7) {
+                        Text(cat.emoji).font(.system(size: 17))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(tab2Title)
-                                .font(.system(size: 13, weight: .heavy))
+                                .font(.system(size: 12.5, weight: .heavy))
                                 .foregroundColor(wsActive ? .white : palette.text1)
                                 .lineLimit(1)
-                            HStack(spacing: 5) {
+                            HStack(spacing: 4) {
                                 if isActiveReady {
                                     Circle()
                                         .fill(wsActive ? Color(hex: 0x34D399) : palette.emerald)
                                         .frame(width: 6, height: 6)
                                 }
                                 Text(tab2Sub)
-                                    .font(.system(size: 10.5, weight: .semibold))
-                                    .foregroundColor(wsActive ? Color.white.opacity(0.92) : palette.text1.opacity(0.78))
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .foregroundColor(wsActive ? Color.white.opacity(0.92) : palette.text2)
                                     .lineLimit(1)
                             }
                         }
                     }
                     .padding(.horizontal, 10)
-                    .frame(width: tab2Width, height: 56)
-                    .background(wsActive ? palette.primary : palette.primarySoft.opacity(0.45))
+                    .frame(width: centerWidth, height: 56)
+                    .background(wsActive ? palette.primary : palette.primarySoft.opacity(0.5))
                     .clipShape(RoundedRectangle(cornerRadius: 20))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("tab_workspace")
+
+                // Tab 3: Me
+                Button {
+                    Task { await controller.selectTab(.me) }
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: "person.crop.circle.fill")
+                            .font(.system(size: 16))
+                            .foregroundColor(meActive ? .white : palette.text2)
+                        Text(DisplayLabels.t("我的", "Me"))
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundColor(meActive ? .white : palette.text1)
+                            .lineLimit(1)
+                    }
+                    .frame(width: sideWidth, height: 56)
+                    .background(meActive ? palette.primary : Color.clear)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("tab_me")
             }
             .padding(6)
             .background(palette.elevated)

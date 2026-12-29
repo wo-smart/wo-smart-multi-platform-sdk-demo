@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "ws-chart": "../ws-chart/index"
+  }
+}

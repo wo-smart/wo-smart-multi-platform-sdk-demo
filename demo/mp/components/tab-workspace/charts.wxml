@@ -1,9 +1,9 @@
-<!-- Reusable 8 V2 Health Chart Templates (HiDPI 2D Canvas aligned with Android / iOS / Flutter V2) -->
+<!-- Reusable 8 V3 Health Chart Templates (HiDPI 2D Canvas + Header & Footer Tap to Health Detail) -->
 
 <!-- 1. Steps Chart -->
 <template name="chart-steps">
   <view class="card">
-    <view class="section-head">
+    <view class="section-head" data-metric="steps" bindtap="onOpenHealthDetail">
       <view>
         <view class="section-title">{{t.chartSteps}}</view>
         <view class="section-sub">{{stepChart.totalDistanceKm}} km · {{stepChart.totalCalories}} kcal</view>
@@ -29,13 +29,17 @@
         <text wx:for="{{stepChart.xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
       </view>
     </block>
+    <view class="card-detail-foot" data-metric="steps" bindtap="onOpenHealthDetail">
+      <text class="card-detail-left">{{t.cardDetailLeft}}</text>
+      <text class="card-detail-right">{{t.cardDetailRight}}</text>
+    </view>
   </view>
 </template>
 
 <!-- 2. Sleep Chart (1D 4-stage Hypnogram / 7D-30D Stacked Bars) -->
 <template name="chart-sleep">
   <view class="card">
-    <view class="section-head">
+    <view class="section-head" data-metric="sleep" bindtap="onOpenHealthDetail">
       <view>
         <view class="section-title">{{t.chartSleep}}</view>
         <view class="section-sub">{{historyDays <= 1 ? t.chartSleep1dSub : t.chartSleepMultiSub}}</view>
@@ -96,13 +100,17 @@
         </view>
       </block>
     </block>
+    <view class="card-detail-foot" data-metric="sleep" bindtap="onOpenHealthDetail">
+      <text class="card-detail-left">{{t.cardDetailLeft}}</text>
+      <text class="card-detail-right">{{t.cardDetailRight}}</text>
+    </view>
   </view>
 </template>
 
 <!-- 3. Heart Rate Chart (1D Smooth Area Curve / 7D-30D Min-Max Range) -->
 <template name="chart-hr">
   <view class="card">
-    <view class="section-head">
+    <view class="section-head" data-metric="heartRate" bindtap="onOpenHealthDetail">
       <view>
         <view class="section-title">{{t.chartHr}}</view>
         <view class="section-sub">{{historyDays <= 1 ? t.chartHr1dSub : t.chartHrMultiSub}}</view>
@@ -150,13 +158,17 @@
         </view>
       </block>
     </block>
+    <view class="card-detail-foot" data-metric="heartRate" bindtap="onOpenHealthDetail">
+      <text class="card-detail-left">{{t.cardDetailLeft}}</text>
+      <text class="card-detail-right">{{t.cardDetailRight}}</text>
+    </view>
   </view>
 </template>
 
 <!-- 4. SpO2 Chart (90%-100% Smooth Line) -->
 <template name="chart-spo2">
   <view class="card">
-    <view class="section-head">
+    <view class="section-head" data-metric="spO2" bindtap="onOpenHealthDetail">
       <view>
         <view class="section-title">{{t.chartSpo2}}</view>
         <view class="section-sub">{{t.chartSpo2Sub}}</view>
@@ -182,13 +194,17 @@
         <text wx:for="{{spo2Chart.xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
       </view>
     </block>
+    <view class="card-detail-foot" data-metric="spO2" bindtap="onOpenHealthDetail">
+      <text class="card-detail-left">{{t.cardDetailLeft}}</text>
+      <text class="card-detail-right">{{t.cardDetailRight}}</text>
+    </view>
   </view>
 </template>
 
 <!-- 5. Blood Pressure Dumbbell Chart -->
 <template name="chart-bp">
   <view class="card">
-    <view class="section-head">
+    <view class="section-head" data-metric="bloodPressure" bindtap="onOpenHealthDetail">
       <view>
         <view class="section-title">{{t.chartBp}}</view>
         <view class="section-sub">{{t.chartBpSub}}</view>
@@ -214,13 +230,17 @@
         <text wx:for="{{bpChart.xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
       </view>
     </block>
+    <view class="card-detail-foot" data-metric="bloodPressure" bindtap="onOpenHealthDetail">
+      <text class="card-detail-left">{{t.cardDetailLeft}}</text>
+      <text class="card-detail-right">{{t.cardDetailRight}}</text>
+    </view>
   </view>
 </template>
 
 <!-- 6. Temperature Chart (36.5°C Baseline Smooth Line) -->
 <template name="chart-temp">
   <view class="card">
-    <view class="section-head">
+    <view class="section-head" data-metric="temperature" bindtap="onOpenHealthDetail">
       <view>
         <view class="section-title">{{t.chartTemp}}</view>
         <view class="section-sub">{{t.chartTempSub}}</view>
@@ -246,13 +266,17 @@
         <text wx:for="{{tempChart.xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
       </view>
     </block>
+    <view class="card-detail-foot" data-metric="temperature" bindtap="onOpenHealthDetail">
+      <text class="card-detail-left">{{t.cardDetailLeft}}</text>
+      <text class="card-detail-right">{{t.cardDetailRight}}</text>
+    </view>
   </view>
 </template>
 
 <!-- 7. Stress 4-Zone Bar Chart -->
 <template name="chart-stress">
   <view class="card">
-    <view class="section-head">
+    <view class="section-head" data-metric="stress" bindtap="onOpenHealthDetail">
       <view>
         <view class="section-title">{{t.chartStress}}</view>
         <view class="section-sub">{{t.chartStressSub}}</view>
@@ -278,13 +302,17 @@
         <text wx:for="{{stressChart.xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
       </view>
     </block>
+    <view class="card-detail-foot" data-metric="stress" bindtap="onOpenHealthDetail">
+      <text class="card-detail-left">{{t.cardDetailLeft}}</text>
+      <text class="card-detail-right">{{t.cardDetailRight}}</text>
+    </view>
   </view>
 </template>
 
 <!-- 8. HRV Recovery Trend Chart -->
 <template name="chart-hrv">
   <view class="card">
-    <view class="section-head">
+    <view class="section-head" data-metric="hrv" bindtap="onOpenHealthDetail">
       <view>
         <view class="section-title">{{t.chartHrv}}</view>
         <view class="section-sub">{{t.chartHrvSub}}</view>
@@ -310,5 +338,9 @@
         <text wx:for="{{hrvChart.xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
       </view>
     </block>
+    <view class="card-detail-foot" data-metric="hrv" bindtap="onOpenHealthDetail">
+      <text class="card-detail-left">{{t.cardDetailLeft}}</text>
+      <text class="card-detail-right">{{t.cardDetailRight}}</text>
+    </view>
   </view>
 </template>

@@ -1,6 +1,6 @@
 <import src="./charts.wxml" />
 
-<view class="page-root {{theme === 'dark' ? 'dark' : ''}}">
+<view class="tab-shell {{theme === 'dark' ? 'dark' : ''}}">
   <!-- V2 Unified Top Bar -->
   <view class="top-bar">
     <view class="top-left">
@@ -127,6 +127,8 @@
         <template wx:if="{{showHrv}}" is="chart-hrv" data="{{t, hrvChart, tooltips, activeIdx, theme, locale}}" />
         <template wx:if="{{showStress}}" is="chart-stress" data="{{t, stressChart, tooltips, activeIdx, theme, locale}}" />
       </block>
+
+      <view class="disclaimer-banner">⚕️ {{t.disclaimerText}}</view>
     </block>
 
     <!-- ==================== Spot Measure & Auto Monitor (Watch/Ring Sub-Tab 1) ==================== -->
@@ -184,6 +186,8 @@
           </view>
         </view>
       </view>
+
+      <view class="disclaimer-banner">⚕️ {{t.disclaimerText}}</view>
     </block>
 
     <!-- ==================== Sport Sub-Tab (Watch/Ring Sub-Tab 2; Band Sub-Tab 1) ==================== -->
@@ -248,7 +252,7 @@
       </view>
     </block>
 
-    <!-- ==================== Settings Sub-Tab (Watch/Ring Sub-Tab 3; Band Sub-Tab 2) ==================== -->
+    <!-- ==================== Settings Sub-Tab (V3 Grouped Menu + Secondary Settings Views) ==================== -->
     <block wx:else>
       <!-- Watch Settings -->
       <block wx:if="{{activeCategory === 'watch'}}">
@@ -288,70 +292,67 @@
           <view wx:if="{{lastInteractNotice}}" class="pill pill-emerald mt-16">{{lastInteractNotice}}</view>
         </view>
 
-        <view wx:if="{{showWatchAlarm}}" class="card">
-          <view class="section-head">
-            <view class="section-title">{{t.alarmTitle}}</view>
-            <view class="inline-actions">
-              <view class="btn btn-subtle btn-compact flex-none" bindtap="onReadAlarms">{{t.btnRead}}</view>
-              <view class="btn btn-soft btn-compact flex-none" bindtap="onOpenAlarmSheet">{{t.btnAdd}}</view>
+        <view class="menu-card">
+          <view wx:if="{{showWatchAlarm}}" class="menu-row" data-section="alarms" bindtap="onOpenSettingsDetail">
+            <view class="menu-ico menu-ico-amber">⏰</view>
+            <view class="menu-main">
+              <view class="menu-title">{{locale === 'en' ? 'Alarms' : '闹钟管理'}}</view>
+              <view class="menu-sub">{{locale === 'en' ? 'Add, toggle & delete watch alarms' : '新增、编辑与开关手表闹钟'}}</view>
+            </view>
+            <view class="menu-right">
+              <text>{{alarms.length}}</text>
+              <text class="menu-chevron">›</text>
             </view>
           </view>
-          <view wx:if="{{alarms.length === 0}}" class="hint-text">{{t.alarmEmpty}}</view>
-          <view wx:else class="alarm-list">
-            <view wx:for="{{alarms}}" wx:key="id" class="alarm-row">
-              <view class="alarm-main">
-                <text class="alarm-time mono">{{item.timeText}}</text>
-                <text class="alarm-meta">{{item.repeatText}}{{item.label ? (' · ' + item.label) : ''}}</text>
-              </view>
-              <view class="alarm-actions">
-                <switch checked="{{item.enabled}}" color="#2563EB" data-id="{{item.id}}" bindchange="onToggleAlarm" />
-                <view class="alarm-del-btn" data-id="{{item.id}}" bindtap="onDeleteAlarm">🗑</view>
-              </view>
+
+          <view class="menu-row" data-section="display" bindtap="onOpenSettingsDetail">
+            <view class="menu-ico menu-ico-blue">🖥</view>
+            <view class="menu-main">
+              <view class="menu-title">{{locale === 'en' ? 'Display & Screen' : '屏幕与显示设置'}}</view>
+              <view class="menu-sub">{{locale === 'en' ? 'Raise to wake, timeout, language & wrist' : '抬腕亮屏、亮屏时长、语言与佩戴手'}}</view>
             </view>
+            <view class="menu-right"><text class="menu-chevron">›</text></view>
           </view>
-        </view>
 
-        <view class="card">
-          <view class="section-head">
-            <view class="section-title">{{t.langGoalTitle}}</view>
-            <view class="pill pill-muted">{{t.stepGoalPrefix}}: {{stepGoalText}}</view>
-          </view>
-          <view class="btn-row">
-            <view class="btn btn-subtle btn-compact" bindtap="onSetLangZh">{{t.btnSetZh}}</view>
-            <view class="btn btn-subtle btn-compact" bindtap="onSetLangEn">{{t.btnSetEn}}</view>
-          </view>
-          <view class="goal-preset-row">
-            <view class="goal-chip" data-steps="6000" bindtap="onSetStepGoalPreset">6000</view>
-            <view class="goal-chip" data-steps="8000" bindtap="onSetStepGoalPreset">8000</view>
-            <view class="goal-chip" data-steps="10000" bindtap="onSetStepGoalPreset">10000</view>
-            <view class="goal-chip" data-steps="12000" bindtap="onSetStepGoalPreset">12000</view>
-            <view class="goal-chip goal-chip-primary" bindtap="onOpenGoalModal">{{locale === 'en' ? 'Custom' : '自定义目标'}}</view>
-          </view>
-        </view>
-
-        <view class="card">
-          <view class="section-head">
-            <view>
-              <view class="section-title">{{locale === 'en' ? 'User Profile' : '个人资料'}}</view>
-              <view class="section-sub">{{userProfileText}}</view>
+          <view class="menu-row" data-section="reminders" bindtap="onOpenSettingsDetail">
+            <view class="menu-ico menu-ico-emerald">🔔</view>
+            <view class="menu-main">
+              <view class="menu-title">{{locale === 'en' ? 'Health & Life Reminders' : '健康与生活提醒'}}</view>
+              <view class="menu-sub">{{locale === 'en' ? 'Sedentary, hydration & Do Not Disturb' : '久坐提醒、喝水提醒与勿扰模式'}}</view>
             </view>
-            <view class="btn btn-soft btn-compact flex-none" bindtap="onOpenProfileSheet">{{locale === 'en' ? 'Edit' : '编辑'}}</view>
+            <view class="menu-right"><text class="menu-chevron">›</text></view>
           </view>
-        </view>
 
-        <view class="card">
-          <view class="section-head">
-            <view class="section-title">{{t.msgChannelsTitle}}</view>
-            <view class="btn btn-soft btn-compact flex-none" bindtap="onReadSettings">{{t.btnRefresh}}</view>
+          <view class="menu-row" data-section="notifications" bindtap="onOpenSettingsDetail">
+            <view class="menu-ico menu-ico-violet">💬</view>
+            <view class="menu-main">
+              <view class="menu-title">{{locale === 'en' ? 'Notifications & Alerts' : '消息通知与交互'}}</view>
+              <view class="menu-sub">{{locale === 'en' ? 'WeChat, calls & SMS channels' : '微信、来电、短信渠道开关与测试推送'}}</view>
+            </view>
+            <view class="menu-right"><text class="menu-chevron">›</text></view>
           </view>
-          <view wx:if="{{supportedChannels.length === 0}}" class="hint-text">{{t.msgChannelsEmpty}}</view>
-          <view wx:else class="channel-chips">
-            <view wx:for="{{supportedChannels}}" wx:key="channel" class="pill {{item.enabled ? 'pill-emerald' : 'pill-muted'}}">{{item.label}}</view>
+
+          <view class="menu-row" bindtap="onOpenMeProfile">
+            <view class="menu-ico menu-ico-sky">👤</view>
+            <view class="menu-main">
+              <view class="menu-title">{{locale === 'en' ? 'Profile & Daily Goals' : '个人资料与每日目标'}}</view>
+              <view class="menu-sub">{{userProfileText}} · {{stepGoalText}} {{locale === 'en' ? 'steps' : '步'}}</view>
+            </view>
+            <view class="menu-right"><text class="menu-chevron">›</text></view>
+          </view>
+
+          <view class="menu-row" data-section="lifecycle" bindtap="onOpenSettingsDetail">
+            <view class="menu-ico menu-ico-rose">⚙️</view>
+            <view class="menu-main">
+              <view class="menu-title">{{t.lifecycleTitle}}</view>
+              <view class="menu-sub">{{t.lifecycleSub}}</view>
+            </view>
+            <view class="menu-right"><text class="menu-chevron">›</text></view>
           </view>
         </view>
       </block>
 
-      <!-- Ring Settings (NO watch face / screen / brightness / weather / music) -->
+      <!-- Ring Settings (NO watch face / screen / brightness) -->
       <block wx:elif="{{activeCategory === 'ring'}}">
         <view class="card">
           <view class="section-head">
@@ -360,37 +361,55 @@
               <view class="section-sub">{{t.ringSettingsSub}}</view>
             </view>
           </view>
-          <view class="btn-row">
-            <view class="btn btn-soft btn-compact" bindtap="onSyncTime">{{t.tileTimeTitle}}</view>
-            <view wx:if="{{showFindDevice}}" class="btn btn-subtle btn-compact" bindtap="onToggleFindDevice">{{findingDevice ? t.tileFindStop : t.tileFindRing}}</view>
-          </view>
-          <view wx:if="{{showCamera || alarmSupported}}" class="btn-row">
-            <view wx:if="{{showCamera}}" class="btn btn-subtle btn-compact" bindtap="onToggleCamera">{{cameraModeOpen ? t.tileCamStop : t.tileCamTitle}}</view>
-            <view wx:if="{{alarmSupported}}" class="btn btn-subtle btn-compact" bindtap="onReadAlarms">{{t.alarmTitle}}</view>
+          <view class="quick-grid">
+            <view class="quick-tile" bindtap="onSyncTime">
+              <view class="quick-title">{{t.tileTimeTitle}}</view>
+            </view>
+            <view wx:if="{{showFindDevice}}" class="quick-tile {{findingDevice ? 'active' : ''}}" bindtap="onToggleFindDevice">
+              <view class="quick-title">{{findingDevice ? t.tileFindStop : t.tileFindRing}}</view>
+            </view>
+            <view wx:if="{{showCamera}}" class="quick-tile {{cameraModeOpen ? 'active' : ''}}" bindtap="onToggleCamera">
+              <view class="quick-title">{{cameraModeOpen ? t.tileCamStop : t.tileCamTitle}}</view>
+            </view>
           </view>
           <view class="hint-text mt-16">{{t.ringExtHint}}</view>
         </view>
 
-        <view wx:if="{{alarmSupported}}" class="card">
-          <view class="section-head">
-            <view class="section-title">{{t.alarmTitle}}</view>
-            <view class="inline-actions">
-              <view class="btn btn-subtle btn-compact flex-none" bindtap="onReadAlarms">{{t.btnRead}}</view>
-              <view class="btn btn-soft btn-compact flex-none" bindtap="onOpenAlarmSheet">{{t.btnAdd}}</view>
+        <view class="menu-card">
+          <view wx:if="{{alarmSupported}}" class="menu-row" data-section="alarms" bindtap="onOpenSettingsDetail">
+            <view class="menu-ico menu-ico-amber">⏰</view>
+            <view class="menu-main">
+              <view class="menu-title">{{locale === 'en' ? 'Alarms' : '闹钟管理'}}</view>
+              <view class="menu-sub">{{locale === 'en' ? 'Manage ring reminder alarms' : '管理戒指提醒闹钟'}}</view>
             </view>
+            <view class="menu-right"><text class="menu-chevron">›</text></view>
           </view>
-          <view wx:if="{{alarms.length === 0}}" class="hint-text">{{t.alarmEmpty}}</view>
-          <view wx:else class="alarm-list">
-            <view wx:for="{{alarms}}" wx:key="id" class="alarm-row">
-              <view class="alarm-main">
-                <text class="alarm-time mono">{{item.timeText}}</text>
-                <text class="alarm-meta">{{item.repeatText}}{{item.label ? (' · ' + item.label) : ''}}</text>
-              </view>
-              <view class="alarm-actions">
-                <switch checked="{{item.enabled}}" color="#2563EB" data-id="{{item.id}}" bindchange="onToggleAlarm" />
-                <view class="alarm-del-btn" data-id="{{item.id}}" bindtap="onDeleteAlarm">🗑</view>
-              </view>
+
+          <view class="menu-row" data-section="reminders" bindtap="onOpenSettingsDetail">
+            <view class="menu-ico menu-ico-emerald">🔔</view>
+            <view class="menu-main">
+              <view class="menu-title">{{locale === 'en' ? 'Health & Life Reminders' : '健康与生活提醒'}}</view>
+              <view class="menu-sub">{{locale === 'en' ? 'Sedentary & Do Not Disturb' : '久坐提醒与勿扰模式'}}</view>
             </view>
+            <view class="menu-right"><text class="menu-chevron">›</text></view>
+          </view>
+
+          <view class="menu-row" bindtap="onOpenMeProfile">
+            <view class="menu-ico menu-ico-sky">👤</view>
+            <view class="menu-main">
+              <view class="menu-title">{{locale === 'en' ? 'Profile & Daily Goals' : '个人资料与每日目标'}}</view>
+              <view class="menu-sub">{{userProfileText}} · {{stepGoalText}} {{locale === 'en' ? 'steps' : '步'}}</view>
+            </view>
+            <view class="menu-right"><text class="menu-chevron">›</text></view>
+          </view>
+
+          <view class="menu-row" data-section="lifecycle" bindtap="onOpenSettingsDetail">
+            <view class="menu-ico menu-ico-rose">⚙️</view>
+            <view class="menu-main">
+              <view class="menu-title">{{t.lifecycleTitle}}</view>
+              <view class="menu-sub">{{t.lifecycleSub}}</view>
+            </view>
+            <view class="menu-right"><text class="menu-chevron">›</text></view>
           </view>
         </view>
       </block>
@@ -404,34 +423,54 @@
               <view class="section-sub">{{t.bandSettingsSub}}</view>
             </view>
           </view>
-          <view class="btn-row">
-            <view class="btn btn-soft btn-compact" bindtap="onSyncTime">{{t.tileTimeTitle}}</view>
-            <view class="btn btn-subtle btn-compact" bindtap="onToggleFindDevice">{{findingDevice ? t.tileFindStop : t.tileFindBand}}</view>
+          <view class="quick-grid">
+            <view class="quick-tile" bindtap="onSyncTime">
+              <view class="quick-title">{{t.tileTimeTitle}}</view>
+            </view>
+            <view class="quick-tile {{findingDevice ? 'active' : ''}}" bindtap="onToggleFindDevice">
+              <view class="quick-title">{{findingDevice ? t.tileFindStop : t.tileFindBand}}</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="menu-card">
+          <view class="menu-row" data-section="alarms" bindtap="onOpenSettingsDetail">
+            <view class="menu-ico menu-ico-amber">⏰</view>
+            <view class="menu-main">
+              <view class="menu-title">{{locale === 'en' ? 'Silent Haptic Alarms' : '无声震动闹钟'}}</view>
+              <view class="menu-sub">{{locale === 'en' ? 'Gentle haptic wake-up alarms' : '浅睡震动唤醒，不打扰枕边人'}}</view>
+            </view>
+            <view class="menu-right"><text class="menu-chevron">›</text></view>
+          </view>
+
+          <view class="menu-row" data-section="reminders" bindtap="onOpenSettingsDetail">
+            <view class="menu-ico menu-ico-emerald">🔔</view>
+            <view class="menu-main">
+              <view class="menu-title">{{locale === 'en' ? 'Health & Life Reminders' : '健康与生活提醒'}}</view>
+              <view class="menu-sub">{{locale === 'en' ? 'Sedentary & Do Not Disturb' : '久坐提醒与勿扰模式'}}</view>
+            </view>
+            <view class="menu-right"><text class="menu-chevron">›</text></view>
+          </view>
+
+          <view class="menu-row" bindtap="onOpenMeProfile">
+            <view class="menu-ico menu-ico-sky">👤</view>
+            <view class="menu-main">
+              <view class="menu-title">{{locale === 'en' ? 'Profile & Daily Goals' : '个人资料与每日目标'}}</view>
+              <view class="menu-sub">{{userProfileText}} · {{stepGoalText}} {{locale === 'en' ? 'steps' : '步'}}</view>
+            </view>
+            <view class="menu-right"><text class="menu-chevron">›</text></view>
+          </view>
+
+          <view class="menu-row" data-section="lifecycle" bindtap="onOpenSettingsDetail">
+            <view class="menu-ico menu-ico-rose">⚙️</view>
+            <view class="menu-main">
+              <view class="menu-title">{{t.lifecycleTitle}}</view>
+              <view class="menu-sub">{{t.lifecycleSub}}</view>
+            </view>
+            <view class="menu-right"><text class="menu-chevron">›</text></view>
           </view>
         </view>
       </block>
-
-      <!-- Shared Lifecycle Actions (2-Step Confirmation) -->
-      <view class="card">
-        <view class="section-head">
-          <view>
-            <view class="section-title">{{t.lifecycleTitle}}</view>
-            <view class="section-sub">{{t.lifecycleSub}}</view>
-          </view>
-        </view>
-        <view class="btn-row">
-          <view class="btn btn-subtle btn-compact" bindtap="onDisconnect">{{t.btnDisconnect}}</view>
-          <view class="btn btn-subtle btn-compact" data-action="reboot" bindtap="onHighRiskAction">{{t.btnReboot}}</view>
-        </view>
-        <view class="btn-row">
-          <view class="btn btn-danger btn-compact" data-action="unbind" bindtap="onHighRiskAction">{{t.btnUnbind}}</view>
-          <view class="btn btn-danger btn-compact" data-action="factoryReset" bindtap="onHighRiskAction">{{t.btnFactoryReset}}</view>
-        </view>
-        <view class="btn-row">
-          <view class="btn btn-subtle btn-compact" data-action="shutdown" bindtap="onHighRiskAction">{{t.btnShutdown}}</view>
-          <view class="btn btn-danger btn-compact" data-action="clearData" bindtap="onHighRiskAction">{{t.btnClearData}}</view>
-        </view>
-      </view>
     </block>
 
   <!-- ==================== Fixed-Height Sport Picker Bottom Sheet (NO Search Box, 8 Categories, 3-Col Grid) ==================== -->
