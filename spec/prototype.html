@@ -723,7 +723,8 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 7px;
-    max-height: 270px;
+    height: 256px;
+    align-content: start;
     overflow-y: auto;
     padding-right: 2px;
   }
@@ -925,7 +926,7 @@
   .nav-tab .nav-ico { font-size: 19px; line-height: 1; flex-shrink: 0; }
   .nav-tab .nav-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
   .nav-tab .nav-lbl { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
-  .nav-tab .nav-sub { font-size: 10.5px; font-weight: 600; opacity: 0.86; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+  .nav-tab .nav-sub { font-size: 10.5px; font-weight: 600; opacity: 0.9; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
   .nav-online-dot { width: 6px; height: 6px; border-radius: 50%; background: #34D399; display: inline-block; }
 
   /* ==================== Scan Bottom Sheet ==================== */
@@ -1058,12 +1059,7 @@
       <!-- TAB 1: 设备大厅                                                   -->
       <!-- ================================================================ -->
       <section class="screen active" id="screen-hub">
-        <div class="online-strip">
-          <span class="online-strip-label" data-zh="多设备并发在线 · 一键全局协同" data-en="Multi-Device Concurrent Ready">多设备并发在线 · 一键全局协同</span>
-          <button class="broadcast-mini-btn" id="btnBroadcast" onclick="triggerBroadcastSyncTime()">广播对时 (5)</button>
-        </div>
-
-        <div class="hub-card hub-card-hero" data-cat="watch" onclick="enterDeviceModule('watch')">
+<div class="hub-card hub-card-hero" data-cat="watch" onclick="enterDeviceModule('watch')">
           <div class="hub-card-top">
             <div>
               <div class="hub-cat-title" data-zh="智能手表" data-en="Smart Watch">智能手表</div>
@@ -1201,11 +1197,11 @@
             <div class="card-header"><div class="card-title">自动监测与预警</div></div>
             <div class="row-list">
               <div class="row-item">
-                <div class="row-left"><div class="row-title">心率 / 血氧定时监测</div><div class="row-desc">readAllAutoMeasures · 每 15 分钟</div></div>
+                <div class="row-left"><div class="row-title">心率 / 血氧定时监测</div><div class="row-desc">每 15 分钟自动采集</div></div>
                 <div class="toggle on" onclick="toggleSwitch(this)"></div>
               </div>
               <div class="row-item">
-                <div class="row-left"><div class="row-title">高心率 / 低血氧预警</div><div class="row-desc">setHeartRateAlert / setSpO2Alert</div></div>
+                <div class="row-left"><div class="row-title">高心率 / 低血氧预警</div><div class="row-desc">超阈值自动震动提醒</div></div>
                 <div class="toggle on" onclick="toggleSwitch(this)"></div>
               </div>
             </div>
@@ -1219,7 +1215,7 @@
         <div class="sub-pane" data-pane-group="watch" data-pane="settings" style="display:none;">
           <div class="card">
             <div class="card-header">
-              <div><div class="card-title">内置表盘切换</div><div class="card-sub">readWatchFaceState / setBuiltInWatchFace</div></div>
+              <div><div class="card-title">内置表盘切换</div><div class="card-sub">选择设备内置表盘样式</div></div>
             </div>
             <div class="wf-row">
               <div class="wf-item active" onclick="pickWatchFace(this, 1)">
@@ -1248,7 +1244,7 @@
                 <div class="toggle on" onclick="toggleSwitch(this)"></div>
               </div>
               <div class="row-item">
-                <div class="row-left"><div class="row-title">消息通知 · 天气 · 音乐同步</div><div class="row-desc">pushMessage / pushWeather / updateMusicState</div></div>
+                <div class="row-left"><div class="row-title">消息通知 · 天气 · 音乐同步</div><div class="row-desc">微信 / 来电 / 天气 / 音乐</div></div>
                 <div class="toggle on" onclick="toggleSwitch(this)"></div>
               </div>
               <div class="row-item">
@@ -1334,11 +1330,11 @@
             <div class="card-header"><div class="card-title">戒指自动监测策略</div></div>
             <div class="row-list">
               <div class="row-item">
-                <div class="row-left"><div class="row-title">心率 / 血氧 / 体温 / HRV 定时监测</div><div class="row-desc">readAllAutoMeasures · 4 项全支持</div></div>
+                <div class="row-left"><div class="row-title">心率 / 血氧 / 体温 / HRV 定时监测</div><div class="row-desc">心率 / 血氧 / 体温 / HRV</div></div>
                 <div class="toggle on" onclick="toggleSwitch(this)"></div>
               </div>
               <div class="row-item">
-                <div class="row-left"><div class="row-title">心率异常预警</div><div class="row-desc">setHeartRateAlert</div></div>
+                <div class="row-left"><div class="row-title">心率异常预警</div><div class="row-desc">心率超限自动震动提醒</div></div>
                 <div class="toggle on" onclick="toggleSwitch(this)"></div>
               </div>
             </div>
@@ -1356,11 +1352,11 @@
             </div>
             <div class="row-list">
               <div class="row-item">
-                <div class="row-left"><div class="row-title">久坐提醒 & 闹钟管理</div><div class="row-desc">setIntervalReminder / readAlarms CRUD</div></div>
+                <div class="row-left"><div class="row-title">久坐提醒 & 闹钟管理</div><div class="row-desc">久坐提醒与闹钟管理</div></div>
                 <div class="toggle on" onclick="toggleSwitch(this)"></div>
               </div>
               <div class="row-item">
-                <div class="row-left"><div class="row-title">遥控拍照快门</div><div class="row-desc">setCameraMode + 轻触/晃动快门上报</div></div>
+                <div class="row-left"><div class="row-title">遥控拍照快门</div><div class="row-desc">轻触或晃动触发手机快门</div></div>
                 <div class="toggle on" onclick="toggleSwitch(this)"></div>
               </div>
               <div class="row-item">
@@ -1368,7 +1364,7 @@
                 <div class="toggle" onclick="toggleSwitch(this)"></div>
               </div>
               <div class="row-item">
-                <div class="row-left"><div class="row-title">AI 戒指端侧录音</div><div class="row-desc">session.audio 录音流（按硬件支持）</div></div>
+                <div class="row-left"><div class="row-title">AI 戒指端侧录音</div><div class="row-desc">AI 戒指端侧语音采集</div></div>
                 <button class="broadcast-mini-btn" onclick="showToast('触发戒指录音通道演示')">录音</button>
               </div>
             </div>
@@ -1416,7 +1412,7 @@
             <div class="card-header"><div class="card-title">震动提醒与基础设置</div><div class="card-sub">无表盘 / 亮度 / 屏幕交互</div></div>
             <div class="row-list">
               <div class="row-item">
-                <div class="row-left"><div class="row-title">连续实时心率采集</div><div class="row-desc">setContinuousHeartRate(true)</div></div>
+                <div class="row-left"><div class="row-title">连续实时心率采集</div><div class="row-desc">全天候后台连续监测</div></div>
                 <div class="toggle on" onclick="toggleSwitch(this)"></div>
               </div>
               <div class="row-item">
@@ -1463,11 +1459,11 @@
           </div>
           <div class="row-list">
             <div class="row-item">
-              <div class="row-left"><div class="row-title">实时语音流 / AI 翻译</div><div class="row-desc">session.audio 语音通道</div></div>
+              <div class="row-left"><div class="row-title">实时语音流 / AI 翻译</div><div class="row-desc">AI 实时语音交互通道</div></div>
               <span class="tag tag-violet">占位</span>
             </div>
             <div class="row-item">
-              <div class="row-left"><div class="row-title">镜腿触控拍照 / 唤醒</div><div class="row-desc">onInteractEvent 按键事件</div></div>
+              <div class="row-left"><div class="row-title">镜腿触控拍照 / 唤醒</div><div class="row-desc">镜腿触控与快门交互</div></div>
               <span class="tag tag-violet">占位</span>
             </div>
             <div class="row-item">
@@ -1517,14 +1513,13 @@
         <div class="card-header" style="margin-bottom:0;">
           <div>
             <div class="card-title" id="spSheetTitle">选择运动类型</div>
-            <div class="card-sub" id="spSheetSub">readSupportedSports() · 支持检索设备全部运动</div>
+            <div class="card-sub" id="spSheetSub">按分类选择设备支持的运动</div>
           </div>
           <button class="broadcast-mini-btn" onclick="closeSheet('sportPickerSheet')">取消</button>
         </div>
-        <input class="sport-search-input" id="sportSearchInput" type="text" placeholder="搜索运动名称（如：跑步、游泳、羽毛球、瑜伽...）" oninput="renderSportSheetGrid()" />
         <div class="sport-cat-tabs" id="sportCatTabs"></div>
         <div class="sport-sheet-grid" id="sportSheetGrid"></div>
-        <button class="action-btn" id="spSheetStartBtn" style="background:var(--emerald);margin-top:2px;" onclick="confirmStartSelectedSport()">开始运动 (startSport)</button>
+        <button class="action-btn" id="spSheetStartBtn" style="background:var(--emerald);margin-top:2px;" onclick="confirmStartSelectedSport()">开始运动</button>
       </div>
     </div>
 
@@ -1735,7 +1730,7 @@
         <div class="card-header">
           <div><div class="card-title">步数 <span class="tag tag-blue">Steps</span></div><div class="card-sub">${range==='day'?'今日分时段步数':'周期日均步数'}</div></div>
           <div class="card-val-big" style="color:var(--primary);">${total.toLocaleString()}<span>${range==='day'?'步':'步/天'}</span></div>
-        </div>${svg}<div class="chart-hint">悬停或长按拖动查看明细</div></div>`;
+        </div>${svg}</div>`;
     }
 
     if (type === 'sleep') {
@@ -1989,12 +1984,15 @@
         <div class="sync-hero-top">
           <div>
             <h3>${dev.name} 健康数据</h3>
-            <p>syncHealthData() + client.history.query*()</p>
+            <p>历史健康数据与趋势分析</p>
           </div>
-          <button class="sync-btn" onclick="showToast('${dev.name} 增量同步完成并已 commit()')">一键同步</button>
+          <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;">
+            <button class="sync-btn" onclick="showToast('${dev.name} 数据同步完成')">一键同步</button>
+            <button class="sync-btn" style="font-size:10px;padding:4px 9px;background:rgba(255,255,255,0.14);" onclick="showToast('已重置同步游标，下次将全量拉取')">重置游标</button>
+          </div>
         </div>
         <div class="sync-stats-row">
-          <span class="sync-stat-pill">✓ commit()</span>
+          <span class="sync-stat-pill">✓ 已同步</span>
           <span class="sync-stat-pill">已支持 ${dev.charts.length} 类图表趋势</span>
         </div>
       </div>`;
@@ -2059,7 +2057,7 @@
         </div>
         ${running
           ? `<button class="action-btn" style="background:#F43F5E;" onclick="stopCatSport('${cat}')">结束「${sel}」(stopSport)</button>`
-          : `<button class="action-btn" style="background:#10B981;" onclick="openSportPickerSheet('${cat}')">开始运动 · 选择设备支持列表 (${totalCount} 种)</button>`}
+          : `<button class="action-btn" style="background:#10B981;" onclick="openSportPickerSheet('${cat}')">开始运动</button>`}
       </div>
 
       <div class="card" style="margin-top:10px;">
@@ -2089,8 +2087,7 @@
                   : cat === 'ring'  ? RING_DEVICES[state.activeDeviceByCat.ring].name
                   : BAND_DEVICE.name;
     document.getElementById('spSheetTitle').textContent = `选择运动 · ${devName}`;
-    document.getElementById('spSheetSub').textContent = `readSupportedSports() 返回 ${SPORT_CAT_COUNTS[cat]} 种支持运动（示例展示常用 24 种，支持关键词搜索）`;
-    document.getElementById('sportSearchInput').value = '';
+    document.getElementById('spSheetSub').textContent = `支持 ${SPORT_CAT_COUNTS[cat]} 种运动（按分类筛选）`;
     renderSportSheetCats();
     renderSportSheetGrid();
     openSheet('sportPickerSheet');
@@ -2105,19 +2102,15 @@
   function setSportSheetCat(c) { sportSheetState.filterCat = c; renderSportSheetCats(); renderSportSheetGrid(); }
 
   function renderSportSheetGrid() {
-    const q = (document.getElementById('sportSearchInput').value || '').trim().toLowerCase();
     const list = ALL_SPORTS_CATALOG.filter(s => {
       if (sportSheetState.filterCat !== '全部' && s.cat !== sportSheetState.filterCat) return false;
-      if (q && !s.name.toLowerCase().includes(q) && !s.cat.includes(q)) return false;
       return true;
     });
-    document.getElementById('sportSheetGrid').innerHTML = list.length
-      ? list.map(s => `
-          <div class="sport-grid-item ${sportSheetState.picked===s.name?'selected':''}" onclick="pickSportInSheet('${s.name}')">
-            <span class="sico">${s.ico}</span><span>${s.name}</span>
-          </div>`).join('')
-      : `<div style="grid-column:span 3;text-align:center;padding:24px;font-size:12px;color:var(--text-3);">未找到匹配运动</div>`;
-    document.getElementById('spSheetStartBtn').textContent = `开始「${sportSheetState.picked}」(startSport)`;
+    document.getElementById('sportSheetGrid').innerHTML = list.map(s => `
+      <div class="sport-grid-item ${sportSheetState.picked===s.name?'selected':''}" onclick="pickSportInSheet('${s.name}')">
+        <span class="sico">${s.ico}</span><span>${s.name}</span>
+      </div>`).join('');
+    document.getElementById('spSheetStartBtn').textContent = `开始「${sportSheetState.picked}」`;
   }
 
   function pickSportInSheet(name) {
@@ -2208,7 +2201,7 @@
           <span class="tag tag-coral">HR</span>
         </div>
         ${hrSvg}
-        <div class="chart-hint">悬停或长按拖动查看各分钟心率</div>
+        
       </div>
 
       <div class="card">

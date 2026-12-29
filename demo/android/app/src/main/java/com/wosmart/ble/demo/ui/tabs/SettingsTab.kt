@@ -53,7 +53,7 @@ import com.wosmart.ble.sdk.generated.WSTemperatureUnit
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsTab(state: DemoUiState, vm: DemoViewModel) {
+fun SettingsTab(state: DemoUiState, vm: DemoViewModel, scrollable: Boolean = true) {
     val palette = LocalWsPalette.current
     val caps = state.capabilities
     var showAlarmDialog by remember { mutableStateOf(false) }
@@ -61,15 +61,20 @@ fun SettingsTab(state: DemoUiState, vm: DemoViewModel) {
     LaunchedEffect(state.currentSessionKey, state.capabilities) {
         if (state.currentSessionKey != null) vm.loadSettings(notifyIfMissing = false)
     }
-    Column(
+    val containerModifier = if (scrollable) {
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+    } else {
+        Modifier.fillMaxWidth()
+    }
+    Column(
+        containerModifier,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            InteractTile("🕒", DisplayLabels.t("一键对时", "Sync Time"), "settings.syncTime()", false, Modifier.weight(1f)) { vm.syncTime() }
+            InteractTile("🕒", DisplayLabels.t("一键对时", "Sync Time"), DisplayLabels.t("同步手机当前时间", "Sync phone time"), false, Modifier.weight(1f)) { vm.syncTime() }
             InteractTile(
                 "🔔",
                 DisplayLabels.t("查找设备", "Find Device"),

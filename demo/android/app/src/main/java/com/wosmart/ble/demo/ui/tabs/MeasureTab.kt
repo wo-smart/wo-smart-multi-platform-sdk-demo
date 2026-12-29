@@ -107,7 +107,7 @@ fun MeasureTab(state: DemoUiState, vm: DemoViewModel) {
 }
 
 @Composable
-private fun SpotMeasurePane(
+internal fun SpotMeasurePane(
     state: DemoUiState,
     vm: DemoViewModel,
     metric: WSMetricType,
@@ -160,7 +160,7 @@ private fun SpotMeasurePane(
     WsCard {
         SectionHead(
             title = DisplayLabels.t("${DisplayLabels.metric(metric)}单次点测", "${DisplayLabels.metric(metric)} Spot Measure"),
-            subtitle = "session.measure.start${metric.name.replaceFirstChar { it.uppercase() }}Measure()",
+            subtitle = DisplayLabels.t("佩戴贴合后点击开始测量", "Wear snugly and tap Start"),
             trailing = { WsButton(DisplayLabels.t("查状态", "Status"), { vm.queryMeasureStatus() }, tone = WsButtonTone.Subtle, compact = true) },
         )
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -303,7 +303,7 @@ private fun SportPane(state: DemoUiState, vm: DemoViewModel) {
 }
 
 @Composable
-private fun AutoMeasurePane(state: DemoUiState, vm: DemoViewModel) {
+internal fun AutoMeasurePane(state: DemoUiState, vm: DemoViewModel) {
     val palette = LocalWsPalette.current
     WsCard {
         SectionHead(DisplayLabels.t("自动监测计划", "Auto Monitoring"), "readAllAutoMeasures()", trailing = {
