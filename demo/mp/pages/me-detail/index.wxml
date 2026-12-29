@@ -179,7 +179,7 @@
   <!-- 5. About FitKeep -->
   <block wx:else>
     <view class="card about-hero">
-      <view class="about-logo">💚</view>
+      <image class="about-logo" src="/assets/fitkeep-icon.png" mode="aspectFill" />
       <view class="about-name">FitKeep</view>
       <view class="about-ver">{{locale === 'en' ? 'Version 1.3.0' : '版本 v1.3.0'}}</view>
       <view class="about-desc">

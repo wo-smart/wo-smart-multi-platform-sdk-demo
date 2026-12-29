@@ -14,13 +14,37 @@ This repository is the official distribution, documentation, and multi-platform 
 
 ---
 
-## Official Demo UI Showcase
+## Online Download & Instant Try (FitKeep)
 
-All native Demo apps (`demo/android`, `demo/ios`, `demo/flutter`, `demo/mp`) follow the unified 4-Tab architecture with **English / Simplified Chinese** localization, **Light / Dark** themes, multi-device concurrent sessions, incremental health sync charts, and the Bio-Sensor Spot Measure Dial:
+Try **FitKeep** directly on your phone without building from source (supports Smart Watch, Smart Ring, and Screenless Band):
 
-| Devices & Sessions | Health & Sync | Measure & Sport | Settings & Interact |
-| :---: | :---: | :---: | :---: |
-| <img src="assets/screenshots/tab-device-en.png" alt="Devices & Sessions" width="210" /> | <img src="assets/screenshots/tab-health-en.png" alt="Health & Sync" width="210" /> | <img src="assets/screenshots/tab-measure-en.png" alt="Measure & Sport" width="210" /> | <img src="assets/screenshots/tab-settings-en.png" alt="Settings & Interact" width="210" /> |
+<table>
+  <tr>
+    <td align="center" width="240">
+      <a href="https://config.wo-smart.com/fitkeep/index.html">
+        <img src="assets/fitkeep-download-qr-en.png" alt="Scan to Download FitKeep" width="220" />
+      </a>
+    </td>
+    <td>
+      <ul>
+        <li><strong>Unified Mobile Download Page (Auto OS / WeChat Detection)</strong>:<br/><a href="https://config.wo-smart.com/fitkeep/index.html">https://config.wo-smart.com/fitkeep/index.html</a></li>
+        <li><strong>Android Signed APK (v1.3.0)</strong>:<br/><a href="https://config.wo-smart.com/fitkeep/FitKeep-android-v1.3.0.apk">https://config.wo-smart.com/fitkeep/FitKeep-android-v1.3.0.apk</a></li>
+        <li><strong>WeChat Mini Program</strong>: Scan the QR card in WeChat or open the <a href="https://config.wo-smart.com/fitkeep/FitKeepMP.png">FitKeep Mini Program QR</a> for instant zero-install access</li>
+        <li><strong>iOS (App Store)</strong>: Under App Store review — the download page will link directly once published</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Official Demo UI Showcase (V3 Multi-Category Architecture)
+
+All native Demo apps (`demo/android`, `demo/ios`, `demo/flutter`, `demo/mp`) follow the **Devices / Active Workspace / Me** 3-Tab multi-category architecture with **English / Simplified Chinese** localization, **Light / Dark** themes, multi-device switching, 8 interactive health metric charts with secondary detail views, bio-sensor spot measurement, grouped settings subpages, and a local profile that auto-syncs on device connection:
+
+| Device Hub | Health Data | Spot Measure | Settings | Me & Profile |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="assets/screenshots/tab-device-en.png" alt="Device Hub" width="175" /> | <img src="assets/screenshots/tab-health-en.png" alt="Health Data" width="175" /> | <img src="assets/screenshots/tab-measure-en.png" alt="Spot Measure" width="175" /> | <img src="assets/screenshots/tab-settings-en.png" alt="Settings" width="175" /> | <img src="assets/screenshots/tab-me-en.png" alt="Me & Profile" width="175" /> |
 
 ---
 
