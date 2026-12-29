@@ -2,7 +2,7 @@
 
 # Enums & Error Codes (iOS (Swift))
 
-> **SDK Version**: `1.2.5` | **Target Platform**: iOS (Swift)
+> **SDK Version**: `1.2.6` | **Target Platform**: iOS (Swift)
 
 
 ## 1. Unified Error Codes (`WSErrorCode`)

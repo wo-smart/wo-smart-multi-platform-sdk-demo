@@ -2,7 +2,7 @@
 
 # Enums & Error Codes (Android (Kotlin))
 
-> **SDK Version**: `1.2.5` | **Target Platform**: Android (Kotlin)
+> **SDK Version**: `1.2.6` | **Target Platform**: Android (Kotlin)
 
 
 ## 1. Unified Error Codes (`WSErrorCode`)

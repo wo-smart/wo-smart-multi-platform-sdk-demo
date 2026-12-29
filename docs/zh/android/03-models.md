@@ -2,7 +2,7 @@
 
 # 数据模型与联合类型（Android (Kotlin)）
 
-> **SDK 版本**：`1.2.5` ｜ **目标平台**：Android (Kotlin)
+> **SDK 版本**：`1.2.6` ｜ **目标平台**：Android (Kotlin)
 
 
 ## 目录

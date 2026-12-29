@@ -2,6 +2,12 @@
 
 # Changelog
 
+## v1.2.6 (2026-12-29)
+
+### 修复
+- **小程序重复扫描越扫越少问题修复（MP `WxBleBackend`）**：
+  - 修复微信小程序调用 `startBluetoothDevicesDiscovery({ allowDuplicatesKey: false })` 时原生层在适配器生命周期内缓存已发现设备且跨轮次不清空，导致重新扫描列表越扫越少直至重启小程序才能恢复的问题；底层改为 `allowDuplicatesKey: true, interval: 300` 并在 SDK 内按单次扫描会话独立去重。
+
 ## v1.2.5 (2026-12-29)
 
 ### 修复

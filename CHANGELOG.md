@@ -2,6 +2,12 @@
 
 # Changelog
 
+## v1.2.6 (2026-12-29)
+
+### Fixed
+- **Mini Program Rescan Shrinking List Fix (MP `WxBleBackend`)**:
+  - Fixed an issue on WeChat Mini Program where `startBluetoothDevicesDiscovery({ allowDuplicatesKey: false })` retained an adapter-lifetime deduplication cache across scans, causing subsequent rescans to return fewer and fewer devices until restart. `WxBleBackend.startDiscovery` now requests `allowDuplicatesKey: true, interval: 300` and performs per-scan-session deduplication internally.
+
 ## v1.2.5 (2026-12-29)
 
 ### Fixed
