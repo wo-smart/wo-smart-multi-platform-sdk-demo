@@ -7,6 +7,9 @@ struct CategoryWorkspaceView: View {
     @Environment(\.wsPalette) private var palette
     let onOpenScan: () -> Void
     let onOpenSportDetail: (WSSportRecord) -> Void
+    let onOpenHealthMetric: (HealthMetricKind) -> Void
+    let onOpenSettingsPage: (DeviceSettingsSubPage) -> Void
+    let onOpenMeProfile: () -> Void
 
     @State private var subIndexByCategory: [DeviceCategory: Int] = [:]
     @State private var showSportPicker = false
@@ -98,10 +101,15 @@ struct CategoryWorkspaceView: View {
                 switch category {
                 case .watch:
                     switch safeSub {
-                    case 0: CategoryHealthStream(category: category)
+                    case 0:
+                        CategoryHealthStream(
+                            category: category,
+                            onOpenMetric: onOpenHealthMetric
+                        )
                     case 1:
                         SpotMeasurePane()
                         AutoMeasurePane()
+                        NonMedicalDisclaimerBanner()
                     case 2:
                         CategorySportPane(
                             onOpenPicker: {
@@ -111,15 +119,23 @@ struct CategoryWorkspaceView: View {
                             onOpenDetail: onOpenSportDetail
                         )
                     default:
-                        WatchSettingsContent()
-                        LifecycleActionsCard()
+                        DeviceSettingsMenuContent(
+                            category: .watch,
+                            onOpenSettingsPage: onOpenSettingsPage,
+                            onOpenProfilePage: onOpenMeProfile
+                        )
                     }
                 case .ring:
                     switch safeSub {
-                    case 0: CategoryHealthStream(category: category)
+                    case 0:
+                        CategoryHealthStream(
+                            category: category,
+                            onOpenMetric: onOpenHealthMetric
+                        )
                     case 1:
                         SpotMeasurePane()
                         AutoMeasurePane()
+                        NonMedicalDisclaimerBanner()
                     case 2:
                         CategorySportPane(
                             onOpenPicker: {
@@ -129,12 +145,19 @@ struct CategoryWorkspaceView: View {
                             onOpenDetail: onOpenSportDetail
                         )
                     default:
-                        RingSettingsPane()
-                        LifecycleActionsCard()
+                        DeviceSettingsMenuContent(
+                            category: .ring,
+                            onOpenSettingsPage: onOpenSettingsPage,
+                            onOpenProfilePage: onOpenMeProfile
+                        )
                     }
                 case .screenlessBand:
                     switch safeSub {
-                    case 0: CategoryHealthStream(category: category)
+                    case 0:
+                        CategoryHealthStream(
+                            category: category,
+                            onOpenMetric: onOpenHealthMetric
+                        )
                     case 1:
                         CategorySportPane(
                             onOpenPicker: {
@@ -144,8 +167,11 @@ struct CategoryWorkspaceView: View {
                             onOpenDetail: onOpenSportDetail
                         )
                     default:
-                        ScreenlessBandSettingsPane()
-                        LifecycleActionsCard()
+                        DeviceSettingsMenuContent(
+                            category: .screenlessBand,
+                            onOpenSettingsPage: onOpenSettingsPage,
+                            onOpenProfilePage: onOpenMeProfile
+                        )
                     }
                 }
             }
@@ -300,6 +326,7 @@ private struct CategoryHealthStream: View {
     @EnvironmentObject private var controller: DemoController
     @Environment(\.wsPalette) private var palette
     let category: DeviceCategory
+    let onOpenMetric: (HealthMetricKind) -> Void
 
     var body: some View {
         let caps = controller.ui.capabilities
@@ -420,6 +447,28 @@ private struct CategoryHealthStream: View {
             if showHrv { hrvCard }
             if showStress { stressCard }
         }
+
+        NonMedicalDisclaimerBanner()
+    }
+
+    private func metricFooterRow(_ metric: HealthMetricKind) -> some View {
+        Button {
+            onOpenMetric(metric)
+        } label: {
+            HStack {
+                Text(DisplayLabels.t("查看统计摘要与监测设置", "View summary & monitoring settings"))
+                    .font(.system(size: 11.5))
+                    .foregroundColor(palette.text3)
+                Spacer()
+                Text(DisplayLabels.t("进入详情 ›", "Details ›"))
+                    .font(.system(size: 11.5, weight: .bold))
+                    .foregroundColor(palette.primary)
+            }
+            .padding(.top, 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("health_card_detail_\(metric.rawValue)")
     }
 
     private func stepperButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
@@ -438,15 +487,19 @@ private struct CategoryHealthStream: View {
     private var stepsCard: some View {
         WSCard {
             VStack(alignment: .leading, spacing: 2) {
-                SectionHead(
-                    DisplayLabels.t("步数", "Steps"),
-                    "\(HealthDashboard.formatKm(controller.ui.stepChart.distanceMeters)) km · \(String(format: "%.0f", controller.ui.stepChart.caloriesKcal)) kcal"
-                ) {
-                    Text("\(controller.ui.stepChart.totalSteps)")
-                        .font(.system(size: 19, weight: .heavy, design: .monospaced))
-                        .foregroundColor(palette.primary)
+                Button { onOpenMetric(.steps) } label: {
+                    SectionHead(
+                        DisplayLabels.t("步数", "Steps"),
+                        "\(HealthDashboard.formatKm(controller.ui.stepChart.distanceMeters)) km · \(String(format: "%.0f", controller.ui.stepChart.caloriesKcal)) kcal"
+                    ) {
+                        Text("\(controller.ui.stepChart.totalSteps)")
+                            .font(.system(size: 19, weight: .heavy, design: .monospaced))
+                            .foregroundColor(palette.primary)
+                    }
                 }
+                .buttonStyle(.plain)
                 StepsBarChart(data: controller.ui.stepChart)
+                metricFooterRow(.steps)
             }
         }
     }
@@ -454,21 +507,25 @@ private struct CategoryHealthStream: View {
     private var sleepCard: some View {
         WSCard {
             VStack(alignment: .leading, spacing: 2) {
-                SectionHead(
-                    DisplayLabels.t("睡眠分期", "Sleep Stages"),
-                    controller.ui.historyDays <= 1
-                        ? DisplayLabels.t("四层阶梯分期图", "4-stage hypnogram")
-                        : DisplayLabels.t("每日睡眠时长堆叠", "Daily sleep duration")
-                ) {
-                    Text(controller.ui.sleepChart.map { HealthDashboard.formatDuration($0.totalSleepMinutes) } ?? "--")
-                        .font(.system(size: 18, weight: .heavy, design: .monospaced))
-                        .foregroundColor(palette.violet)
+                Button { onOpenMetric(.sleep) } label: {
+                    SectionHead(
+                        DisplayLabels.t("睡眠分期", "Sleep Stages"),
+                        controller.ui.historyDays <= 1
+                            ? DisplayLabels.t("四层阶梯分期图", "4-stage hypnogram")
+                            : DisplayLabels.t("每日睡眠时长堆叠", "Daily sleep duration")
+                    ) {
+                        Text(controller.ui.sleepChart.map { HealthDashboard.formatDuration($0.totalSleepMinutes) } ?? "--")
+                            .font(.system(size: 18, weight: .heavy, design: .monospaced))
+                            .foregroundColor(palette.violet)
+                    }
                 }
+                .buttonStyle(.plain)
                 if controller.ui.historyDays <= 1 {
                     SleepHypnogramChart(data: controller.ui.sleepChart)
                 } else {
                     SleepDurationBarsChart(bars: controller.ui.sleepDailyBars)
                 }
+                metricFooterRow(.sleep)
             }
         }
     }
@@ -477,21 +534,25 @@ private struct CategoryHealthStream: View {
         let latest = controller.ui.heartRatePoints.last?.bpm
         return WSCard {
             VStack(alignment: .leading, spacing: 2) {
-                SectionHead(
-                    DisplayLabels.t("心率", "Heart Rate"),
-                    controller.ui.historyDays <= 1
-                        ? DisplayLabels.t("全天心率面积曲线", "All-day HR curve")
-                        : DisplayLabels.t("每日最高-最低区间", "Daily min-max range")
-                ) {
-                    Text(latest.map { "\($0) bpm" } ?? "--")
-                        .font(.system(size: 18, weight: .heavy, design: .monospaced))
-                        .foregroundColor(palette.coral)
+                Button { onOpenMetric(.heartRate) } label: {
+                    SectionHead(
+                        DisplayLabels.t("心率", "Heart Rate"),
+                        controller.ui.historyDays <= 1
+                            ? DisplayLabels.t("全天心率面积曲线", "All-day HR curve")
+                            : DisplayLabels.t("每日最高-最低区间", "Daily min-max range")
+                    ) {
+                        Text(latest.map { "\($0) bpm" } ?? "--")
+                            .font(.system(size: 18, weight: .heavy, design: .monospaced))
+                            .foregroundColor(palette.coral)
+                    }
                 }
+                .buttonStyle(.plain)
                 if controller.ui.historyDays <= 1 {
                     HeartRateAreaChart(points: controller.ui.heartRatePoints)
                 } else {
                     HeartRateRangeChart(ranges: controller.ui.heartRateRanges)
                 }
+                metricFooterRow(.heartRate)
             }
         }
     }
@@ -499,15 +560,19 @@ private struct CategoryHealthStream: View {
     private var spo2Card: some View {
         WSCard {
             VStack(alignment: .leading, spacing: 2) {
-                SectionHead(
-                    DisplayLabels.t("血氧饱和度", "SpO2"),
-                    DisplayLabels.t("Y 轴聚焦 90%-100%", "Focused 90%-100% scale")
-                ) {
-                    Text(controller.ui.latestVitals.spo2.map { "\($0)%" } ?? "--")
-                        .font(.system(size: 18, weight: .heavy, design: .monospaced))
-                        .foregroundColor(palette.sky)
+                Button { onOpenMetric(.spO2) } label: {
+                    SectionHead(
+                        DisplayLabels.t("血氧饱和度", "SpO2"),
+                        DisplayLabels.t("Y 轴聚焦 90%-100%", "Focused 90%-100% scale")
+                    ) {
+                        Text(controller.ui.latestVitals.spo2.map { "\($0)%" } ?? "--")
+                            .font(.system(size: 18, weight: .heavy, design: .monospaced))
+                            .foregroundColor(palette.sky)
+                    }
                 }
+                .buttonStyle(.plain)
                 Spo2LineChart(points: controller.ui.spo2Points)
+                metricFooterRow(.spO2)
             }
         }
     }
@@ -521,15 +586,19 @@ private struct CategoryHealthStream: View {
         }()
         return WSCard {
             VStack(alignment: .leading, spacing: 2) {
-                SectionHead(
-                    DisplayLabels.t("血压区间", "Blood Pressure"),
-                    DisplayLabels.t("收缩压 / 舒张压哑铃图", "Systolic / diastolic dumbbell")
-                ) {
-                    Text(bpText)
-                        .font(.system(size: 18, weight: .heavy, design: .monospaced))
-                        .foregroundColor(palette.violet)
+                Button { onOpenMetric(.bloodPressure) } label: {
+                    SectionHead(
+                        DisplayLabels.t("血压区间", "Blood Pressure"),
+                        DisplayLabels.t("收缩压 / 舒张压哑铃图", "Systolic / diastolic dumbbell")
+                    ) {
+                        Text(bpText)
+                            .font(.system(size: 18, weight: .heavy, design: .monospaced))
+                            .foregroundColor(palette.violet)
+                    }
                 }
+                .buttonStyle(.plain)
                 BloodPressureDumbbellChart(points: controller.ui.bpPoints)
+                metricFooterRow(.bloodPressure)
             }
         }
     }
@@ -537,15 +606,19 @@ private struct CategoryHealthStream: View {
     private var tempCard: some View {
         WSCard {
             VStack(alignment: .leading, spacing: 2) {
-                SectionHead(
-                    DisplayLabels.t("体温趋势", "Temperature"),
-                    DisplayLabels.t("正常基准线 36.5°C", "36.5°C baseline")
-                ) {
-                    Text(controller.ui.latestVitals.tempCelsius.map { String(format: "%.1f°C", $0) } ?? "--")
-                        .font(.system(size: 18, weight: .heavy, design: .monospaced))
-                        .foregroundColor(palette.amber)
+                Button { onOpenMetric(.temperature) } label: {
+                    SectionHead(
+                        DisplayLabels.t("体温趋势", "Temperature"),
+                        DisplayLabels.t("正常基准线 36.5°C", "36.5°C baseline")
+                    ) {
+                        Text(controller.ui.latestVitals.tempCelsius.map { String(format: "%.1f°C", $0) } ?? "--")
+                            .font(.system(size: 18, weight: .heavy, design: .monospaced))
+                            .foregroundColor(palette.amber)
+                    }
                 }
+                .buttonStyle(.plain)
                 TemperatureLineChart(points: controller.ui.tempPoints)
+                metricFooterRow(.temperature)
             }
         }
     }
@@ -553,15 +626,19 @@ private struct CategoryHealthStream: View {
     private var stressCard: some View {
         WSCard {
             VStack(alignment: .leading, spacing: 2) {
-                SectionHead(
-                    DisplayLabels.t("压力分布", "Stress"),
-                    DisplayLabels.t("放松 / 正常 / 中等 / 偏高四色分区", "4-zone color bars")
-                ) {
-                    Text(controller.ui.latestVitals.pressure.map { "\($0)" } ?? "--")
-                        .font(.system(size: 18, weight: .heavy, design: .monospaced))
-                        .foregroundColor(palette.violet)
+                Button { onOpenMetric(.stress) } label: {
+                    SectionHead(
+                        DisplayLabels.t("压力分布", "Stress"),
+                        DisplayLabels.t("放松 / 正常 / 中等 / 偏高四色分区", "4-zone color bars")
+                    ) {
+                        Text(controller.ui.latestVitals.pressure.map { "\($0)" } ?? "--")
+                            .font(.system(size: 18, weight: .heavy, design: .monospaced))
+                            .foregroundColor(palette.violet)
+                    }
                 }
+                .buttonStyle(.plain)
                 StressZoneBarChart(points: controller.ui.stressPoints)
+                metricFooterRow(.stress)
             }
         }
     }
@@ -569,15 +646,19 @@ private struct CategoryHealthStream: View {
     private var hrvCard: some View {
         WSCard {
             VStack(alignment: .leading, spacing: 2) {
-                SectionHead(
-                    DisplayLabels.t("HRV 恢复趋势", "HRV Recovery"),
-                    "RMSSD (ms)"
-                ) {
-                    Text(controller.ui.latestVitals.hrvMs.map { "\($0) ms" } ?? "--")
-                        .font(.system(size: 18, weight: .heavy, design: .monospaced))
-                        .foregroundColor(palette.emerald)
+                Button { onOpenMetric(.hrv) } label: {
+                    SectionHead(
+                        DisplayLabels.t("HRV 恢复趋势", "HRV Recovery"),
+                        "RMSSD (ms)"
+                    ) {
+                        Text(controller.ui.latestVitals.hrvMs.map { "\($0) ms" } ?? "--")
+                            .font(.system(size: 18, weight: .heavy, design: .monospaced))
+                            .foregroundColor(palette.emerald)
+                    }
                 }
+                .buttonStyle(.plain)
                 HrvBarChart(points: controller.ui.hrvPoints)
+                metricFooterRow(.hrv)
             }
         }
     }
@@ -842,117 +923,4 @@ private extension View {
     }
 }
 
-// MARK: - Ring, Screenless Band & Lifecycle Panes
 
-private struct RingSettingsPane: View {
-    @EnvironmentObject private var controller: DemoController
-
-    var body: some View {
-        let caps = controller.ui.capabilities
-        let showFind = caps == nil || caps?.findDevice == true
-        let showCamera = caps == nil || caps?.camera == true
-        let showAlarm = caps != nil && (CapabilityGate.canRead(caps?.alarm) || CapabilityGate.canWrite(caps?.alarm))
-
-        WSCard {
-            VStack(alignment: .leading, spacing: 10) {
-                SectionHead(
-                    DisplayLabels.t("戒指基础与专属设置", "Ring Controls & Settings"),
-                    DisplayLabels.t("专为无屏戒指形态定制", "Tailored for screenless ring form factor")
-                )
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                    WSButton(DisplayLabels.t("一键对时", "Sync Time"), tone: .soft, compact: true, fullWidth: true) {
-                        Task { await controller.syncTime() }
-                    }
-                    if showFind {
-                        WSButton(
-                            controller.ui.findingDevice ? DisplayLabels.t("停止查找", "Stop Find") : DisplayLabels.t("查找戒指", "Find Ring"),
-                            tone: .ghost,
-                            compact: true,
-                            fullWidth: true
-                        ) {
-                            Task { await controller.setFindDevice(!controller.ui.findingDevice) }
-                        }
-                    }
-                    if showCamera {
-                        WSButton(
-                            controller.ui.cameraMode ? DisplayLabels.t("关闭拍照", "Exit Camera") : DisplayLabels.t("遥控拍照", "Remote Shutter"),
-                            tone: .ghost,
-                            compact: true,
-                            fullWidth: true
-                        ) {
-                            Task { await controller.setCameraMode(!controller.ui.cameraMode) }
-                        }
-                    }
-                    if showAlarm {
-                        WSButton(DisplayLabels.t("刷新闹钟", "Read Alarms"), tone: .ghost, compact: true, fullWidth: true) {
-                            Task { await controller.loadAlarms() }
-                        }
-                    }
-                }
-                HintText(DisplayLabels.t(
-                    "戒指扩展能力（触控手势远控、呼吸灯效、AI 端侧录音）随固件能力自动开放。",
-                    "Ring extensions (touch gestures, indicator LED, on-device audio) unlock automatically."
-                ))
-            }
-        }
-    }
-}
-
-private struct ScreenlessBandSettingsPane: View {
-    @EnvironmentObject private var controller: DemoController
-
-    var body: some View {
-        WSCard {
-            VStack(alignment: .leading, spacing: 10) {
-                SectionHead(
-                    DisplayLabels.t("无屏手环设置", "Screenless Band Settings"),
-                    DisplayLabels.t("聚焦无声震动提醒与 24h 连续采集", "Focused on haptics & 24h continuous tracking")
-                )
-                HStack(spacing: 8) {
-                    WSButton(DisplayLabels.t("一键对时", "Sync Time"), tone: .soft, compact: true, fullWidth: true) {
-                        Task { await controller.syncTime() }
-                    }
-                    WSButton(
-                        controller.ui.findingDevice ? DisplayLabels.t("停止震动", "Stop Find") : DisplayLabels.t("震动找手环", "Find Band"),
-                        tone: .ghost,
-                        compact: true,
-                        fullWidth: true
-                    ) {
-                        Task { await controller.setFindDevice(!controller.ui.findingDevice) }
-                    }
-                }
-            }
-        }
-    }
-}
-
-private struct LifecycleActionsCard: View {
-    @EnvironmentObject private var controller: DemoController
-
-    var body: some View {
-        WSCard {
-            VStack(alignment: .leading, spacing: 10) {
-                SectionHead(
-                    DisplayLabels.t("设备生命周期（高危二次确认）", "Device Lifecycle"),
-                    DisplayLabels.t("支持断连、重启、解绑与恢复出厂", "Disconnect, reboot, unbind & factory reset")
-                )
-                HStack(spacing: 8) {
-                    WSButton(DisplayLabels.t("断开连接", "Disconnect"), tone: .ghost, compact: true, fullWidth: true) {
-                        Task { await controller.disconnectCurrent() }
-                    }
-                    WSButton(DisplayLabels.t("重启设备", "Reboot"), tone: .ghost, compact: true, fullWidth: true) {
-                        controller.requestHighRisk(.reboot)
-                    }
-                }
-                HStack(spacing: 8) {
-                    WSButton(DisplayLabels.t("解除绑定", "Unbind"), tone: .danger, compact: true, fullWidth: true) {
-                        controller.requestHighRisk(.unbind)
-                    }
-                    WSButton(DisplayLabels.t("恢复出厂", "Factory Reset"), tone: .danger, compact: true, fullWidth: true) {
-                        controller.requestHighRisk(.factoryReset)
-                    }
-                }
-            }
-        }
-    }
-}

@@ -1,0 +1,114 @@
+.alarm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.alarm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 22rpx;
+  background: var(--subtle);
+}
+
+.alarm-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  min-width: 0;
+}
+
+.alarm-time {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: var(--text1);
+}
+
+.alarm-meta {
+  font-size: 21rpx;
+  color: var(--text2);
+}
+
+.alarm-actions {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.alarm-del-btn {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 16rpx;
+  background: var(--rose-soft);
+  color: var(--rose);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+}
+
+.picker-pill {
+  padding: 12rpx 22rpx;
+  border-radius: 18rpx;
+  background: var(--subtle);
+  font-size: 28rpx;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.form-block {
+  margin-top: 20rpx;
+}
+
+.mb-12 { margin-bottom: 12rpx; }
+.mt-20 { margin-top: 20rpx; }
+
+.day-row {
+  display: flex;
+  gap: 10rpx;
+  flex-wrap: wrap;
+}
+
+.day-chip {
+  min-width: 72rpx;
+  height: 64rpx;
+  padding: 0 16rpx;
+  border-radius: 18rpx;
+  background: var(--subtle);
+  color: var(--text2);
+  font-size: 23rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.day-chip.active {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.chip {
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  background: var(--subtle);
+  color: var(--text2);
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.chip.active {
+  background: var(--primary);
+  color: #FFFFFF;
+}

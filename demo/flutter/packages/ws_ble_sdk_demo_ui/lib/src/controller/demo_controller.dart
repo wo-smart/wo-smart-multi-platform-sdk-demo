@@ -11,6 +11,7 @@ import '../sdk/display_labels.dart';
 import '../sdk/health_dashboard.dart';
 import '../sdk/ws_error_formatter.dart';
 import 'demo_models.dart';
+import 'user_profile.dart';
 
 class WSBleDemoController extends ChangeNotifier {
   WSBleDemoController()
@@ -45,6 +46,7 @@ class WSBleDemoController extends ChangeNotifier {
   final Set<String> _portraitLoadedKeys = {};
   final Set<String> _autoTimeSyncedKeys = {};
   final Set<String> _autoHealthSyncedKeys = {};
+  final Set<String> _autoProfileSyncedKeys = {};
   Timer? _scanThrottle;
   List<WSScanDevice> _pendingScan = const [];
   DateTime _lastScanEmit = DateTime.fromMillisecondsSinceEpoch(0);
@@ -56,6 +58,8 @@ class WSBleDemoController extends ChangeNotifier {
     if (_disposed || _bootstrapping) return;
     _bootstrapping = true;
     try {
+      final loadedProfile = await UserProfileStore.load();
+      _emit(_ui.copyWith(userProfile: loadedProfile));
       final granted = await BlePermissionHelper.hasAll();
       _emit(_ui.copyWith(permissionsGranted: granted));
       if (!granted) return;
@@ -466,7 +470,7 @@ class WSBleDemoController extends ChangeNotifier {
         await _logged('history.queryPressures', () => client.history.queryPressures(query)) ?? const [];
     final sports =
         await _logged('history.querySports', () => client.history.querySports(sportQuery)) ?? const [];
-    final goal = _ui.goals?.steps ?? 8000;
+    final goal = _ui.goals?.steps ?? _ui.userProfile.stepGoal;
     final sleepChart = HealthDashboard.buildSleepChart(sleeps);
     if (_ui.currentSessionKey != session.sessionKey ||
         session.state.phase != WSSessionPhase.ready) {
@@ -1000,40 +1004,77 @@ class WSBleDemoController extends ChangeNotifier {
     _emit(_ui.copyWith(doNotDisturb: next));
   }
 
-  Future<void> saveDemoProfile({
-    WSGender gender = WSGender.male,
-    int birthYear = 1995,
-    double heightCm = 175,
-    double weightKg = 70,
+  Future<void> updateUserProfile(
+    UserProfileData profile, {
+    bool syncNow = false,
   }) async {
-    final session = _requireReadySession();
-    if (session == null) return;
-    final profile = WSUserProfile(
-      gender: gender,
-      birthYear: birthYear.clamp(1930, 2020),
-      birthMonth: 1,
-      birthDay: 1,
-      heightCm: heightCm.clamp(100, 230).toDouble(),
-      weightKg: weightKg.clamp(25, 200).toDouble(),
-    );
-    if (await _logged('setUserProfile', () => session.settings.setUserProfile(profile)) != null) {
-      toast(DisplayLabels.t('用户资料已同步到设备', 'User profile saved'));
+    _emit(_ui.copyWith(userProfile: profile));
+    await UserProfileStore.save(profile);
+    if (syncNow) {
+      await syncProfileToDevices();
+    } else {
+      toast(DisplayLabels.t('个人资料已保存', 'Profile saved'));
     }
   }
 
-  Future<void> saveDemoGoals([int steps = 8000]) async {
-    final session = _requireReadySession();
-    if (session == null) return;
-    final clamped = steps.clamp(1000, 100000);
-    final goals = WSActivityGoals(
-      steps: clamped,
-      caloriesKcal: 300,
-      distanceMeters: 5000,
-      durationMinutes: 30,
+  Future<void> syncProfileToDevices() async {
+    final readySessions = <WSSession>[];
+    for (final card in _ui.sessions) {
+      if (card.snapshot.state.phase == WSSessionPhase.ready) {
+        final s = client.getSession(card.snapshot.sessionKey);
+        if (s != null) readySessions.add(s);
+      }
+    }
+    if (readySessions.isEmpty) {
+      toast(DisplayLabels.t('当前无已连接设备，资料将在设备连接后自动下发', 'No connected device; profile will sync automatically upon connection'));
+      return;
+    }
+    var ok = 0;
+    for (final session in readySessions) {
+      if (await _syncProfileToSession(session)) ok++;
+    }
+    if (ok > 0) {
+      _emit(_ui.copyWith(
+        goals: _ui.userProfile.toSdkGoals(),
+        lastProfileSyncTime: DateTime.now(),
+      ));
+      toast(DisplayLabels.t('已将个人资料与目标下发至 $ok 台设备', 'Synced profile & goals to $ok device(s)'));
+    }
+  }
+
+  Future<bool> _syncProfileToSession(WSSession session) async {
+    try {
+      final profile = _ui.userProfile.toSdkProfile();
+      final goals = _ui.userProfile.toSdkGoals();
+      await session.settings.setUserProfile(profile);
+      try {
+        await session.settings.setGoals(goals);
+      } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> saveDemoProfile({
+    WSGender gender = WSGender.male,
+    int birthYear = 1998,
+    double heightCm = 175,
+    double weightKg = 67,
+  }) async {
+    final updated = _ui.userProfile.copyWith(
+      gender: gender,
+      birthYear: birthYear.clamp(1930, 2020),
+      heightCm: heightCm.clamp(100, 230).toDouble(),
+      weightKg: weightKg.clamp(25, 200).toDouble(),
     );
-    await _logged('setGoals', () => session.settings.setGoals(goals));
-    _emit(_ui.copyWith(goals: goals));
-    toast(DisplayLabels.t('每日步数目标已设为 $clamped 步', 'Daily step goal set to $clamped'));
+    await updateUserProfile(updated, syncNow: true);
+  }
+
+  Future<void> saveDemoGoals([int steps = 8000]) async {
+    final clamped = steps.clamp(1000, 100000);
+    final updated = _ui.userProfile.copyWith(stepGoal: clamped);
+    await updateUserProfile(updated, syncNow: true);
   }
 
   Future<void> toggleReminder(WSReminderType type) async {
@@ -1115,7 +1156,7 @@ class WSBleDemoController extends ChangeNotifier {
       hour: h,
       minute: m,
       repeatDaysMask: repeatDaysMask & 0x7f,
-      label: (label?.trim().isNotEmpty ?? false) ? label!.trim() : 'Demo',
+      label: (label?.trim().isNotEmpty ?? false) ? label!.trim() : 'FitKeep',
     );
     await _logged('addAlarm', () => session.settings.addAlarm(alarm));
     await loadAlarms(notifyIfMissing: false);
@@ -1206,8 +1247,8 @@ class WSBleDemoController extends ChangeNotifier {
     final message = WSAppMessage(
       messageId: DateTime.now().millisecondsSinceEpoch % 0x7fffffff,
       channel: channel,
-      title: 'WS Demo',
-      body: '这是一条官方 Demo 测试通知',
+      title: 'FitKeep',
+      body: DisplayLabels.t('这是一条 FitKeep 测试通知', 'This is a FitKeep test notification'),
       timestampSec: DateTime.now().millisecondsSinceEpoch ~/ 1000,
     );
     if (await _logged('pushMessage', () => session.interact.pushMessage(message)) != null) {
@@ -1262,6 +1303,7 @@ class WSBleDemoController extends ChangeNotifier {
     _portraitLoadedKeys.clear();
     _autoTimeSyncedKeys.clear();
     _autoHealthSyncedKeys.clear();
+    _autoProfileSyncedKeys.clear();
     _clientFlowsStarted = false;
     unawaited(() async {
       try {
@@ -1382,6 +1424,7 @@ class WSBleDemoController extends ChangeNotifier {
         _portraitLoadedKeys.remove(session.sessionKey);
         _autoTimeSyncedKeys.remove(session.sessionKey);
         _autoHealthSyncedKeys.remove(session.sessionKey);
+        _autoProfileSyncedKeys.remove(session.sessionKey);
         if (leftReady && state.sessionKey == _ui.currentSessionKey) {
           _clearHealthDashboardState();
         }
@@ -1456,12 +1499,22 @@ class WSBleDemoController extends ChangeNotifier {
     }
     final shouldSyncTime = _autoTimeSyncedKeys.add(key);
     final shouldAutoHealth = _autoHealthSyncedKeys.add(key);
-    if (!shouldSyncTime && !shouldAutoHealth) return;
+    final shouldAutoProfile = _ui.userProfile.autoSyncOnConnect && _autoProfileSyncedKeys.add(key);
+    if (!shouldSyncTime && !shouldAutoHealth && !shouldAutoProfile) return;
     unawaited(() async {
       if (shouldSyncTime) {
         try {
           await session.settings.syncTime();
         } catch (_) {}
+      }
+      if (shouldAutoProfile) {
+        final synced = await _syncProfileToSession(session);
+        if (synced) {
+          _emit(_ui.copyWith(
+            goals: _ui.userProfile.toSdkGoals(),
+            lastProfileSyncTime: DateTime.now(),
+          ));
+        }
       }
       if (key == _ui.currentSessionKey) {
         await _refreshPortrait(session);

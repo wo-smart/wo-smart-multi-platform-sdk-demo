@@ -69,14 +69,22 @@ class _ScrubArea extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        return GestureDetector(
+        return Listener(
           behavior: HitTestBehavior.opaque,
-          onTapDown: (d) => _update(d.localPosition.dx, width),
-          onHorizontalDragStart: (d) => _update(d.localPosition.dx, width),
-          onHorizontalDragUpdate: (d) => _update(d.localPosition.dx, width),
-          onHorizontalDragEnd: (_) => onIndex(null),
-          onHorizontalDragCancel: () => onIndex(null),
-          child: SizedBox(width: double.infinity, height: height, child: child),
+          onPointerDown: (e) => _update(e.localPosition.dx, width),
+          onPointerUp: (_) => onIndex(null),
+          onPointerCancel: (_) => onIndex(null),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (d) => _update(d.localPosition.dx, width),
+            onTapUp: (_) => onIndex(null),
+            onTapCancel: () => onIndex(null),
+            onHorizontalDragStart: (d) => _update(d.localPosition.dx, width),
+            onHorizontalDragUpdate: (d) => _update(d.localPosition.dx, width),
+            onHorizontalDragEnd: (_) => onIndex(null),
+            onHorizontalDragCancel: () => onIndex(null),
+            child: SizedBox(width: double.infinity, height: height, child: child),
+          ),
         );
       },
     );

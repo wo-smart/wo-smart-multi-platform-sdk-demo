@@ -1,4 +1,15 @@
+<page-meta
+  background-color="{{theme === 'dark' ? '#0B1120' : '#F4F6FA'}}"
+  page-style="background-color: {{theme === 'dark' ? '#0B1120' : '#F4F6FA'}};"
+>
+  <navigation-bar
+    title="{{navTitle || 'FitKeep'}}"
+    front-color="{{theme === 'dark' ? '#ffffff' : '#000000'}}"
+    background-color="{{theme === 'dark' ? '#0B1120' : '#F4F6FA'}}"
+  />
+</page-meta>
 <view class="page-root {{theme === 'dark' ? 'dark' : ''}}">
+  <block wx:if="{{activeTab === 'device'}}">
   <!-- V2 Unified Top Bar -->
   <view class="top-bar">
     <view class="top-left">
@@ -93,4 +104,8 @@
       </view>
     </view>
   </view>
+  </block>
+  <tab-workspace wx:elif="{{activeTab === 'workspace'}}" />
+  <tab-me wx:elif="{{activeTab === 'me'}}" />
+  <floating-tab-bar />
 </view>

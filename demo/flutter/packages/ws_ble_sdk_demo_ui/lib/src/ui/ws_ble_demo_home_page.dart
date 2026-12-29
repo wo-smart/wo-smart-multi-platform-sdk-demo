@@ -7,6 +7,7 @@ import '../sdk/device_category.dart';
 import '../sdk/display_labels.dart';
 import '../theme/ws_theme.dart';
 import 'hub/device_hub_screen.dart';
+import 'me/me_tab_page.dart';
 import 'scan/scan_device_page.dart';
 import 'widgets/common.dart';
 import 'workspace/category_workspace_screen.dart';
@@ -210,6 +211,14 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
     setState(() => _tab = DemoTab.workspace);
   }
 
+  void _openMeProfile() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ProfileEditorPage(controller: _controller),
+      ),
+    );
+  }
+
   void _selectTab(DemoTab tab) {
     setState(() => _tab = tab);
     if (tab == DemoTab.workspace) {
@@ -234,9 +243,12 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
     final online = state.sessions.where((card) => card.snapshot.state.phase == WSSessionPhase.ready).length;
     final btOn = state.adapterState == WSBleAdapterState.poweredOn;
     final btText = _bluetoothLabel(state.adapterState, online);
-    final pageTitle = _tab == DemoTab.hub
-        ? DisplayLabels.t('设备', 'Devices')
-        : state.activeCategory.title();
+    final pageTitle = switch (_tab) {
+      DemoTab.hub => DisplayLabels.t('设备', 'Devices'),
+      DemoTab.workspace => state.activeCategory.title(),
+      DemoTab.me => DisplayLabels.t('我的', 'Me'),
+    };
+    final isMeTab = _tab == DemoTab.me;
 
     return Theme(
       data: wsMaterialTheme(state.darkTheme),
@@ -272,47 +284,51 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
                                         fontWeight: FontWeight.w800,
                                       ),
                                     ),
-                                    const SizedBox(height: 4),
-                                    GestureDetector(
-                                      onTap: () => _controller.toast(btText),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                        decoration: BoxDecoration(
-                                          color: btOn ? palette.emeraldSoft : palette.coralSoft,
-                                          borderRadius: BorderRadius.circular(999),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Container(
-                                              width: 6,
-                                              height: 6,
-                                              decoration: BoxDecoration(
-                                                color: btOn ? palette.emerald : palette.coral,
-                                                shape: BoxShape.circle,
+                                    if (!isMeTab) ...[
+                                      const SizedBox(height: 4),
+                                      GestureDetector(
+                                        onTap: () => _controller.toast(btText),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: btOn ? palette.emeraldSoft : palette.coralSoft,
+                                            borderRadius: BorderRadius.circular(999),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Container(
+                                                width: 6,
+                                                height: 6,
+                                                decoration: BoxDecoration(
+                                                  color: btOn ? palette.emerald : palette.coral,
+                                                  shape: BoxShape.circle,
+                                                ),
                                               ),
-                                            ),
-                                            const SizedBox(width: 5),
-                                            Text(
-                                              btText,
-                                              style: TextStyle(
-                                                color: btOn ? palette.emerald : palette.coral,
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w600,
+                                              const SizedBox(width: 5),
+                                              Text(
+                                                btText,
+                                                style: TextStyle(
+                                                  color: btOn ? palette.emerald : palette.coral,
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
                                               ),
-                                            ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                    ),
+                                    ],
                                   ],
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              WsButton(
-                                DisplayLabels.t('＋ 扫描', '+ Scan'),
-                                onPressed: _openScanPage,
-                              ),
+                              if (!isMeTab) ...[
+                                const SizedBox(width: 8),
+                                WsButton(
+                                  DisplayLabels.t('＋ 扫描', '+ Scan'),
+                                  onPressed: _openScanPage,
+                                ),
+                              ],
                               const SizedBox(width: 7),
                               GestureDetector(
                                 onTap: () {
@@ -374,6 +390,11 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
                                   controller: _controller,
                                   onOpenScan: _openScanPage,
                                   onOpenSportDetail: _openSportDetail,
+                                  onOpenMeProfile: _openMeProfile,
+                                ),
+                              DemoTab.me => MeTabPage(
+                                  controller: _controller,
+                                  onLanguageChanged: () => setState(() {}),
                                 ),
                             },
                           ),
@@ -384,7 +405,7 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
                       left: 14,
                       right: 14,
                       bottom: 14,
-                      child: _FloatingTwoTabNav(
+                      child: _FloatingThreeTabNav(
                         tab: _tab,
                         state: state,
                         onlineCount: online,
@@ -402,8 +423,8 @@ class _WSBleDemoHomePageState extends State<WSBleDemoHomePage> {
   }
 }
 
-class _FloatingTwoTabNav extends StatelessWidget {
-  const _FloatingTwoTabNav({
+class _FloatingThreeTabNav extends StatelessWidget {
+  const _FloatingThreeTabNav({
     required this.tab,
     required this.state,
     required this.onlineCount,
@@ -435,10 +456,11 @@ class _FloatingTwoTabNav extends StatelessWidget {
             final bat = active.snapshot.state.battery?.percent;
             return DisplayLabels.t('已连接', 'Online') + (bat != null ? ' · $bat%' : '');
           }()
-        : DisplayLabels.t('未连接 · 点击查看', 'Offline · Preview');
+        : DisplayLabels.t('未连接 · 预览', 'Offline');
 
     final hubActive = tab == DemoTab.hub;
     final wsActive = tab == DemoTab.workspace;
+    final meActive = tab == DemoTab.me;
 
     return Container(
       height: 68,
@@ -459,17 +481,17 @@ class _FloatingTwoTabNav extends StatelessWidget {
         children: [
           // Tab 1: Devices Hub
           Expanded(
-            flex: 88,
+            flex: 82,
             child: GestureDetector(
               onTap: () => onSelect(DemoTab.hub),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 decoration: BoxDecoration(
                   color: hubActive ? palette.primary : Colors.transparent,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Row(
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
@@ -477,32 +499,15 @@ class _FloatingTwoTabNav extends StatelessWidget {
                       size: 18,
                       color: hubActive ? Colors.white : palette.text2,
                     ),
-                    const SizedBox(width: 7),
-                    Flexible(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            DisplayLabels.t('设备', 'Devices'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: hubActive ? Colors.white : palette.text1,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          Text(
-                            DisplayLabels.t('3 类 · $onlineCount 在线', '3 Types · $onlineCount'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: hubActive ? Colors.white.withValues(alpha: 0.85) : palette.text3,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ],
+                    const SizedBox(height: 2),
+                    Text(
+                      DisplayLabels.t('设备', 'Devices'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: hubActive ? Colors.white : palette.text1,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ],
@@ -510,16 +515,16 @@ class _FloatingTwoTabNav extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 5),
 
-          // Tab 2: Active Category Workspace (Wider & Prominent)
+          // Tab 2: Active Category Workspace (Wider & Highlighted)
           Expanded(
             flex: 142,
             child: GestureDetector(
               onTap: () => onSelect(DemoTab.workspace),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
                 decoration: BoxDecoration(
                   color: wsActive ? palette.primary : palette.primarySoft.withValues(alpha: 0.45),
                   borderRadius: BorderRadius.circular(20),
@@ -527,8 +532,8 @@ class _FloatingTwoTabNav extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(cat.emoji, style: const TextStyle(fontSize: 18)),
-                    const SizedBox(width: 8),
+                    Text(cat.emoji, style: const TextStyle(fontSize: 17)),
+                    const SizedBox(width: 7),
                     Flexible(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -540,7 +545,7 @@ class _FloatingTwoTabNav extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: wsActive ? Colors.white : palette.text1,
-                              fontSize: 13,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -556,7 +561,7 @@ class _FloatingTwoTabNav extends StatelessWidget {
                                     shape: BoxShape.circle,
                                   ),
                                 ),
-                                const SizedBox(width: 5),
+                                const SizedBox(width: 4),
                               ],
                               Flexible(
                                 child: Text(
@@ -567,7 +572,7 @@ class _FloatingTwoTabNav extends StatelessWidget {
                                     color: wsActive
                                         ? Colors.white.withValues(alpha: 0.92)
                                         : palette.text1.withValues(alpha: 0.78),
-                                    fontSize: 10.5,
+                                    fontSize: 10,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -575,6 +580,44 @@ class _FloatingTwoTabNav extends StatelessWidget {
                             ],
                           ),
                         ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 5),
+
+          // Tab 3: Me
+          Expanded(
+            flex: 82,
+            child: GestureDetector(
+              onTap: () => onSelect(DemoTab.me),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                decoration: BoxDecoration(
+                  color: meActive ? palette.primary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.person_rounded,
+                      size: 18,
+                      color: meActive ? Colors.white : palette.text2,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      DisplayLabels.t('我的', 'Me'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: meActive ? Colors.white : palette.text1,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ],

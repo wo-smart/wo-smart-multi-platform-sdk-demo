@@ -1,0 +1,136 @@
+.time-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 12rpx 14rpx;
+  border-radius: 24rpx;
+  background: var(--card);
+  border: 1rpx solid var(--border);
+  margin-bottom: 22rpx;
+}
+
+.range-pills {
+  display: flex;
+  background: var(--subtle);
+  border-radius: 16rpx;
+  padding: 4rpx;
+  gap: 4rpx;
+}
+
+.range-pill-item {
+  padding: 10rpx 18rpx;
+  border-radius: 12rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--text2);
+}
+
+.range-pill-item.active {
+  background: var(--card);
+  color: var(--primary);
+}
+
+.date-stepper {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.step-btn {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 14rpx;
+  background: var(--subtle);
+  border: 1rpx solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: var(--text1);
+}
+
+.step-btn.disabled {
+  color: var(--text3);
+  opacity: 0.45;
+}
+
+.step-label {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--text1);
+}
+
+.metric-big {
+  font-size: 36rpx;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.metric-big.primary { color: var(--primary); }
+.metric-big.violet { color: var(--violet); }
+.metric-big.rose { color: var(--rose); }
+.metric-big.sky { color: var(--sky); }
+.metric-big.amber { color: var(--amber); }
+.metric-big.emerald { color: var(--emerald); }
+
+.tooltip-fixed-row {
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 6rpx;
+}
+
+.tooltip-pill {
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 700;
+  background: #0F172A;
+  color: #FFFFFF;
+}
+
+.dark .tooltip-pill {
+  background: #1E293B;
+  color: #F8FAFC;
+  border: 1rpx solid rgba(148, 163, 184, 0.25);
+}
+
+.empty-chart-box {
+  padding: 36rpx 24rpx;
+  border-radius: 24rpx;
+  background: var(--subtle);
+  color: var(--text3);
+  font-size: 23rpx;
+  text-align: center;
+}
+
+.sparse-axis {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10rpx;
+}
+
+.axis-indent {
+  padding-left: 84rpx;
+}
+
+.axis-lbl {
+  font-size: 20rpx;
+  color: var(--text3);
+}
+
+.link-action {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.tip-body {
+  font-size: 24rpx;
+  color: var(--text2);
+  line-height: 1.65;
+}

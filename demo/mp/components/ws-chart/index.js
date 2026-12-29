@@ -172,6 +172,10 @@ Component({
       }
     },
 
+    onTouchEnd() {
+      this.triggerEvent('select', { index: -1 });
+    },
+
     _hitIndex(x) {
       const data = this.properties.chartData;
       const type = this.properties.type;

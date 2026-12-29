@@ -69,6 +69,9 @@ private struct ScrubOverlay: View {
                             let idx = min(count - 1, max(0, Int((ratio * CGFloat(max(1, count - 1))).rounded())))
                             selected = idx
                         }
+                        .onEnded { _ in
+                            selected = nil
+                        }
                 )
         }
     }

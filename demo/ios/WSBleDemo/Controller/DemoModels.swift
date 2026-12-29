@@ -4,6 +4,7 @@ import WSBleSDK
 enum DemoTab: String, CaseIterable, Identifiable {
     case hub
     case workspace
+    case me
 
     var id: String { rawValue }
 }
@@ -119,4 +120,7 @@ struct DemoUiState {
     var sportDurationSec = 0
     var deviceInfo: WSDeviceInfo?
     var battery: WSBatteryInfo?
+    var userProfile: LocalUserProfile = UserProfileStore.load()
+    var lastProfileSyncTime: String?
+    var avatarVersion: Int = 0
 }

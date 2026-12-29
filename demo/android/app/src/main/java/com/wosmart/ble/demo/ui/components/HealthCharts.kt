@@ -2,8 +2,8 @@ package com.wosmart.ble.demo.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -84,25 +84,26 @@ private fun Modifier.scrubIndex(
     onIndex: (Int?) -> Unit,
 ): Modifier {
     if (count <= 0) return this
-    return this
-        .pointerInput(count) {
-            detectTapGestures(
-                onTap = { pos ->
-                    val ratio = (pos.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
-                    onIndex((ratio * (count - 1)).roundToInt().coerceIn(0, count - 1))
-                },
-            )
+    return this.pointerInput(count) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            fun emit(x: Float) {
+                val ratio = (x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                onIndex((ratio * (count - 1)).roundToInt().coerceIn(0, count - 1))
+            }
+            emit(down.position.x)
+            try {
+                while (true) {
+                    val event = awaitPointerEvent()
+                    val active = event.changes.firstOrNull { it.pressed }
+                    if (active == null) break
+                    emit(active.position.x)
+                }
+            } finally {
+                onIndex(null)
+            }
         }
-        .pointerInput(count) {
-            detectHorizontalDragGestures(
-                onHorizontalDrag = { change, _ ->
-                    val ratio = (change.position.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
-                    onIndex((ratio * (count - 1)).roundToInt().coerceIn(0, count - 1))
-                },
-                onDragEnd = { onIndex(null) },
-                onDragCancel = { onIndex(null) },
-            )
-        }
+    }
 }
 
 @Composable

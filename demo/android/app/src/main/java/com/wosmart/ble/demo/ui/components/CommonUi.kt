@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wosmart.ble.demo.sdk.CapabilityGate
+import com.wosmart.ble.demo.sdk.DisplayLabels
 import com.wosmart.ble.demo.sdk.FeatureAccessLevel
 import com.wosmart.ble.demo.ui.theme.CardRadius
 import com.wosmart.ble.demo.ui.theme.CardStroke
@@ -265,4 +266,146 @@ fun RowScope.FlexButton(
     enabled: Boolean = true,
 ) {
     WsButton(text, onClick, Modifier.weight(1f), tone, enabled, compact = true)
+}
+
+@Composable
+fun NonMedicalDisclaimer(modifier: Modifier = Modifier) {
+    val palette = LocalWsPalette.current
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(palette.subtle)
+            .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text("ℹ️", fontSize = 13.sp)
+        Text(
+            text = DisplayLabels.t(
+                "以上健康与运动数据仅供日常健康参考，不可作为医疗诊断或治疗依据。",
+                "Health and fitness data is for general wellness reference only and is not intended for medical diagnosis or treatment.",
+            ),
+            color = palette.text2,
+            fontSize = 11.sp,
+            lineHeight = 16.sp,
+        )
+    }
+}
+
+@Composable
+fun SecondaryTopBar(
+    title: String,
+    backLabel: String = DisplayLabels.t("← 返回", "← Back"),
+    onBack: () -> Unit,
+    trailing: @Composable (() -> Unit)? = null,
+) {
+    val palette = LocalWsPalette.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            backLabel,
+            color = palette.primary,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+            modifier = Modifier
+                .clip(RoundedCornerShape(10.dp))
+                .background(palette.card)
+                .border(1.dp, palette.border, RoundedCornerShape(10.dp))
+                .clickable(onClick = onBack)
+                .padding(horizontal = 12.dp, vertical = 7.dp),
+        )
+        Text(
+            title,
+            color = palette.text1,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 15.5.sp,
+            maxLines = 1,
+        )
+        if (trailing != null) {
+            trailing()
+        } else {
+            Spacer(Modifier.size(48.dp))
+        }
+    }
+}
+
+@Composable
+fun MenuRow(
+    icon: String,
+    title: String,
+    subtitle: String? = null,
+    valueText: String? = null,
+    accentBg: Color? = null,
+    onClick: () -> Unit,
+) {
+    val palette = LocalWsPalette.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(palette.subtle)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(
+            Modifier
+                .size(34.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(accentBg ?: palette.primarySoft),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(icon, fontSize = 16.sp)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, color = palette.text1, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+            if (!subtitle.isNullOrBlank()) {
+                Text(subtitle, color = palette.text2, fontSize = 11.sp, maxLines = 1)
+            }
+        }
+        if (!valueText.isNullOrBlank()) {
+            Text(valueText, color = palette.text2, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Text("›", color = palette.text3, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun RowScope.StatMiniBox(
+    label: String,
+    value: String,
+    accent: Color? = null,
+) {
+    val palette = LocalWsPalette.current
+    Column(
+        Modifier
+            .weight(1f)
+            .clip(RoundedCornerShape(14.dp))
+            .background(palette.subtle)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Text(
+            value,
+            color = accent ?: palette.text1,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 15.sp,
+            maxLines = 1,
+        )
+        Text(
+            label,
+            color = palette.text2,
+            fontSize = 10.5.sp,
+            maxLines = 1,
+        )
+    }
 }

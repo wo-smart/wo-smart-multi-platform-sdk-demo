@@ -40,6 +40,13 @@ import {
 import { MP_I18N } from '../services/i18n.js';
 import { resolveCmRingCapabilities } from '../services/cm_ring_capabilities.js';
 import { WSBleMpDemoController, mergeStableScanDevices, METRIC_ACCENTS, metricAccent } from '../services/demo_controller.js';
+import {
+  AVATAR_PRESETS,
+  DEFAULT_USER_PROFILE,
+  loadStoredUserProfile,
+  saveStoredUserProfile,
+  computeProfileDerived,
+} from '../services/user_profile.js';
 
 test('display_labels strips NUL and ASCII control characters safely', () => {
   assert.equal(sanitizeText('ET572\u0000\u0000'), 'ET572');
@@ -903,6 +910,114 @@ test('WSBleMpDemoController clears stale health data on empty category or non-re
   assert.equal(syncCalls, syncCallsBefore + 1);
   assert.equal(ctrl.getSnapshot().stepChart.totalSteps, 3200);
   assert.equal(ctrl.getSnapshot().syncCommitted, true);
+
+  await ctrl.dispose();
+});
+
+test('user_profile persists locally, computes age & BMI, and provides 5 avatar presets', () => {
+  assert.equal(AVATAR_PRESETS.length, 5);
+  assert.equal(DEFAULT_USER_PROFILE.nickname, 'Alex');
+  assert.equal(DEFAULT_USER_PROFILE.gender, 'male');
+  assert.equal(DEFAULT_USER_PROFILE.birthYear, 1998);
+  assert.equal(DEFAULT_USER_PROFILE.heightCm, 175);
+  assert.equal(DEFAULT_USER_PROFILE.weightKg, 67);
+  assert.equal(DEFAULT_USER_PROFILE.stepGoal, 8000);
+  assert.equal(DEFAULT_USER_PROFILE.sleepGoalHours, 8);
+  assert.equal(DEFAULT_USER_PROFILE.calorieGoal, 400);
+  assert.equal(DEFAULT_USER_PROFILE.autoSyncOnConnect, true);
+
+  const mem = new Map();
+  const storage = {
+    getStorageSync: (k) => mem.get(k),
+    setStorageSync: (k, v) => mem.set(k, v),
+  };
+
+  const initial = loadStoredUserProfile(storage);
+  assert.equal(initial.nickname, 'Alex');
+
+  saveStoredUserProfile({ ...initial, nickname: 'Mia', gender: 'female', heightCm: 165, weightKg: 54, stepGoal: 10000 }, storage);
+  const reloaded = loadStoredUserProfile(storage);
+  assert.equal(reloaded.nickname, 'Mia');
+  assert.equal(reloaded.gender, 'female');
+  assert.equal(reloaded.stepGoal, 10000);
+
+  const derived = computeProfileDerived(reloaded, 'zh', 2026);
+  assert.equal(derived.age, 28);
+  assert.equal(derived.bmi, '19.8');
+  assert.equal(derived.bmiStatus, '标准');
+});
+
+test('V3 FitKeep: auto-syncs local user profile & step goal on ready and supports 3-tab navigation', async () => {
+  let profilePushCalls = 0;
+  let goalPushCalls = 0;
+  let lastPushedProfile = null;
+  let lastPushedGoals = null;
+  const mem = new Map();
+  const storage = {
+    getStorageSync: (k) => mem.get(k),
+    setStorageSync: (k, v) => mem.set(k, v),
+  };
+
+  const state = {
+    phase: 'ready',
+    deviceInfo: { name: 'S200', mac: 'AA:99', vendor: 'jw', deviceType: 'watch' },
+    battery: { percent: 88, chargingState: 'notCharging' },
+    capabilities: { heartRate: { supported: true, manualMeasure: true } },
+  };
+  const fakeSession = {
+    sessionKey: 'AA:99',
+    mac: 'AA:99',
+    deviceId: 'AA:99',
+    vendor: 'jw',
+    deviceType: 'watch',
+    state,
+    capabilities: state.capabilities,
+    onStateChanged: () => () => {},
+    readDeviceInfo: async () => state.deviceInfo,
+    readBattery: async () => state.battery,
+    readCapabilities: async () => state.capabilities,
+    data: { syncHealthData: async () => {} },
+    sport: { onSportEvent: () => () => {}, querySportState: async () => ({ state: 'idle' }) },
+    settings: {
+      syncTime: async () => {},
+      setUserProfile: async (p) => { profilePushCalls += 1; lastPushedProfile = p; },
+      setGoals: async (g) => { goalPushCalls += 1; lastPushedGoals = g; },
+    },
+  };
+  const fakeClient = {
+    adapterState: 'poweredOn',
+    sessions: [fakeSession],
+    onAdapterStateChanged: () => () => {},
+    onScanResults: () => () => {},
+    onScanError: () => () => {},
+    onSessionsChanged: () => () => {},
+    onAnyDeviceInteractEvent: () => () => {},
+    init: async () => {},
+    getSession: (k) => (k === 'AA:99' ? fakeSession : null),
+    dispose: async () => {},
+  };
+
+  const ctrl = new WSBleMpDemoController({ client: fakeClient, storage });
+  await ctrl.init();
+  await new Promise((r) => setTimeout(r, 15));
+
+  assert.equal(profilePushCalls, 1);
+  assert.equal(goalPushCalls, 1);
+  assert.equal(lastPushedProfile.heightCm, 175);
+  assert.equal(lastPushedProfile.weightKg, 67);
+  assert.equal(lastPushedGoals.steps, 8000);
+
+  // 3-tab navigation accepts 'me'
+  ctrl.setActiveTab('me');
+  assert.equal(ctrl.getSnapshot().activeTab, 'me');
+
+  // Updating profile persists locally and pushes to ready device
+  await ctrl.updateUserProfile({ nickname: 'Leo', weightKg: 72, stepGoal: 12000 }, { syncToDevice: true });
+  assert.equal(profilePushCalls, 2);
+  assert.equal(goalPushCalls, 2);
+  assert.equal(lastPushedProfile.weightKg, 72);
+  assert.equal(lastPushedGoals.steps, 12000);
+  assert.equal(loadStoredUserProfile(storage).nickname, 'Leo');
 
   await ctrl.dispose();
 });

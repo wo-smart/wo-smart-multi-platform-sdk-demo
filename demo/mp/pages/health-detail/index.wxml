@@ -1,0 +1,105 @@
+<view class="page-root secondary-page {{theme === 'dark' ? 'dark' : ''}}">
+  <!-- 1D / 7D / 30D Toolbar + Date Stepper -->
+  <view class="time-toolbar">
+    <view class="range-pills">
+      <view class="range-pill-item {{historyDays === 1 ? 'active' : ''}}" data-days="1" bindtap="onSelectDays">{{t.range1d}}</view>
+      <view class="range-pill-item {{historyDays === 7 ? 'active' : ''}}" data-days="7" bindtap="onSelectDays">{{t.range7d}}</view>
+      <view class="range-pill-item {{historyDays === 30 ? 'active' : ''}}" data-days="30" bindtap="onSelectDays">{{t.range30d}}</view>
+    </view>
+    <view class="date-stepper">
+      <view class="step-btn" data-delta="-1" bindtap="onStepDate">‹</view>
+      <text class="step-label">{{windowLabel}}</text>
+      <view class="step-btn {{canStepForward ? '' : 'disabled'}}" data-delta="1" bindtap="onStepDate">›</view>
+    </view>
+  </view>
+
+  <!-- Main Metric Chart Card -->
+  <view class="card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">{{metricTitle}}</view>
+        <view class="section-sub">{{metricSubtitle}}</view>
+      </view>
+      <text class="metric-big {{accentClass}} mono">{{headlineValue}}</text>
+    </view>
+
+    <view class="tooltip-fixed-row">
+      <text wx:if="{{tooltipText}}" class="tooltip-pill">{{tooltipText}}</text>
+    </view>
+
+    <view wx:if="{{!hasChartData}}" class="empty-chart-box">{{t.noDataSyncHint}}</view>
+    <block wx:else>
+      <ws-chart
+        type="{{chartType}}"
+        chartData="{{chartData}}"
+        theme="{{theme}}"
+        locale="{{locale}}"
+        selectedIndex="{{selectedIndex}}"
+        heightRpx="{{260}}"
+        bind:select="onSelectChartPoint"
+      />
+      <view class="sparse-axis {{chartType === 'sleep1d' ? 'axis-indent' : ''}}">
+        <text wx:for="{{xAxisLabels}}" wx:key="index" class="axis-lbl">{{item}}</text>
+      </view>
+    </block>
+
+    <!-- 3-Box Summary Stats -->
+    <view class="stats-3-grid">
+      <view wx:for="{{summaryStats}}" wx:key="label" class="stat-box">
+        <view class="stat-box-val mono">{{item.value}}</view>
+        <view class="stat-box-lbl">{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Metric-Specific Settings -->
+  <view class="card">
+    <view class="section-head">
+      <view class="section-title">{{locale === 'en' ? 'Metric Settings' : '监测与目标设置'}}</view>
+    </view>
+
+    <view wx:if="{{metric === 'steps'}}" class="form-row" bindtap="onOpenGoals">
+      <view>
+        <view class="form-lbl">{{locale === 'en' ? 'Daily Step Goal' : '每日步数目标'}}</view>
+        <view class="form-desc">{{locale === 'en' ? 'Current goal' : '当前目标'}} {{stepGoal}} {{locale === 'en' ? 'steps (synced with Me)' : '步（与「我的」同步）'}}</view>
+      </view>
+      <text class="link-action">{{locale === 'en' ? 'Edit ›' : '去修改 ›'}}</text>
+    </view>
+
+    <view wx:elif="{{metric === 'sleep'}}" class="form-row" bindtap="onOpenGoals">
+      <view>
+        <view class="form-lbl">{{locale === 'en' ? 'Sleep Duration Goal' : '每日睡眠目标'}}</view>
+        <view class="form-desc">{{locale === 'en' ? 'Target' : '目标'}} {{sleepGoalHours}} {{locale === 'en' ? 'hours per night' : '小时 / 晚'}}</view>
+      </view>
+      <text class="link-action">{{locale === 'en' ? 'Edit ›' : '去修改 ›'}}</text>
+    </view>
+
+    <block wx:else>
+      <view wx:if="{{autoItem}}" class="form-row">
+        <view>
+          <view class="form-lbl">{{metricTitle}}{{t.autoSuffix}}</view>
+          <view class="form-desc">{{t.intervalPrefix}} {{autoItem.intervalText}} {{t.minuteUnit}}</view>
+        </view>
+        <switch checked="{{autoItem.enabled}}" color="#2563EB" bindchange="onToggleMetricAuto" />
+      </view>
+      <view class="form-row" bindtap="onGoToMeasure">
+        <view>
+          <view class="form-lbl">{{locale === 'en' ? 'Manual Spot Measurement' : '立即单次测量'}}</view>
+          <view class="form-desc">{{locale === 'en' ? 'Open Measure tab to sample live value' : '前往测量页发起实时点测'}}</view>
+        </view>
+        <text class="link-action">{{locale === 'en' ? 'Measure ›' : '去测量 ›'}}</text>
+      </view>
+    </block>
+  </view>
+
+  <!-- Health Reference Tip -->
+  <view class="card">
+    <view class="section-head">
+      <view class="section-title">{{locale === 'en' ? 'Wellness Reference' : '健康小贴士'}}</view>
+    </view>
+    <view class="tip-body">{{healthTip}}</view>
+  </view>
+
+  <!-- Non-Medical Disclaimer -->
+  <view class="disclaimer-banner">⚕️ {{t.disclaimerText}}</view>
+</view>

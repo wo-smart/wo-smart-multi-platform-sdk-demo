@@ -1,0 +1,106 @@
+.profile-hero-card {
+  padding: 28rpx;
+}
+
+.profile-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+}
+
+.profile-avatar-wrap {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 4rpx solid var(--border);
+}
+
+.profile-avatar-img {
+  width: 100%;
+  height: 100%;
+}
+
+.profile-avatar-preset {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-avatar-emoji {
+  font-size: 52rpx;
+}
+
+.profile-hero-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.profile-nickname {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: var(--text1);
+}
+
+.profile-meta {
+  font-size: 22rpx;
+  color: var(--text2);
+  margin-top: 8rpx;
+}
+
+.stat-unit {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: var(--text2);
+}
+
+.stat-box-val.primary { color: var(--primary); }
+.stat-box-val.violet { color: var(--violet); }
+.stat-box-val.amber { color: var(--amber); }
+
+.sync-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
+  margin-top: 20rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 22rpx;
+  background: var(--subtle);
+}
+
+.sync-status-left {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.sync-status-txt {
+  font-size: 21rpx;
+  color: var(--text2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sync-now-pill {
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: var(--primary);
+  color: #FFFFFF;
+  font-size: 22rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+}

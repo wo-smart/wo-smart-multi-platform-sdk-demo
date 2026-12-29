@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import UIKit
 import WSBleSDK
 
 @MainActor
@@ -23,6 +24,7 @@ final class DemoController: ObservableObject {
     private var scannedNames: [String: String] = [:]
     private var autoSyncedSessions = Set<String>()
     private var autoHealthSyncedSessions = Set<String>()
+    private var autoProfileSyncedSessions = Set<String>()
     private var scanThrottleTask: Task<Void, Never>?
     private var pendingScan: [WSScanDevice] = []
     private var lastScanEmit = Date.distantPast
@@ -282,6 +284,7 @@ final class DemoController: ObservableObject {
             return
         }
         autoSyncedSessions.remove(session.sessionKey)
+        autoProfileSyncedSessions.remove(session.sessionKey)
         await logged("disconnect") { try await session.disconnect() }
         await loadHealthDashboard()
     }
@@ -365,6 +368,7 @@ final class DemoController: ObservableObject {
         switch request.action {
         case .unbind:
             autoSyncedSessions.remove(session.sessionKey)
+            autoProfileSyncedSessions.remove(session.sessionKey)
             await logged("unbind") { try await session.unbind(options: options) }
         case .reboot:
             await logged("reboot") { try await session.reboot(options: options) }
@@ -481,7 +485,7 @@ final class DemoController: ObservableObject {
         ui.stepChart = HealthDashboard.buildStepChart(
             steps,
             days: ui.historyDays,
-            goalSteps: ui.goals?.steps ?? 8000,
+            goalSteps: ui.goals?.steps ?? ui.userProfile.stepGoal,
             offset: ui.historyOffset
         )
         ui.sleepChart = HealthDashboard.buildSleepChart(sleeps)
@@ -875,33 +879,165 @@ final class DemoController: ObservableObject {
         ui.doNotDisturb = next
     }
 
+    func updateUserProfile(_ profile: LocalUserProfile, syncNow: Bool = true) async {
+        var sanitized = profile
+        sanitized.nickname = profile.nickname.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? "Alex"
+            : profile.nickname.trimmingCharacters(in: .whitespacesAndNewlines)
+        sanitized.birthYear = max(1930, min(2020, profile.birthYear))
+        sanitized.heightCm = max(100, min(230, profile.heightCm))
+        sanitized.weightKg = max(25, min(200, profile.weightKg))
+        sanitized.stepGoal = max(1000, min(100_000, profile.stepGoal))
+        sanitized.sleepGoalHours = max(4.0, min(14.0, profile.sleepGoalHours))
+        sanitized.calorieGoal = max(100, min(5000, profile.calorieGoal))
+        UserProfileStore.save(sanitized)
+        ui.userProfile = sanitized
+        ui.stepChart.goalSteps = sanitized.stepGoal
+        if syncNow {
+            await syncProfileToDevices(silent: false)
+        } else {
+            toast(DisplayLabels.t("已保存本地设置", "Saved locally"))
+        }
+    }
+
+    func updateAvatarImage(_ image: UIImage) {
+        if let fileName = UserProfileStore.saveAvatarImage(image) {
+            var next = ui.userProfile
+            next.avatarImageFileName = fileName
+            UserProfileStore.save(next)
+            ui.userProfile = next
+            ui.avatarVersion += 1
+            toast(DisplayLabels.t("头像已更新（仅本地保存）", "Avatar updated (stored locally)"))
+        }
+    }
+
+    func selectAvatarPreset(_ presetId: Int) {
+        UserProfileStore.removeAvatarImage(fileName: ui.userProfile.avatarImageFileName)
+        var next = ui.userProfile
+        next.avatarImageFileName = nil
+        next.avatarPresetId = presetId
+        UserProfileStore.save(next)
+        ui.userProfile = next
+        ui.avatarVersion += 1
+    }
+
+    func syncProfileToDevices(silent: Bool = false) async {
+        let readySessions: [any WSSession] = ui.sessions
+            .filter { $0.snapshot.state.phase == .ready }
+            .compactMap { client.getSession(macOrDeviceId: $0.snapshot.sessionKey) }
+        guard !readySessions.isEmpty else {
+            if !silent {
+                toast(DisplayLabels.t("资料已保存到本机，连接设备后将自动下发", "Saved locally. Will sync when a device connects."))
+            }
+            return
+        }
+        var syncedCount = 0
+        for session in readySessions {
+            if await pushProfileAndGoals(to: session, silent: true) {
+                syncedCount += 1
+            }
+        }
+        if syncedCount > 0 {
+            ui.lastProfileSyncTime = DisplayLabels.clock(Int64(Date().timeIntervalSince1970))
+            if !silent {
+                toast(DisplayLabels.t(
+                    "已同步资料与目标至 \(syncedCount) 台在线设备",
+                    "Profile & goals synced to \(syncedCount) online device(s)"
+                ))
+            }
+        } else if !silent {
+            toast(DisplayLabels.t("资料已保存到本机", "Profile saved locally"))
+        }
+    }
+
+    @discardableResult
+    private func pushProfileAndGoals(to session: any WSSession, silent: Bool) async -> Bool {
+        let p = ui.userProfile
+        let wsProfile = WSUserProfile(
+            gender: p.wsGender,
+            birthYear: max(1930, min(2020, p.birthYear)),
+            birthMonth: 1,
+            birthDay: 1,
+            heightCm: Double(max(100, min(230, p.heightCm))),
+            weightKg: Double(max(25, min(200, p.weightKg)))
+        )
+        let goals = WSActivityGoals(
+            steps: max(1000, min(100_000, p.stepGoal)),
+            caloriesKcal: max(100, min(5000, p.calorieGoal)),
+            distanceMeters: max(1000, p.stepGoal * 7 / 10),
+            durationMinutes: 30
+        )
+        var anySuccess = false
+        if silent {
+            if (try? await session.settings.setUserProfile(profile: wsProfile)) != nil {
+                anySuccess = true
+            }
+            if (try? await session.settings.setGoals(goals: goals)) != nil {
+                anySuccess = true
+                if session.sessionKey == ui.currentSessionKey {
+                    ui.goals = goals
+                }
+            }
+        } else {
+            if await logged("setUserProfile", silentUnsupported: true, { try await session.settings.setUserProfile(profile: wsProfile) }) != nil {
+                anySuccess = true
+            }
+            if await logged("setGoals", silentUnsupported: true, { try await session.settings.setGoals(goals: goals) }) != nil {
+                anySuccess = true
+                if session.sessionKey == ui.currentSessionKey {
+                    ui.goals = goals
+                }
+            }
+        }
+        return anySuccess
+    }
+
+    func applyUnitPreferencesToCurrentDevice() async {
+        guard let session = currentSession(), session.state.phase == .ready else { return }
+        let p = ui.userProfile
+        if CapabilityGate.canWrite(session.capabilities?.displayFormat) {
+            let next = WSDisplayFormat(
+                isMetric: p.preferMetric,
+                is24Hour: p.prefer24Hour,
+                dateFormat: ui.displayFormat?.dateFormat ?? .ymd
+            )
+            if (try? await session.settings.setDisplayFormat(format: next)) != nil {
+                ui.displayFormat = next
+            }
+        }
+        if CapabilityGate.canWrite(session.capabilities?.units) {
+            let cur = ui.units ?? WSMeasurementUnits()
+            let next = WSMeasurementUnits(
+                temperature: p.preferCelsius ? .celsius : .fahrenheit,
+                bloodGlucose: cur.bloodGlucose,
+                bloodPressure: cur.bloodPressure,
+                uricAcid: cur.uricAcid,
+                bloodLipid: cur.bloodLipid
+            )
+            if (try? await session.settings.setUnits(units: next)) != nil {
+                ui.units = next
+            }
+        }
+    }
+
     func saveDemoProfile(
         gender: WSGender = .male,
         birthYear: Int = 1995,
         heightCm: Double = 175,
         weightKg: Double = 70
     ) async {
-        guard let session = requireReadySession() else { return }
-        let profile = WSUserProfile(
-            gender: gender,
-            birthYear: max(1930, min(2020, birthYear)),
-            birthMonth: 1,
-            birthDay: 1,
-            heightCm: max(100, min(230, heightCm)),
-            weightKg: max(25, min(200, weightKg))
-        )
-        if await logged("setUserProfile", { try await session.settings.setUserProfile(profile: profile) }) != nil {
-            toast(DisplayLabels.t("用户资料已同步到设备", "User profile saved"))
-        }
+        var next = ui.userProfile
+        next.gender = gender == .female ? "female" : "male"
+        next.birthYear = max(1930, min(2020, birthYear))
+        next.heightCm = Int(max(100, min(230, heightCm)).rounded())
+        next.weightKg = Int(max(25, min(200, weightKg)).rounded())
+        await updateUserProfile(next, syncNow: true)
     }
 
     func saveDemoGoals(steps: Int = 8000) async {
-        guard let session = requireReadySession() else { return }
-        let clamped = max(1000, min(100_000, steps))
-        let goals = WSActivityGoals(steps: clamped, caloriesKcal: 300, distanceMeters: 5000, durationMinutes: 30)
-        await logged("setGoals") { try await session.settings.setGoals(goals: goals) }
-        ui.goals = goals
-        toast(DisplayLabels.t("每日步数目标已设为 \(clamped) 步", "Daily step goal set to \(clamped)"))
+        var next = ui.userProfile
+        next.stepGoal = max(1000, min(100_000, steps))
+        await updateUserProfile(next, syncNow: true)
     }
 
     func toggleReminder(_ type: WSReminderType) async {
@@ -972,7 +1108,7 @@ final class DemoController: ObservableObject {
             hour: h,
             minute: m,
             repeatDaysMask: repeatDaysMask & 0x7f,
-            label: cleanLabel.isEmpty ? "Demo" : cleanLabel
+            label: cleanLabel.isEmpty ? DisplayLabels.t("闹钟", "Alarm") : cleanLabel
         )
         await logged("addAlarm") { try await session.settings.addAlarm(alarm: alarm) }
         await loadAlarms(notifyIfMissing: false)
@@ -1048,7 +1184,7 @@ final class DemoController: ObservableObject {
         let message = WSAppMessage(
             messageId: Int(Date().timeIntervalSince1970) % 0x7fffffff,
             channel: channel,
-            title: "WS Demo",
+            title: "FitKeep",
             body: DisplayLabels.t("这是一条测试通知", "This is a test notification"),
             timestampSec: Int64(Date().timeIntervalSince1970)
         )
@@ -1290,9 +1426,15 @@ final class DemoController: ObservableObject {
         let key = session.sessionKey
         let shouldSyncTime = autoSyncedSessions.insert(key).inserted
         let shouldAutoHealth = autoHealthSyncedSessions.insert(key).inserted
-        guard shouldSyncTime || shouldAutoHealth else { return }
+        let shouldAutoProfile = ui.userProfile.autoSyncOnConnect && autoProfileSyncedSessions.insert(key).inserted
+        guard shouldSyncTime || shouldAutoHealth || shouldAutoProfile else { return }
         if shouldSyncTime {
             _ = try? await session.settings.syncTime(params: nil)
+        }
+        if shouldAutoProfile {
+            if await pushProfileAndGoals(to: session, silent: true) {
+                ui.lastProfileSyncTime = DisplayLabels.clock(Int64(Date().timeIntervalSince1970))
+            }
         }
         if key == ui.currentSessionKey {
             await refreshPortrait(session)
@@ -1347,6 +1489,7 @@ final class DemoController: ObservableObject {
                 if state.phase != .ready {
                     self.autoSyncedSessions.remove(session.sessionKey)
                     self.autoHealthSyncedSessions.remove(session.sessionKey)
+                    self.autoProfileSyncedSessions.remove(session.sessionKey)
                     if session.sessionKey == self.ui.currentSessionKey {
                         self.clearHealthDashboardState()
                     }

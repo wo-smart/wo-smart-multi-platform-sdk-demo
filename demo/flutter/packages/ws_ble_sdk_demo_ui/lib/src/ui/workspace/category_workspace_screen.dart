@@ -10,9 +10,12 @@ import '../../sdk/health_dashboard.dart';
 import '../../sdk/sport_names.dart';
 import '../../theme/ws_theme.dart';
 import '../charts/health_charts.dart';
+import '../me/me_tab_page.dart';
 import '../tabs/measure_tab.dart';
 import '../tabs/settings_tab.dart';
 import '../widgets/common.dart';
+import 'device_settings_pages.dart';
+import 'health_metric_detail_page.dart';
 
 class CategoryWorkspaceScreen extends StatefulWidget {
   const CategoryWorkspaceScreen({
@@ -20,11 +23,13 @@ class CategoryWorkspaceScreen extends StatefulWidget {
     required this.controller,
     required this.onOpenScan,
     required this.onOpenSportDetail,
+    this.onOpenMeProfile,
   });
 
   final WSBleDemoController controller;
   final VoidCallback onOpenScan;
   final void Function(WSSportRecord record, String deviceName) onOpenSportDetail;
+  final VoidCallback? onOpenMeProfile;
 
   @override
   State<CategoryWorkspaceScreen> createState() => _CategoryWorkspaceScreenState();
@@ -157,12 +162,16 @@ class _CategoryWorkspaceScreenState extends State<CategoryWorkspaceScreen> {
             SpotMeasurePane(controller: widget.controller),
             const SizedBox(height: 12),
             AutoMeasurePane(controller: widget.controller),
+            const SizedBox(height: 12),
+            const MedicalDisclaimerBanner(),
           ],
         2 => _buildSportPane(context, state, activeDeviceName),
         _ => [
-            SettingsTab(controller: widget.controller, scrollable: false),
-            const SizedBox(height: 12),
-            _LifecycleActionsCard(controller: widget.controller),
+            SettingsTab(
+              controller: widget.controller,
+              scrollable: false,
+              onOpenMeProfile: widget.onOpenMeProfile,
+            ),
           ],
       };
     }
@@ -173,12 +182,16 @@ class _CategoryWorkspaceScreenState extends State<CategoryWorkspaceScreen> {
             SpotMeasurePane(controller: widget.controller),
             const SizedBox(height: 12),
             AutoMeasurePane(controller: widget.controller),
+            const SizedBox(height: 12),
+            const MedicalDisclaimerBanner(),
           ],
         2 => _buildSportPane(context, state, activeDeviceName),
         _ => [
-            _RingSettingsCard(controller: widget.controller, state: state),
-            const SizedBox(height: 12),
-            _LifecycleActionsCard(controller: widget.controller),
+            _RingSettingsSection(
+              controller: widget.controller,
+              state: state,
+              onOpenMeProfile: widget.onOpenMeProfile,
+            ),
           ],
       };
     }
@@ -187,9 +200,11 @@ class _CategoryWorkspaceScreenState extends State<CategoryWorkspaceScreen> {
       0 => _buildHealthStream(context, category, state),
       1 => _buildSportPane(context, state, activeDeviceName),
       _ => [
-          _ScreenlessBandSettingsCard(controller: widget.controller, state: state),
-          const SizedBox(height: 12),
-          _LifecycleActionsCard(controller: widget.controller),
+          _ScreenlessBandSettingsSection(
+            controller: widget.controller,
+            state: state,
+            onOpenMeProfile: widget.onOpenMeProfile,
+          ),
         ],
     };
   }
@@ -383,7 +398,65 @@ class _CategoryWorkspaceScreenState extends State<CategoryWorkspaceScreen> {
         const SizedBox(height: 12),
         card,
       ],
+      const SizedBox(height: 12),
+      const MedicalDisclaimerBanner(),
     ];
+  }
+
+  void _openMetricDetail(HealthMetricKind metric) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => HealthMetricDetailPage(
+          controller: widget.controller,
+          metric: metric,
+        ),
+      ),
+    );
+  }
+
+  Widget _metricCard({
+    required WsPalette palette,
+    required HealthMetricKind metric,
+    required String title,
+    required String subtitle,
+    required Widget trailing,
+    required Widget chart,
+  }) {
+    return WsCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _openMetricDetail(metric),
+            child: SectionHead(title, subtitle, trailing),
+          ),
+          chart,
+          const SizedBox(height: 10),
+          Divider(height: 1, color: palette.border),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _openMetricDetail(metric),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 9),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    DisplayLabels.t('查看统计摘要与监测设置', 'View summary stats & monitoring settings'),
+                    style: TextStyle(color: palette.text3, fontSize: 11.5),
+                  ),
+                  Text(
+                    DisplayLabels.t('进入详情 ›', 'Details ›'),
+                    style: TextStyle(color: palette.primary, fontSize: 11.5, fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _stepperBtn(WsPalette palette, String symbol, {required bool enabled, required VoidCallback onTap}) {
@@ -411,109 +484,87 @@ class _CategoryWorkspaceScreenState extends State<CategoryWorkspaceScreen> {
   }
 
   Widget _stepsChartCard(WsPalette palette, DemoUiState state) {
-    return WsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHead(
-            DisplayLabels.t('步数', 'Steps'),
-            '${HealthDashboard.formatKm(state.stepChart.distanceMeters)} km · ${state.stepChart.caloriesKcal.toStringAsFixed(0)} kcal',
-            Text(
-              '${state.stepChart.totalSteps}',
-              style: TextStyle(
-                color: palette.primary,
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          StepsBarChart(data: state.stepChart),
-        ],
+    return _metricCard(
+      palette: palette,
+      metric: HealthMetricKind.steps,
+      title: DisplayLabels.t('步数', 'Steps'),
+      subtitle: '${HealthDashboard.formatKm(state.stepChart.distanceMeters)} km · ${state.stepChart.caloriesKcal.toStringAsFixed(0)} kcal',
+      trailing: Text(
+        '${state.stepChart.totalSteps}',
+        style: TextStyle(
+          color: palette.primary,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
+      chart: StepsBarChart(data: state.stepChart),
     );
   }
 
   Widget _sleepChartCard(WsPalette palette, DemoUiState state) {
-    return WsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHead(
-            DisplayLabels.t('睡眠分期', 'Sleep Stages'),
-            state.historyDays <= 1
-                ? DisplayLabels.t('四层阶梯分期图', '4-stage hypnogram')
-                : DisplayLabels.t('每日睡眠时长堆叠', 'Daily sleep duration'),
-            Text(
-              state.sleepChart != null ? HealthDashboard.formatDuration(state.sleepChart!.totalSleepMinutes) : '--',
-              style: TextStyle(
-                color: palette.violet,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          if (state.historyDays <= 1)
-            SleepHypnogram(data: state.sleepChart ?? const SleepChartData())
-          else
-            SleepDurationBarsChart(bars: state.sleepDailyBars),
-        ],
+    return _metricCard(
+      palette: palette,
+      metric: HealthMetricKind.sleep,
+      title: DisplayLabels.t('睡眠分期', 'Sleep Stages'),
+      subtitle: state.historyDays <= 1
+          ? DisplayLabels.t('四层阶梯分期图', '4-stage hypnogram')
+          : DisplayLabels.t('每日睡眠时长堆叠', 'Daily sleep duration'),
+      trailing: Text(
+        state.sleepChart != null ? HealthDashboard.formatDuration(state.sleepChart!.totalSleepMinutes) : '--',
+        style: TextStyle(
+          color: palette.violet,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
+      chart: state.historyDays <= 1
+          ? SleepHypnogram(data: state.sleepChart ?? const SleepChartData())
+          : SleepDurationBarsChart(bars: state.sleepDailyBars),
     );
   }
 
   Widget _hrChartCard(WsPalette palette, DemoUiState state) {
     final latest = state.heartRatePoints.isNotEmpty ? state.heartRatePoints.last.bpm : null;
-    return WsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHead(
-            DisplayLabels.t('心率', 'Heart Rate'),
-            state.historyDays <= 1
-                ? DisplayLabels.t('全天心率面积曲线', 'All-day HR curve')
-                : DisplayLabels.t('每日最高-最低区间', 'Daily min-max range'),
-            Text(
-              latest != null ? '$latest bpm' : '--',
-              style: TextStyle(
-                color: palette.coral,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          if (state.historyDays <= 1)
-            HeartRateAreaChart(points: state.heartRatePoints)
-          else
-            HeartRateRangeChart(ranges: state.heartRateRanges),
-        ],
+    return _metricCard(
+      palette: palette,
+      metric: HealthMetricKind.heartRate,
+      title: DisplayLabels.t('心率', 'Heart Rate'),
+      subtitle: state.historyDays <= 1
+          ? DisplayLabels.t('全天心率面积曲线', 'All-day HR curve')
+          : DisplayLabels.t('每日最高-最低区间', 'Daily min-max range'),
+      trailing: Text(
+        latest != null ? '$latest bpm' : '--',
+        style: TextStyle(
+          color: palette.coral,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
+      chart: state.historyDays <= 1
+          ? HeartRateAreaChart(points: state.heartRatePoints)
+          : HeartRateRangeChart(ranges: state.heartRateRanges),
     );
   }
 
   Widget _spo2ChartCard(WsPalette palette, DemoUiState state) {
-    return WsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHead(
-            DisplayLabels.t('血氧饱和度', 'SpO2'),
-            DisplayLabels.t('Y 轴聚焦 90%-100%', 'Focused 90%-100% scale'),
-            Text(
-              state.latestVitals.spo2 != null ? '${state.latestVitals.spo2}%' : '--',
-              style: TextStyle(
-                color: palette.sky,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          Spo2LineChart(points: state.spo2Points),
-        ],
+    return _metricCard(
+      palette: palette,
+      metric: HealthMetricKind.spO2,
+      title: DisplayLabels.t('血氧饱和度', 'SpO2'),
+      subtitle: DisplayLabels.t('Y 轴聚焦 90%-100%', 'Focused 90%-100% scale'),
+      trailing: Text(
+        state.latestVitals.spo2 != null ? '${state.latestVitals.spo2}%' : '--',
+        style: TextStyle(
+          color: palette.sky,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
+      chart: Spo2LineChart(points: state.spo2Points),
     );
   }
 
@@ -521,100 +572,80 @@ class _CategoryWorkspaceScreenState extends State<CategoryWorkspaceScreen> {
     final bpText = (state.latestVitals.systolic != null && state.latestVitals.diastolic != null)
         ? '${state.latestVitals.systolic}/${state.latestVitals.diastolic}'
         : '--';
-    return WsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHead(
-            DisplayLabels.t('血压区间', 'Blood Pressure'),
-            DisplayLabels.t('收缩压 / 舒张压哑铃图', 'Systolic / diastolic dumbbell'),
-            Text(
-              bpText,
-              style: TextStyle(
-                color: palette.violet,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          BloodPressureDumbbellChart(points: state.bpPoints),
-        ],
+    return _metricCard(
+      palette: palette,
+      metric: HealthMetricKind.bloodPressure,
+      title: DisplayLabels.t('血压区间', 'Blood Pressure'),
+      subtitle: DisplayLabels.t('收缩压 / 舒张压哑铃图', 'Systolic / diastolic dumbbell'),
+      trailing: Text(
+        bpText,
+        style: TextStyle(
+          color: palette.violet,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
+      chart: BloodPressureDumbbellChart(points: state.bpPoints),
     );
   }
 
   Widget _tempChartCard(WsPalette palette, DemoUiState state) {
-    return WsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHead(
-            DisplayLabels.t('体温趋势', 'Temperature'),
-            DisplayLabels.t('正常基准线 36.5°C', '36.5°C baseline'),
-            Text(
-              state.latestVitals.tempCelsius != null
-                  ? '${state.latestVitals.tempCelsius!.toStringAsFixed(1)}°C'
-                  : '--',
-              style: TextStyle(
-                color: palette.amber,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          TemperatureLineChart(points: state.tempPoints),
-        ],
+    return _metricCard(
+      palette: palette,
+      metric: HealthMetricKind.temperature,
+      title: DisplayLabels.t('体温趋势', 'Temperature'),
+      subtitle: DisplayLabels.t('正常基准线 36.5°C', '36.5°C baseline'),
+      trailing: Text(
+        state.latestVitals.tempCelsius != null
+            ? '${state.latestVitals.tempCelsius!.toStringAsFixed(1)}°C'
+            : '--',
+        style: TextStyle(
+          color: palette.amber,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
+      chart: TemperatureLineChart(points: state.tempPoints),
     );
   }
 
   Widget _stressChartCard(WsPalette palette, DemoUiState state) {
-    return WsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHead(
-            DisplayLabels.t('压力分布', 'Stress'),
-            DisplayLabels.t('放松 / 正常 / 中等 / 偏高四色分区', '4-zone color bars'),
-            Text(
-              state.latestVitals.pressure?.toString() ?? '--',
-              style: TextStyle(
-                color: palette.violet,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          StressZoneBarChart(points: state.stressPoints),
-        ],
+    return _metricCard(
+      palette: palette,
+      metric: HealthMetricKind.stress,
+      title: DisplayLabels.t('压力分布', 'Stress'),
+      subtitle: DisplayLabels.t('放松 / 正常 / 中等 / 偏高四色分区', '4-zone color bars'),
+      trailing: Text(
+        state.latestVitals.pressure?.toString() ?? '--',
+        style: TextStyle(
+          color: palette.violet,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
+      chart: StressZoneBarChart(points: state.stressPoints),
     );
   }
 
   Widget _hrvChartCard(WsPalette palette, DemoUiState state) {
-    return WsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHead(
-            DisplayLabels.t('HRV 恢复趋势', 'HRV Recovery'),
-            'RMSSD (ms)',
-            Text(
-              state.latestVitals.hrvMs != null ? '${state.latestVitals.hrvMs} ms' : '--',
-              style: TextStyle(
-                color: palette.emerald,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          HrvBarChart(points: state.hrvPoints),
-        ],
+    return _metricCard(
+      palette: palette,
+      metric: HealthMetricKind.hrv,
+      title: DisplayLabels.t('HRV 恢复趋势', 'HRV Recovery'),
+      subtitle: 'RMSSD (ms)',
+      trailing: Text(
+        state.latestVitals.hrvMs != null ? '${state.latestVitals.hrvMs} ms' : '--',
+        style: TextStyle(
+          color: palette.emerald,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
+      chart: HrvBarChart(points: state.hrvPoints),
     );
   }
 
@@ -1158,13 +1189,24 @@ class _SportPickerSheetState extends State<_SportPickerSheet> {
   }
 }
 
-class _RingSettingsCard extends StatelessWidget {
-  const _RingSettingsCard({required this.controller, required this.state});
+class _RingSettingsSection extends StatelessWidget {
+  const _RingSettingsSection({
+    required this.controller,
+    required this.state,
+    this.onOpenMeProfile,
+  });
+
   final WSBleDemoController controller;
   final DemoUiState state;
+  final VoidCallback? onOpenMeProfile;
+
+  void _push(BuildContext context, Widget page) {
+    Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => page));
+  }
 
   @override
   Widget build(BuildContext context) {
+    final palette = WsThemeScope.of(context);
     final caps = state.capabilities;
     final showFindRing = caps == null || caps.findDevice;
     final showCamera = caps == null || caps.camera;
@@ -1192,149 +1234,169 @@ class _RingSettingsCard extends StatelessWidget {
           onPressed: () => controller.setCameraMode(!state.cameraMode),
           expand: true,
         ),
-      if (showAlarm)
-        WsButton(
-          DisplayLabels.t('刷新闹钟', 'Read Alarms'),
-          tone: WsButtonTone.ghost,
-          onPressed: controller.loadAlarms,
-          expand: true,
-        ),
     ];
 
-    return WsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHead(
-            DisplayLabels.t('戒指基础与专属设置', 'Ring Controls & Settings'),
-            DisplayLabels.t('无表盘/亮度/抬腕亮屏等手表专属项', 'Tailored for screenless ring form factor'),
-          ),
-          for (var i = 0; i < buttons.length; i += 2) ...[
-            if (i > 0) const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(child: buttons[i]),
-                if (i + 1 < buttons.length) ...[
-                  const SizedBox(width: 8),
-                  Expanded(child: buttons[i + 1]),
-                ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        WsCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SectionHead(
+                DisplayLabels.t('戒指快捷控制', 'Ring Quick Controls'),
+                DisplayLabels.t('专为无屏智能戒指打造的快捷操作', 'Tailored for screenless ring form factor'),
+              ),
+              for (var i = 0; i < buttons.length; i += 2) ...[
+                if (i > 0) const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(child: buttons[i]),
+                    if (i + 1 < buttons.length) ...[
+                      const SizedBox(width: 8),
+                      Expanded(child: buttons[i + 1]),
+                    ],
+                  ],
+                ),
               ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        GroupedMenuCard(
+          header: DisplayLabels.t('戒指设置', 'Ring Settings'),
+          items: [
+            if (showAlarm)
+              MenuRowItem(
+                icon: Icons.alarm_rounded,
+                iconColor: palette.primary,
+                title: DisplayLabels.t('闹钟管理', 'Alarms'),
+                subtitle: DisplayLabels.t('管理戒指震动闹钟', 'Manage ring vibration alarms'),
+                onTap: () => _push(context, AlarmsSettingsPage(controller: controller)),
+              ),
+            MenuRowItem(
+              icon: Icons.notifications_paused_rounded,
+              iconColor: palette.emerald,
+              title: DisplayLabels.t('健康与生活提醒', 'Health & Lifestyle Reminders'),
+              subtitle: DisplayLabels.t('久坐与补水提醒', 'Sedentary & hydration reminders'),
+              onTap: () => _push(context, RemindersSettingsPage(controller: controller)),
+            ),
+            MenuRowItem(
+              icon: Icons.person_outline_rounded,
+              iconColor: palette.amber,
+              title: DisplayLabels.t('个人资料与每日目标', 'Profile & Daily Goals'),
+              subtitle: DisplayLabels.t('前往「我的」编辑身高体重与步数目标', 'Edit body metrics & goals'),
+              trailingText: state.userProfile.nickname,
+              onTap: () {
+                if (onOpenMeProfile != null) {
+                  onOpenMeProfile!();
+                } else {
+                  _push(context, ProfileEditorPage(controller: controller));
+                }
+              },
+            ),
+            MenuRowItem(
+              icon: Icons.settings_power_rounded,
+              iconColor: palette.coral,
+              title: DisplayLabels.t('设备管理', 'Device Management'),
+              subtitle: DisplayLabels.t('固件信息、断开连接、重启、解绑与恢复出厂', 'Device info, disconnect, reboot & reset'),
+              onTap: () => _push(context, DeviceManagementPage(controller: controller)),
             ),
           ],
-          const SizedBox(height: 10),
-          HintText(
-            DisplayLabels.t(
-              '戒指扩展能力（触控手势远控、呼吸灯效、AI 端侧录音）随固件能力自动开放。',
-              'Ring extensions (touch gestures, indicator LED, on-device audio) unlock automatically.',
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-class _ScreenlessBandSettingsCard extends StatelessWidget {
-  const _ScreenlessBandSettingsCard({required this.controller, required this.state});
+class _ScreenlessBandSettingsSection extends StatelessWidget {
+  const _ScreenlessBandSettingsSection({
+    required this.controller,
+    required this.state,
+    this.onOpenMeProfile,
+  });
+
   final WSBleDemoController controller;
   final DemoUiState state;
+  final VoidCallback? onOpenMeProfile;
 
-  @override
-  Widget build(BuildContext context) {
-    return WsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHead(
-            DisplayLabels.t('无屏手环设置', 'Screenless Band Settings'),
-            DisplayLabels.t('聚焦无声震动提醒与 24h 连续采集', 'Focused on haptics & 24h continuous tracking'),
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: WsButton(
-                  DisplayLabels.t('一键对时', 'Sync Time'),
-                  tone: WsButtonTone.ghost,
-                  onPressed: controller.syncTime,
-                  expand: true,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: WsButton(
-                  state.findingDevice ? DisplayLabels.t('停止震动', 'Stop Find') : DisplayLabels.t('震动找手环', 'Find Band'),
-                  tone: WsButtonTone.ghost,
-                  onPressed: () => controller.setFindDevice(!state.findingDevice),
-                  expand: true,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
+  void _push(BuildContext context, Widget page) {
+    Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => page));
   }
-}
-
-class _LifecycleActionsCard extends StatelessWidget {
-  const _LifecycleActionsCard({required this.controller});
-  final WSBleDemoController controller;
 
   @override
   Widget build(BuildContext context) {
-    return WsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHead(
-            DisplayLabels.t('设备生命周期（高危二次确认）', 'Device Lifecycle'),
-            DisplayLabels.t('支持断连、重启、解绑与恢复出厂', 'Disconnect, reboot, unbind & factory reset'),
-          ),
-          Row(
+    final palette = WsThemeScope.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        WsCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: WsButton(
-                  DisplayLabels.t('断开连接', 'Disconnect'),
-                  tone: WsButtonTone.ghost,
-                  onPressed: controller.disconnectCurrent,
-                  expand: true,
-                ),
+              SectionHead(
+                DisplayLabels.t('无屏手环快捷控制', 'Screenless Band Quick Controls'),
+                DisplayLabels.t('聚焦无声震动提醒与 24h 连续采集', 'Focused on haptics & 24h continuous tracking'),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: WsButton(
-                  DisplayLabels.t('重启设备', 'Reboot'),
-                  tone: WsButtonTone.ghost,
-                  onPressed: () => controller.requestHighRisk(HighRiskAction.reboot),
-                  expand: true,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: WsButton(
+                      DisplayLabels.t('一键对时', 'Sync Time'),
+                      tone: WsButtonTone.ghost,
+                      onPressed: controller.syncTime,
+                      expand: true,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: WsButton(
+                      state.findingDevice ? DisplayLabels.t('停止震动', 'Stop Find') : DisplayLabels.t('震动找手环', 'Find Band'),
+                      tone: WsButtonTone.ghost,
+                      onPressed: () => controller.setFindDevice(!state.findingDevice),
+                      expand: true,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: WsButton(
-                  DisplayLabels.t('解除绑定', 'Unbind'),
-                  tone: WsButtonTone.danger,
-                  onPressed: () => controller.requestHighRisk(HighRiskAction.unbind),
-                  expand: true,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: WsButton(
-                  DisplayLabels.t('恢复出厂', 'Factory Reset'),
-                  tone: WsButtonTone.danger,
-                  onPressed: () => controller.requestHighRisk(HighRiskAction.factoryReset),
-                  expand: true,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 12),
+        GroupedMenuCard(
+          header: DisplayLabels.t('手环设置', 'Band Settings'),
+          items: [
+            MenuRowItem(
+              icon: Icons.notifications_paused_rounded,
+              iconColor: palette.emerald,
+              title: DisplayLabels.t('健康与生活提醒', 'Health & Lifestyle Reminders'),
+              subtitle: DisplayLabels.t('久坐提醒与喝水提醒', 'Sedentary & hydration reminders'),
+              onTap: () => _push(context, RemindersSettingsPage(controller: controller)),
+            ),
+            MenuRowItem(
+              icon: Icons.person_outline_rounded,
+              iconColor: palette.amber,
+              title: DisplayLabels.t('个人资料与每日目标', 'Profile & Daily Goals'),
+              subtitle: DisplayLabels.t('前往「我的」编辑身高体重与步数目标', 'Edit body metrics & goals'),
+              trailingText: state.userProfile.nickname,
+              onTap: () {
+                if (onOpenMeProfile != null) {
+                  onOpenMeProfile!();
+                } else {
+                  _push(context, ProfileEditorPage(controller: controller));
+                }
+              },
+            ),
+            MenuRowItem(
+              icon: Icons.settings_power_rounded,
+              iconColor: palette.coral,
+              title: DisplayLabels.t('设备管理', 'Device Management'),
+              subtitle: DisplayLabels.t('固件信息、断开连接、重启、解绑与恢复出厂', 'Device info, disconnect, reboot & reset'),
+              onTap: () => _push(context, DeviceManagementPage(controller: controller)),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

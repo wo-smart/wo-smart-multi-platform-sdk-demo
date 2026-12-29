@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -61,10 +62,17 @@ import com.wosmart.ble.demo.sdk.DisplayLabels
 import com.wosmart.ble.demo.ui.components.WsButton
 import com.wosmart.ble.demo.ui.components.WsButtonTone
 import com.wosmart.ble.demo.ui.hub.DeviceHubScreen
+import com.wosmart.ble.demo.ui.me.MeScreen
+import com.wosmart.ble.demo.ui.me.MeSubPage
+import com.wosmart.ble.demo.ui.me.MeSubScreen
 import com.wosmart.ble.demo.ui.tabs.ScanDeviceList
 import com.wosmart.ble.demo.ui.theme.LocalWsPalette
 import com.wosmart.ble.demo.ui.theme.WsDemoTheme
 import com.wosmart.ble.demo.ui.workspace.CategoryWorkspaceScreen
+import com.wosmart.ble.demo.ui.workspace.DeviceSettingsPage
+import com.wosmart.ble.demo.ui.workspace.DeviceSettingsSubScreen
+import com.wosmart.ble.demo.ui.workspace.HealthMetricDetailScreen
+import com.wosmart.ble.demo.ui.workspace.HealthMetricKind
 import com.wosmart.ble.demo.ui.workspace.SportDetailScreen
 import com.wosmart.ble.sdk.generated.WSBleAdapterState
 import com.wosmart.ble.sdk.generated.WSSessionPhase
@@ -81,6 +89,9 @@ fun DemoApp(
     var scanVisible by rememberSaveable { mutableStateOf(false) }
     var isEnglish by rememberSaveable { mutableStateOf(false) }
     var detailWorkout by remember { mutableStateOf<WSSportRecord?>(null) }
+    var detailMetric by rememberSaveable { mutableStateOf<HealthMetricKind?>(null) }
+    var settingsSubPage by rememberSaveable { mutableStateOf<DeviceSettingsPage?>(null) }
+    var meSubPage by rememberSaveable { mutableStateOf<MeSubPage?>(null) }
     DisplayLabels.isEnglish = isEnglish
     val snackbar = remember { SnackbarHostState() }
 
@@ -91,24 +102,26 @@ fun DemoApp(
     }
 
     LaunchedEffect(tab, scanVisible) {
-        if (tab != DemoTab.Hub && !scanVisible) {
+        if (tab == DemoTab.Workspace && !scanVisible) {
             vm.stopScan()
             vm.loadHealthDashboard()
+        } else if (tab == DemoTab.Me && !scanVisible) {
+            vm.stopScan()
         }
     }
 
-    BackHandler(enabled = scanVisible || detailWorkout != null || tab != DemoTab.Hub) {
+    val hasOverlay = scanVisible || detailWorkout != null || detailMetric != null || settingsSubPage != null || meSubPage != null
+    BackHandler(enabled = hasOverlay || tab != DemoTab.Hub) {
         when {
             scanVisible -> {
                 vm.stopScan()
                 scanVisible = false
             }
-            detailWorkout != null -> {
-                detailWorkout = null
-            }
-            tab != DemoTab.Hub -> {
-                tab = DemoTab.Hub
-            }
+            meSubPage != null -> meSubPage = null
+            settingsSubPage != null -> settingsSubPage = null
+            detailMetric != null -> detailMetric = null
+            detailWorkout != null -> detailWorkout = null
+            tab != DemoTab.Hub -> tab = DemoTab.Hub
         }
     }
 
@@ -129,6 +142,12 @@ fun DemoApp(
                     .windowInsetsPadding(WindowInsets.statusBars),
             ) {
                 val activeDetail = detailWorkout
+                val activeMetric = detailMetric
+                val activeSettings = settingsSubPage
+                val activeMePage = meSubPage
+                val activeDev = state.sessions.firstOrNull { it.snapshot.sessionKey == state.currentSessionKey }
+                val activeDevName = activeDev?.let { DisplayLabels.displayText(it.name, it.snapshot.deviceId) } ?: state.activeCategory.title()
+
                 if (scanVisible) {
                     ScanDeviceScreen(
                         devices = state.scanDevices,
@@ -147,18 +166,47 @@ fun DemoApp(
                             tab = DemoTab.Workspace
                         },
                     )
+                } else if (activeMePage != null) {
+                    MeSubScreen(
+                        page = activeMePage,
+                        state = state,
+                        vm = vm,
+                        onBack = { meSubPage = null },
+                    )
+                } else if (activeSettings != null) {
+                    DeviceSettingsSubScreen(
+                        page = activeSettings,
+                        state = state,
+                        vm = vm,
+                        onBack = { settingsSubPage = null },
+                    )
+                } else if (activeMetric != null) {
+                    HealthMetricDetailScreen(
+                        metric = activeMetric,
+                        deviceName = activeDevName,
+                        state = state,
+                        vm = vm,
+                        onBack = { detailMetric = null },
+                        onOpenGoals = {
+                            detailMetric = null
+                            meSubPage = MeSubPage.Goals
+                        },
+                    )
                 } else if (activeDetail != null) {
-                    val activeDev = state.sessions.firstOrNull { it.snapshot.sessionKey == state.currentSessionKey }
-                    val devName = activeDev?.let { DisplayLabels.displayText(it.name, it.snapshot.deviceId) } ?: state.activeCategory.title()
                     SportDetailScreen(
                         record = activeDetail,
-                        deviceName = devName,
+                        deviceName = activeDevName,
                         onBack = { detailWorkout = null },
                     )
                 } else {
                     Column(Modifier.fillMaxSize()) {
                         AppTopBar(
-                            title = if (tab == DemoTab.Hub) DisplayLabels.t("设备", "Devices") else state.activeCategory.title(),
+                            title = when (tab) {
+                                DemoTab.Hub -> DisplayLabels.t("设备", "Devices")
+                                DemoTab.Workspace -> state.activeCategory.title()
+                                DemoTab.Me -> DisplayLabels.t("我的", "Me")
+                            },
+                            showDeviceControls = tab != DemoTab.Me,
                             bluetoothOn = btOn,
                             bluetoothLabel = bluetoothLabel(state.adapterState, onlineCount, isEnglish),
                             darkTheme = state.darkTheme,
@@ -195,12 +243,20 @@ fun DemoApp(
                                         else scanVisible = true
                                     },
                                     onOpenSportDetail = { record -> detailWorkout = record },
+                                    onOpenMetricDetail = { metric -> detailMetric = metric },
+                                    onOpenSettingsPage = { page -> settingsSubPage = page },
+                                    onOpenMeProfile = { meSubPage = MeSubPage.Profile },
+                                )
+                                DemoTab.Me -> MeScreen(
+                                    state = state,
+                                    vm = vm,
+                                    onOpenSubPage = { page -> meSubPage = page },
                                 )
                             }
                         }
                     }
 
-                    FloatingTwoTabNav(
+                    FloatingThreeTabNav(
                         tab = tab,
                         state = state,
                         onlineCount = onlineCount,
@@ -272,6 +328,7 @@ fun DemoApp(
 @Composable
 private fun AppTopBar(
     title: String,
+    showDeviceControls: Boolean,
     bluetoothOn: Boolean,
     bluetoothLabel: String,
     darkTheme: Boolean,
@@ -291,26 +348,30 @@ private fun AppTopBar(
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, color = palette.text1, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(
-                Modifier
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(if (bluetoothOn) palette.emeraldSoft else palette.coralSoft)
-                    .clickable(onClick = onBluetoothClick)
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                Box(Modifier.size(6.dp).clip(CircleShape).background(if (bluetoothOn) palette.emerald else palette.coral))
-                Text(
-                    bluetoothLabel,
-                    color = if (bluetoothOn) palette.emerald else palette.coral,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
+            if (showDeviceControls) {
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (bluetoothOn) palette.emeraldSoft else palette.coralSoft)
+                        .clickable(onClick = onBluetoothClick)
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Box(Modifier.size(6.dp).clip(CircleShape).background(if (bluetoothOn) palette.emerald else palette.coral))
+                    Text(
+                        bluetoothLabel,
+                        color = if (bluetoothOn) palette.emerald else palette.coral,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-            WsButton(if (isEnglish) "+ Scan" else "＋ 扫描", onScanClick, compact = true)
+            if (showDeviceControls) {
+                WsButton(if (isEnglish) "+ Scan" else "＋ 扫描", onScanClick, compact = true)
+            }
             Box(
                 Modifier
                     .height(34.dp)
@@ -347,7 +408,7 @@ private fun IconTile(icon: ImageVector, description: String, onClick: () -> Unit
 }
 
 @Composable
-private fun FloatingTwoTabNav(
+private fun FloatingThreeTabNav(
     tab: DemoTab,
     state: DemoUiState,
     onlineCount: Int,
@@ -367,7 +428,7 @@ private fun FloatingTwoTabNav(
         val bat = active.snapshot.state.battery?.percent?.let { " · $it%" } ?: ""
         DisplayLabels.t("已连接", "Online") + bat
     } else {
-        DisplayLabels.t("未连接 · 点击查看", "Offline · Preview")
+        DisplayLabels.t("未连接 · 预览", "Offline")
     }
 
     Row(
@@ -379,57 +440,56 @@ private fun FloatingTwoTabNav(
             .background(palette.elevated)
             .border(1.dp, palette.borderStrong, RoundedCornerShape(26.dp))
             .padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Tab 1: Device Hub
+        // Tab 1: Devices
         val hubActive = tab == DemoTab.Hub
-        Row(
+        Column(
             Modifier
-                .weight(0.88f)
+                .weight(0.76f)
                 .fillMaxSize()
                 .clip(RoundedCornerShape(20.dp))
                 .background(if (hubActive) palette.primary else Color.Transparent)
                 .clickable { onSelect(DemoTab.Hub) }
-                .padding(horizontal = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
+                .padding(horizontal = 4.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Icon(Icons.Filled.GridView, contentDescription = null, tint = if (hubActive) Color.White else palette.text2, modifier = Modifier.size(18.dp))
-            Column(Modifier.padding(start = 7.dp)) {
-                Text(DisplayLabels.t("设备", "Devices"), color = if (hubActive) Color.White else palette.text1, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
-                Text(
-                    DisplayLabels.t("3 类 · $onlineCount 在线", "3 Types · $onlineCount"),
-                    color = if (hubActive) Color.White.copy(alpha = 0.85f) else palette.text3,
-                    fontSize = 10.sp,
-                )
-            }
+            Text(
+                DisplayLabels.t("设备", "Devices"),
+                color = if (hubActive) Color.White else palette.text1,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+            )
         }
 
-        // Tab 2: Active Category Workspace (Wider & Prominent)
+        // Tab 2: Active Device Workspace (Wider & Prominent)
         val wsActive = tab == DemoTab.Workspace
         Row(
             Modifier
-                .weight(1.42f)
+                .weight(1.52f)
                 .fillMaxSize()
                 .clip(RoundedCornerShape(20.dp))
                 .background(if (wsActive) palette.primary else palette.primarySoft.copy(alpha = 0.45f))
                 .clickable { onSelect(DemoTab.Workspace) }
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
-            Text(cat.emoji, fontSize = 18.sp)
-            Column(Modifier.padding(start = 8.dp)) {
+            Text(cat.emoji, fontSize = 17.sp)
+            Column(Modifier.padding(start = 7.dp)) {
                 Text(
                     tab2Title,
                     color = if (wsActive) Color.White else palette.text1,
-                    fontSize = 13.sp,
+                    fontSize = 12.5.sp,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (active != null && active.snapshot.state.phase == WSSessionPhase.ready) {
                         Box(
                             Modifier
@@ -441,13 +501,36 @@ private fun FloatingTwoTabNav(
                     Text(
                         tab2Sub,
                         color = if (wsActive) Color.White.copy(alpha = 0.92f) else palette.text1.copy(alpha = 0.78f),
-                        fontSize = 10.5.sp,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
+        }
+
+        // Tab 3: Me
+        val meActive = tab == DemoTab.Me
+        Column(
+            Modifier
+                .weight(0.76f)
+                .fillMaxSize()
+                .clip(RoundedCornerShape(20.dp))
+                .background(if (meActive) palette.primary else Color.Transparent)
+                .clickable { onSelect(DemoTab.Me) }
+                .padding(horizontal = 4.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Icon(Icons.Filled.Person, contentDescription = null, tint = if (meActive) Color.White else palette.text2, modifier = Modifier.size(18.dp))
+            Text(
+                DisplayLabels.t("我的", "Me"),
+                color = if (meActive) Color.White else palette.text1,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+            )
         }
     }
 }

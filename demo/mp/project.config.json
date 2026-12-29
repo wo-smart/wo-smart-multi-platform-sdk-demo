@@ -1,5 +1,5 @@
 {
-  "description": "WS BLE SDK Official WeChat Mini Program Demo",
+  "description": "FitKeep 智能穿戴健康管理小程序",
   "packOptions": {
     "ignore": [
       {
@@ -46,8 +46,8 @@
   },
   "compileType": "miniprogram",
   "libVersion": "3.4.0",
-  "appid": "wxd4608d08406bf1d0",
-  "projectname": "ws-ble-sdk-mp-demo",
+  "appid": "wxbbd9f8bf7e23cd4a",
+  "projectname": "fitkeep-mp",
   "condition": {},
   "simulatorPluginLibVersion": {},
   "editorSetting": {}

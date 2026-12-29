@@ -6,12 +6,12 @@ App({
   },
 
   onLaunch() {
-    this.globalData.controller = new WSBleMpDemoController({ userId: 'mp_demo_user' });
+    this.globalData.controller = new WSBleMpDemoController({ userId: 'fitkeep_user' });
   },
 
   getController() {
     if (!this.globalData.controller) {
-      this.globalData.controller = new WSBleMpDemoController({ userId: 'mp_demo_user' });
+      this.globalData.controller = new WSBleMpDemoController({ userId: 'fitkeep_user' });
     }
     return this.globalData.controller;
   },

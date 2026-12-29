@@ -59,6 +59,12 @@ import {
   buildSportPickerItems,
 } from './sport_names.js';
 import { getMpStrings } from './i18n.js';
+import {
+  AVATAR_PRESETS,
+  loadStoredUserProfile,
+  saveStoredUserProfile,
+  computeProfileDerived,
+} from './user_profile.js';
 
 export const SPOT_METRICS = [
   WSMetricType.heartRate,
@@ -126,7 +132,8 @@ export function mergeStableScanDevices(existing = [], incoming = []) {
 
 export class WSBleMpDemoController {
   constructor(options = {}) {
-    this.userId = options.userId || 'mp_demo_user';
+    this.userId = options.userId || 'fitkeep_user';
+    this._storage = options.storage || null;
     this._client = options.client || createWSBleClient(options.runtime ? { runtime: options.runtime } : undefined);
     this._transport = options.transport || null;
     this._initConfig = options.initConfig || { logLevel: 'info' };
@@ -137,6 +144,7 @@ export class WSBleMpDemoController {
     this._refreshingPortraitKeys = new Set();
     this._portraitLoadedKeys = new Set();
     this._autoTimeSyncedKeys = new Set();
+    this._autoProfileSyncedKeys = new Set();
     this._autoHealthSyncedKeys = new Set();
     this._healthBySession = new Map();
     this._measureGotRealtimeByMetric = new Map();
@@ -153,6 +161,8 @@ export class WSBleMpDemoController {
     const t = getMpStrings(locale);
     const defaultCategory = DeviceCategory.watch;
     const catMeta = getCategoryMeta(defaultCategory, locale);
+    const initialProfile = loadStoredUserProfile(this._storage);
+    const initialProfileDerived = computeProfileDerived(initialProfile, locale);
 
     this.state = {
       sdkVersion: String(WS_SDK_VERSION || '1.1.5').split('+')[0],
@@ -261,10 +271,21 @@ export class WSBleMpDemoController {
       alarms: [],
       supportedChannels: [],
       notificationConfig: null,
-      goals: null,
-      stepGoalText: '—',
-      userProfile: { gender: 'male', birthYear: 1995, birthMonth: 1, birthDay: 1, heightCm: 175, weightKg: 68 },
-      userProfileText: '男 · 1995 · 175cm · 68kg',
+      goals: { steps: initialProfile.stepGoal },
+      stepGoalText: String(initialProfile.stepGoal),
+      userProfile: initialProfile,
+      profileDerived: initialProfileDerived,
+      userProfileText: initialProfileDerived.summaryText,
+      avatarPresets: AVATAR_PRESETS,
+      profileLastSyncedText: '',
+      devicePrefs: {
+        wearingWrist: 'left',
+        raiseToWake: true,
+        screenDurationSec: 5,
+        sedentaryEnabled: true,
+        drinkWaterEnabled: false,
+        dndEnabled: false,
+      },
       language: null,
       canAlarm: accessState(null, locale),
       canLanguage: accessState(null, locale),
@@ -320,7 +341,7 @@ export class WSBleMpDemoController {
   }
 
   setActiveTab(tab) {
-    if (tab !== 'device' && tab !== 'workspace') return;
+    if (tab !== 'device' && tab !== 'workspace' && tab !== 'me') return;
     if (this.state.activeTab !== tab) {
       this._emit({ activeTab: tab });
     }
@@ -368,21 +389,17 @@ export class WSBleMpDemoController {
   toggleTheme() {
     const next = this.state.theme === 'dark' ? 'light' : 'dark';
     this._emit({ theme: next });
-    if (typeof wx !== 'undefined') {
-      const dark = next === 'dark';
-      wx.setNavigationBarColor?.({
-        frontColor: dark ? '#ffffff' : '#000000',
-        backgroundColor: dark ? '#0B1120' : '#F4F6FA',
-      });
-    }
   }
 
   toggleLocale() {
     const next = this.state.locale === 'en' ? 'zh' : 'en';
     const t = getMpStrings(next);
+    const derived = computeProfileDerived(this.state.userProfile, next);
     this._emit({
       locale: next,
       t,
+      profileDerived: derived,
+      userProfileText: derived.summaryText,
       adapterText: adapterLabel(this.state.adapterState, next),
       measureUnitText: metricUnit(this.state.selectedMetric, next),
       sportRunLabel: sportRunStateLabel(this.state.sportRunState, next),
@@ -394,16 +411,20 @@ export class WSBleMpDemoController {
     this._formatHrAlert(this.state.hrAlert);
   }
 
-  syncNavigationBar(pageKey) {
+  syncNavigationBar(pageKey, customTitle = '') {
     if (typeof wx === 'undefined') return;
     const t = this.state.t || getMpStrings(this.state.locale);
     const titleMap = {
       device: t.navDevice,
       workspace: this.state.workspaceCategoryMeta?.title || t.navWorkspace,
+      me: t.navMe || t.tabMe,
       scan: t.navScan,
       sportDetail: t.navSportDetail,
+      healthDetail: t.navHealthDetail,
+      settingsDetail: t.navSettingsDetail,
+      meDetail: t.navMe || t.tabMe,
     };
-    const title = titleMap[pageKey];
+    const title = customTitle || titleMap[pageKey];
     if (title) {
       wx.setNavigationBarTitle?.({ title });
     }
@@ -587,6 +608,7 @@ export class WSBleMpDemoController {
         this._portraitLoadedKeys.delete(key);
         this._refreshingPortraitKeys.delete(key);
         this._autoTimeSyncedKeys.delete(key);
+        this._autoProfileSyncedKeys.delete(key);
         this._autoHealthSyncedKeys.delete(key);
       }
     }
@@ -627,9 +649,16 @@ export class WSBleMpDemoController {
       if (shouldAutoInit) {
         this._autoTimeSyncedKeys.add(key);
       }
+      const shouldAutoProfile = Boolean(this.state.userProfile?.autoSyncOnConnect) && !this._autoProfileSyncedKeys.has(key);
+      if (shouldAutoProfile) {
+        this._autoProfileSyncedKeys.add(key);
+      }
       Promise.resolve().then(async () => {
         if (shouldAutoInit) {
           await session.settings?.syncTime?.().catch(() => null);
+        }
+        if (shouldAutoProfile) {
+          await this._pushProfileToSession(session);
         }
         await this.refreshPortrait(false, key);
         if (key === this.state.currentSessionKey) {
@@ -654,6 +683,7 @@ export class WSBleMpDemoController {
       if (st.phase !== WSSessionPhase.ready) {
         this._portraitLoadedKeys.delete(session.sessionKey);
         this._autoTimeSyncedKeys.delete(session.sessionKey);
+        this._autoProfileSyncedKeys.delete(session.sessionKey);
         this._autoHealthSyncedKeys.delete(session.sessionKey);
       }
       // Note: WSSession._updateState immediately triggers client.onSessionsChanged right after onStateChanged,
@@ -753,7 +783,7 @@ export class WSBleMpDemoController {
     const bucket = (isCurrentReady && currentKey && this._healthBySession.get(currentKey)) || emptyHealthBucket();
     const allSleeps = aggregateSleepSessions(bucket.sleeps, bucket.sleepPoints);
 
-    const stepChart = buildStepChart(bucket.steps, days, offset);
+    const stepChart = buildStepChart(bucket.steps, days, offset, this.state.userProfile?.stepGoal || 8000);
     const sleepChart = buildSleepChart(allSleeps, days, offset);
     const sleepDailyBars = buildSleepDailyBars(allSleeps, days, offset);
     const hrChart = buildHeartRateChart(bucket.heartRates, days, offset);
@@ -1620,8 +1650,8 @@ export class WSBleMpDemoController {
     try {
       await session.interact.pushMessage({
         channel: WSAppChannel.wechat,
-        title: 'WS Demo',
-        content: en ? 'Mini Program test message' : '小程序测试消息推送',
+        title: 'FitKeep',
+        content: en ? 'Test notification from FitKeep' : '来自 FitKeep 的测试消息提醒',
         timestampSec: Math.floor(Date.now() / 1000),
       });
       this.showToast(en ? 'Message pushed' : '测试消息已推送', 'success');
@@ -1827,32 +1857,176 @@ export class WSBleMpDemoController {
     return this.addAlarm({ hour: 8, minute: 30, repeatDays: [1, 2, 3, 4, 5], label: 'WS Alarm' });
   }
 
-  async setUserProfile(profile = {}) {
-    const session = this.getCurrentSession();
-    const en = this.state.locale === 'en';
-    if (!session) {
-      this.showToast(en ? 'Connect a device first' : '请先连接设备', 'error');
-      return false;
+  async _pushProfileToSession(session) {
+    if (!session || !session.settings) return false;
+    const p = this.state.userProfile;
+    if (!p) return false;
+    let pushed = false;
+    if (typeof session.settings.setUserProfile === 'function') {
+      await session.settings.setUserProfile({
+        gender: p.gender === 'female' ? 'female' : 'male',
+        birthYear: p.birthYear,
+        birthMonth: p.birthMonth || 1,
+        birthDay: p.birthDay || 1,
+        heightCm: p.heightCm,
+        weightKg: p.weightKg,
+      }).then(() => { pushed = true; }).catch(() => null);
     }
-    const payload = {
-      gender: profile.gender === 'female' ? 'female' : 'male',
-      birthYear: Math.max(1930, Math.min(2020, Math.round(Number(profile.birthYear) || 1995))),
-      birthMonth: Math.max(1, Math.min(12, Math.round(Number(profile.birthMonth) || 1))),
-      birthDay: Math.max(1, Math.min(31, Math.round(Number(profile.birthDay) || 1))),
-      heightCm: Math.max(100, Math.min(230, Math.round(Number(profile.heightCm) || 175))),
-      weightKg: Math.max(25, Math.min(200, Math.round(Number(profile.weightKg) || 68))),
-    };
-    try {
-      await session.settings.setUserProfile(payload);
+    if (typeof session.settings.setGoals === 'function') {
+      await session.settings.setGoals({
+        steps: p.stepGoal || 8000,
+        caloriesKcal: p.calorieGoal || 400,
+      }).then(() => { pushed = true; }).catch(() => null);
+    }
+    if (pushed) {
+      const en = this.state.locale === 'en';
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
       this._emit({
-        userProfile: payload,
-        userProfileText: this._formatUserProfileText(payload, this.state.locale),
+        profileLastSyncedText: en ? `Synced at ${hh}:${mm}` : `最近同步 ${hh}:${mm}`,
       });
-      this.showToast(en ? 'User profile saved' : '用户资料已同步到设备', 'success');
-      return true;
+    }
+    return pushed;
+  }
+
+  async updateUserProfile(patch = {}, { syncToDevice = true } = {}) {
+    const merged = saveStoredUserProfile({ ...this.state.userProfile, ...patch }, this._storage);
+    const derived = computeProfileDerived(merged, this.state.locale);
+    this._emit({
+      userProfile: merged,
+      profileDerived: derived,
+      userProfileText: derived.summaryText,
+      stepGoalText: String(merged.stepGoal),
+      goals: { ...(this.state.goals || {}), steps: merged.stepGoal },
+    });
+    this._refreshDerivedViews();
+
+    if (syncToDevice) {
+      await this.syncProfileToAllReadyDevices({ silentNoDevice: true });
+    }
+    return merged;
+  }
+
+  async syncProfileToAllReadyDevices({ silentNoDevice = false } = {}) {
+    const en = this.state.locale === 'en';
+    const readySessions = (this._client.sessions || []).filter(
+      (s) => s && (s.state?.phase === WSSessionPhase.ready),
+    );
+    if (readySessions.length === 0) {
+      if (!silentNoDevice) {
+        this.showToast(en ? 'Saved locally (no device online)' : '已保存在本地（当前无在线设备）', 'info');
+      }
+      return 0;
+    }
+    let okCount = 0;
+    for (const s of readySessions) {
+      const ok = await this._pushProfileToSession(s);
+      if (ok) okCount += 1;
+    }
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const text = en
+      ? `Synced to ${okCount} device(s) at ${hh}:${mm}`
+      : `已同步至 ${okCount} 台设备 (${hh}:${mm})`;
+    this._emit({ profileLastSyncedText: text });
+    this.showToast(
+      en ? `Synced profile to ${okCount} device(s)` : `资料与目标已下发至 ${okCount} 台设备`,
+      'success',
+    );
+    return okCount;
+  }
+
+  async setUserProfile(profile = {}) {
+    await this.updateUserProfile(profile, { syncToDevice: true });
+    return true;
+  }
+
+  async setWearingWrist(wrist = 'left') {
+    const next = wrist === 'right' ? 'right' : 'left';
+    this._emit({ devicePrefs: { ...this.state.devicePrefs, wearingWrist: next } });
+    const session = this.getCurrentSession();
+    if (!session?.settings?.setWearingWrist) return;
+    try {
+      await session.settings.setWearingWrist(next);
+      this.showToast(this.state.locale === 'en' ? 'Wearing wrist updated' : '佩戴手设置已同步', 'success');
     } catch (err) {
       this.showToast(formatError(err, this.state.locale), 'error');
-      return false;
+    }
+  }
+
+  async setRaiseToWake(enabled) {
+    const on = Boolean(enabled);
+    this._emit({ devicePrefs: { ...this.state.devicePrefs, raiseToWake: on } });
+    const session = this.getCurrentSession();
+    if (!session?.settings?.setRaiseToWake) return;
+    try {
+      await session.settings.setRaiseToWake({ enabled: on, startHour: 7, startMinute: 0, endHour: 22, endMinute: 0 });
+      this.showToast(this.state.locale === 'en' ? 'Raise to wake updated' : '抬腕亮屏已更新', 'success');
+    } catch (err) {
+      this.showToast(formatError(err, this.state.locale), 'error');
+    }
+  }
+
+  async setScreenDuration(seconds) {
+    const sec = Math.max(3, Math.min(30, Number(seconds) || 5));
+    this._emit({ devicePrefs: { ...this.state.devicePrefs, screenDurationSec: sec } });
+    const session = this.getCurrentSession();
+    if (!session?.settings?.setScreenDuration) return;
+    try {
+      await session.settings.setScreenDuration(sec);
+      this.showToast(this.state.locale === 'en' ? `Screen timeout ${sec}s` : `亮屏时长已设为 ${sec} 秒`, 'success');
+    } catch (err) {
+      this.showToast(formatError(err, this.state.locale), 'error');
+    }
+  }
+
+  async setReminderToggle(type, enabled) {
+    const on = Boolean(enabled);
+    const keyMap = { sedentary: 'sedentaryEnabled', drinkWater: 'drinkWaterEnabled', dnd: 'dndEnabled' };
+    const prefKey = keyMap[type];
+    if (prefKey) {
+      this._emit({ devicePrefs: { ...this.state.devicePrefs, [prefKey]: on } });
+    }
+    const session = this.getCurrentSession();
+    if (!session?.settings) return;
+    try {
+      if (type === 'dnd' && session.settings.setDoNotDisturb) {
+        await session.settings.setDoNotDisturb({ enabled: on, startHour: 22, startMinute: 0, endHour: 7, endMinute: 0 });
+      } else if (session.settings.setIntervalReminder) {
+        await session.settings.setIntervalReminder({
+          type,
+          enabled: on,
+          intervalMinutes: type === 'drinkWater' ? 60 : 45,
+          startHour: 9,
+          startMinute: 0,
+          endHour: 21,
+          endMinute: 0,
+        });
+      }
+      this.showToast(this.state.locale === 'en' ? 'Reminder updated' : '提醒设置已更新', 'success');
+    } catch (err) {
+      this.showToast(formatError(err, this.state.locale), 'error');
+    }
+  }
+
+  async toggleNotificationChannel(channel, enabled) {
+    const nextList = this.state.supportedChannels.map((c) =>
+      c.channel === channel ? { ...c, enabled: Boolean(enabled) } : c,
+    );
+    this._emit({ supportedChannels: nextList });
+    const session = this.getCurrentSession();
+    if (!session?.interact?.setNotificationConfig) return;
+    try {
+      const enabledChannels = nextList.filter((c) => c.enabled).map((c) => c.channel);
+      await session.interact.setNotificationConfig({
+        ...(this.state.notificationConfig || {}),
+        enabledChannels,
+      });
+      this.showToast(this.state.locale === 'en' ? 'Notification updated' : '通知渠道已更新', 'success');
+    } catch (err) {
+      this.showToast(formatError(err, this.state.locale), 'error');
     }
   }
 

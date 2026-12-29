@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ws_ble_sdk/ws_ble_sdk.dart';
 
 import '../../sdk/capability_gate.dart';
+import '../../sdk/display_labels.dart';
 import '../../theme/ws_theme.dart';
-import 'package:ws_ble_sdk/ws_ble_sdk.dart';
 
 class WsCard extends StatelessWidget {
   const WsCard({super.key, required this.child, this.padding = const EdgeInsets.all(16)});
@@ -250,6 +251,267 @@ class SegmentedPills extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class MedicalDisclaimerBanner extends StatelessWidget {
+  const MedicalDisclaimerBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = WsThemeScope.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: palette.subtle,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: palette.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline_rounded, size: 15, color: palette.text3),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              DisplayLabels.t(
+                '以上健康与运动数据仅供日常健康参考，不可作为医疗诊断或治疗依据',
+                'Health and fitness data is for general wellness reference only and is not intended for medical diagnosis or treatment.',
+              ),
+              style: TextStyle(color: palette.text3, fontSize: 11, height: 1.45),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class SecondaryPageScaffold extends StatelessWidget {
+  const SecondaryPageScaffold({
+    super.key,
+    required this.title,
+    required this.darkTheme,
+    required this.child,
+    this.backLabel,
+    this.trailing,
+  });
+
+  final String title;
+  final bool darkTheme;
+  final Widget child;
+  final String? backLabel;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = darkTheme ? WsPalette.dark : WsPalette.light;
+    return Theme(
+      data: wsMaterialTheme(darkTheme),
+      child: WsThemeScope(
+        palette: palette,
+        dark: darkTheme,
+        child: Scaffold(
+          backgroundColor: palette.canvas,
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+                      child: Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () => Navigator.of(context).pop(),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                              decoration: BoxDecoration(
+                                color: palette.card,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: palette.border),
+                              ),
+                              child: Text(
+                                backLabel ?? DisplayLabels.t('← 返回', '← Back'),
+                                style: TextStyle(
+                                  color: palette.primary,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              title,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: palette.text1,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
+                          if (trailing != null)
+                            trailing!
+                          else
+                            const SizedBox(width: 64),
+                        ],
+                      ),
+                    ),
+                    Expanded(child: child),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class MenuRowItem {
+  const MenuRowItem({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    this.subtitle,
+    this.trailingText,
+    required this.onTap,
+    this.enabled = true,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String? subtitle;
+  final String? trailingText;
+  final VoidCallback onTap;
+  final bool enabled;
+}
+
+class GroupedMenuCard extends StatelessWidget {
+  const GroupedMenuCard({
+    super.key,
+    required this.items,
+    this.header,
+  });
+
+  final List<MenuRowItem> items;
+  final String? header;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = WsThemeScope.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (header != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            child: Text(
+              header!,
+              style: TextStyle(
+                color: palette.text2,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        WsCard(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0)
+                  Divider(
+                    height: 1,
+                    indent: 54,
+                    endIndent: 16,
+                    color: palette.border,
+                  ),
+                _buildRow(palette, items[i]),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRow(WsPalette palette, MenuRowItem item) {
+    return Opacity(
+      opacity: item.enabled ? 1 : 0.45,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: item.enabled ? item.onTap : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: item.iconColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(item.icon, size: 18, color: item.iconColor),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: palette.text1,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (item.subtitle != null && item.subtitle!.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            item.subtitle!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: palette.text3, fontSize: 11.5),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (item.trailingText != null && item.trailingText!.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    item.trailingText!,
+                    style: TextStyle(
+                      color: palette.text2,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+                const SizedBox(width: 6),
+                Icon(Icons.chevron_right_rounded, size: 18, color: palette.text3),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

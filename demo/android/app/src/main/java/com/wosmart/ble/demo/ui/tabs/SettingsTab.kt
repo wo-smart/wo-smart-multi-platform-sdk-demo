@@ -208,8 +208,8 @@ fun SettingsTab(state: DemoUiState, vm: DemoViewModel, scrollable: Boolean = tru
             } else if (caps.notifications != true) {
                 HintText(
                     DisplayLabels.t(
-                        "当前设备无消息通知能力，已按 capabilities 自动屏蔽开关，避免误发指令。",
-                        "This device does not support notifications; toggles are disabled via capabilities.",
+                        "当前设备不支持消息通知提醒。",
+                        "This device does not support message notifications.",
                     ),
                 )
             } else {
@@ -450,7 +450,7 @@ fun SettingsTab(state: DemoUiState, vm: DemoViewModel, scrollable: Boolean = tru
                     vm.addAlarm(
                         hour = hour.toIntOrNull()?.coerceIn(0, 23),
                         minute = minute.toIntOrNull()?.coerceIn(0, 59),
-                        label = label.ifBlank { "Demo" },
+                        label = label.ifBlank { DisplayLabels.t("闹钟", "Alarm") },
                         repeatDaysMask = repeatMask,
                     )
                     showAlarmDialog = false

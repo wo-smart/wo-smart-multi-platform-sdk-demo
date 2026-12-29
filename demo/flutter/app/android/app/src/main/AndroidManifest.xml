@@ -18,7 +18,7 @@
         android:required="true" />
 
     <application
-        android:label="WS BLE Flutter Demo"
+        android:label="FitKeep"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

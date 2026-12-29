@@ -1,3 +1,8 @@
 {
-  "navigationBarTitleText": "设备"
+  "navigationBarTitleText": "FitKeep",
+  "usingComponents": {
+    "tab-workspace": "../../components/tab-workspace/index",
+    "tab-me": "../../components/tab-me/index",
+    "floating-tab-bar": "../../custom-tab-bar/index"
+  }
 }

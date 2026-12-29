@@ -1,0 +1,197 @@
+<view class="page-root secondary-page {{theme === 'dark' ? 'dark' : ''}}">
+  <view wx:if="{{toastMessage}}" class="toast-banner toast-{{toastTone}}">{{toastMessage}}</view>
+
+  <!-- 1. Alarms Management CRUD -->
+  <block wx:if="{{section === 'alarms'}}">
+    <view class="card">
+      <view class="section-head">
+        <view>
+          <view class="section-title">{{t.alarmTitle}}</view>
+          <view class="section-sub">{{locale === 'en' ? 'Synced directly with connected device' : '开关与修改将实时同步至当前设备'}}</view>
+        </view>
+        <view class="btn btn-subtle btn-compact flex-none" bindtap="onReadAlarms">{{t.btnRead}}</view>
+      </view>
+      <view wx:if="{{alarms.length === 0}}" class="hint-text">{{t.alarmEmpty}}</view>
+      <view wx:else class="alarm-list">
+        <view wx:for="{{alarms}}" wx:key="id" class="alarm-row">
+          <view class="alarm-main">
+            <text class="alarm-time mono">{{item.timeText}}</text>
+            <text class="alarm-meta">{{item.repeatText}}{{item.label ? (' · ' + item.label) : ''}}</text>
+          </view>
+          <view class="alarm-actions">
+            <switch checked="{{item.enabled}}" color="#2563EB" data-id="{{item.id}}" bindchange="onToggleAlarm" />
+            <view class="alarm-del-btn" data-id="{{item.id}}" bindtap="onDeleteAlarm">🗑</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-head">
+        <view class="section-title">{{locale === 'en' ? 'Add Alarm' : '新增闹钟'}}</view>
+      </view>
+      <view class="form-row">
+        <view class="form-lbl">{{locale === 'en' ? 'Time' : '时间'}}</view>
+        <picker mode="time" value="{{alarmTimeValue}}" bindchange="onAlarmTimeChange">
+          <view class="picker-pill mono">{{alarmTimeValue}} ›</view>
+        </picker>
+      </view>
+      <view class="form-block">
+        <view class="form-lbl mb-12">{{locale === 'en' ? 'Repeat' : '重复周期'}}</view>
+        <view class="day-row">
+          <view
+            wx:for="{{alarmDayOptions}}"
+            wx:key="day"
+            class="day-chip {{item.selected ? 'active' : ''}}"
+            data-day="{{item.day}}"
+            bindtap="onToggleAlarmDay"
+          >{{item.label}}</view>
+        </view>
+      </view>
+      <view class="form-block">
+        <view class="form-lbl mb-12">{{locale === 'en' ? 'Label' : '闹钟标签'}}</view>
+        <input class="form-input" maxlength="20" value="{{alarmLabelInput}}" bindinput="onAlarmLabelInput" placeholder="{{locale === 'en' ? 'Wake up' : '起床'}}" />
+      </view>
+      <view class="btn-row mt-20">
+        <view class="btn btn-primary" bindtap="onConfirmAddAlarm">{{locale === 'en' ? 'Add & Sync Alarm' : '保存并下发闹钟'}}</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 2. Display & Screen Settings -->
+  <block wx:elif="{{section === 'display'}}">
+    <view class="card">
+      <view class="section-head">
+        <view class="section-title">{{locale === 'en' ? 'Device Language' : '设备语言'}}</view>
+      </view>
+      <view class="btn-row">
+        <view class="btn btn-subtle btn-compact" bindtap="onSetLangZh">{{t.btnSetZh}}</view>
+        <view class="btn btn-subtle btn-compact" bindtap="onSetLangEn">{{t.btnSetEn}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="form-row">
+        <view>
+          <view class="form-lbl">{{locale === 'en' ? 'Raise to Wake' : '抬腕亮屏'}}</view>
+          <view class="form-desc">{{locale === 'en' ? 'Wake screen automatically when raising wrist' : '抬起手腕时自动点亮屏幕'}}</view>
+        </view>
+        <switch checked="{{devicePrefs.raiseToWake}}" color="#2563EB" bindchange="onToggleRaiseToWake" />
+      </view>
+
+      <view class="form-row">
+        <view class="form-lbl">{{locale === 'en' ? 'Wearing Wrist' : '佩戴习惯'}}</view>
+        <view class="chip-group">
+          <view class="chip {{devicePrefs.wearingWrist === 'left' ? 'active' : ''}}" data-wrist="left" bindtap="onPickWrist">{{locale === 'en' ? 'Left' : '左手'}}</view>
+          <view class="chip {{devicePrefs.wearingWrist === 'right' ? 'active' : ''}}" data-wrist="right" bindtap="onPickWrist">{{locale === 'en' ? 'Right' : '右手'}}</view>
+        </view>
+      </view>
+
+      <view class="form-block">
+        <view class="form-lbl mb-12">{{locale === 'en' ? 'Screen Timeout' : '亮屏时长'}}</view>
+        <view class="chip-group">
+          <view class="chip {{devicePrefs.screenDurationSec === 5 ? 'active' : ''}}" data-sec="5" bindtap="onPickScreenSec">5s</view>
+          <view class="chip {{devicePrefs.screenDurationSec === 10 ? 'active' : ''}}" data-sec="10" bindtap="onPickScreenSec">10s</view>
+          <view class="chip {{devicePrefs.screenDurationSec === 15 ? 'active' : ''}}" data-sec="15" bindtap="onPickScreenSec">15s</view>
+          <view class="chip {{devicePrefs.screenDurationSec === 30 ? 'active' : ''}}" data-sec="30" bindtap="onPickScreenSec">30s</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 3. Health & Life Reminders -->
+  <block wx:elif="{{section === 'reminders'}}">
+    <view class="card">
+      <view class="form-row">
+        <view>
+          <view class="form-lbl">{{locale === 'en' ? 'Sedentary Reminder' : '久坐提醒'}}</view>
+          <view class="form-desc">{{locale === 'en' ? 'Gentle alert every 45 min when inactive' : '久坐满 45 分钟震动提醒起身活动'}}</view>
+        </view>
+        <switch checked="{{devicePrefs.sedentaryEnabled}}" color="#2563EB" data-type="sedentary" bindchange="onToggleReminder" />
+      </view>
+
+      <view class="form-row">
+        <view>
+          <view class="form-lbl">{{locale === 'en' ? 'Hydration Reminder' : '喝水提醒'}}</view>
+          <view class="form-desc">{{locale === 'en' ? 'Remind every 60 min from 09:00 to 21:00' : '09:00–21:00 每小时提醒补充水分'}}</view>
+        </view>
+        <switch checked="{{devicePrefs.drinkWaterEnabled}}" color="#2563EB" data-type="drinkWater" bindchange="onToggleReminder" />
+      </view>
+
+      <view class="form-row">
+        <view>
+          <view class="form-lbl">{{locale === 'en' ? 'Do Not Disturb' : '勿扰模式'}}</view>
+          <view class="form-desc">{{locale === 'en' ? 'Silence notifications during 22:00–07:00' : '22:00–07:00 期间静音通知与抬腕亮屏'}}</view>
+        </view>
+        <switch checked="{{devicePrefs.dndEnabled}}" color="#2563EB" data-type="dnd" bindchange="onToggleReminder" />
+      </view>
+    </view>
+  </block>
+
+  <!-- 4. Notifications & Interaction -->
+  <block wx:elif="{{section === 'notifications'}}">
+    <view class="card">
+      <view class="section-head">
+        <view class="section-title">{{t.msgChannelsTitle}}</view>
+        <view class="btn btn-soft btn-compact flex-none" bindtap="onRefreshSettings">{{t.btnRefresh}}</view>
+      </view>
+      <view wx:if="{{supportedChannels.length === 0}}" class="hint-text">{{t.msgChannelsEmpty}}</view>
+      <view wx:else>
+        <view wx:for="{{supportedChannels}}" wx:key="channel" class="form-row">
+          <view class="form-lbl">{{item.label}}</view>
+          <switch checked="{{item.enabled}}" color="#2563EB" data-channel="{{item.channel}}" bindchange="onToggleChannel" />
+        </view>
+      </view>
+      <view class="btn-row mt-20">
+        <view class="btn btn-soft" bindtap="onPushTestMessage">{{t.tilePushTitle}}</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 5. Device Lifecycle Management -->
+  <block wx:else>
+    <view wx:if="{{currentSession}}" class="card">
+      <view class="section-head">
+        <view class="section-title">{{locale === 'en' ? 'Device Information' : '设备信息'}}</view>
+        <view class="pill {{currentSession.isReady ? 'pill-emerald' : 'pill-muted'}}">{{currentSession.isReady ? t.onlineText : currentSession.phaseText}}</view>
+      </view>
+      <view class="form-row">
+        <view class="form-lbl">{{locale === 'en' ? 'Device Name' : '设备名称'}}</view>
+        <view class="form-desc">{{currentSession.name}}</view>
+      </view>
+      <view class="form-row">
+        <view class="form-lbl">MAC</view>
+        <view class="form-desc mono">{{currentSession.mac}}</view>
+      </view>
+      <view class="form-row">
+        <view class="form-lbl">{{locale === 'en' ? 'Firmware' : '固件版本'}}</view>
+        <view class="form-desc mono">{{currentSession.firmwareVersion}}</view>
+      </view>
+      <view class="form-row">
+        <view class="form-lbl">{{locale === 'en' ? 'Battery' : '电量'}}</view>
+        <view class="form-desc mono">{{currentSession.batteryDetailText}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-head">
+        <view>
+          <view class="section-title">{{t.lifecycleTitle}}</view>
+          <view class="section-sub">{{t.lifecycleSub}}</view>
+        </view>
+      </view>
+      <view class="btn-row">
+        <view class="btn btn-subtle btn-compact" bindtap="onDisconnect">{{t.btnDisconnect}}</view>
+        <view class="btn btn-subtle btn-compact" data-action="reboot" bindtap="onHighRiskAction">{{t.btnReboot}}</view>
+      </view>
+      <view class="btn-row">
+        <view class="btn btn-danger btn-compact" data-action="unbind" bindtap="onHighRiskAction">{{t.btnUnbind}}</view>
+        <view class="btn btn-danger btn-compact" data-action="factoryReset" bindtap="onHighRiskAction">{{t.btnFactoryReset}}</view>
+      </view>
+      <view class="btn-row">
+        <view class="btn btn-subtle btn-compact" data-action="shutdown" bindtap="onHighRiskAction">{{t.btnShutdown}}</view>
+        <view class="btn btn-danger btn-compact" data-action="clearData" bindtap="onHighRiskAction">{{t.btnClearData}}</view>
+      </view>
+    </view>
+  </block>
+</view>

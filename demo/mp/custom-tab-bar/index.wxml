@@ -2,18 +2,15 @@
   <view class="tabbar-pill">
     <!-- Tab 1: Device Hub -->
     <view
-      class="tab-item tab-hub {{activeTab === 'device' ? 'active' : ''}}"
+      class="tab-item tab-side {{activeTab === 'device' ? 'active' : ''}}"
       data-tab="device"
       bindtap="onTapTab"
     >
       <text class="tab-icon">⊞</text>
-      <view class="tab-texts">
-        <text class="tab-title">{{tabDevice}}</text>
-        <text class="tab-sub">{{hubSub}}</text>
-      </view>
+      <text class="tab-side-title">{{tabDevice}}</text>
     </view>
 
-    <!-- Tab 2: Active Category Workspace (Wider & Prominent) -->
+    <!-- Tab 2: Active Device Workspace (Wider & Highlighted) -->
     <view
       class="tab-item tab-ws {{activeTab === 'workspace' ? 'active' : ''}}"
       data-tab="workspace"
@@ -27,6 +24,16 @@
           <text class="tab-sub">{{tab2Sub}}</text>
         </view>
       </view>
+    </view>
+
+    <!-- Tab 3: Me -->
+    <view
+      class="tab-item tab-side {{activeTab === 'me' ? 'active' : ''}}"
+      data-tab="me"
+      bindtap="onTapTab"
+    >
+      <text class="tab-icon">👤</text>
+      <text class="tab-side-title">{{tabMe}}</text>
     </view>
   </view>
 </view>

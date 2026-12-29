@@ -1,89 +1,220 @@
 import SwiftUI
 import WSBleSDK
 
-/// 手表专属设置内容（嵌入 CategoryWorkspaceView 内滚动，无任何开发者 API 术语）。
-struct WatchSettingsContent: View {
+enum DeviceSettingsSubPage: String, Identifiable {
+    case alarms
+    case display
+    case reminders
+    case notifications
+    case deviceManagement
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .alarms: return DisplayLabels.t("闹钟管理", "Alarms")
+        case .display: return DisplayLabels.t("屏幕与显示设置", "Display & Screen")
+        case .reminders: return DisplayLabels.t("健康与生活提醒", "Health & Lifestyle Reminders")
+        case .notifications: return DisplayLabels.t("消息通知与交互", "Notifications & Interaction")
+        case .deviceManagement: return DisplayLabels.t("设备管理", "Device Management")
+        }
+    }
+}
+
+/// 统一设备设置分组菜单（按品类显示对应快捷操作网格 + 分组二级入口，零开发者术语）。
+struct DeviceSettingsMenuContent: View {
     @EnvironmentObject private var controller: DemoController
     @Environment(\.wsPalette) private var palette
-    @State private var showAlarmSheet = false
-    @State private var alarmTime = Calendar.current.date(bySettingHour: 8, minute: 30, second: 0, of: Date()) ?? Date()
-    @State private var alarmRepeatMask = 0x3e
-    @State private var alarmLabel = ""
-    @State private var showGoalSheet = false
-    @State private var goalStepsInput = "8000"
-    @State private var showProfileSheet = false
-    @State private var profileGender: WSGender = .male
-    @State private var profileBirthYear = "1995"
-    @State private var profileHeightCm = "175"
-    @State private var profileWeightKg = "68"
+    let category: DeviceCategory
+    let onOpenSettingsPage: (DeviceSettingsSubPage) -> Void
+    let onOpenProfilePage: () -> Void
 
     var body: some View {
         let _ = controller.ui.isEnglish
         let caps = controller.ui.capabilities
-        let showAlarmCard = caps == nil
-            || CapabilityGate.canRead(caps?.alarm)
-            || CapabilityGate.canWrite(caps?.alarm)
-        VStack(spacing: 12) {
-            bento
-            settingsCard
-            profileCard
-            if showAlarmCard {
-                alarmCard
+        let profile = controller.ui.userProfile
+        let showAlarmRow: Bool = {
+            if category == .watch {
+                return caps == nil || CapabilityGate.canRead(caps?.alarm) || CapabilityGate.canWrite(caps?.alarm)
             }
-            notificationCard
-        }
-        .sheet(isPresented: $showAlarmSheet) {
-            addAlarmSheet
-        }
-        .sheet(isPresented: $showGoalSheet) {
-            stepGoalSheet
-        }
-        .sheet(isPresented: $showProfileSheet) {
-            userProfileSheet
+            return caps != nil && (CapabilityGate.canRead(caps?.alarm) || CapabilityGate.canWrite(caps?.alarm))
+        }()
+
+        VStack(spacing: 12) {
+            quickActionsGrid
+
+            WSCard {
+                VStack(spacing: 0) {
+                    if showAlarmRow {
+                        SettingsMenuRow(
+                            icon: "alarm.fill",
+                            iconColor: palette.primary,
+                            iconBackground: palette.primarySoft,
+                            title: DisplayLabels.t("闹钟管理", "Alarms"),
+                            subtitle: DisplayLabels.t("新增、开关与删除设备闹钟", "Add, toggle & delete device alarms"),
+                            trailingText: controller.ui.alarms.isEmpty ? nil : "\(controller.ui.alarms.count)",
+                            identifier: "settings_menu_alarms"
+                        ) { onOpenSettingsPage(.alarms) }
+                        Divider().background(palette.border)
+                    }
+
+                    if category == .watch {
+                        SettingsMenuRow(
+                            icon: "sun.max.fill",
+                            iconColor: palette.amber,
+                            iconBackground: palette.amberSoft,
+                            title: DisplayLabels.t("屏幕与显示设置", "Display & Screen"),
+                            subtitle: DisplayLabels.t("语言、24小时制、单位、抬腕亮屏与时长", "Language, 24h, units, raise-to-wake & timeout"),
+                            identifier: "settings_menu_display"
+                        ) { onOpenSettingsPage(.display) }
+                        Divider().background(palette.border)
+                    }
+
+                    SettingsMenuRow(
+                        icon: "bell.badge.fill",
+                        iconColor: palette.emerald,
+                        iconBackground: palette.emeraldSoft,
+                        title: DisplayLabels.t("健康与生活提醒", "Health & Lifestyle Reminders"),
+                        subtitle: DisplayLabels.t("久坐提醒、喝水提醒与勿扰模式", "Sedentary, hydration & Do Not Disturb"),
+                        identifier: "settings_menu_reminders"
+                    ) { onOpenSettingsPage(.reminders) }
+
+                    if category == .watch {
+                        Divider().background(palette.border)
+                        SettingsMenuRow(
+                            icon: "app.badge.fill",
+                            iconColor: palette.violet,
+                            iconBackground: palette.violetSoft,
+                            title: DisplayLabels.t("消息通知与交互", "Notifications & Interaction"),
+                            subtitle: DisplayLabels.t("应用提醒渠道开关与测试通知", "Notification channels & test alert"),
+                            identifier: "settings_menu_notifications"
+                        ) { onOpenSettingsPage(.notifications) }
+                    }
+
+                    Divider().background(palette.border)
+
+                    SettingsMenuRow(
+                        icon: "person.crop.circle.fill",
+                        iconColor: palette.sky,
+                        iconBackground: palette.skySoft,
+                        title: DisplayLabels.t("个人资料与每日目标", "Profile & Daily Goals"),
+                        subtitle: DisplayLabels.t(
+                            "\(profile.nickname) · 目标 \(profile.stepGoal) 步（自动同步）",
+                            "\(profile.nickname) · Goal \(profile.stepGoal) steps"
+                        ),
+                        identifier: "settings_menu_profile_link"
+                    ) { onOpenProfilePage() }
+
+                    Divider().background(palette.border)
+
+                    SettingsMenuRow(
+                        icon: "gearshape.2.fill",
+                        iconColor: palette.coral,
+                        iconBackground: palette.coralSoft,
+                        title: DisplayLabels.t("设备管理", "Device Management"),
+                        subtitle: DisplayLabels.t("设备信息、全量重同步、断连与重置", "Device info, full re-sync, disconnect & reset"),
+                        identifier: "settings_menu_device_mgmt"
+                    ) { onOpenSettingsPage(.deviceManagement) }
+                }
+            }
+
+            if category == .ring {
+                HintText(DisplayLabels.t(
+                    "戒指扩展能力（触控手势远控、呼吸灯效等）随固件能力自动开放。",
+                    "Ring extensions (touch gestures, indicator LED) unlock automatically based on firmware."
+                ))
+            }
         }
     }
 
-    private var bento: some View {
+    @ViewBuilder
+    private var quickActionsGrid: some View {
         let caps = controller.ui.capabilities
         let shutterText = controller.ui.lastShutterText.isEmpty
-            ? DisplayLabels.t("尚未收到快门事件", "No shutter event yet")
+            ? DisplayLabels.t("遥控手机拍照", "Remote phone shutter")
             : controller.ui.lastShutterText
-        return LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-            tile(
-                DisplayLabels.t("一键对时", "Sync Time"),
-                DisplayLabels.t("同步手机时间到设备", "Sync phone time"),
-                enabled: true,
-                identifier: "sync_time_tile"
-            ) {
-                Task { await controller.syncTime() }
+
+        switch category {
+        case .watch:
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                tile(
+                    DisplayLabels.t("一键对时", "Sync Time"),
+                    DisplayLabels.t("同步手机时间到设备", "Sync phone time"),
+                    enabled: true,
+                    identifier: "sync_time_tile"
+                ) { Task { await controller.syncTime() } }
+
+                tile(
+                    controller.ui.findingDevice ? DisplayLabels.t("停止查找", "Stop Finding") : DisplayLabels.t("查找手表", "Find Watch"),
+                    caps?.findDevice == true
+                        ? DisplayLabels.t("震动提醒定位设备", "Vibrate to locate")
+                        : DisplayLabels.t("当前设备不支持", "Unsupported"),
+                    enabled: caps?.findDevice == true,
+                    identifier: "find_device_tile"
+                ) { Task { await controller.setFindDevice(!controller.ui.findingDevice) } }
+
+                tile(
+                    controller.ui.cameraMode ? DisplayLabels.t("退出拍照", "Exit Camera") : DisplayLabels.t("遥控拍照", "Remote Camera"),
+                    caps?.camera == true ? shutterText : DisplayLabels.t("当前设备不支持", "Unsupported"),
+                    enabled: caps?.camera == true,
+                    identifier: "camera_tile"
+                ) { Task { await controller.setCameraMode(!controller.ui.cameraMode) } }
+
+                tile(
+                    DisplayLabels.t("消息推送", "Test Alert"),
+                    caps?.notifications == true
+                        ? DisplayLabels.t("发送测试通知到手表", "Send test notification")
+                        : DisplayLabels.t("当前设备不支持", "Unsupported"),
+                    enabled: caps?.notifications == true,
+                    identifier: "push_message_tile"
+                ) { Task { await controller.pushTestMessage() } }
             }
-            tile(
-                controller.ui.findingDevice ? DisplayLabels.t("停止查找", "Stop Finding") : DisplayLabels.t("查找手表", "Find Watch"),
-                caps?.findDevice == true
-                    ? DisplayLabels.t("震动提醒定位设备", "Vibrate to locate")
-                    : DisplayLabels.t("当前设备不支持", "Unsupported"),
-                enabled: caps?.findDevice == true,
-                identifier: "find_device_tile"
-            ) {
-                Task { await controller.setFindDevice(!controller.ui.findingDevice) }
+
+        case .ring:
+            let showFind = caps == nil || caps?.findDevice == true
+            let showCamera = caps == nil || caps?.camera == true
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                tile(
+                    DisplayLabels.t("一键对时", "Sync Time"),
+                    DisplayLabels.t("校准戒指时间", "Sync ring clock"),
+                    enabled: true,
+                    identifier: "sync_time_tile"
+                ) { Task { await controller.syncTime() } }
+
+                if showFind {
+                    tile(
+                        controller.ui.findingDevice ? DisplayLabels.t("停止查找", "Stop Find") : DisplayLabels.t("查找戒指", "Find Ring"),
+                        DisplayLabels.t("指示灯或震动定位", "Locate nearby ring"),
+                        enabled: true,
+                        identifier: "find_device_tile"
+                    ) { Task { await controller.setFindDevice(!controller.ui.findingDevice) } }
+                }
+
+                if showCamera {
+                    tile(
+                        controller.ui.cameraMode ? DisplayLabels.t("关闭拍照", "Exit Camera") : DisplayLabels.t("遥控拍照", "Remote Shutter"),
+                        shutterText,
+                        enabled: true,
+                        identifier: "camera_tile"
+                    ) { Task { await controller.setCameraMode(!controller.ui.cameraMode) } }
+                }
             }
-            tile(
-                controller.ui.cameraMode ? DisplayLabels.t("退出拍照", "Exit Camera") : DisplayLabels.t("遥控拍照", "Remote Camera"),
-                caps?.camera == true ? shutterText : DisplayLabels.t("当前设备不支持", "Unsupported"),
-                enabled: caps?.camera == true,
-                identifier: "camera_tile"
-            ) {
-                Task { await controller.setCameraMode(!controller.ui.cameraMode) }
-            }
-            tile(
-                DisplayLabels.t("消息推送", "Test Alert"),
-                caps?.notifications == true
-                    ? DisplayLabels.t("发送测试通知到手表", "Send test notification")
-                    : DisplayLabels.t("当前设备不支持", "Unsupported"),
-                enabled: caps?.notifications == true,
-                identifier: "push_message_tile"
-            ) {
-                Task { await controller.pushTestMessage() }
+
+        case .screenlessBand:
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                tile(
+                    DisplayLabels.t("一键对时", "Sync Time"),
+                    DisplayLabels.t("同步手机时间", "Sync phone time"),
+                    enabled: true,
+                    identifier: "sync_time_tile"
+                ) { Task { await controller.syncTime() } }
+
+                tile(
+                    controller.ui.findingDevice ? DisplayLabels.t("停止震动", "Stop Find") : DisplayLabels.t("震动找手环", "Find Band"),
+                    DisplayLabels.t("无声震动定位手环", "Vibrate to locate band"),
+                    enabled: true,
+                    identifier: "find_device_tile"
+                ) { Task { await controller.setFindDevice(!controller.ui.findingDevice) } }
             }
         }
     }
@@ -100,7 +231,7 @@ struct WatchSettingsContent: View {
                     .lineLimit(2)
             }
             .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 82, alignment: .leading)
             .background(palette.card)
             .overlay(RoundedRectangle(cornerRadius: 18).stroke(palette.border, lineWidth: 1))
             .clipShape(RoundedRectangle(cornerRadius: 18))
@@ -109,132 +240,69 @@ struct WatchSettingsContent: View {
         .disabled(!enabled)
         .accessibilityIdentifier(identifier)
     }
+}
 
-    private var settingsCard: some View {
-        let caps = controller.ui.capabilities
-        return WSCard {
-            VStack(alignment: .leading, spacing: 8) {
-                SectionHead(
-                    DisplayLabels.t("屏幕与基础设置", "Screen & Basic Settings"),
-                    DisplayLabels.t("语言、时间格式、单位、抬腕亮屏与勿扰", "Language, time format, units, raise-to-wake & DND")
-                ) {
-                    WSButton(DisplayLabels.t("刷新", "Reload"), tone: .ghost, compact: true) {
-                        Task { await controller.loadSettings() }
+// MARK: - Device Settings Secondary Pages
+
+struct DeviceSettingsDetailView: View {
+    @EnvironmentObject private var controller: DemoController
+    @Environment(\.wsPalette) private var palette
+    let page: DeviceSettingsSubPage
+    let deviceName: String
+    let onBack: () -> Void
+
+    @State private var showAlarmSheet = false
+    @State private var alarmTime = Calendar.current.date(bySettingHour: 8, minute: 30, second: 0, of: Date()) ?? Date()
+    @State private var alarmRepeatMask = 0x3e
+    @State private var alarmLabel = ""
+
+    var body: some View {
+        let _ = controller.ui.isEnglish
+        VStack(spacing: 0) {
+            SecondaryPageHeader(
+                backTitle: DisplayLabels.t("← 返回设置", "← Settings"),
+                title: page.title,
+                onBack: onBack
+            ) {
+                WSPill(text: deviceName, color: palette.emerald, background: palette.emeraldSoft)
+            }
+
+            ScrollView {
+                VStack(spacing: 12) {
+                    switch page {
+                    case .alarms: alarmsBody
+                    case .display: displayBody
+                    case .reminders: remindersBody
+                    case .notifications: notificationsBody
+                    case .deviceManagement: deviceManagementBody
                     }
                 }
-                if CapabilityGate.canShow(caps?.language) {
-                    HStack {
-                        Text(DisplayLabels.t("语言", "Language")).foregroundColor(palette.text1)
-                        Spacer()
-                        Text(controller.ui.language.map(DisplayLabels.language) ?? CapabilityGate.label(caps?.language))
-                            .foregroundColor(palette.text2)
-                    }
-                    if CapabilityGate.canWrite(caps?.language) {
-                        HStack {
-                            WSButton(DisplayLabels.t("简体中文", "Chinese"), tone: .ghost, compact: true) { Task { await controller.setLanguage(.zhHans) } }
-                            WSButton(DisplayLabels.t("英语", "English"), tone: .ghost, compact: true) { Task { await controller.setLanguage(.en) } }
-                        }
-                    }
-                }
-                if CapabilityGate.canShow(caps?.displayFormat) {
-                    ToggleRow(
-                        title: DisplayLabels.t("24 小时制", "24-Hour Format"),
-                        subtitle: "",
-                        isOn: controller.ui.displayFormat?.is24Hour ?? false,
-                        enabled: CapabilityGate.canWrite(caps?.displayFormat)
-                    ) { Task { await controller.toggleHourFormat() } }
-                    ToggleRow(
-                        title: DisplayLabels.t("公制单位", "Metric Units"),
-                        subtitle: "",
-                        isOn: controller.ui.displayFormat?.isMetric ?? true,
-                        enabled: CapabilityGate.canWrite(caps?.displayFormat)
-                    ) { Task { await controller.toggleMetric() } }
-                }
-                if CapabilityGate.canShow(caps?.units) {
-                    ToggleRow(
-                        title: DisplayLabels.t("摄氏度", "Celsius"),
-                        subtitle: "",
-                        isOn: (controller.ui.units?.temperature ?? .celsius) == .celsius,
-                        enabled: CapabilityGate.canWrite(caps?.units)
-                    ) { Task { await controller.toggleTemperatureUnit() } }
-                }
-                if CapabilityGate.canShow(caps?.raiseToWake) {
-                    ToggleRow(
-                        title: DisplayLabels.t("抬腕亮屏", "Raise to Wake"),
-                        subtitle: "",
-                        isOn: controller.ui.raiseToWake?.enabled ?? false,
-                        enabled: CapabilityGate.canWrite(caps?.raiseToWake)
-                    ) { Task { await controller.toggleRaiseToWake() } }
-                }
-                if CapabilityGate.canShow(caps?.doNotDisturb) {
-                    ToggleRow(
-                        title: DisplayLabels.t("勿扰模式", "Do Not Disturb"),
-                        subtitle: "",
-                        isOn: controller.ui.doNotDisturb?.enabled ?? false,
-                        enabled: CapabilityGate.canWrite(caps?.doNotDisturb)
-                    ) { Task { await controller.toggleDoNotDisturb() } }
-                }
-                if CapabilityGate.canShow(caps?.screenDuration) {
-                    HStack {
-                        Text(DisplayLabels.t("亮屏时长", "Screen Timeout")).foregroundColor(palette.text1)
-                        Spacer()
-                        Text(controller.ui.screenDuration.map { "\($0)s" } ?? "--").foregroundColor(palette.text2)
-                    }
-                    if CapabilityGate.canWrite(caps?.screenDuration) {
-                        HStack {
-                            WSButton(DisplayLabels.t("5 秒", "5s"), tone: .ghost, compact: true) { Task { await controller.setScreenDuration(5) } }
-                            WSButton(DisplayLabels.t("10 秒", "10s"), tone: .ghost, compact: true) { Task { await controller.setScreenDuration(10) } }
-                        }
-                    }
-                }
+                .padding(.horizontal, 16)
+                .padding(.top, 4)
+                .padding(.bottom, 28)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(palette.canvas.ignoresSafeArea())
+        .sheet(isPresented: $showAlarmSheet) {
+            addAlarmSheet
+        }
+        .task {
+            switch page {
+            case .alarms: await controller.loadAlarms(notifyIfMissing: false)
+            case .display, .reminders: await controller.loadSettings(notifyIfMissing: false)
+            case .notifications: await controller.loadNotifications(notifyIfMissing: false)
+            case .deviceManagement: break
             }
         }
     }
 
-    private var profileCard: some View {
+    // 1. Alarms
+    private var alarmsBody: some View {
         WSCard {
             VStack(alignment: .leading, spacing: 8) {
                 SectionHead(
-                    DisplayLabels.t("用户与提醒", "Profile & Reminders"),
-                    DisplayLabels.t("个人资料、每日目标、久坐与喝水提醒", "Profile, daily goals, sedentary & hydration")
-                )
-                HStack(spacing: 8) {
-                    WSButton(DisplayLabels.t("编辑个人资料", "Edit Profile"), compact: true) {
-                        showProfileSheet = true
-                    }
-                    WSButton(DisplayLabels.t("设定步数目标", "Set Step Goal"), tone: .ghost, compact: true) {
-                        goalStepsInput = String(controller.ui.goals?.steps ?? 8000)
-                        showGoalSheet = true
-                    }
-                }
-                if let goals = controller.ui.goals {
-                    HintText(DisplayLabels.t("当前目标 \(goals.steps) 步", "Current goal: \(goals.steps) steps"))
-                }
-                if CapabilityGate.canShow(controller.ui.capabilities?.sedentaryReminder) {
-                    ToggleRow(
-                        title: DisplayLabels.t("久坐提醒", "Sedentary Reminder"),
-                        subtitle: "",
-                        isOn: controller.ui.sedentary?.enabled ?? false,
-                        enabled: CapabilityGate.canWrite(controller.ui.capabilities?.sedentaryReminder)
-                    ) { Task { await controller.toggleReminder(.sedentary) } }
-                }
-                if CapabilityGate.canShow(controller.ui.capabilities?.drinkWaterReminder) {
-                    ToggleRow(
-                        title: DisplayLabels.t("喝水提醒", "Hydration Reminder"),
-                        subtitle: "",
-                        isOn: controller.ui.drinkWater?.enabled ?? false,
-                        enabled: CapabilityGate.canWrite(controller.ui.capabilities?.drinkWaterReminder)
-                    ) { Task { await controller.toggleReminder(.drinkWater) } }
-                }
-            }
-        }
-    }
-
-    private var alarmCard: some View {
-        WSCard {
-            VStack(alignment: .leading, spacing: 8) {
-                SectionHead(
-                    DisplayLabels.t("闹钟管理", "Alarms"),
+                    DisplayLabels.t("设备闹钟", "Device Alarms"),
                     DisplayLabels.t("新增、开关与删除设备闹钟", "Add, toggle & delete device alarms")
                 ) {
                     HStack(spacing: 6) {
@@ -250,7 +318,7 @@ struct WatchSettingsContent: View {
                 if !CapabilityGate.canShow(controller.ui.capabilities?.alarm) {
                     HintText(DisplayLabels.t("当前设备不支持闹钟", "Alarms are not supported"))
                 } else if controller.ui.alarms.isEmpty {
-                    HintText(DisplayLabels.t("暂无闹钟。", "No alarms yet."))
+                    HintText(DisplayLabels.t("暂无闹钟，点击右上角「新增」创建。", "No alarms yet. Tap Add above to create one."))
                 }
                 ForEach(controller.ui.alarms, id: \.id) { alarm in
                     HStack {
@@ -285,13 +353,138 @@ struct WatchSettingsContent: View {
         }
     }
 
-    private var notificationCard: some View {
+    // 2. Display & Screen
+    private var displayBody: some View {
+        let caps = controller.ui.capabilities
+        return WSCard {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionHead(
+                    DisplayLabels.t("屏幕与显示设置", "Display & Screen"),
+                    DisplayLabels.t("语言、时间格式、单位、抬腕亮屏与亮屏时长", "Language, time format, units, raise-to-wake & timeout")
+                ) {
+                    WSButton(DisplayLabels.t("刷新", "Reload"), tone: .ghost, compact: true) {
+                        Task { await controller.loadSettings() }
+                    }
+                }
+                if CapabilityGate.canShow(caps?.language) {
+                    HStack {
+                        Text(DisplayLabels.t("设备语言", "Device Language")).foregroundColor(palette.text1)
+                        Spacer()
+                        Text(controller.ui.language.map(DisplayLabels.language) ?? CapabilityGate.label(caps?.language))
+                            .foregroundColor(palette.text2)
+                    }
+                    if CapabilityGate.canWrite(caps?.language) {
+                        HStack {
+                            WSButton(DisplayLabels.t("简体中文", "Chinese"), tone: .ghost, compact: true) { Task { await controller.setLanguage(.zhHans) } }
+                            WSButton(DisplayLabels.t("英语", "English"), tone: .ghost, compact: true) { Task { await controller.setLanguage(.en) } }
+                        }
+                    }
+                }
+                if CapabilityGate.canShow(caps?.displayFormat) {
+                    ToggleRow(
+                        title: DisplayLabels.t("24 小时制", "24-Hour Format"),
+                        subtitle: "",
+                        isOn: controller.ui.displayFormat?.is24Hour ?? false,
+                        enabled: CapabilityGate.canWrite(caps?.displayFormat)
+                    ) { Task { await controller.toggleHourFormat() } }
+                    ToggleRow(
+                        title: DisplayLabels.t("公制单位", "Metric Units"),
+                        subtitle: "",
+                        isOn: controller.ui.displayFormat?.isMetric ?? true,
+                        enabled: CapabilityGate.canWrite(caps?.displayFormat)
+                    ) { Task { await controller.toggleMetric() } }
+                }
+                if CapabilityGate.canShow(caps?.units) {
+                    ToggleRow(
+                        title: DisplayLabels.t("摄氏度 (°C)", "Celsius (°C)"),
+                        subtitle: "",
+                        isOn: (controller.ui.units?.temperature ?? .celsius) == .celsius,
+                        enabled: CapabilityGate.canWrite(caps?.units)
+                    ) { Task { await controller.toggleTemperatureUnit() } }
+                }
+                if CapabilityGate.canShow(caps?.raiseToWake) {
+                    ToggleRow(
+                        title: DisplayLabels.t("抬腕亮屏", "Raise to Wake"),
+                        subtitle: "",
+                        isOn: controller.ui.raiseToWake?.enabled ?? false,
+                        enabled: CapabilityGate.canWrite(caps?.raiseToWake)
+                    ) { Task { await controller.toggleRaiseToWake() } }
+                }
+                if CapabilityGate.canShow(caps?.screenDuration) {
+                    HStack {
+                        Text(DisplayLabels.t("亮屏时长", "Screen Timeout")).foregroundColor(palette.text1)
+                        Spacer()
+                        Text(controller.ui.screenDuration.map { "\($0)s" } ?? "--").foregroundColor(palette.text2)
+                    }
+                    if CapabilityGate.canWrite(caps?.screenDuration) {
+                        HStack {
+                            WSButton(DisplayLabels.t("5 秒", "5s"), tone: .ghost, compact: true) { Task { await controller.setScreenDuration(5) } }
+                            WSButton(DisplayLabels.t("10 秒", "10s"), tone: .ghost, compact: true) { Task { await controller.setScreenDuration(10) } }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // 3. Health & Lifestyle Reminders
+    private var remindersBody: some View {
+        let caps = controller.ui.capabilities
+        return WSCard {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionHead(
+                    DisplayLabels.t("健康与生活提醒", "Health & Lifestyle Reminders"),
+                    DisplayLabels.t("久坐、喝水与免打扰时段管理", "Sedentary, hydration & Do Not Disturb")
+                ) {
+                    WSButton(DisplayLabels.t("刷新", "Reload"), tone: .ghost, compact: true) {
+                        Task { await controller.loadSettings() }
+                    }
+                }
+                if CapabilityGate.canShow(caps?.sedentaryReminder) {
+                    ToggleRow(
+                        title: DisplayLabels.t("久坐提醒", "Sedentary Reminder"),
+                        subtitle: DisplayLabels.t("长时间未起身活动时震动提醒", "Remind to stretch after sitting too long"),
+                        isOn: controller.ui.sedentary?.enabled ?? false,
+                        enabled: CapabilityGate.canWrite(caps?.sedentaryReminder)
+                    ) { Task { await controller.toggleReminder(.sedentary) } }
+                }
+                if CapabilityGate.canShow(caps?.drinkWaterReminder) {
+                    ToggleRow(
+                        title: DisplayLabels.t("喝水提醒", "Hydration Reminder"),
+                        subtitle: DisplayLabels.t("定时提醒补充水分", "Periodic reminder to drink water"),
+                        isOn: controller.ui.drinkWater?.enabled ?? false,
+                        enabled: CapabilityGate.canWrite(caps?.drinkWaterReminder)
+                    ) { Task { await controller.toggleReminder(.drinkWater) } }
+                }
+                if CapabilityGate.canShow(caps?.doNotDisturb) {
+                    ToggleRow(
+                        title: DisplayLabels.t("勿扰模式", "Do Not Disturb"),
+                        subtitle: DisplayLabels.t("开启后静默提醒与抬腕亮屏", "Silence alerts and raise-to-wake"),
+                        isOn: controller.ui.doNotDisturb?.enabled ?? false,
+                        enabled: CapabilityGate.canWrite(caps?.doNotDisturb)
+                    ) { Task { await controller.toggleDoNotDisturb() } }
+                }
+                if !CapabilityGate.canShow(caps?.sedentaryReminder)
+                    && !CapabilityGate.canShow(caps?.drinkWaterReminder)
+                    && !CapabilityGate.canShow(caps?.doNotDisturb) {
+                    HintText(DisplayLabels.t("连接设备就绪后将显示支持的生活提醒开关。", "Supported lifestyle reminders appear here once connected."))
+                }
+            }
+        }
+    }
+
+    // 4. Notifications & Interaction
+    private var notificationsBody: some View {
         WSCard {
             VStack(alignment: .leading, spacing: 8) {
                 SectionHead(
-                    DisplayLabels.t("消息通知", "Notifications"),
-                    DisplayLabels.t("管理手表接收的应用提醒渠道", "Manage app notification channels")
-                )
+                    DisplayLabels.t("消息通知与交互", "Notifications"),
+                    DisplayLabels.t("管理设备接收的应用提醒渠道", "Manage app notification channels")
+                ) {
+                    WSButton(DisplayLabels.t("测试通知", "Test"), tone: .soft, compact: true) {
+                        Task { await controller.pushTestMessage() }
+                    }
+                }
                 if controller.ui.capabilities?.notifications != true {
                     HintText(DisplayLabels.t("当前设备不支持消息通知", "Notifications are not supported"))
                 } else {
@@ -307,6 +500,73 @@ struct WatchSettingsContent: View {
                             isOn: controller.ui.notificationConfig?.enabledChannels.contains(channel) == true
                         ) {
                             Task { await controller.toggleChannel(channel) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // 5. Device Management
+    private var deviceManagementBody: some View {
+        let info = controller.ui.deviceInfo
+        let bat = controller.ui.battery
+        let activeCard = controller.ui.sessions.first { $0.snapshot.sessionKey == controller.ui.currentSessionKey }
+        return VStack(spacing: 12) {
+            WSCard {
+                VStack(alignment: .leading, spacing: 6) {
+                    SectionHead(DisplayLabels.t("设备信息", "Device Information"))
+                    KeyValueRow(
+                        key: DisplayLabels.t("设备名称", "Device Name"),
+                        value: DisplayLabels.displayText(info?.name ?? activeCard?.name, fallback: "--")
+                    )
+                    KeyValueRow(
+                        key: DisplayLabels.t("固件版本", "Firmware"),
+                        value: DisplayLabels.displayText(info?.firmwareVersion, fallback: "--")
+                    )
+                    KeyValueRow(
+                        key: DisplayLabels.t("电池电量", "Battery"),
+                        value: bat.map { "\($0.percent)%" } ?? "--"
+                    )
+                    KeyValueRow(
+                        key: DisplayLabels.t("设备标识", "Device ID"),
+                        value: activeCard?.snapshot.mac ?? activeCard?.snapshot.deviceId ?? "--"
+                    )
+                }
+            }
+
+            WSCard {
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionHead(
+                        DisplayLabels.t("数据与连接操作", "Data & Connection"),
+                        DisplayLabels.t("支持全量重新同步、断开连接与重启设备", "Full re-sync, disconnect & reboot")
+                    )
+                    WSButton(DisplayLabels.t("全量重新同步历史数据", "Full Re-Sync Historical Data"), tone: .soft, fullWidth: true) {
+                        controller.requestResetCursor()
+                    }
+                    HStack(spacing: 8) {
+                        WSButton(DisplayLabels.t("断开连接", "Disconnect"), tone: .ghost, compact: true, fullWidth: true) {
+                            Task { await controller.disconnectCurrent() }
+                        }
+                        WSButton(DisplayLabels.t("重启设备", "Reboot"), tone: .ghost, compact: true, fullWidth: true) {
+                            controller.requestHighRisk(.reboot)
+                        }
+                    }
+                }
+            }
+
+            WSCard {
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionHead(
+                        DisplayLabels.t("解绑与重置", "Unbind & Reset"),
+                        DisplayLabels.t("以下操作需二次确认后执行", "Confirmation required before executing")
+                    )
+                    HStack(spacing: 8) {
+                        WSButton(DisplayLabels.t("解除绑定", "Unbind"), tone: .danger, compact: true, fullWidth: true) {
+                            controller.requestHighRisk(.unbind)
+                        }
+                        WSButton(DisplayLabels.t("恢复出厂", "Factory Reset"), tone: .danger, compact: true, fullWidth: true) {
+                            controller.requestHighRisk(.factoryReset)
                         }
                     }
                 }
@@ -367,47 +627,6 @@ struct WatchSettingsContent: View {
         }
     }
 
-    private var userProfileSheet: some View {
-        NavigationView {
-            Form {
-                Picker(DisplayLabels.t("性别", "Gender"), selection: $profileGender) {
-                    Text(DisplayLabels.t("男", "Male")).tag(WSGender.male)
-                    Text(DisplayLabels.t("女", "Female")).tag(WSGender.female)
-                }
-                .pickerStyle(.segmented)
-                HStack {
-                    Text(DisplayLabels.t("出生年份", "Birth Year"))
-                    TextField("1995", text: $profileBirthYear).keyboardType(.numberPad).multilineTextAlignment(.trailing)
-                }
-                HStack {
-                    Text(DisplayLabels.t("身高 (cm)", "Height (cm)"))
-                    TextField("175", text: $profileHeightCm).keyboardType(.numberPad).multilineTextAlignment(.trailing)
-                }
-                HStack {
-                    Text(DisplayLabels.t("体重 (kg)", "Weight (kg)"))
-                    TextField("68", text: $profileWeightKg).keyboardType(.numberPad).multilineTextAlignment(.trailing)
-                }
-            }
-            .navigationTitle(DisplayLabels.t("编辑个人资料", "Edit User Profile"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(DisplayLabels.t("取消", "Cancel")) { showProfileSheet = false }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(DisplayLabels.t("保存", "Save")) {
-                        let year = Int(profileBirthYear) ?? 1995
-                        let h = Double(profileHeightCm) ?? 175
-                        let w = Double(profileWeightKg) ?? 68
-                        let g = profileGender
-                        showProfileSheet = false
-                        Task { await controller.saveDemoProfile(gender: g, birthYear: year, heightCm: h, weightKg: w) }
-                    }
-                }
-            }
-        }
-    }
-
     private static func formatRepeatDaysMask(_ mask: Int) -> String {
         let m = mask & 0x7f
         if m == 0 { return DisplayLabels.t("仅一次", "Once") }
@@ -426,40 +645,5 @@ struct WatchSettingsContent: View {
         return order.filter { (m & (1 << $0.0)) != 0 }
             .map(\.1)
             .joined(separator: DisplayLabels.isEnglish ? ", " : "、")
-    }
-
-    private var stepGoalSheet: some View {
-        NavigationView {
-            Form {
-                Section(DisplayLabels.t("快捷档位", "Presets")) {
-                    HStack(spacing: 8) {
-                        ForEach([6000, 8000, 10000, 12000], id: \.self) { preset in
-                            Button("\(preset)") {
-                                goalStepsInput = "\(preset)"
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    }
-                }
-                Section(DisplayLabels.t("每日步数目标", "Daily Step Goal")) {
-                    TextField("8000", text: $goalStepsInput)
-                        .keyboardType(.numberPad)
-                }
-            }
-            .navigationTitle(DisplayLabels.t("设定步数目标", "Set Step Goal"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(DisplayLabels.t("取消", "Cancel")) { showGoalSheet = false }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(DisplayLabels.t("保存", "Save")) {
-                        let parsed = Int(goalStepsInput.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 8000
-                        showGoalSheet = false
-                        Task { await controller.saveDemoGoals(steps: parsed) }
-                    }
-                }
-            }
-        }
     }
 }

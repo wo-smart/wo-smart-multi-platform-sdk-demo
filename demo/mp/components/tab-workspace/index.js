@@ -1,6 +1,11 @@
 import { WSLanguage } from '../../vendor/ws-ble-sdk/index.js';
 
-Page({
+
+Component({
+  options: {
+    styleIsolation: 'apply-shared',
+  },
+
   data: {
     theme: 'light',
     locale: 'zh',
@@ -131,10 +136,25 @@ Page({
     showCamera: true,
   },
 
-  onLoad() {
-    this._ctrl = getApp().getController();
-    this._ctrl.init();
-    this._unsub = this._ctrl.subscribe((s) => {
+  lifetimes: {
+    attached() {
+      this._ctrl = getApp().getController();
+      this._ctrl.init();
+      this._unsub = this._ctrl.subscribe((s) => {
+        this._applyState(s);
+      });
+    },
+    detached() {
+      this._ctrl?.setOverlayOpen(false);
+      if (this._unsub) {
+        this._unsub();
+        this._unsub = null;
+      }
+    },
+  },
+
+  methods: {
+  _applyState(s) {
       const wfCount = Math.min(8, Number(s.watchFaceCount) || 0);
       const wfIndices = Array.from({ length: wfCount }, (_, i) => i);
       const pickerItems = this._ctrl.getSportPickerItems(this.data.activeSportCat || 'all');
@@ -241,41 +261,16 @@ Page({
           },
         });
       }
-    });
-  },
-
-  onShow() {
-    if (this._ctrl) {
-      this._ctrl.setActiveTab('workspace');
-      this._ctrl.syncNavigationBar('workspace');
-    }
-  },
-
-  onHide() {
-    if (this.data.sportPickerOpen || this.data.alarmSheetOpen || this.data.profileSheetOpen) {
-      this.setData({ sportPickerOpen: false, alarmSheetOpen: false, profileSheetOpen: false });
-    }
-    this._ctrl?.setOverlayOpen(false);
-  },
-
-  onUnload() {
-    this._ctrl?.setOverlayOpen(false);
-    if (this._unsub) {
-      this._unsub();
-      this._unsub = null;
-    }
   },
 
   // ==================== Top Bar & Banner ====================
 
   onToggleTheme() {
     this._ctrl.toggleTheme();
-    this._ctrl.syncNavigationBar('workspace');
   },
 
   onToggleLocale() {
     this._ctrl.toggleLocale();
-    this._ctrl.syncNavigationBar('workspace');
   },
 
   onTapBluetooth() {
@@ -351,6 +346,13 @@ Page({
     const rawIdx = e.detail && typeof e.detail.index === 'number' ? e.detail.index : e.currentTarget.dataset.index;
     const idx = Number(rawIdx);
     if (!chart || Number.isNaN(idx)) return;
+    if (idx < 0) {
+      this.setData({
+        [`tooltips.${chart}`]: '',
+        [`activeIdx.${chart}`]: -1,
+      });
+      return;
+    }
     let text = '';
     if (chart === 'steps') {
       const b = this.data.stepChart?.buckets?.[idx];
@@ -392,6 +394,22 @@ Page({
       [`tooltips.${chart}`]: text,
       [`activeIdx.${chart}`]: idx,
     });
+  },
+
+  onOpenHealthDetail(e) {
+    const metric = e.currentTarget.dataset.metric;
+    if (!metric) return;
+    wx.navigateTo({ url: `/pages/health-detail/index?metric=${encodeURIComponent(metric)}` });
+  },
+
+  onOpenSettingsDetail(e) {
+    const section = e.currentTarget.dataset.section;
+    if (!section) return;
+    wx.navigateTo({ url: `/pages/settings-detail/index?section=${encodeURIComponent(section)}` });
+  },
+
+  onOpenMeProfile() {
+    wx.navigateTo({ url: '/pages/me-detail/index?section=profile' });
   },
 
   // ==================== Measure & Auto ====================
@@ -674,5 +692,6 @@ Page({
         }
       },
     });
+  },
   },
 });
