@@ -2,7 +2,7 @@
 
 # API 参考（Flutter (Dart)）
 
-> **SDK 版本**：`1.2.3` ｜ **目标平台**：Flutter (Dart)
+> **SDK 版本**：`1.2.4` ｜ **目标平台**：Flutter (Dart)
 
 
 ## 目录

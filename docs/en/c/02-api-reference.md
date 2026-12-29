@@ -2,7 +2,7 @@
 
 # API Reference (Standard C99 (macOS / Windows / Linux))
 
-> **SDK Version**: `1.2.3` | **Target Platform**: Standard C99 (macOS / Windows / Linux)
+> **SDK Version**: `1.2.4` | **Target Platform**: Standard C99 (macOS / Windows / Linux)
 
 
 ## Table of Contents

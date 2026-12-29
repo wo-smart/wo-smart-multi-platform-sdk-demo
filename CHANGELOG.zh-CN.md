@@ -2,6 +2,13 @@
 
 # Changelog
 
+## v1.2.4 (2026-12-29)
+
+### 修复
+- **Android BLE 扫描主线程卡顿修复（Android / Flutter Android）**：
+  - 修复 `AndroidBleBackend` 在 `ScanCallback.onScanResult` 主线程回调中每包执行同步 Binder IPC（`BluetoothDevice.name` / `bondState`）、重复编译正则表达式及忽略 `allowDuplicates` 导致扫描期间 UI 严重掉帧的问题；
+  - 将控制字符清理正则预编译为常量，在 `startDiscovery` 一次性缓存 `bondedDevices`，主线程新增 O(1) 去重与节流门禁（遵循 `allowDuplicates`），广播解析与设备名读取下沉至 `Dispatchers.Default` 有界 `Channel(128, DROP_OLDEST)`，并采用 `SCAN_MODE_BALANCED` 降低回调洪峰。
+
 ## v1.2.3 (2026-12-28)
 
 ### 修复

@@ -2,6 +2,13 @@
 
 # Changelog
 
+## v1.2.4 (2026-12-29)
+
+### Fixed
+- **Android BLE Scan Main-Thread Jank Fix (Android / Flutter Android)**:
+  - Eliminated severe UI thread jank during BLE scanning in `AndroidBleBackend` caused by per-packet synchronous Binder IPC (`BluetoothDevice.name` / `bondState`), repeated regex compilation, and unthrottled duplicate packets inside `ScanCallback.onScanResult`.
+  - Precompiled control-character sanitization regex, cached `bondedDevices` once in `startDiscovery`, added an O(1) main-thread deduplication/throttle gate honoring `allowDuplicates`, offloaded advertisement parsing to a bounded `Dispatchers.Default` `Channel(128, DROP_OLDEST)`, and switched to `SCAN_MODE_BALANCED`.
+
 ## v1.2.3 (2026-12-28)
 
 ### Fixed

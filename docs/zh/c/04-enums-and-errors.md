@@ -2,7 +2,7 @@
 
 # 枚举与错误码（标准 C99 (macOS / Windows / Linux)）
 
-> **SDK 版本**：`1.2.3` ｜ **目标平台**：标准 C99 (macOS / Windows / Linux)
+> **SDK 版本**：`1.2.4` ｜ **目标平台**：标准 C99 (macOS / Windows / Linux)
 
 
 ## 一、统一错误码（`WSErrorCode`）

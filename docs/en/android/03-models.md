@@ -2,7 +2,7 @@
 
 # Data Models & Union Types (Android (Kotlin))
 
-> **SDK Version**: `1.2.3` | **Target Platform**: Android (Kotlin)
+> **SDK Version**: `1.2.4` | **Target Platform**: Android (Kotlin)
 
 
 ## Table of Contents
