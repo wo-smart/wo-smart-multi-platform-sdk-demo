@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 class WsPalette {
   const WsPalette({
+    required this.isDark,
     required this.canvas,
     required this.card,
+    required this.elevated,
     required this.subtle,
     required this.border,
     required this.borderStrong,
@@ -23,10 +25,14 @@ class WsPalette {
     required this.sky,
     required this.skySoft,
     required this.deepSleep,
+    required this.lightSleep,
+    required this.remSleep,
   });
 
+  final bool isDark;
   final Color canvas;
   final Color card;
+  final Color elevated;
   final Color subtle;
   final Color border;
   final Color borderStrong;
@@ -46,10 +52,14 @@ class WsPalette {
   final Color sky;
   final Color skySoft;
   final Color deepSleep;
+  final Color lightSleep;
+  final Color remSleep;
 
   static const light = WsPalette(
+    isDark: false,
     canvas: Color(0xFFF4F6FA),
     card: Color(0xFFFFFFFF),
+    elevated: Color(0xF5FFFFFF),
     subtle: Color(0xFFF0F3F9),
     border: Color(0x120F172A),
     borderStrong: Color(0x210F172A),
@@ -69,11 +79,15 @@ class WsPalette {
     sky: Color(0xFF0EA5E9),
     skySoft: Color(0x1F0EA5E9),
     deepSleep: Color(0xFF4F46E5),
+    lightSleep: Color(0xFF60A5FA),
+    remSleep: Color(0xFFA78BFA),
   );
 
   static const dark = WsPalette(
+    isDark: true,
     canvas: Color(0xFF0B1120),
     card: Color(0xFF131C31),
+    elevated: Color(0xF2152038),
     subtle: Color(0xFF1B2640),
     border: Color(0x1F94A3B8),
     borderStrong: Color(0x3894A3B8),
@@ -93,6 +107,8 @@ class WsPalette {
     sky: Color(0xFF38BDF8),
     skySoft: Color(0x2938BDF8),
     deepSleep: Color(0xFF818CF8),
+    lightSleep: Color(0xFF60A5FA),
+    remSleep: Color(0xFFC4B5FD),
   );
 }
 

@@ -1,0 +1,9 @@
+<view class="ws-chart-wrap" style="height: {{heightRpx}}rpx;">
+  <canvas
+    id="wsCanvas"
+    type="2d"
+    class="ws-canvas"
+    bindtouchstart="onTouch"
+    bindtouchmove="onTouch"
+  ></canvas>
+</view>

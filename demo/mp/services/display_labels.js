@@ -227,6 +227,13 @@ export function formatTimeShort(tsSec) {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+export function formatDateTimeShort(tsSec) {
+  if (!tsSec) return '—';
+  const d = new Date(tsSec * 1000);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export function formatDuration(seconds) {
   const s = Math.max(0, Math.floor(Number(seconds) || 0));
   const h = Math.floor(s / 3600);

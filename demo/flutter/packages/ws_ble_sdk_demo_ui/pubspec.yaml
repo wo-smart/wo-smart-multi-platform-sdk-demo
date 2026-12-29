@@ -1,6 +1,6 @@
 name: ws_ble_sdk_demo_ui
 description: WS BLE SDK 官方 Flutter Demo UI Kit，可被外部宿主 App 直接引入。
-version: 1.2.3
+version: 1.2.6
 publish_to: none
 
 environment:
@@ -22,3 +22,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/icon_device_type_watch.png
+    - assets/images/icon_device_type_ring.png
+    - assets/images/icon_device_type_heat_stress_watch.png
+    - assets/images/icon_device_single_watch.png
+    - assets/images/icon_device_single_ring.png
+    - assets/images/icon_device_single_screenless_band.png

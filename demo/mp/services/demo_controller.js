@@ -27,15 +27,37 @@ import {
   channelLabel,
   formatError,
   formatDuration,
+  formatDateTimeShort,
 } from './display_labels.js';
+import {
+  DeviceCategory,
+  DEVICE_CATEGORIES,
+  categoryFromDeviceType,
+  getCategoryMeta,
+} from './device_category.js';
 import { buildCapabilityMatrix, canSpotMeasure, accessState } from './capability_gate.js';
+import { resolveCmRingCapabilities } from './cm_ring_capabilities.js';
 import {
   aggregateSleepSessions,
-  buildStepBars,
+  formatWindowLabel,
+  buildStepChart,
   buildSleepChart,
-  buildHeartRateTrend,
+  buildSleepDailyBars,
+  buildHeartRateChart,
+  buildHeartRateDayRanges,
+  buildSpo2Chart,
+  buildBloodPressureChart,
+  buildTemperatureChart,
+  buildStressChart,
+  buildHrvChart,
   buildLatestVitals,
+  buildWorkoutDetail,
 } from './health_dashboard.js';
+import {
+  ALL_SPORT_CODES,
+  getSportCategories,
+  buildSportPickerItems,
+} from './sport_names.js';
 import { getMpStrings } from './i18n.js';
 
 export const SPOT_METRICS = [
@@ -62,13 +84,6 @@ export function metricAccent(metric) {
   return METRIC_ACCENTS[metric] || METRIC_ACCENTS[WSMetricType.heartRate];
 }
 
-const DEFAULT_SPORTS = [
-  WSSportType.running,
-  WSSportType.walking,
-  WSSportType.cycling,
-  WSSportType.gpsRunning,
-];
-
 function emptyHealthBucket() {
   return {
     steps: [],
@@ -83,6 +98,7 @@ function emptyHealthBucket() {
     sports: [],
     lastSyncAt: null,
     committed: false,
+    syncSummary: null,
     sleepFromPointsCount: 0,
   };
 }
@@ -120,8 +136,12 @@ export class WSBleMpDemoController {
     this._lastPhaseByKey = new Map();
     this._refreshingPortraitKeys = new Set();
     this._portraitLoadedKeys = new Set();
+    this._autoTimeSyncedKeys = new Set();
+    this._autoHealthSyncedKeys = new Set();
     this._healthBySession = new Map();
-    this._measureGotRealtimeValue = false;
+    this._measureGotRealtimeByMetric = new Map();
+    this._measureStateByMetric = new Map();
+    this._activeMeasureMetric = null;
     this._rawScanDevices = [];
     this._rawScanMap = new Map();
     this._knownNamesByKey = new Map();
@@ -131,6 +151,8 @@ export class WSBleMpDemoController {
 
     const locale = options.locale === 'en' ? 'en' : 'zh';
     const t = getMpStrings(locale);
+    const defaultCategory = DeviceCategory.watch;
+    const catMeta = getCategoryMeta(defaultCategory, locale);
 
     this.state = {
       sdkVersion: String(WS_SDK_VERSION || '1.1.5').split('+')[0],
@@ -140,31 +162,66 @@ export class WSBleMpDemoController {
       initialized: false,
       adapterState: WSBleAdapterState.unknown,
       adapterText: adapterLabel(WSBleAdapterState.unknown, locale),
+      bluetoothOn: false,
+      bluetoothPillText: adapterLabel(WSBleAdapterState.unknown, locale),
+
+      // V2 2-Tab & Multi-Category Navigation
+      activeTab: 'device',
+      overlayOpen: false,
+      activeCategory: defaultCategory,
+      categorySubTabs: {
+        [DeviceCategory.watch]: 0,
+        [DeviceCategory.ring]: 0,
+        [DeviceCategory.screenlessBand]: 0,
+      },
+      activeSubTab: 0,
+      workspaceCategoryMeta: catMeta,
+      categoryCards: this._buildCategoryCards([], defaultCategory, locale),
+      tab2Title: catMeta.title,
+      tab2Sub: t.offlinePreview,
+      tab2Online: false,
+      tab2Emoji: catMeta.emoji,
+
+      // Scan & Sessions
       scanning: false,
       scanDevices: [],
       sessions: [],
+      workspaceSessions: [],
       onlineCount: 0,
       currentSessionKey: null,
       currentSession: null,
+      capabilities: null,
       capabilityMatrix: [],
       forceBindPrompt: null,
       toastMessage: '',
       toastTone: 'info',
 
-      // Tab 2: Health
-      healthRange: 'today',
+      // Health Data Sub-Tab (Scheme 1: 8-Chart Single-Page Stream)
+      historyDays: 1,
+      historyOffset: 0,
+      windowLabel: formatWindowLabel(1, 0, locale),
+      canStepForward: false,
       syncing: false,
       syncCommitted: false,
       syncSummary: null,
-      stepDashboard: buildStepBars([], 'today'),
-      sleepDashboard: null,
       sleepPointsAggregated: 0,
-      hrDashboard: null,
+      stepChart: buildStepChart([], 1, 0),
+      sleepChart: null,
+      sleepDailyBars: buildSleepDailyBars([], 1, 0),
+      hrChart: null,
+      hrDayRanges: buildHeartRateDayRanges([], 1, 0),
+      spo2Chart: buildSpo2Chart([], 1, 0),
+      bpChart: buildBloodPressureChart([], 1, 0),
+      tempChart: buildTemperatureChart([], 1, 0),
+      stressChart: buildStressChart([], 1, 0),
+      hrvChart: buildHrvChart([], 1, 0),
       vitals: buildLatestVitals({}),
-      recentSports: [],
+      showBp: true,
+      showTemp: true,
+      showStress: true,
+      showHrv: false,
 
-      // Tab 3: Measure & Sport
-      measureSubTab: 'spot',
+      // Spot Measure & Auto Monitor
       selectedMetric: WSMetricType.heartRate,
       spotMetrics: [],
       measuring: false,
@@ -175,10 +232,15 @@ export class WSBleMpDemoController {
       measureValueText: '--',
       measureUnitText: 'bpm',
       measureErrorText: '',
+      autoMeasures: [],
+      hrAlert: null,
+      hrAlertText: '',
 
-      supportedSports: [...DEFAULT_SPORTS],
-      sportChips: DEFAULT_SPORTS.map((st) => ({ type: st, label: sportLabel(st, locale) })),
-      selectedSport: WSSportType.running,
+      // Sport Sub-Tab & 8-Category Picker & History
+      supportedSports: [...ALL_SPORT_CODES],
+      sportCategories: getSportCategories(locale),
+      selectedSport: WSSportType.running || 7,
+      selectedSportName: sportLabel(WSSportType.running || 7, locale),
       sportRunState: WSSportRunState.idle,
       sportRunLabel: sportRunStateLabel(WSSportRunState.idle, locale),
       sportDurationSec: 0,
@@ -188,12 +250,11 @@ export class WSBleMpDemoController {
       sportDistanceKm: '0.00',
       sportCalories: '0',
       canControlSport: false,
+      sportHistory: [],
 
-      autoMeasures: [],
-      hrAlert: null,
-      hrAlertText: '',
-
-      // Tab 4: Settings & Interact
+      // Settings & Interact
+      watchFaceCount: 0,
+      activeWatchFaceIndex: 0,
       findingDevice: false,
       cameraModeOpen: false,
       lastInteractNotice: '',
@@ -202,12 +263,18 @@ export class WSBleMpDemoController {
       notificationConfig: null,
       goals: null,
       stepGoalText: '—',
+      userProfile: { gender: 'male', birthYear: 1995, birthMonth: 1, birthDay: 1, heightCm: 175, weightKg: 68 },
+      userProfileText: '男 · 1995 · 175cm · 68kg',
       language: null,
       canAlarm: accessState(null, locale),
       canLanguage: accessState(null, locale),
       canFindDevice: false,
       canCamera: false,
       canNotifications: false,
+      alarmSupported: false,
+      showWatchAlarm: true,
+      showFindDevice: true,
+      showCamera: true,
     };
   }
 
@@ -237,6 +304,65 @@ export class WSBleMpDemoController {
 
   showToast(message, tone = 'info') {
     this._emit({ toastMessage: message, toastTone: tone });
+    if (typeof wx !== 'undefined' && message) {
+      wx.showToast?.({
+        title: String(message).slice(0, 32),
+        icon: tone === 'success' ? 'success' : 'none',
+        duration: 2400,
+      });
+    }
+  }
+
+  clearToast() {
+    if (this.state.toastMessage) {
+      this._emit({ toastMessage: '' });
+    }
+  }
+
+  setActiveTab(tab) {
+    if (tab !== 'device' && tab !== 'workspace') return;
+    if (this.state.activeTab !== tab) {
+      this._emit({ activeTab: tab });
+    }
+  }
+
+  setOverlayOpen(open) {
+    const next = Boolean(open);
+    if (this.state.overlayOpen !== next) {
+      this._emit({ overlayOpen: next });
+    }
+  }
+
+  selectCategory(category) {
+    if (!DEVICE_CATEGORIES.includes(category)) return;
+    const catSessions = this.state.sessions.filter((s) => s.category === category);
+    const currentInCat = catSessions.find((s) => s.sessionKey === this.state.currentSessionKey);
+    const nextSession = currentInCat || catSessions.find((s) => s.isReady) || catSessions[0] || null;
+    const activeSubTab = this.state.categorySubTabs[category] ?? 0;
+
+    this.state = {
+      ...this.state,
+      activeCategory: category,
+      activeSubTab,
+      currentSessionKey: nextSession ? nextSession.sessionKey : null,
+      currentSession: nextSession,
+    };
+    this._refreshDerivedViews();
+  }
+
+  setCategorySubTab(index) {
+    const cat = this.state.activeCategory;
+    const nextMap = { ...this.state.categorySubTabs, [cat]: index };
+    this._emit({ categorySubTabs: nextMap, activeSubTab: index });
+
+    if (cat === DeviceCategory.watch || cat === DeviceCategory.ring) {
+      if (index === 1) this.loadAutoMeasures(false);
+      else if (index === 2) this.loadSportCapabilities(false);
+      else if (index === 3) this.loadSettingsOverview();
+    } else if (cat === DeviceCategory.screenlessBand) {
+      if (index === 1) this.loadSportCapabilities(false);
+      else if (index === 2) this.loadSettingsOverview();
+    }
   }
 
   toggleTheme() {
@@ -247,12 +373,6 @@ export class WSBleMpDemoController {
       wx.setNavigationBarColor?.({
         frontColor: dark ? '#ffffff' : '#000000',
         backgroundColor: dark ? '#0B1120' : '#F4F6FA',
-      });
-      wx.setTabBarStyle?.({
-        color: dark ? '#94A3B8' : '#64748B',
-        selectedColor: dark ? '#3B82F6' : '#2563EB',
-        backgroundColor: dark ? '#131C31' : '#FFFFFF',
-        borderStyle: dark ? 'black' : 'white',
       });
     }
   }
@@ -266,17 +386,10 @@ export class WSBleMpDemoController {
       adapterText: adapterLabel(this.state.adapterState, next),
       measureUnitText: metricUnit(this.state.selectedMetric, next),
       sportRunLabel: sportRunStateLabel(this.state.sportRunState, next),
-      sportChips: (this.state.supportedSports || DEFAULT_SPORTS).map((st) => ({
-        type: st,
-        label: sportLabel(st, next),
-      })),
+      sportCategories: getSportCategories(next),
+      selectedSportName: sportLabel(this.state.selectedSport, next),
+      windowLabel: formatWindowLabel(this.state.historyDays, this.state.historyOffset, next),
     });
-    if (typeof wx !== 'undefined') {
-      wx.setTabBarItem?.({ index: 0, text: t.tabDevice });
-      wx.setTabBarItem?.({ index: 1, text: t.tabHealth });
-      wx.setTabBarItem?.({ index: 2, text: t.tabMeasure });
-      wx.setTabBarItem?.({ index: 3, text: t.tabSettings });
-    }
     this._syncSessions(this._client.sessions.map((s) => this._sessionToSnapshot(s)));
     this._formatHrAlert(this.state.hrAlert);
   }
@@ -286,9 +399,9 @@ export class WSBleMpDemoController {
     const t = this.state.t || getMpStrings(this.state.locale);
     const titleMap = {
       device: t.navDevice,
-      health: t.navHealth,
-      measure: t.navMeasure,
-      settings: t.navSettings,
+      workspace: this.state.workspaceCategoryMeta?.title || t.navWorkspace,
+      scan: t.navScan,
+      sportDetail: t.navSportDetail,
     };
     const title = titleMap[pageKey];
     if (title) {
@@ -307,7 +420,12 @@ export class WSBleMpDemoController {
 
     this._clientUnsubs.push(
       this._client.onAdapterStateChanged((adapterState) => {
-        this._emit({ adapterState, adapterText: adapterLabel(adapterState, this.state.locale) });
+        this._emit({
+          adapterState,
+          adapterText: adapterLabel(adapterState, this.state.locale),
+          bluetoothOn: adapterState === WSBleAdapterState.poweredOn,
+          bluetoothPillText: this._formatBluetoothPill(adapterState, this.state.onlineCount, this.state.locale),
+        });
       }),
       this._client.onScanResults((devices) => {
         this._scheduleScanUpdate(devices);
@@ -316,8 +434,8 @@ export class WSBleMpDemoController {
         this._emit({ scanning: false });
         this.showToast(formatError(err, this.state.locale), 'error');
       }),
-      this._client.onSessionsChanged((snapshots) => {
-        this._syncSessions(snapshots);
+      this._client.onSessionsChanged(() => {
+        this._syncSessions(this._client.sessions.map((s) => this._sessionToSnapshot(s)));
       }),
       this._client.onAnyDeviceInteractEvent((env) => {
         const ev = env?.event;
@@ -327,7 +445,7 @@ export class WSBleMpDemoController {
           ? (en ? 'Remote camera shutter triggered' : '收到设备遥控快门触发')
           : ev.type === 'findPhoneStart'
             ? (en ? 'Device is finding phone' : '设备正在查找手机')
-            : `${en ? 'Event' : '交互事件'}: ${ev.type}`;
+            : `${en ? 'Event' : '设备交互'}: ${ev.type}`;
         this._emit({ lastInteractNotice: notice });
       }),
     );
@@ -337,8 +455,18 @@ export class WSBleMpDemoController {
       initialized: true,
       adapterState,
       adapterText: adapterLabel(adapterState, this.state.locale),
+      bluetoothOn: adapterState === WSBleAdapterState.poweredOn,
+      bluetoothPillText: this._formatBluetoothPill(adapterState, 0, this.state.locale),
     });
     this._syncSessions(this._client.sessions.map((s) => this._sessionToSnapshot(s)));
+  }
+
+  _formatBluetoothPill(adapterState, onlineCount, locale) {
+    const en = locale === 'en';
+    if (adapterState === WSBleAdapterState.poweredOn) {
+      return en ? `Bluetooth On · ${onlineCount} Online` : `蓝牙已开启 · ${onlineCount} 台在线`;
+    }
+    return adapterLabel(adapterState, locale);
   }
 
   _sessionToSnapshot(s) {
@@ -353,15 +481,61 @@ export class WSBleMpDemoController {
     };
   }
 
+  _buildCategoryCards(sessionCards, activeCategory, locale) {
+    const t = getMpStrings(locale);
+    const en = locale === 'en';
+    const result = {};
+    for (const cat of DEVICE_CATEGORIES) {
+      const meta = getCategoryMeta(cat, locale);
+      const list = sessionCards.filter((s) => s.category === cat);
+      const readyList = list.filter((s) => s.isReady);
+      const primary = readyList[0] || list[0] || null;
+      const summaryText = readyList.length > 0
+        ? readyList.slice(0, 2).map((c) => `${c.name}${c.batteryPercent != null ? ` (${c.batteryPercent}%)` : ''}`).join(' · ')
+        : '';
+      let actionLabel = t.openModule;
+      if (readyList.length > 1) {
+        actionLabel = en ? `${readyList.length} Online ›` : `${readyList.length} 台在线 ›`;
+      } else if (primary) {
+        actionLabel = `${primary.name} ›`;
+      }
+      const badgeText = readyList.length > 1
+        ? String(readyList.length)
+        : (primary?.batteryPercent != null ? `${primary.batteryPercent}%` : (readyList.length > 0 ? '●' : ''));
+
+      result[cat] = {
+        ...meta,
+        selected: cat === activeCategory,
+        onlineCount: readyList.length,
+        hasOnline: readyList.length > 0,
+        primaryName: primary ? primary.name : '',
+        primaryBattery: primary?.batteryText || '',
+        summaryText,
+        actionLabel,
+        badgeText,
+        placeholderHint: t.notConnectedPreview,
+      };
+    }
+    return result;
+  }
+
   _syncSessions(snapshots = []) {
     const loc = this.state.locale;
     const t = getMpStrings(loc);
-    const cards = snapshots.map((snap) => {
-      const info = snap.state?.deviceInfo;
-      const bat = snap.state?.battery;
+    const cards = snapshots.map((rawSnap) => {
+      const liveSession = rawSnap?.sessionKey ? this._client.getSession(rawSnap.sessionKey) : null;
+      const snap = rawSnap?.state ? rawSnap : (liveSession ? this._sessionToSnapshot(liveSession) : rawSnap);
+      const state = snap.state || {};
+      const phase = state.phase || snap.phase || WSSessionPhase.idle;
+      const info = state.deviceInfo;
+      const bat = state.battery;
       const hasBattery = bat != null && typeof bat.percent === 'number' && !Number.isNaN(bat.percent);
+      const fallbackBattery = !hasBattery && typeof snap.batteryPercentage === 'number' && !Number.isNaN(snap.batteryPercentage)
+        ? snap.batteryPercentage
+        : null;
+      const batteryPercent = hasBattery ? bat.percent : fallbackBattery;
       const chargingStr = bat ? chargingLabel(bat.chargingState, loc) : '';
-      const hasRssi = typeof snap.state?.rssi === 'number' && !Number.isNaN(snap.state.rssi);
+      const hasRssi = typeof state.rssi === 'number' && !Number.isNaN(state.rssi);
       const knownName =
         this._knownNamesByKey.get(snap.sessionKey) ||
         this._knownNamesByKey.get(snap.deviceId) ||
@@ -370,6 +544,7 @@ export class WSBleMpDemoController {
         info?.name,
         displayText(knownName, displayText(info?.mac || snap.mac, displayText(snap.deviceId, loc === 'en' ? 'Unnamed' : '未命名设备'))),
       );
+      const category = categoryFromDeviceType(snap.deviceType || info?.deviceType);
       return {
         sessionKey: snap.sessionKey,
         deviceId: snap.deviceId,
@@ -380,23 +555,27 @@ export class WSBleMpDemoController {
         vendorText: vendorLabel(snap.vendor, loc),
         deviceType: snap.deviceType,
         deviceTypeText: deviceTypeLabel(snap.deviceType, loc),
-        phase: snap.state?.phase || WSSessionPhase.idle,
-        phaseText: phaseLabel(snap.state?.phase, loc),
-        isReady: snap.state?.phase === WSSessionPhase.ready,
-        batteryPercent: hasBattery ? bat.percent : null,
-        batteryText: hasBattery ? `${bat.percent}%` : '--',
-        batteryDetailText: hasBattery ? `${bat.percent}%${chargingStr ? ' ' + chargingStr : ''}` : '—',
+        category,
+        phase,
+        phaseText: phaseLabel(phase, loc),
+        isReady: phase === WSSessionPhase.ready,
+        batteryPercent,
+        batteryText: batteryPercent != null ? `${batteryPercent}%` : '--',
+        batteryDetailText: batteryPercent != null ? `${batteryPercent}%${chargingStr ? ' ' + chargingStr : ''}` : '—',
         chargingText: chargingStr,
         isCharging: bat ? (bat.chargingState === 'charging' || bat.chargingState === 'full') : false,
-        rssi: hasRssi ? snap.state.rssi : null,
-        rssiText: hasRssi ? `${snap.state.rssi} dBm` : t.readRssi,
-        requiredAuthAction: snap.state?.requiredAuthAction || WSAuthAction.none,
+        rssi: hasRssi ? state.rssi : null,
+        rssiText: hasRssi ? `${state.rssi} dBm` : t.readRssi,
+        requiredAuthAction: state.requiredAuthAction || WSAuthAction.none,
       };
     });
 
+    const activeCategory = this.state.activeCategory;
+    const catCards = cards.filter((c) => c.category === activeCategory);
     let currentKey = this.state.currentSessionKey;
-    if (!currentKey || !cards.some((c) => c.sessionKey === currentKey)) {
-      currentKey = cards.length > 0 ? cards[0].sessionKey : null;
+    if (!currentKey || !catCards.some((c) => c.sessionKey === currentKey)) {
+      const preferred = catCards.find((c) => c.isReady) || catCards[0] || null;
+      currentKey = preferred ? preferred.sessionKey : null;
     }
 
     const activeKeys = new Set(cards.map((c) => c.sessionKey));
@@ -407,22 +586,33 @@ export class WSBleMpDemoController {
         this._lastPhaseByKey.delete(key);
         this._portraitLoadedKeys.delete(key);
         this._refreshingPortraitKeys.delete(key);
+        this._autoTimeSyncedKeys.delete(key);
+        this._autoHealthSyncedKeys.delete(key);
       }
     }
 
-    for (const snap of snapshots) {
-      const session = this._client.getSession(snap.sessionKey);
-      if (session) this._observeSession(session);
-      this._maybePromptAuth(snap);
+    for (const rawSnap of snapshots) {
+      const session = rawSnap?.sessionKey ? this._client.getSession(rawSnap.sessionKey) : null;
+      if (session) {
+        this._observeSession(session);
+        this._maybePromptAuth(this._sessionToSnapshot(session));
+      } else {
+        this._maybePromptAuth(rawSnap);
+      }
     }
 
-    const currentCard = cards.find((c) => c.sessionKey === currentKey) || null;
-    this._emit({
+    const readyCount = cards.filter((c) => c.isReady).length;
+    const currentCard = catCards.find((c) => c.sessionKey === currentKey) || null;
+    // Stage base session fields on state without emitting yet; _refreshDerivedViews() emits once atomically to avoid double setData flashing.
+    this.state = {
+      ...this.state,
       sessions: cards,
-      onlineCount: cards.length,
+      workspaceSessions: catCards,
+      onlineCount: readyCount,
+      bluetoothPillText: this._formatBluetoothPill(this.state.adapterState, readyCount, loc),
       currentSessionKey: currentKey,
       currentSession: currentCard,
-    });
+    };
     this._refreshDerivedViews();
   }
 
@@ -430,15 +620,46 @@ export class WSBleMpDemoController {
     if (this._sessionUnsubs.has(session.sessionKey)) return;
     this._lastPhaseByKey.set(session.sessionKey, session.state?.phase);
 
+    const handleReadyTransition = () => {
+      const key = session.sessionKey;
+      this._applyCmRingCapabilitiesIfNeeded(session);
+      const shouldAutoInit = !this._autoTimeSyncedKeys.has(key);
+      if (shouldAutoInit) {
+        this._autoTimeSyncedKeys.add(key);
+      }
+      Promise.resolve().then(async () => {
+        if (shouldAutoInit) {
+          await session.settings?.syncTime?.().catch(() => null);
+        }
+        await this.refreshPortrait(false, key);
+        if (key === this.state.currentSessionKey) {
+          await this._probeActiveSportState(session);
+        }
+        if (!this._autoHealthSyncedKeys.has(key) && session.state?.phase === WSSessionPhase.ready) {
+          this._autoHealthSyncedKeys.add(key);
+          if (key === this.state.currentSessionKey && !this.state.syncing) {
+            await this.syncHealthData({ silent: true });
+          }
+        }
+      });
+    };
+
+    if (session.state?.phase === WSSessionPhase.ready) {
+      handleReadyTransition();
+    }
+
     const unsubState = session.onStateChanged((st) => {
       const prevPhase = this._lastPhaseByKey.get(session.sessionKey);
       this._lastPhaseByKey.set(session.sessionKey, st.phase);
       if (st.phase !== WSSessionPhase.ready) {
         this._portraitLoadedKeys.delete(session.sessionKey);
+        this._autoTimeSyncedKeys.delete(session.sessionKey);
+        this._autoHealthSyncedKeys.delete(session.sessionKey);
       }
-      this._syncSessions(this._client.sessions.map((s) => this._sessionToSnapshot(s)));
+      // Note: WSSession._updateState immediately triggers client.onSessionsChanged right after onStateChanged,
+      // so we avoid calling _syncSessions twice per transition (eliminates rapid UI flashing).
       if (prevPhase !== WSSessionPhase.ready && st.phase === WSSessionPhase.ready) {
-        this.refreshPortrait(false, session.sessionKey);
+        handleReadyTransition();
       }
     });
 
@@ -484,16 +705,40 @@ export class WSBleMpDemoController {
   }
 
   selectSession(sessionKey) {
-    const currentCard = this.state.sessions.find((c) => c.sessionKey === sessionKey) || null;
-    this._emit({ currentSessionKey: sessionKey, currentSession: currentCard });
+    const targetCard = this.state.sessions.find((c) => c.sessionKey === sessionKey) || null;
+    const patch = {
+      currentSessionKey: targetCard ? sessionKey : null,
+      currentSession: targetCard,
+    };
+    if (targetCard && targetCard.category !== this.state.activeCategory) {
+      patch.activeCategory = targetCard.category;
+      patch.activeSubTab = this.state.categorySubTabs[targetCard.category] ?? 0;
+    }
+    this.state = { ...this.state, ...patch };
     this._refreshDerivedViews();
   }
 
   _refreshDerivedViews() {
     const loc = this.state.locale;
-    const session = this.getCurrentSession();
+    const t = getMpStrings(loc);
+    const cat = this.state.activeCategory;
+    const catMeta = getCategoryMeta(cat, loc);
+    const workspaceSessions = this.state.sessions.filter((s) => s.category === cat);
+    const currentCard = workspaceSessions.find((s) => s.sessionKey === this.state.currentSessionKey)
+      || workspaceSessions.find((s) => s.isReady)
+      || workspaceSessions[0]
+      || null;
+    const currentKey = currentCard ? currentCard.sessionKey : null;
+
+    const session = currentKey ? this._client.getSession(currentKey) : null;
     const caps = session?.capabilities || session?.state?.capabilities || null;
     const matrix = buildCapabilityMatrix(caps, loc);
+    const alarmSupported = Boolean(
+      caps && (caps.alarm?.read || caps.alarm?.write || caps.alarm?.readable || caps.alarm?.writable),
+    );
+    const showWatchAlarm = !caps || alarmSupported;
+    const showFindDevice = !caps || Boolean(caps.findDevice);
+    const showCamera = !caps || Boolean(caps.camera);
 
     const spotMetrics = SPOT_METRICS.map((m) => ({
       metric: m,
@@ -502,14 +747,68 @@ export class WSBleMpDemoController {
       supported: canSpotMeasure(caps, m),
     }));
 
-    const bucket = this._healthBySession.get(this.state.currentSessionKey) || emptyHealthBucket();
+    const days = this.state.historyDays;
+    const offset = this.state.historyOffset;
+    const isCurrentReady = Boolean(currentCard && currentCard.isReady);
+    const bucket = (isCurrentReady && currentKey && this._healthBySession.get(currentKey)) || emptyHealthBucket();
     const allSleeps = aggregateSleepSessions(bucket.sleeps, bucket.sleepPoints);
-    const stepDashboard = buildStepBars(bucket.steps, this.state.healthRange);
-    const sleepDashboard = buildSleepChart(allSleeps);
-    const hrDashboard = buildHeartRateTrend(bucket.heartRates);
+
+    const stepChart = buildStepChart(bucket.steps, days, offset);
+    const sleepChart = buildSleepChart(allSleeps, days, offset);
+    const sleepDailyBars = buildSleepDailyBars(allSleeps, days, offset);
+    const hrChart = buildHeartRateChart(bucket.heartRates, days, offset);
+    const hrDayRanges = buildHeartRateDayRanges(bucket.heartRates, days, offset);
+    const spo2Chart = buildSpo2Chart(bucket.spo2s, days, offset);
+    const bpChart = buildBloodPressureChart(bucket.bloodPressures, days, offset);
+    const tempChart = buildTemperatureChart(bucket.temperatures, days, offset);
+    const stressChart = buildStressChart(bucket.pressures, days, offset);
+    const hrvChart = buildHrvChart(bucket.hrvs, days, offset);
     const vitals = buildLatestVitals(bucket);
 
+    const capEnabled = (c) => Boolean(c && (c.enabled ?? c.supported));
+    const showBp = caps == null || capEnabled(caps.bloodPressure) || bpChart.hasData;
+    const showTemp = caps == null || capEnabled(caps.temperature) || tempChart.hasData;
+    const showStress = caps == null || capEnabled(caps.pressure) || stressChart.hasData;
+    const showHrv = cat !== DeviceCategory.watch || capEnabled(caps?.hrv) || hrvChart.hasData;
+
+    const categoryCards = this._buildCategoryCards(this.state.sessions, cat, loc);
+    const tab2Title = currentCard ? `${catMeta.shortTitle} · ${currentCard.name}` : catMeta.title;
+    const tab2Online = Boolean(currentCard && currentCard.isReady);
+    const tab2Sub = tab2Online
+      ? `${t.onlineText}${currentCard.batteryPercent != null ? ` · ${currentCard.batteryPercent}%` : ''}`
+      : (currentCard && currentCard.phase && currentCard.phase !== WSSessionPhase.idle && currentCard.phase !== WSSessionPhase.disconnected
+          ? currentCard.phaseText
+          : t.offlinePreview);
+
+    const sportHistory = [...(bucket.sports || [])]
+      .sort((a, b) => (b.startTimeSec || 0) - (a.startTimeSec || 0))
+      .map((sp, idx) => {
+        const dur = (sp.sportsTimeSec > 0 ? sp.sportsTimeSec : null)
+          ?? (sp.totalTimeSec > 0 ? sp.totalTimeSec : null)
+          ?? (sp.durationSec > 0 ? sp.durationSec : null)
+          ?? Math.max(0, (sp.endTimeSec || 0) - (sp.startTimeSec || 0));
+        return {
+          sportId: sp.sportId || `${sp.startTimeSec || 0}_${idx}`,
+          sportName: sportLabel(sp.sportType, loc),
+          startTimeText: formatDateTimeShort(sp.startTimeSec),
+          durationText: formatDuration(dur),
+          calories: Math.round(sp.caloriesKcal || 0),
+          distanceKm: ((sp.distanceMeters || 0) / 1000).toFixed(2),
+          avgHr: sp.avgHeartRateBpm || 0,
+        };
+      });
+
     this._emit({
+      currentSessionKey: currentKey,
+      currentSession: currentCard,
+      workspaceSessions,
+      workspaceCategoryMeta: catMeta,
+      categoryCards,
+      tab2Title,
+      tab2Sub,
+      tab2Online,
+      tab2Emoji: catMeta.emoji,
+      capabilities: caps,
       capabilityMatrix: matrix,
       spotMetrics,
       canControlSport: Boolean(caps?.controlDeviceSport),
@@ -518,19 +817,47 @@ export class WSBleMpDemoController {
       canFindDevice: Boolean(caps?.findDevice),
       canCamera: Boolean(caps?.camera),
       canNotifications: Boolean(caps?.notifications),
+      alarmSupported,
+      showWatchAlarm,
+      showFindDevice,
+      showCamera,
       syncCommitted: bucket.committed,
+      syncSummary: isCurrentReady ? (bucket.syncSummary || null) : null,
       sleepPointsAggregated: bucket.sleepFromPointsCount,
-      stepDashboard,
-      sleepDashboard,
-      hrDashboard,
+      windowLabel: formatWindowLabel(days, offset, loc),
+      canStepForward: offset < 0,
+      stepChart,
+      sleepChart,
+      sleepDailyBars,
+      hrChart,
+      hrDayRanges,
+      spo2Chart,
+      bpChart,
+      tempChart,
+      stressChart,
+      hrvChart,
       vitals,
-      recentSports: (bucket.sports || []).slice(0, 5).map((sp) => ({
-        sportName: sportLabel(sp.sportType, loc),
-        durationText: formatDuration(sp.durationSec),
-        calories: Math.round(sp.caloriesKcal || 0),
-        distanceKm: ((sp.distanceMeters || 0) / 1000).toFixed(2),
-      })),
+      showBp,
+      showTemp,
+      showStress,
+      showHrv,
+      sportHistory,
     });
+  }
+
+  getWorkoutDetail(sportId) {
+    if (!this.state.currentSession?.isReady) return null;
+    const bucket = (this.state.currentSessionKey && this._healthBySession.get(this.state.currentSessionKey)) || null;
+    if (!bucket || !Array.isArray(bucket.sports)) return null;
+    const found = bucket.sports.find((sp, idx) => (sp.sportId || `${sp.startTimeSec || 0}_${idx}`) === sportId)
+      || bucket.sports[0]
+      || null;
+    const deviceName = this.state.currentSession?.name || this.state.workspaceCategoryMeta?.title || '';
+    return buildWorkoutDetail(found, deviceName, this.state.locale);
+  }
+
+  getSportPickerItems(category = 'all') {
+    return buildSportPickerItems(this.state.supportedSports, category, this.state.locale);
   }
 
   _scheduleScanUpdate(devices) {
@@ -563,7 +890,8 @@ export class WSBleMpDemoController {
     const loc = this.state.locale;
     const uiRows = merged.map((d) => {
       this._rawScanMap.set(d.deviceId, d);
-      // Do NOT put raw BLE object into setData payload (keeps JSBridge lightweight & smooth)
+      const cat = categoryFromDeviceType(d.deviceType);
+      const catMeta = getCategoryMeta(cat, loc);
       return {
         deviceId: d.deviceId,
         mac: displayText(d.mac, d.deviceId),
@@ -573,12 +901,14 @@ export class WSBleMpDemoController {
         vendorText: vendorLabel(d.vendor, loc),
         deviceType: d.deviceType,
         deviceTypeText: deviceTypeLabel(d.deviceType, loc),
+        category: cat,
+        categoryImage: catMeta.singleImage,
       };
     });
     this._emit({ scanDevices: uiRows });
   }
 
-  // ==================== Tab 1: Device & Connection ====================
+  // ==================== Scan & Connection ====================
 
   async startScan() {
     if (this._scanThrottleTimer) {
@@ -591,7 +921,7 @@ export class WSBleMpDemoController {
     this._lastScanEmitMs = 0;
     this._emit({ scanning: true, scanDevices: [] });
     try {
-      await this._client.startScan({ timeoutMs: 15000 });
+      await this._client.startScan({ timeoutMs: 15000, allowDuplicates: false });
     } catch (err) {
       this._emit({ scanning: false });
       this.showToast(formatError(err, this.state.locale), 'error');
@@ -611,13 +941,22 @@ export class WSBleMpDemoController {
   }
 
   async connectDevice(scanDevice) {
-    await this.stopScan();
     const raw = this._rawScanMap.get(scanDevice.deviceId) || scanDevice.raw || scanDevice;
     const cleanName = sanitizeText(raw.name) || sanitizeText(scanDevice.name);
     if (cleanName && cleanName !== '未命名设备' && cleanName !== 'Unnamed Device') {
       if (raw.deviceId) this._knownNamesByKey.set(raw.deviceId, cleanName);
       if (raw.mac) this._knownNamesByKey.set(raw.mac, cleanName);
     }
+    const targetCategory = categoryFromDeviceType(raw.deviceType || scanDevice.deviceType);
+    // Switch category immediately before any async await so Workspace tab opens on the right category
+    this.state = {
+      ...this.state,
+      activeCategory: targetCategory,
+      activeSubTab: 0,
+    };
+    this._refreshDerivedViews();
+
+    await this.stopScan();
     try {
       const session = await this._client.openSession({
         deviceId: raw.deviceId,
@@ -630,11 +969,18 @@ export class WSBleMpDemoController {
         this._knownNamesByKey.set(session.sessionKey, cleanName);
       }
       this._observeSession(session);
-      this._emit({ currentSessionKey: session.sessionKey });
+      this.state = {
+        ...this.state,
+        activeCategory: targetCategory,
+        activeSubTab: 0,
+        currentSessionKey: session.sessionKey,
+      };
+      // Immediately reflect cached device name in banner while connecting (never flash MAC/deviceId)
+      this._syncSessions(this._client.sessions.map((s) => this._sessionToSnapshot(s)));
       await session.connect({ userId: this.userId, mode: WSConnectMode.autoReconnect });
       this._syncSessions(this._client.sessions.map((s) => this._sessionToSnapshot(s)));
       if (session.state?.phase === WSSessionPhase.ready) {
-        await this.refreshPortrait(true, session.sessionKey);
+        await this.refreshPortrait(false, session.sessionKey);
       }
       return session;
     } catch (err) {
@@ -663,6 +1009,29 @@ export class WSBleMpDemoController {
     }
   }
 
+  _applyCmRingCapabilitiesIfNeeded(session) {
+    if (!session || typeof session.overrideCapabilities !== 'function') return false;
+    const key = session.sessionKey;
+    const deviceName =
+      session.state?.deviceInfo?.name ||
+      session.name ||
+      (key ? this._knownNamesByKey.get(key) : null) ||
+      (session.deviceId ? this._knownNamesByKey.get(session.deviceId) : null) ||
+      (session.mac ? this._knownNamesByKey.get(session.mac) : null);
+    const overrideCaps = resolveCmRingCapabilities(
+      session.vendor || session.state?.vendor,
+      session.deviceType || session.state?.deviceType,
+      deviceName,
+    );
+    if (!overrideCaps) return false;
+    session.overrideCapabilities(overrideCaps);
+    if (key && key === this.state.currentSessionKey) {
+      this._emit({ capabilities: overrideCaps });
+      this._refreshDerivedViews();
+    }
+    return true;
+  }
+
   async refreshPortrait(force = false, targetKey = null) {
     const key = targetKey || this.state.currentSessionKey;
     if (!key) return;
@@ -675,6 +1044,7 @@ export class WSBleMpDemoController {
     let ok = false;
     try {
       await session.readDeviceInfo();
+      this._applyCmRingCapabilitiesIfNeeded(session);
       await session.readBattery().catch(() => null);
       await session.readCapabilities().catch(() => null);
       ok = true;
@@ -694,21 +1064,6 @@ export class WSBleMpDemoController {
       const rssi = await session.readRssi();
       this._syncSessions(this._client.sessions.map((s) => this._sessionToSnapshot(s)));
       this.showToast(`RSSI: ${rssi} dBm`, 'info');
-    } catch (err) {
-      this.showToast(formatError(err, this.state.locale), 'error');
-    }
-  }
-
-  async broadcastSyncTime() {
-    const en = this.state.locale === 'en';
-    try {
-      const report = await this._client.broadcast.syncTime();
-      const okCount = report?.succeeded?.length ?? 0;
-      const skipCount = report?.skipped?.length ?? 0;
-      this.showToast(
-        en ? `Broadcast time: ${okCount} ok, ${skipCount} skipped` : `广播对时完成：成功 ${okCount} 台，跳过 ${skipCount} 台`,
-        'success',
-      );
     } catch (err) {
       this.showToast(formatError(err, this.state.locale), 'error');
     }
@@ -743,25 +1098,36 @@ export class WSBleMpDemoController {
         await session.clearData(opts);
         this._healthBySession.delete(session.sessionKey);
       }
-      this.showToast(this.state.locale === 'en' ? 'Command executed' : '操作已执行', 'success');
+      this.showToast(this.state.locale === 'en' ? 'Action completed' : '操作已执行', 'success');
       this._refreshDerivedViews();
     } catch (err) {
       this.showToast(formatError(err, this.state.locale), 'error');
     }
   }
 
-  // ==================== Tab 2: Health & Sync ====================
+  // ==================== Health Data Sub-Tab ====================
 
-  setHealthRange(range) {
-    this._emit({ healthRange: range });
+  setHistoryDays(days) {
+    const d = days === 30 ? 30 : days === 7 ? 7 : 1;
+    this._emit({ historyDays: d, historyOffset: 0 });
     this._refreshDerivedViews();
   }
 
-  async syncHealthData() {
+  stepHistoryDate(delta) {
+    const nextOffset = Math.min(0, this.state.historyOffset + delta);
+    if (nextOffset === this.state.historyOffset) return;
+    this._emit({ historyOffset: nextOffset });
+    this._refreshDerivedViews();
+  }
+
+  async syncHealthData(options = {}) {
+    if (this.state.syncing) return;
     const session = this.getCurrentSession();
     const en = this.state.locale === 'en';
     if (!session) {
-      this.showToast(en ? 'Connect a device first' : '请先连接设备', 'error');
+      if (!options.silent) {
+        this.showToast(en ? 'Connect a device first' : '请先连接设备', 'error');
+      }
       return;
     }
     const key = session.sessionKey;
@@ -781,7 +1147,7 @@ export class WSBleMpDemoController {
       committed: false,
     };
 
-    const counts = { steps: 0, sleeps: 0, sleepPoints: 0, hr: 0, spo2: 0, bp: 0, hrv: 0, pressure: 0, sports: 0 };
+    const counts = { steps: 0, sleeps: 0, sleepPoints: 0, hr: 0, spo2: 0, bp: 0, temp: 0, hrv: 0, pressure: 0, sports: 0 };
     this._emit({ syncing: true, syncCommitted: false });
 
     try {
@@ -793,7 +1159,7 @@ export class WSBleMpDemoController {
           onHeartRatesReceived: (r) => { next.heartRates.push(...r); counts.hr += r.length; },
           onSpO2sReceived: (r) => { next.spo2s.push(...r); counts.spo2 += r.length; },
           onBloodPressuresReceived: (r) => { next.bloodPressures.push(...r); counts.bp += r.length; },
-          onTemperaturesReceived: (r) => { next.temperatures.push(...r); },
+          onTemperaturesReceived: (r) => { next.temperatures.push(...r); counts.temp += r.length; },
           onPressuresReceived: (r) => { next.pressures.push(...r); counts.pressure += r.length; },
           onHrvsReceived: (r) => { next.hrvs.push(...r); counts.hrv += r.length; },
           onSportsReceived: (r) => { next.sports.push(...r); counts.sports += r.length; },
@@ -805,17 +1171,18 @@ export class WSBleMpDemoController {
               : prev.sleepFromPointsCount;
             next.lastSyncAt = Date.now();
             next.committed = true;
+            next.syncSummary = counts;
             this._healthBySession.set(key, next);
           },
         },
       );
       if (!next.committed) {
         next.lastSyncAt = Date.now();
+        next.syncSummary = counts;
         this._healthBySession.set(key, next);
       }
       this._emit({ syncing: false, syncSummary: counts, syncCommitted: next.committed });
       this._refreshDerivedViews();
-      this.showToast(en ? 'Sync done & commit() confirmed' : '同步完成并已 commit()', 'success');
     } catch (err) {
       this._emit({ syncing: false });
       this.showToast(formatError(err, this.state.locale), 'error');
@@ -829,22 +1196,17 @@ export class WSBleMpDemoController {
       await session.data.resetSyncCursor();
       this._healthBySession.delete(session.sessionKey);
       this._refreshDerivedViews();
-      this.showToast(this.state.locale === 'en' ? 'Sync cursor reset' : '同步游标已重置', 'success');
+      await this.syncHealthData();
     } catch (err) {
       this.showToast(formatError(err, this.state.locale), 'error');
     }
   }
 
-  // ==================== Tab 3: Measure & Sport ====================
+  // ==================== Measure & Auto Monitor ====================
 
-  setMeasureSubTab(subTab) {
-    this._emit({ measureSubTab: subTab });
-  }
-
-  selectMetric(metric) {
+  _defaultMeasureView(metric) {
     const accent = metricAccent(metric);
-    this._emit({
-      selectedMetric: metric,
+    return {
       measuring: false,
       measureDialState: 'idle',
       measureAccentColor: accent.color,
@@ -853,6 +1215,24 @@ export class WSBleMpDemoController {
       measureUnitText: metricUnit(metric, this.state.locale),
       measureErrorText: '',
       measureStatusText: this.state.t.measureReady,
+    };
+  }
+
+  _updateMetricView(metric, patch) {
+    const prev = this._measureStateByMetric.get(metric) || this._defaultMeasureView(metric);
+    const next = { ...prev, ...patch };
+    this._measureStateByMetric.set(metric, next);
+    if (this.state.selectedMetric === metric) {
+      this._emit(next);
+    }
+  }
+
+  selectMetric(metric) {
+    const saved = this._measureStateByMetric.get(metric) || this._defaultMeasureView(metric);
+    this._emit({
+      selectedMetric: metric,
+      ...saved,
+      measureUnitText: metricUnit(metric, this.state.locale),
     });
   }
 
@@ -884,10 +1264,18 @@ export class WSBleMpDemoController {
       this.showToast(loc === 'en' ? 'Connect a device first' : '请先连接设备', 'error');
       return;
     }
+    if (this.state.syncing || session.state?.isSyncingHealth) {
+      this.showToast(
+        loc === 'en'
+          ? 'Syncing data, please wait until sync finishes'
+          : '正在同步数据，请等待同步完成后再进行点测',
+      );
+      return;
+    }
     const metric = this.state.selectedMetric;
     const accent = metricAccent(metric);
-    this._measureGotRealtimeValue = false;
-    this._emit({
+    this._measureGotRealtimeByMetric.set(metric, false);
+    this._updateMetricView(metric, {
       measuring: true,
       measureDialState: 'measuring',
       measureAccentColor: accent.color,
@@ -901,15 +1289,17 @@ export class WSBleMpDemoController {
     const cb = {
       onRealtimeValue: (rec) => {
         const val = this._formatMeasureValue(metric, rec);
-        if (val !== '--') this._measureGotRealtimeValue = true;
-        this._emit({
+        if (val !== '--') this._measureGotRealtimeByMetric.set(metric, true);
+        this._updateMetricView(metric, {
+          measuring: true,
           measureDialState: 'measuring',
           measureValueText: val,
           measureStatusText: loc === 'en' ? 'Measuring (live)...' : '测量中（实时值）',
         });
       },
       onCompleted: (rec) => {
-        this._emit({
+        if (this._activeMeasureMetric === metric) this._activeMeasureMetric = null;
+        this._updateMetricView(metric, {
           measuring: false,
           measureDialState: 'completed',
           measureValueText: this._formatMeasureValue(metric, rec),
@@ -918,13 +1308,13 @@ export class WSBleMpDemoController {
         });
       },
       onFailed: (err) => {
+        if (this._activeMeasureMetric === metric) this._activeMeasureMetric = null;
         const code = err?.code ?? err?.errorCode;
-        // Defensive guard for older SDK binaries: JW sends device-stop frame after emitting valid HR result
         if (
           (code === WSErrorCode.MEASURE_CANCELLED_BY_DEVICE || code === 'MEASURE_CANCELLED_BY_DEVICE') &&
-          this._measureGotRealtimeValue
+          this._measureGotRealtimeByMetric.get(metric)
         ) {
-          this._emit({
+          this._updateMetricView(metric, {
             measuring: false,
             measureDialState: 'completed',
             measureStatusText: t.measureDone,
@@ -932,7 +1322,7 @@ export class WSBleMpDemoController {
           });
           return;
         }
-        this._emit({
+        this._updateMetricView(metric, {
           measuring: false,
           measureDialState: 'failed',
           measureStatusText: t.measureFailed,
@@ -950,13 +1340,16 @@ export class WSBleMpDemoController {
       else if (metric === WSMetricType.pressure) await m.startPressureMeasure(cb);
       else if (metric === WSMetricType.hrv) await m.startHrvMeasure(cb);
       else if (metric === WSMetricType.bloodGlucose) await m.startBloodGlucoseMeasure(cb);
+      this._activeMeasureMetric = metric;
     } catch (err) {
-      this._emit({
+      const msg = formatError(err, loc);
+      this._updateMetricView(metric, {
         measuring: false,
         measureDialState: 'failed',
         measureStatusText: t.measureStartFailed,
-        measureErrorText: formatError(err, loc),
+        measureErrorText: msg,
       });
+      this.showToast(msg, 'error');
     }
   }
 
@@ -973,7 +1366,8 @@ export class WSBleMpDemoController {
       else if (metric === WSMetricType.pressure) await m.stopPressureMeasure();
       else if (metric === WSMetricType.hrv) await m.stopHrvMeasure();
       else if (metric === WSMetricType.bloodGlucose) await m.stopBloodGlucoseMeasure();
-      this._emit({
+      if (this._activeMeasureMetric === metric) this._activeMeasureMetric = null;
+      this._updateMetricView(metric, {
         measuring: false,
         measureDialState: 'idle',
         measureStatusText: this.state.t.measureStopped,
@@ -995,9 +1389,14 @@ export class WSBleMpDemoController {
     this._emit({ hrAlert: alert, hrAlertText: text });
   }
 
-  async loadAutoMeasures() {
+  async loadAutoMeasures(notifyIfMissing = true) {
     const session = this.getCurrentSession();
-    if (!session) return;
+    if (!session) {
+      if (notifyIfMissing) {
+        this.showToast(this.state.locale === 'en' ? 'Connect a device first' : '请先连接设备', 'error');
+      }
+      return;
+    }
     const loc = this.state.locale;
     try {
       const list = await session.measure.readAllAutoMeasures();
@@ -1011,7 +1410,7 @@ export class WSBleMpDemoController {
       });
       this._formatHrAlert(alert);
     } catch (err) {
-      this.showToast(formatError(err, loc), 'error');
+      if (notifyIfMissing) this.showToast(formatError(err, loc), 'error');
     }
   }
 
@@ -1027,15 +1426,20 @@ export class WSBleMpDemoController {
       else if (metric === WSMetricType.temperature) await m.setTemperatureAutoMeasure(params);
       else if (metric === WSMetricType.pressure) await m.setPressureAutoMeasure(params);
       else if (metric === WSMetricType.hrv) await m.setHrvAutoMeasure(params);
-      await this.loadAutoMeasures();
+      await this.loadAutoMeasures(false);
       this.showToast(this.state.locale === 'en' ? 'Auto monitor updated' : '自动监测已更新', 'success');
     } catch (err) {
       this.showToast(formatError(err, this.state.locale), 'error');
     }
   }
 
+  // ==================== Sport Sub-Tab ====================
+
   selectSport(sportType) {
-    this._emit({ selectedSport: sportType });
+    this._emit({
+      selectedSport: sportType,
+      selectedSportName: sportLabel(sportType, this.state.locale),
+    });
   }
 
   _applySportState(st) {
@@ -1049,51 +1453,77 @@ export class WSBleMpDemoController {
     });
   }
 
-  async loadSportCapabilities() {
+  async _probeActiveSportState(session) {
+    if (!session || !session.sport?.querySportState) return;
+    try {
+      const st = await session.sport.querySportState();
+      if (st && session.sessionKey === this.state.currentSessionKey) {
+        this._applySportState(st);
+        if (st.runState === WSSportRunState.running || st.runState === WSSportRunState.paused) {
+          await session.sport.setRealtimeSubscribed?.(true).catch(() => null);
+        }
+      }
+    } catch (_) {
+      // Device does not support querying live sport state; ignore silently.
+    }
+  }
+
+  async loadSportCapabilities(notifyIfMissing = true) {
     const session = this.getCurrentSession();
     if (!session) return;
     const loc = this.state.locale;
     try {
       const list = await session.sport.readSupportedSports();
       if (Array.isArray(list) && list.length > 0) {
-        // Deduplicate sport types (multiple vendor codes may map to the same WSSportType)
         const unique = Array.from(new Set(list.filter((st) => st != null && st !== 0 && st !== WSSportType.unknown)));
-        const sliced = unique.slice(0, 24);
-        if (sliced.length > 0) {
+        if (unique.length > 0) {
+          const nextSelected = unique.includes(this.state.selectedSport) ? this.state.selectedSport : unique[0];
           this._emit({
-            supportedSports: sliced,
-            sportChips: sliced.map((st) => ({ type: st, label: sportLabel(st, loc) })),
-            selectedSport: sliced.includes(this.state.selectedSport) ? this.state.selectedSport : sliced[0],
+            supportedSports: unique,
+            selectedSport: nextSelected,
+            selectedSportName: sportLabel(nextSelected, loc),
           });
         }
       }
-      if (this.state.canControlSport) {
-        const st = await session.sport.querySportState().catch(() => null);
-        if (st) this._applySportState(st);
-      }
+      await this._probeActiveSportState(session);
     } catch (err) {
-      this.showToast(formatError(err, loc), 'error');
+      if (notifyIfMissing) this.showToast(formatError(err, loc), 'error');
     }
   }
 
-  async startSport() {
+  async startSport(sportType = null) {
     const session = this.getCurrentSession();
-    if (!session) return;
-    if (!this.state.canControlSport) {
-      this.showToast(this.state.t.sportUnsupportedToast, 'error');
+    const loc = this.state.locale;
+    if (!session) {
+      this.showToast(loc === 'en' ? 'Connect a device first' : '请先连接设备', 'error');
       return;
     }
+    if (this.state.sportRunState === WSSportRunState.running || this.state.sportRunState === WSSportRunState.paused) {
+      this.showToast(loc === 'en' ? 'A workout is already in progress on the device' : '设备当前正在运动中，请先结束当前运动', 'error');
+      return;
+    }
+    const caps = session.capabilities || session.state?.capabilities || null;
+    if (caps && caps.controlDeviceSport === false) {
+      this.showToast(
+        loc === 'en' ? 'This device does not support remote sport start' : '当前设备不支持 App 遥控开启运动',
+        'error',
+      );
+      return;
+    }
+    const targetSport = sportType ?? this.state.selectedSport;
     try {
-      await session.sport.startSport(this.state.selectedSport);
+      await session.sport.startSport(targetSport);
       await session.sport.setRealtimeSubscribed(true).catch(() => null);
       this._emit({
+        selectedSport: targetSport,
+        selectedSportName: sportLabel(targetSport, loc),
         sportRunState: WSSportRunState.running,
-        sportRunLabel: sportRunStateLabel(WSSportRunState.running, this.state.locale),
+        sportRunLabel: sportRunStateLabel(WSSportRunState.running, loc),
         sportDurationSec: 0,
         sportDurationText: '00:00',
       });
     } catch (err) {
-      this.showToast(formatError(err, this.state.locale), 'error');
+      this.showToast(formatError(err, loc), 'error');
     }
   }
 
@@ -1130,7 +1560,7 @@ export class WSBleMpDemoController {
     }
   }
 
-  // ==================== Tab 4: Settings & Interact ====================
+  // ==================== Settings & Interact ====================
 
   async syncTime() {
     const session = this.getCurrentSession();
@@ -1138,6 +1568,18 @@ export class WSBleMpDemoController {
     try {
       await session.settings.syncTime();
       this.showToast(this.state.locale === 'en' ? 'Time synced' : '设备时间同步成功', 'success');
+    } catch (err) {
+      this.showToast(formatError(err, this.state.locale), 'error');
+    }
+  }
+
+  async selectBuiltInWatchFace(index) {
+    const session = this.getCurrentSession();
+    if (!session || !session.watchFace?.setBuiltInWatchFace) return;
+    try {
+      await session.watchFace.setBuiltInWatchFace(index);
+      this._emit({ activeWatchFaceIndex: index });
+      this.showToast(this.state.locale === 'en' ? `Switched to face #${index + 1}` : `已切换至内置表盘 #${index + 1}`, 'success');
     } catch (err) {
       this.showToast(formatError(err, this.state.locale), 'error');
     }
@@ -1188,22 +1630,99 @@ export class WSBleMpDemoController {
     }
   }
 
+  _formatRepeatDaysMask(mask, locale = 'zh') {
+    const en = locale === 'en';
+    const m = (Number(mask) || 0) & 0x7f;
+    if (m === 0) return en ? 'Once' : '仅一次';
+    if (m === 0x7f) return en ? 'Every day' : '每天';
+    if (m === 0x3e) return en ? 'Weekdays' : '工作日';
+    if (m === 0x41) return en ? 'Weekends' : '周末';
+    const order = [
+      { bit: 1, zh: '周一', en: 'Mon' },
+      { bit: 2, zh: '周二', en: 'Tue' },
+      { bit: 3, zh: '周三', en: 'Wed' },
+      { bit: 4, zh: '周四', en: 'Thu' },
+      { bit: 5, zh: '周五', en: 'Fri' },
+      { bit: 6, zh: '周六', en: 'Sat' },
+      { bit: 0, zh: '周日', en: 'Sun' },
+    ];
+    return order
+      .filter((d) => (m & (1 << d.bit)) !== 0)
+      .map((d) => (en ? d.en : d.zh))
+      .join(en ? ', ' : '、');
+  }
+
+  _formatUserProfileText(p, locale = 'zh') {
+    const en = locale === 'en';
+    if (!p) return '—';
+    const g = p.gender === 'female' ? (en ? 'Female' : '女') : (en ? 'Male' : '男');
+    return `${g} · ${p.birthYear || 1995} · ${p.heightCm || 175}cm · ${p.weightKg || 68}kg`;
+  }
+
+  _normalizeAlarmList(res) {
+    const loc = this.state.locale;
+    const rawList = Array.isArray(res)
+      ? res
+      : (Array.isArray(res?.items) ? res.items : (Array.isArray(res?.alarms) ? res.alarms : []));
+    return rawList.map((a, idx) => {
+      const id = a.id ?? a.alarmId ?? idx;
+      const h = Math.max(0, Math.min(23, Number(a.hour) || 0));
+      const m = Math.max(0, Math.min(59, Number(a.minute) || 0));
+      const mask = (a.repeatDaysMask ?? a.repeatMask ?? 0) & 0x7f;
+      const repeatText = this._formatRepeatDaysMask(mask, loc);
+      return {
+        ...a,
+        id,
+        alarmId: id,
+        hour: h,
+        minute: m,
+        timeText: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
+        enabled: a.enabled !== false,
+        repeatDaysMask: mask,
+        repeatText,
+        label: a.label || '',
+      };
+    });
+  }
+
+  _daysToRepeatMask(repeatDays = []) {
+    let mask = 0;
+    for (const d of repeatDays) {
+      const n = Number(d);
+      if (n === 7 || n === 0) mask |= 1 << 0; // Sunday = bit0
+      else if (n >= 1 && n <= 6) mask |= 1 << n; // Mon..Sat = bit1..bit6
+    }
+    return mask & 0x7f;
+  }
+
   async loadSettingsOverview() {
     const session = this.getCurrentSession();
     if (!session) return;
     const loc = this.state.locale;
-    const alarms = await session.settings.readAlarms().catch(() => ({ alarms: [] }));
-    const goals = await session.settings.readGoals().catch(() => null);
-    const language = await session.settings.readLanguage().catch(() => null);
-    const channelsRaw = await session.interact.readSupportedMessageChannels().catch(() => []);
+    const caps = session.capabilities || session.state?.capabilities || null;
+    const canReadAlarm = !caps || Boolean(caps.alarm?.read || caps.alarm?.readable);
+    const canReadNotifications = !caps || Boolean(caps.notifications);
+    const alarmsRes = canReadAlarm
+      ? await session.settings?.readAlarms?.().catch(() => [])
+      : [];
+    const goals = await session.settings?.readGoals?.().catch(() => null);
+    const language = await session.settings?.readLanguage?.().catch(() => null);
+    const channelsRaw = canReadNotifications
+      ? await session.interact?.readSupportedMessageChannels?.().catch(() => [])
+      : [];
     const channels = Array.from(channelsRaw || []);
-    const notif = await session.interact.readNotificationConfig().catch(() => null);
+    const notif = canReadNotifications
+      ? await session.interact?.readNotificationConfig?.().catch(() => null)
+      : null;
+    const wfState = await session.watchFace?.readWatchFaceState?.().catch(() => null);
     const stepGoal = goals?.stepGoal ?? goals?.steps;
     this._emit({
-      alarms: alarms?.alarms || [],
+      alarms: this._normalizeAlarmList(alarmsRes),
       goals,
       stepGoalText: stepGoal != null ? String(stepGoal) : '—',
       language,
+      watchFaceCount: wfState?.builtInCount ?? wfState?.totalSlots ?? 0,
+      activeWatchFaceIndex: wfState?.activeBuiltInIndex ?? wfState?.currentSlotIndex ?? 0,
       supportedChannels: channels.map((ch) => ({
         channel: ch,
         label: channelLabel(ch, loc),
@@ -1225,21 +1744,141 @@ export class WSBleMpDemoController {
     }
   }
 
-  async addQuickAlarm() {
+  async setStepGoal(steps) {
     const session = this.getCurrentSession();
-    if (!session) return;
+    const en = this.state.locale === 'en';
+    if (!session) {
+      this.showToast(en ? 'Connect a device first' : '请先连接设备', 'error');
+      return;
+    }
+    const targetSteps = Math.max(1000, Math.min(100000, Math.round(Number(steps) || 8000)));
     try {
-      const nextId = (this.state.alarms.length > 0 ? Math.max(...this.state.alarms.map((a) => a.alarmId || 0)) + 1 : 1);
+      const prev = this.state.goals || {};
+      const payload = {
+        ...prev,
+        steps: targetSteps,
+      };
+      await session.settings.setGoals(payload);
+      this._emit({
+        goals: payload,
+        stepGoalText: String(targetSteps),
+      });
+      this.showToast(en ? `Step goal set to ${targetSteps}` : `每日步数目标已设为 ${targetSteps} 步`, 'success');
+    } catch (err) {
+      this.showToast(formatError(err, this.state.locale), 'error');
+    }
+  }
+
+  async readAlarms() {
+    const session = this.getCurrentSession();
+    const en = this.state.locale === 'en';
+    if (!session) {
+      this.showToast(en ? 'Connect a device first' : '请先连接设备', 'error');
+      return;
+    }
+    try {
+      const res = await session.settings.readAlarms();
+      const list = this._normalizeAlarmList(res);
+      this._emit({ alarms: list });
+      this.showToast(
+        list.length > 0
+          ? (en ? `Loaded ${list.length} alarm(s)` : `已读取 ${list.length} 条闹钟`)
+          : (en ? 'No alarms on device' : '设备暂无闹钟'),
+        'info',
+      );
+    } catch (err) {
+      this.showToast(formatError(err, this.state.locale), 'error');
+    }
+  }
+
+  async addAlarm({ hour = 8, minute = 30, repeatDays = [1, 2, 3, 4, 5], label = 'WS Alarm' } = {}) {
+    const session = this.getCurrentSession();
+    const en = this.state.locale === 'en';
+    if (!session) {
+      this.showToast(en ? 'Connect a device first' : '请先连接设备', 'error');
+      return false;
+    }
+    const h = Math.max(0, Math.min(23, Number(hour) || 0));
+    const m = Math.max(0, Math.min(59, Number(minute) || 0));
+    const timeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    const repeatDaysMask = this._daysToRepeatMask(Array.isArray(repeatDays) ? repeatDays : [1, 2, 3, 4, 5]);
+    try {
+      const used = new Set(this.state.alarms.map((a) => a.id ?? a.alarmId));
+      let nextId = 0;
+      while (used.has(nextId) && nextId < 16) nextId += 1;
       await session.settings.addAlarm({
-        alarmId: nextId,
-        hour: 8,
-        minute: 30,
+        id: nextId,
+        hour: h,
+        minute: m,
         enabled: true,
-        repeatDays: [1, 2, 3, 4, 5],
-        label: 'WS Alarm',
+        repeatDaysMask,
+        label: String(label || 'WS Alarm').trim() || 'WS Alarm',
       });
       await this.loadSettingsOverview();
-      this.showToast(this.state.locale === 'en' ? 'Added 08:30 weekday alarm' : '已新增 08:30 工作日闹钟', 'success');
+      this.showToast(en ? `Added alarm ${timeStr}` : `已新增 ${timeStr} 闹钟`, 'success');
+      return true;
+    } catch (err) {
+      this.showToast(formatError(err, this.state.locale), 'error');
+      return false;
+    }
+  }
+
+  async addQuickAlarm() {
+    return this.addAlarm({ hour: 8, minute: 30, repeatDays: [1, 2, 3, 4, 5], label: 'WS Alarm' });
+  }
+
+  async setUserProfile(profile = {}) {
+    const session = this.getCurrentSession();
+    const en = this.state.locale === 'en';
+    if (!session) {
+      this.showToast(en ? 'Connect a device first' : '请先连接设备', 'error');
+      return false;
+    }
+    const payload = {
+      gender: profile.gender === 'female' ? 'female' : 'male',
+      birthYear: Math.max(1930, Math.min(2020, Math.round(Number(profile.birthYear) || 1995))),
+      birthMonth: Math.max(1, Math.min(12, Math.round(Number(profile.birthMonth) || 1))),
+      birthDay: Math.max(1, Math.min(31, Math.round(Number(profile.birthDay) || 1))),
+      heightCm: Math.max(100, Math.min(230, Math.round(Number(profile.heightCm) || 175))),
+      weightKg: Math.max(25, Math.min(200, Math.round(Number(profile.weightKg) || 68))),
+    };
+    try {
+      await session.settings.setUserProfile(payload);
+      this._emit({
+        userProfile: payload,
+        userProfileText: this._formatUserProfileText(payload, this.state.locale),
+      });
+      this.showToast(en ? 'User profile saved' : '用户资料已同步到设备', 'success');
+      return true;
+    } catch (err) {
+      this.showToast(formatError(err, this.state.locale), 'error');
+      return false;
+    }
+  }
+
+  async toggleAlarm(alarmId, nextEnabled = null) {
+    const session = this.getCurrentSession();
+    const en = this.state.locale === 'en';
+    if (!session) return;
+    const target = this.state.alarms.find((a) => (a.id ?? a.alarmId) === alarmId);
+    if (!target) return;
+    const enabled = nextEnabled != null ? Boolean(nextEnabled) : !target.enabled;
+    try {
+      await session.settings.modifyAlarm({
+        id: target.id,
+        hour: target.hour,
+        minute: target.minute,
+        enabled,
+        repeatDaysMask: target.repeatDaysMask ?? 0,
+        label: target.label || null,
+      });
+      await this.loadSettingsOverview();
+      this.showToast(
+        enabled
+          ? (en ? `Alarm ${target.timeText} enabled` : `已开启 ${target.timeText} 闹钟`)
+          : (en ? `Alarm ${target.timeText} disabled` : `已关闭 ${target.timeText} 闹钟`),
+        'info',
+      );
     } catch (err) {
       this.showToast(formatError(err, this.state.locale), 'error');
     }

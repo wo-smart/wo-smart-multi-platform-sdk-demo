@@ -116,6 +116,7 @@ internal fun SpotMeasurePane(
     val palette = LocalWsPalette.current
     val capabilitiesReady = state.capabilities != null
     val supported = !capabilitiesReady || CapabilityGate.canSpotMeasure(state.capabilities, metric)
+    val isSyncing = state.syncing || state.sessions.firstOrNull { it.snapshot.sessionKey == state.currentSessionKey }?.snapshot?.state?.isSyncingHealth == true
     val ui = state.measures[metric]
     val measuring = ui?.running == true
     val accent = metricAccent(metric)
@@ -193,21 +194,28 @@ internal fun SpotMeasurePane(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             WsButton(
-                if (measuring) DisplayLabels.t("停止测量", "Stop Measure") else DisplayLabels.t("开始点测", "Start Measure"),
+                when {
+                    measuring -> DisplayLabels.t("停止测量", "Stop Measure")
+                    isSyncing -> DisplayLabels.t("同步中，请稍候…", "Syncing…")
+                    else -> DisplayLabels.t("开始点测", "Start Measure")
+                },
                 {
                     if (measuring) vm.stopMeasure(metric) else vm.startMeasure(metric)
                 },
                 Modifier.weight(1f),
+                enabled = measuring || !isSyncing,
             )
             WsButton(DisplayLabels.t("停止", "Stop"), { vm.stopMeasure(metric) }, tone = WsButtonTone.Danger, compact = true)
         }
-        if (capabilitiesReady && !supported) {
+        if (isSyncing && !measuring) {
+            HintText(DisplayLabels.t("数据同步中，同步完成后可开始点测。", "Syncing health data; spot measure unlocks once finished."))
+        } else if (capabilitiesReady && !supported) {
             HintText(DisplayLabels.t("当前设备不支持该点测，入口已按能力位柔和置灰。", "Not supported by this device; dimmed via capabilities."))
         } else if (!capabilitiesReady) {
             HintText(
                 DisplayLabels.t(
-                    "连接设备并读取能力位后，将按 WSFeatureAccess 门控点测入口。",
-                    "Connect a device to gate spot measurements via WSFeatureAccess.",
+                    "连接设备后将按设备能力自动启用对应点测入口。",
+                    "Connect a device to enable supported spot measurements.",
                 ),
             )
         }

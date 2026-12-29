@@ -3,6 +3,7 @@ import WSBleSDK
 
 enum WSButtonTone {
     case primary
+    case soft
     case success
     case danger
     case ghost
@@ -32,10 +33,10 @@ struct WSCard<Content: View>: View {
 struct SectionHead<Trailing: View>: View {
     @Environment(\.wsPalette) private var palette
     let title: String
-    let subtitle: String
+    let subtitle: String?
     let trailing: Trailing
 
-    init(_ title: String, _ subtitle: String, @ViewBuilder trailing: () -> Trailing) {
+    init(_ title: String, _ subtitle: String? = nil, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
         self.subtitle = subtitle
         self.trailing = trailing()
@@ -43,23 +44,25 @@ struct SectionHead<Trailing: View>: View {
 
     var body: some View {
         HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(palette.text1)
-                Text(subtitle)
-                    .font(.system(size: 12))
-                    .foregroundColor(palette.text2)
+                if let subtitle, !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(.system(size: 12))
+                        .foregroundColor(palette.text2)
+                }
             }
             Spacer(minLength: 8)
             trailing
         }
-        .padding(.bottom, 10)
+        .padding(.bottom, 8)
     }
 }
 
 extension SectionHead where Trailing == EmptyView {
-    init(_ title: String, _ subtitle: String) {
+    init(_ title: String, _ subtitle: String? = nil) {
         self.init(title, subtitle) { EmptyView() }
     }
 }
@@ -78,11 +81,54 @@ struct HintText: View {
     }
 }
 
+struct EmptyChartHint: View {
+    @Environment(\.wsPalette) private var palette
+    let title: String
+    let subtitle: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(palette.text2)
+            Text(subtitle)
+                .font(.system(size: 11.5))
+                .foregroundColor(palette.text3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(palette.subtle)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+struct KeyValueRow: View {
+    @Environment(\.wsPalette) private var palette
+    let key: String
+    let value: String
+
+    var body: some View {
+        HStack {
+            Text(key)
+                .font(.system(size: 13))
+                .foregroundColor(palette.text2)
+            Spacer()
+            Text(value)
+                .font(.system(size: 13.5, weight: .bold))
+                .foregroundColor(palette.text1)
+        }
+        .padding(.vertical, 3)
+    }
+}
+
 struct WSButton: View {
     @Environment(\.wsPalette) private var palette
     let title: String
     var tone: WSButtonTone = .primary
     var enabled: Bool = true
+    var compact: Bool = false
+    var fullWidth: Bool = false
     var identifier: String? = nil
     let action: () -> Void
 
@@ -90,12 +136,16 @@ struct WSButton: View {
         _ title: String,
         tone: WSButtonTone = .primary,
         enabled: Bool = true,
+        compact: Bool = false,
+        fullWidth: Bool = false,
         identifier: String? = nil,
         action: @escaping () -> Void
     ) {
         self.title = title
         self.tone = tone
         self.enabled = enabled
+        self.compact = compact
+        self.fullWidth = fullWidth
         self.identifier = identifier
         self.action = action
     }
@@ -103,10 +153,11 @@ struct WSButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: compact ? 12.5 : 13.5, weight: .bold))
                 .foregroundColor(foreground)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .frame(maxWidth: fullWidth ? .infinity : nil)
+                .padding(.horizontal, compact ? 11 : 14)
+                .padding(.vertical, compact ? 7 : 10)
                 .background(background)
                 .clipShape(Capsule())
         }
@@ -118,6 +169,7 @@ struct WSButton: View {
     private var background: Color {
         switch tone {
         case .primary: return palette.primary
+        case .soft: return palette.primarySoft
         case .success: return palette.emerald
         case .danger: return palette.coral
         case .ghost: return palette.subtle
@@ -125,7 +177,11 @@ struct WSButton: View {
     }
 
     private var foreground: Color {
-        tone == .ghost ? palette.text1 : .white
+        switch tone {
+        case .soft: return palette.primary
+        case .ghost: return palette.text1
+        case .primary, .success, .danger: return .white
+        }
     }
 }
 
@@ -138,6 +194,7 @@ struct WSPill: View {
         Text(text)
             .font(.system(size: 11, weight: .semibold))
             .foregroundColor(color)
+            .lineLimit(1)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(background)
@@ -152,14 +209,16 @@ struct SegmentedPills: View {
     let onSelect: (Int) -> Void
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 4) {
             ForEach(labels.indices, id: \.self) { i in
                 Button {
                     onSelect(i)
                 } label: {
                     Text(labels[i])
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 12.5, weight: .bold))
                         .foregroundColor(i == index ? palette.primary : palette.text2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                         .background(i == index ? palette.primarySoft : Color.clear)
@@ -171,44 +230,6 @@ struct SegmentedPills: View {
         .background(palette.card)
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(palette.border, lineWidth: 1))
         .clipShape(RoundedRectangle(cornerRadius: 16))
-    }
-}
-
-struct CapabilityChip: View {
-    @EnvironmentObject private var controller: DemoController
-    @Environment(\.wsPalette) private var palette
-    let title: String
-    let access: WSFeatureAccess?
-
-    var body: some View {
-        let _ = controller.ui.isEnglish
-        let level = CapabilityGate.level(access)
-        let unsupported = level == .unsupported
-        HStack(spacing: 6) {
-            Circle()
-                .fill(dotColor(level))
-                .frame(width: 7, height: 7)
-            Text(title)
-                .strikethrough(unsupported)
-            Text(CapabilityGate.label(access))
-                .font(.system(size: 10, weight: .semibold))
-        }
-        .font(.system(size: 12, weight: .medium))
-        .foregroundColor(unsupported ? palette.text3 : palette.text1)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(palette.subtle)
-        .clipShape(Capsule())
-        .opacity(unsupported ? 0.55 : 1)
-    }
-
-    private func dotColor(_ level: FeatureAccessLevel) -> Color {
-        switch level {
-        case .readWrite: return palette.emerald
-        case .writeOnly: return palette.primary
-        case .readOnly: return palette.amber
-        case .unsupported: return palette.text3
-        }
     }
 }
 
@@ -224,7 +245,9 @@ struct ToggleRow: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.system(size: 14, weight: .semibold)).foregroundColor(palette.text1)
-                Text(subtitle).font(.system(size: 12)).foregroundColor(palette.text2)
+                if !subtitle.isEmpty {
+                    Text(subtitle).font(.system(size: 12)).foregroundColor(palette.text2)
+                }
             }
             Spacer()
             Toggle("", isOn: Binding(get: { isOn }, set: { _ in action() }))

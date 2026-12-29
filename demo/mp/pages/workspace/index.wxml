@@ -1,0 +1,578 @@
+<import src="./charts.wxml" />
+
+<view class="page-root {{theme === 'dark' ? 'dark' : ''}}">
+  <!-- V2 Unified Top Bar -->
+  <view class="top-bar">
+    <view class="top-left">
+      <view class="top-title">{{workspaceCategoryMeta.title}}</view>
+      <view class="top-sub">
+        <view class="pill {{bluetoothOn ? 'pill-emerald' : 'pill-rose'}}" bindtap="onTapBluetooth">
+          <view class="dot {{bluetoothOn ? 'dot-emerald' : 'dot-rose'}}"></view>
+          <text>{{bluetoothPillText}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="top-actions">
+      <view class="scan-pill-btn" bindtap="onOpenScan">{{t.scanBtn}}</view>
+      <view class="lang-btn" bindtap="onToggleLocale">{{t.langSwitch}}</view>
+      <view class="theme-btn" bindtap="onToggleTheme">{{theme === 'dark' ? '☀' : '◐'}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{toastMessage}}" class="toast-banner toast-{{toastTone}}">{{toastMessage}}</view>
+
+  <!-- ==================== Wearable Workspace (Watch / Ring / ScreenlessBand) ==================== -->
+  <!-- Active Device Banner + Same-Category Multi-Device Switcher -->
+  <view class="device-banner" style="border-color: {{workspaceCategoryMeta.accent}};">
+    <view class="banner-top">
+      <view class="banner-thumb">
+        <image class="banner-thumb-img" src="{{workspaceCategoryMeta.singleImage}}" mode="aspectFit" />
+      </view>
+        <view class="banner-info">
+          <view class="banner-title-row">
+            <text class="banner-name">{{currentSession ? currentSession.name : workspaceCategoryMeta.title}}</text>
+            <view wx:if="{{currentSession}}" class="pill {{currentSession.isReady ? 'pill-emerald' : 'pill-amber'}}">
+              <text>{{currentSession.isReady ? ('● ' + t.onlineText) : currentSession.phaseText}}{{currentSession.batteryPercent != null ? (' · ' + currentSession.batteryPercent + '%') : ''}}</text>
+            </view>
+            <view wx:else class="pill pill-muted">{{t.offlineText}}</view>
+          </view>
+          <view class="banner-meta mono">
+            <text wx:if="{{currentSession}}">{{currentSession.mac}}{{currentSession.rssi != null ? (' · ' + currentSession.rssi + ' dBm') : ''}}{{currentSession.firmwareVersion !== '—' ? (' · ' + currentSession.firmwareVersion) : ''}}</text>
+            <text wx:else>{{t.bannerEmptyHint}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- Same-Category Multi-Device Switcher -->
+      <scroll-view scroll-x="true" class="switcher-scroll" enable-flex="true">
+        <view class="switcher-row">
+          <view
+            wx:for="{{workspaceSessions}}"
+            wx:key="sessionKey"
+            class="switcher-chip {{item.sessionKey === currentSessionKey ? 'active' : ''}}"
+            style="{{item.sessionKey === currentSessionKey ? 'background:' + workspaceCategoryMeta.accent + ';border-color:' + workspaceCategoryMeta.accent + ';color:#FFFFFF;' : ''}}"
+            data-key="{{item.sessionKey}}"
+            bindtap="onSelectSession"
+          >
+            <text>● {{item.name}}{{item.batteryPercent != null ? (' · ' + item.batteryPercent + '%') : ''}}</text>
+          </view>
+          <view class="switcher-add-chip" bindtap="onOpenScan">
+            <text>{{t.addDevicePrefix}}{{workspaceCategoryMeta.shortTitle}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- Category Sub-Tabs -->
+    <view class="seg-bar">
+      <view
+        wx:for="{{workspaceCategoryMeta.subTabs}}"
+        wx:key="index"
+        class="seg-item {{activeSubTab === index ? 'active' : ''}}"
+        data-index="{{index}}"
+        bindtap="onSelectSubTab"
+      >{{item}}</view>
+    </view>
+
+    <!-- ==================== Sub-Tab 0: Health Data (Scheme 1 — 8-Chart Stream) ==================== -->
+    <block wx:if="{{activeSubTab === 0}}">
+      <!-- Sync Hero Card (Sync + Compact Full-Sync Icon in a single row) -->
+      <view class="sync-hero" style="background: {{workspaceCategoryMeta.heroGradient}};">
+        <view class="sync-hero-left">
+          <view class="sync-hero-title">{{workspaceCategoryMeta.title}}{{t.chartSteps === 'Steps' ? ' Health' : '健康数据'}}</view>
+          <view class="sync-hero-sub">{{t.healthHeroSub}}</view>
+        </view>
+        <view class="sync-hero-actions">
+          <view class="hero-btn-primary {{syncing ? 'btn-disabled' : ''}}" bindtap="onSyncHealth">
+            {{syncing ? t.btnSyncing : t.btnSyncNow}}
+          </view>
+          <view class="hero-btn-reset {{syncing ? 'btn-disabled' : ''}}" bindtap="onRequestResetCursor" aria-label="{{t.btnResetCursor}}">
+            ↺
+          </view>
+        </view>
+      </view>
+
+      <!-- Global Time Toolbar: 今日/7天/30天 + ‹ 今天 › -->
+      <view class="time-toolbar">
+        <view class="range-pills">
+          <view class="range-pill-item {{historyDays === 1 ? 'active' : ''}}" data-days="1" bindtap="onSelectDays">{{t.range1d}}</view>
+          <view class="range-pill-item {{historyDays === 7 ? 'active' : ''}}" data-days="7" bindtap="onSelectDays">{{t.range7d}}</view>
+          <view class="range-pill-item {{historyDays === 30 ? 'active' : ''}}" data-days="30" bindtap="onSelectDays">{{t.range30d}}</view>
+        </view>
+        <view class="date-stepper">
+          <view class="step-btn" data-delta="-1" bindtap="onStepDate">‹</view>
+          <text class="step-label">{{windowLabel}}</text>
+          <view class="step-btn {{canStepForward ? '' : 'disabled'}}" data-delta="1" bindtap="onStepDate">›</view>
+        </view>
+      </view>
+
+      <!-- Ring puts Sleep first; Watch / Band put Steps first -->
+      <block wx:if="{{activeCategory === 'ring'}}">
+        <template is="chart-sleep" data="{{t, historyDays, sleepChart, sleepDailyBars, tooltips, activeIdx, theme, locale}}" />
+        <template is="chart-hr" data="{{t, historyDays, hrChart, hrDayRanges, tooltips, activeIdx, theme, locale}}" />
+        <template wx:if="{{showHrv}}" is="chart-hrv" data="{{t, hrvChart, tooltips, activeIdx, theme, locale}}" />
+        <template is="chart-spo2" data="{{t, spo2Chart, tooltips, activeIdx, theme, locale}}" />
+        <template wx:if="{{showTemp}}" is="chart-temp" data="{{t, tempChart, tooltips, activeIdx, theme, locale}}" />
+        <template wx:if="{{showStress}}" is="chart-stress" data="{{t, stressChart, tooltips, activeIdx, theme, locale}}" />
+        <template wx:if="{{showBp}}" is="chart-bp" data="{{t, bpChart, tooltips, activeIdx, theme, locale}}" />
+        <template is="chart-steps" data="{{t, stepChart, tooltips, activeIdx, theme, locale}}" />
+      </block>
+      <block wx:else>
+        <template is="chart-steps" data="{{t, stepChart, tooltips, activeIdx, theme, locale}}" />
+        <template is="chart-sleep" data="{{t, historyDays, sleepChart, sleepDailyBars, tooltips, activeIdx, theme, locale}}" />
+        <template is="chart-hr" data="{{t, historyDays, hrChart, hrDayRanges, tooltips, activeIdx, theme, locale}}" />
+        <template is="chart-spo2" data="{{t, spo2Chart, tooltips, activeIdx, theme, locale}}" />
+        <template wx:if="{{activeCategory === 'watch' && showBp}}" is="chart-bp" data="{{t, bpChart, tooltips, activeIdx, theme, locale}}" />
+        <template wx:if="{{activeCategory === 'watch' && showTemp}}" is="chart-temp" data="{{t, tempChart, tooltips, activeIdx, theme, locale}}" />
+        <template wx:if="{{showHrv}}" is="chart-hrv" data="{{t, hrvChart, tooltips, activeIdx, theme, locale}}" />
+        <template wx:if="{{showStress}}" is="chart-stress" data="{{t, stressChart, tooltips, activeIdx, theme, locale}}" />
+      </block>
+    </block>
+
+    <!-- ==================== Spot Measure & Auto Monitor (Watch/Ring Sub-Tab 1) ==================== -->
+    <block wx:elif="{{(activeCategory === 'watch' || activeCategory === 'ring') && activeSubTab === 1}}">
+      <view class="card">
+        <view class="section-head">
+          <view class="section-title">{{t.spotTitle}}</view>
+          <view class="pill pill-blue">{{measureStatusText}}</view>
+        </view>
+        <view class="metric-chips">
+          <view
+            wx:for="{{spotMetrics}}"
+            wx:key="metric"
+            class="metric-chip {{selectedMetric === item.metric ? 'active' : ''}} {{!item.supported ? 'unsupported' : ''}}"
+            data-metric="{{item.metric}}"
+            bindtap="onSelectMetric"
+          >{{item.label}}</view>
+        </view>
+
+        <view class="measure-dial-wrap">
+          <view
+            class="measure-dial {{measureDialState === 'measuring' ? 'pulsing' : ''}}"
+            style="border-color: {{measureAccentColor}}; background: {{measureAccentSoft}};"
+          >
+            <view class="measure-val mono" style="color: {{measureAccentColor}};">{{measureValueText}}</view>
+            <view class="measure-unit">{{measureUnitText}}</view>
+          </view>
+        </view>
+
+        <view wx:if="{{measureErrorText}}" class="toast-banner toast-error">{{measureErrorText}}</view>
+
+        <view class="btn-row">
+          <view class="btn {{measuring ? 'btn-danger' : (syncing ? 'btn-subtle btn-disabled' : 'btn-primary')}}" bindtap="onToggleMeasure">
+            {{measuring ? t.btnStopMeasure : (syncing ? t.btnSyncingWait : t.btnStartMeasure)}}
+          </view>
+        </view>
+        <view wx:if="{{syncing && !measuring}}" class="hint-text mt-16">{{t.measureSyncingHint}}</view>
+      </view>
+
+      <!-- Auto Monitor Card -->
+      <view class="card">
+        <view class="section-head">
+          <view class="section-title">{{t.autoTitle}}</view>
+          <view class="btn btn-soft btn-compact flex-none" bindtap="onRefreshAutoMeasures">{{t.btnRefresh}}</view>
+        </view>
+        <view wx:if="{{hrAlertText}}" class="pill pill-amber mb-16">{{hrAlertText}}</view>
+        <view wx:if="{{autoMeasures.length === 0}}" class="hint-text">{{t.autoEmpty}}</view>
+        <view wx:else class="auto-list">
+          <view wx:for="{{autoMeasures}}" wx:key="metric" class="auto-row">
+            <view>
+              <view class="auto-name">{{item.label}}{{t.autoSuffix}}</view>
+              <view class="auto-sub">{{t.intervalPrefix}} {{item.intervalText}} {{t.minuteUnit}}</view>
+            </view>
+            <switch checked="{{item.enabled}}" color="#2563EB" data-metric="{{item.metric}}" bindchange="onToggleAutoSwitch" />
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- ==================== Sport Sub-Tab (Watch/Ring Sub-Tab 2; Band Sub-Tab 1) ==================== -->
+    <block wx:elif="{{((activeCategory === 'watch' || activeCategory === 'ring') && activeSubTab === 2) || (activeCategory === 'screenlessBand' && activeSubTab === 1)}}">
+      <!-- Live Dark Sport Console -->
+      <view class="sport-console">
+        <view class="sport-console-head">
+          <view class="pill pill-emerald">{{selectedSportName || t.btnStartSport}}</view>
+          <text class="sport-state-txt">{{sportRunState === 'idle' ? t.sportIdle : sportRunLabel}}</text>
+        </view>
+        <view class="sport-timer mono">{{sportDurationText}}</view>
+        <view class="sport-stats-row">
+          <view class="sport-stat-box">
+            <view class="sport-stat-val mono">{{sportHr}}</view>
+            <view class="sport-stat-lbl">{{t.sportHr}}</view>
+          </view>
+          <view class="sport-stat-box">
+            <view class="sport-stat-val mono">{{sportSteps}}</view>
+            <view class="sport-stat-lbl">{{t.sportSteps}}</view>
+          </view>
+          <view class="sport-stat-box">
+            <view class="sport-stat-val mono">{{sportDistanceKm}}</view>
+            <view class="sport-stat-lbl">{{t.sportDist}}</view>
+          </view>
+        </view>
+
+        <view wx:if="{{sportRunState === 'running' || sportRunState === 'paused'}}" class="btn-row">
+          <view wx:if="{{sportRunState === 'running'}}" class="btn btn-soft" bindtap="onPauseSport">{{t.btnPauseSport}}</view>
+          <view wx:else class="btn btn-emerald" bindtap="onResumeSport">{{t.btnResumeSport}}</view>
+          <view class="btn btn-danger" bindtap="onStopSport">{{t.btnStopSport}}</view>
+        </view>
+        <view wx:else class="sport-start-wrap">
+          <view class="btn btn-emerald" bindtap="onOpenSportPicker">{{t.btnStartSport}}</view>
+        </view>
+      </view>
+
+      <!-- Workout History List -> Secondary Sport Detail Page -->
+      <view class="card">
+        <view class="section-head">
+          <view>
+            <view class="section-title">{{t.sportHistoryTitle}}</view>
+            <view class="section-sub">{{t.sportHistorySub}}</view>
+          </view>
+          <view class="pill pill-emerald">{{sportHistory.length}}</view>
+        </view>
+        <view wx:if="{{sportHistory.length === 0}}" class="hint-text">{{t.sportHistoryEmpty}}</view>
+        <view wx:else class="workout-list">
+          <view
+            wx:for="{{sportHistory}}"
+            wx:key="sportId"
+            class="workout-item"
+            data-id="{{item.sportId}}"
+            bindtap="onOpenSportDetail"
+          >
+            <view class="workout-left">
+              <view class="workout-name">{{item.sportName}}</view>
+              <view class="workout-meta">{{item.startTimeText}} · {{item.distanceKm}} km · {{item.calories}} kcal · HR {{item.avgHr}}</view>
+            </view>
+            <text class="workout-dur mono">{{item.durationText}} ›</text>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- ==================== Settings Sub-Tab (Watch/Ring Sub-Tab 3; Band Sub-Tab 2) ==================== -->
+    <block wx:else>
+      <!-- Watch Settings -->
+      <block wx:if="{{activeCategory === 'watch'}}">
+        <view wx:if="{{watchFaceCount > 0}}" class="card">
+          <view class="section-head">
+            <view>
+              <view class="section-title">{{t.watchFaceTitle}}</view>
+              <view class="section-sub">{{t.watchFaceSub}}</view>
+            </view>
+          </view>
+          <view class="wf-row">
+            <view
+              wx:for="{{watchFaceIndices}}"
+              wx:key="*this"
+              class="wf-chip {{activeWatchFaceIndex === item ? 'active' : ''}}"
+              data-index="{{item}}"
+              bindtap="onSelectWatchFace"
+            >{{t.watchFacePrefix}} #{{item + 1}}</view>
+          </view>
+        </view>
+
+        <view class="card">
+          <view class="quick-grid">
+            <view class="quick-tile" bindtap="onSyncTime">
+              <view class="quick-title">{{t.tileTimeTitle}}</view>
+            </view>
+            <view class="quick-tile {{findingDevice ? 'active' : ''}}" bindtap="onToggleFindDevice">
+              <view class="quick-title">{{findingDevice ? t.tileFindStop : t.tileFindTitle}}</view>
+            </view>
+            <view class="quick-tile {{cameraModeOpen ? 'active' : ''}}" bindtap="onToggleCamera">
+              <view class="quick-title">{{cameraModeOpen ? t.tileCamStop : t.tileCamTitle}}</view>
+            </view>
+            <view class="quick-tile" bindtap="onPushTestMessage">
+              <view class="quick-title">{{t.tilePushTitle}}</view>
+            </view>
+          </view>
+          <view wx:if="{{lastInteractNotice}}" class="pill pill-emerald mt-16">{{lastInteractNotice}}</view>
+        </view>
+
+        <view wx:if="{{showWatchAlarm}}" class="card">
+          <view class="section-head">
+            <view class="section-title">{{t.alarmTitle}}</view>
+            <view class="inline-actions">
+              <view class="btn btn-subtle btn-compact flex-none" bindtap="onReadAlarms">{{t.btnRead}}</view>
+              <view class="btn btn-soft btn-compact flex-none" bindtap="onOpenAlarmSheet">{{t.btnAdd}}</view>
+            </view>
+          </view>
+          <view wx:if="{{alarms.length === 0}}" class="hint-text">{{t.alarmEmpty}}</view>
+          <view wx:else class="alarm-list">
+            <view wx:for="{{alarms}}" wx:key="id" class="alarm-row">
+              <view class="alarm-main">
+                <text class="alarm-time mono">{{item.timeText}}</text>
+                <text class="alarm-meta">{{item.repeatText}}{{item.label ? (' · ' + item.label) : ''}}</text>
+              </view>
+              <view class="alarm-actions">
+                <switch checked="{{item.enabled}}" color="#2563EB" data-id="{{item.id}}" bindchange="onToggleAlarm" />
+                <view class="alarm-del-btn" data-id="{{item.id}}" bindtap="onDeleteAlarm">🗑</view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="card">
+          <view class="section-head">
+            <view class="section-title">{{t.langGoalTitle}}</view>
+            <view class="pill pill-muted">{{t.stepGoalPrefix}}: {{stepGoalText}}</view>
+          </view>
+          <view class="btn-row">
+            <view class="btn btn-subtle btn-compact" bindtap="onSetLangZh">{{t.btnSetZh}}</view>
+            <view class="btn btn-subtle btn-compact" bindtap="onSetLangEn">{{t.btnSetEn}}</view>
+          </view>
+          <view class="goal-preset-row">
+            <view class="goal-chip" data-steps="6000" bindtap="onSetStepGoalPreset">6000</view>
+            <view class="goal-chip" data-steps="8000" bindtap="onSetStepGoalPreset">8000</view>
+            <view class="goal-chip" data-steps="10000" bindtap="onSetStepGoalPreset">10000</view>
+            <view class="goal-chip" data-steps="12000" bindtap="onSetStepGoalPreset">12000</view>
+            <view class="goal-chip goal-chip-primary" bindtap="onOpenGoalModal">{{locale === 'en' ? 'Custom' : '自定义目标'}}</view>
+          </view>
+        </view>
+
+        <view class="card">
+          <view class="section-head">
+            <view>
+              <view class="section-title">{{locale === 'en' ? 'User Profile' : '个人资料'}}</view>
+              <view class="section-sub">{{userProfileText}}</view>
+            </view>
+            <view class="btn btn-soft btn-compact flex-none" bindtap="onOpenProfileSheet">{{locale === 'en' ? 'Edit' : '编辑'}}</view>
+          </view>
+        </view>
+
+        <view class="card">
+          <view class="section-head">
+            <view class="section-title">{{t.msgChannelsTitle}}</view>
+            <view class="btn btn-soft btn-compact flex-none" bindtap="onReadSettings">{{t.btnRefresh}}</view>
+          </view>
+          <view wx:if="{{supportedChannels.length === 0}}" class="hint-text">{{t.msgChannelsEmpty}}</view>
+          <view wx:else class="channel-chips">
+            <view wx:for="{{supportedChannels}}" wx:key="channel" class="pill {{item.enabled ? 'pill-emerald' : 'pill-muted'}}">{{item.label}}</view>
+          </view>
+        </view>
+      </block>
+
+      <!-- Ring Settings (NO watch face / screen / brightness / weather / music) -->
+      <block wx:elif="{{activeCategory === 'ring'}}">
+        <view class="card">
+          <view class="section-head">
+            <view>
+              <view class="section-title">{{t.ringSettingsTitle}}</view>
+              <view class="section-sub">{{t.ringSettingsSub}}</view>
+            </view>
+          </view>
+          <view class="btn-row">
+            <view class="btn btn-soft btn-compact" bindtap="onSyncTime">{{t.tileTimeTitle}}</view>
+            <view wx:if="{{showFindDevice}}" class="btn btn-subtle btn-compact" bindtap="onToggleFindDevice">{{findingDevice ? t.tileFindStop : t.tileFindRing}}</view>
+          </view>
+          <view wx:if="{{showCamera || alarmSupported}}" class="btn-row">
+            <view wx:if="{{showCamera}}" class="btn btn-subtle btn-compact" bindtap="onToggleCamera">{{cameraModeOpen ? t.tileCamStop : t.tileCamTitle}}</view>
+            <view wx:if="{{alarmSupported}}" class="btn btn-subtle btn-compact" bindtap="onReadAlarms">{{t.alarmTitle}}</view>
+          </view>
+          <view class="hint-text mt-16">{{t.ringExtHint}}</view>
+        </view>
+
+        <view wx:if="{{alarmSupported}}" class="card">
+          <view class="section-head">
+            <view class="section-title">{{t.alarmTitle}}</view>
+            <view class="inline-actions">
+              <view class="btn btn-subtle btn-compact flex-none" bindtap="onReadAlarms">{{t.btnRead}}</view>
+              <view class="btn btn-soft btn-compact flex-none" bindtap="onOpenAlarmSheet">{{t.btnAdd}}</view>
+            </view>
+          </view>
+          <view wx:if="{{alarms.length === 0}}" class="hint-text">{{t.alarmEmpty}}</view>
+          <view wx:else class="alarm-list">
+            <view wx:for="{{alarms}}" wx:key="id" class="alarm-row">
+              <view class="alarm-main">
+                <text class="alarm-time mono">{{item.timeText}}</text>
+                <text class="alarm-meta">{{item.repeatText}}{{item.label ? (' · ' + item.label) : ''}}</text>
+              </view>
+              <view class="alarm-actions">
+                <switch checked="{{item.enabled}}" color="#2563EB" data-id="{{item.id}}" bindchange="onToggleAlarm" />
+                <view class="alarm-del-btn" data-id="{{item.id}}" bindtap="onDeleteAlarm">🗑</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <!-- Screenless Band Settings (NO screen / watch face) -->
+      <block wx:elif="{{activeCategory === 'screenlessBand'}}">
+        <view class="card">
+          <view class="section-head">
+            <view>
+              <view class="section-title">{{t.bandSettingsTitle}}</view>
+              <view class="section-sub">{{t.bandSettingsSub}}</view>
+            </view>
+          </view>
+          <view class="btn-row">
+            <view class="btn btn-soft btn-compact" bindtap="onSyncTime">{{t.tileTimeTitle}}</view>
+            <view class="btn btn-subtle btn-compact" bindtap="onToggleFindDevice">{{findingDevice ? t.tileFindStop : t.tileFindBand}}</view>
+          </view>
+        </view>
+      </block>
+
+      <!-- Shared Lifecycle Actions (2-Step Confirmation) -->
+      <view class="card">
+        <view class="section-head">
+          <view>
+            <view class="section-title">{{t.lifecycleTitle}}</view>
+            <view class="section-sub">{{t.lifecycleSub}}</view>
+          </view>
+        </view>
+        <view class="btn-row">
+          <view class="btn btn-subtle btn-compact" bindtap="onDisconnect">{{t.btnDisconnect}}</view>
+          <view class="btn btn-subtle btn-compact" data-action="reboot" bindtap="onHighRiskAction">{{t.btnReboot}}</view>
+        </view>
+        <view class="btn-row">
+          <view class="btn btn-danger btn-compact" data-action="unbind" bindtap="onHighRiskAction">{{t.btnUnbind}}</view>
+          <view class="btn btn-danger btn-compact" data-action="factoryReset" bindtap="onHighRiskAction">{{t.btnFactoryReset}}</view>
+        </view>
+        <view class="btn-row">
+          <view class="btn btn-subtle btn-compact" data-action="shutdown" bindtap="onHighRiskAction">{{t.btnShutdown}}</view>
+          <view class="btn btn-danger btn-compact" data-action="clearData" bindtap="onHighRiskAction">{{t.btnClearData}}</view>
+        </view>
+      </view>
+    </block>
+
+  <!-- ==================== Fixed-Height Sport Picker Bottom Sheet (NO Search Box, 8 Categories, 3-Col Grid) ==================== -->
+  <view wx:if="{{sportPickerOpen}}" class="sheet-mask" bindtap="onCloseSportPicker">
+    <view class="sheet-panel" catchtap="true">
+      <view class="sheet-head">
+        <view>
+          <view class="section-title">{{t.sportPickerTitle}}</view>
+          <view class="section-sub">{{t.sportPickerSub}}</view>
+        </view>
+        <view class="btn btn-subtle btn-compact flex-none" bindtap="onCloseSportPicker">{{t.btnCancel}}</view>
+      </view>
+
+      <!-- 8 Built-in Sport Categories -->
+      <scroll-view scroll-x="true" class="cat-scroll" enable-flex="true">
+        <view class="cat-row">
+          <view
+            wx:for="{{sportCategories}}"
+            wx:key="id"
+            class="cat-chip {{activeSportCat === item.id ? 'active' : ''}}"
+            data-cat="{{item.id}}"
+            bindtap="onSelectSportCategory"
+          >{{item.icon}} {{item.label}}</view>
+        </view>
+      </scroll-view>
+
+      <!-- Fixed-Height 3-Column Icon Grid (never jumps sheet height) -->
+      <scroll-view scroll-y="true" class="sport-grid-scroll">
+        <view class="sport-grid">
+          <view
+            wx:for="{{pickerItems}}"
+            wx:key="type"
+            class="sport-grid-cell {{pickedSportType === item.type ? 'active' : ''}}"
+            data-type="{{item.type}}"
+            data-label="{{item.label}}"
+            bindtap="onPickSportItem"
+          >
+            <text class="sport-cell-icon">{{item.icon}}</text>
+            <text class="sport-cell-lbl">{{item.label}}</text>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- Sticky Bottom Start Button -->
+      <view class="sheet-footer">
+        <view class="btn btn-emerald" bindtap="onConfirmStartSport">
+          {{t.sportPickerStartPrefix}}「{{pickedSportLabel}}」
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== Add Alarm Bottom Sheet ==================== -->
+  <view wx:if="{{alarmSheetOpen}}" class="sheet-mask" bindtap="onCloseAlarmSheet">
+    <view class="sheet-panel" catchtap="true">
+      <view class="sheet-head">
+        <view>
+          <view class="section-title">{{locale === 'en' ? 'New Alarm' : '新增闹钟'}}</view>
+          <view class="section-sub">{{locale === 'en' ? 'Pick time, repeat days & label' : '选择时间、重复周期与标签'}}</view>
+        </view>
+        <view class="btn btn-subtle btn-compact flex-none" bindtap="onCloseAlarmSheet">{{t.btnCancel}}</view>
+      </view>
+
+      <view class="alarm-form-row">
+        <text class="alarm-form-lbl">{{locale === 'en' ? 'Time' : '时间'}}</text>
+        <picker mode="time" value="{{alarmTimeValue}}" bindchange="onAlarmTimeChange">
+          <view class="alarm-time-picker mono">{{alarmTimeValue}} ›</view>
+        </picker>
+      </view>
+
+      <view class="alarm-form-block">
+        <text class="alarm-form-lbl">{{locale === 'en' ? 'Repeat' : '重复'}}</text>
+        <view class="repeat-days-row">
+          <view
+            wx:for="{{alarmDayOptions}}"
+            wx:key="day"
+            class="day-chip {{item.selected ? 'active' : ''}}"
+            data-day="{{item.day}}"
+            bindtap="onToggleAlarmDay"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="alarm-form-block">
+        <text class="alarm-form-lbl">{{locale === 'en' ? 'Label' : '标签'}}</text>
+        <input
+          class="alarm-label-input"
+          value="{{alarmLabelInput}}"
+          maxlength="20"
+          placeholder="{{locale === 'en' ? 'Alarm label' : '输入闹钟标签'}}"
+          bindinput="onAlarmLabelInput"
+        />
+      </view>
+
+      <view class="sheet-footer">
+        <view class="btn btn-primary" bindtap="onConfirmAddAlarm">
+          {{locale === 'en' ? 'Save Alarm' : '保存闹钟'}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== Edit User Profile Bottom Sheet ==================== -->
+  <view wx:if="{{profileSheetOpen}}" class="sheet-mask" bindtap="onCloseProfileSheet">
+    <view class="sheet-panel" catchtap="true">
+      <view class="sheet-head">
+        <view>
+          <view class="section-title">{{locale === 'en' ? 'User Profile' : '个人资料'}}</view>
+          <view class="section-sub">{{locale === 'en' ? 'Gender, birth year, height & weight' : '性别、出生年份、身高与体重'}}</view>
+        </view>
+        <view class="btn btn-subtle btn-compact flex-none" bindtap="onCloseProfileSheet">{{t.btnCancel}}</view>
+      </view>
+
+      <view class="alarm-form-row">
+        <text class="alarm-form-lbl">{{locale === 'en' ? 'Gender' : '性别'}}</text>
+        <view class="inline-actions">
+          <view class="day-chip {{profileGender === 'male' ? 'active' : ''}}" data-gender="male" bindtap="onPickProfileGender">{{locale === 'en' ? 'Male' : '男'}}</view>
+          <view class="day-chip {{profileGender === 'female' ? 'active' : ''}}" data-gender="female" bindtap="onPickProfileGender">{{locale === 'en' ? 'Female' : '女'}}</view>
+        </view>
+      </view>
+
+      <view class="profile-grid">
+        <view class="profile-field">
+          <text class="alarm-form-lbl">{{locale === 'en' ? 'Birth Year' : '出生年份'}}</text>
+          <input class="alarm-label-input mono" type="number" maxlength="4" value="{{profileBirthYear}}" data-field="profileBirthYear" bindinput="onProfileInput" />
+        </view>
+        <view class="profile-field">
+          <text class="alarm-form-lbl">{{locale === 'en' ? 'Height (cm)' : '身高 (cm)'}}</text>
+          <input class="alarm-label-input mono" type="number" maxlength="3" value="{{profileHeightCm}}" data-field="profileHeightCm" bindinput="onProfileInput" />
+        </view>
+        <view class="profile-field">
+          <text class="alarm-form-lbl">{{locale === 'en' ? 'Weight (kg)' : '体重 (kg)'}}</text>
+          <input class="alarm-label-input mono" type="number" maxlength="3" value="{{profileWeightKg}}" data-field="profileWeightKg" bindinput="onProfileInput" />
+        </view>
+      </view>
+
+      <view class="sheet-footer">
+        <view class="btn btn-primary" bindtap="onConfirmSaveProfile">
+          {{locale === 'en' ? 'Save Profile' : '保存资料'}}
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

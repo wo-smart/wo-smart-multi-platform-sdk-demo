@@ -1,0 +1,142 @@
+.tabbar-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12rpx 24rpx calc(20rpx + env(safe-area-inset-bottom));
+  pointer-events: none;
+  z-index: 900;
+}
+
+.tabbar-pill {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  height: 124rpx;
+  padding: 10rpx;
+  border-radius: 44rpx;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1rpx solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 14rpx 36rpx rgba(15, 23, 42, 0.14);
+  box-sizing: border-box;
+}
+
+.dark .tabbar-pill {
+  background: rgba(23, 34, 59, 0.96);
+  border-color: rgba(148, 163, 184, 0.24);
+  box-shadow: 0 14rpx 36rpx rgba(0, 0, 0, 0.45);
+}
+
+.tab-item {
+  height: 100%;
+  border-radius: 34rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 0 18rpx;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.tab-hub {
+  flex: 0.9;
+  background: transparent;
+}
+
+.tab-ws {
+  flex: 1.45;
+  background: rgba(37, 99, 235, 0.09);
+}
+
+.dark .tab-ws {
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.tab-item.active {
+  background: #2563EB;
+}
+
+.dark .tab-item.active {
+  background: #3B82F6;
+}
+
+.tab-icon {
+  font-size: 34rpx;
+  color: #475569;
+  flex-shrink: 0;
+}
+
+.dark .tab-icon {
+  color: #94A3B8;
+}
+
+.tab-item.active .tab-icon {
+  color: #FFFFFF;
+}
+
+.tab-emoji {
+  font-size: 34rpx;
+  flex-shrink: 0;
+}
+
+.tab-texts {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* High-contrast dark text when unselected in light mode */
+.tab-title {
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #0F172A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dark .tab-title {
+  color: #F8FAFC;
+}
+
+.tab-item.active .tab-title {
+  color: #FFFFFF;
+}
+
+.tab-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: 2rpx;
+}
+
+.online-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #10B981;
+  flex-shrink: 0;
+}
+
+.online-dot.on-primary {
+  background: #34D399;
+}
+
+.tab-sub {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: rgba(15, 23, 42, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dark .tab-sub {
+  color: rgba(248, 250, 252, 0.75);
+}
+
+.tab-item.active .tab-sub {
+  color: rgba(255, 255, 255, 0.90);
+}

@@ -1,8 +1,9 @@
 import 'package:ws_ble_sdk/ws_ble_sdk.dart';
 
+import '../sdk/device_category.dart';
 import '../sdk/health_dashboard.dart';
 
-enum DemoTab { device, health, measure, settings }
+enum DemoTab { hub, workspace }
 
 enum MeasurePane { spot, sport, auto }
 
@@ -102,6 +103,7 @@ class DemoUiState {
     this.scanDevices = const [],
     this.sessions = const [],
     this.currentSessionKey,
+    this.activeCategory = DeviceCategory.watch,
     this.capabilities,
     this.snackbar,
     this.forceBindPrompt,
@@ -113,7 +115,8 @@ class DemoUiState {
     this.syncCounts = const {},
     this.historyKind = HistoryKind.steps,
     this.historyRows = const [],
-    this.historyDays = 7,
+    this.historyDays = 1,
+    this.historyOffset = 0,
     this.measures = const {},
     this.measureStatusText = '',
     this.autoMeasures = const [],
@@ -145,7 +148,15 @@ class DemoUiState {
     this.darkTheme = false,
     this.stepChart = const StepChartData(),
     this.sleepChart,
+    this.sleepDailyBars = const [],
     this.heartRatePoints = const [],
+    this.heartRateRanges = const [],
+    this.spo2Points = const [],
+    this.bpPoints = const [],
+    this.tempPoints = const [],
+    this.stressPoints = const [],
+    this.hrvPoints = const [],
+    this.sportRecords = const [],
     this.latestVitals = const LatestVitals(),
     this.sportHeartRate,
     this.sportSteps,
@@ -165,6 +176,7 @@ class DemoUiState {
   final List<WSScanDevice> scanDevices;
   final List<SessionCard> sessions;
   final String? currentSessionKey;
+  final DeviceCategory activeCategory;
   final WSDeviceCapabilities? capabilities;
   final String? snackbar;
   final ForceBindPrompt? forceBindPrompt;
@@ -177,6 +189,7 @@ class DemoUiState {
   final HistoryKind historyKind;
   final List<HistoryRow> historyRows;
   final int historyDays;
+  final int historyOffset;
   final Map<WSMetricType, MeasureUi> measures;
   final String measureStatusText;
   final List<WSAutoMeasureConfig> autoMeasures;
@@ -208,7 +221,15 @@ class DemoUiState {
   final bool darkTheme;
   final StepChartData stepChart;
   final SleepChartData? sleepChart;
+  final List<SleepDayBar> sleepDailyBars;
   final List<HeartRatePoint> heartRatePoints;
+  final List<HeartRateDayRange> heartRateRanges;
+  final List<Spo2Point> spo2Points;
+  final List<BloodPressurePoint> bpPoints;
+  final List<TemperaturePoint> tempPoints;
+  final List<StressPoint> stressPoints;
+  final List<HrvPoint> hrvPoints;
+  final List<WSSportRecord> sportRecords;
   final LatestVitals latestVitals;
   final int? sportHeartRate;
   final int? sportSteps;
@@ -229,6 +250,7 @@ class DemoUiState {
     List<SessionCard>? sessions,
     String? currentSessionKey,
     bool clearCurrentSession = false,
+    DeviceCategory? activeCategory,
     bool clearDeviceScoped = false,
     WSDeviceCapabilities? capabilities,
     String? snackbar,
@@ -246,6 +268,7 @@ class DemoUiState {
     HistoryKind? historyKind,
     List<HistoryRow>? historyRows,
     int? historyDays,
+    int? historyOffset,
     Map<WSMetricType, MeasureUi>? measures,
     String? measureStatusText,
     List<WSAutoMeasureConfig>? autoMeasures,
@@ -277,7 +300,15 @@ class DemoUiState {
     StepChartData? stepChart,
     SleepChartData? sleepChart,
     bool clearSleepChart = false,
+    List<SleepDayBar>? sleepDailyBars,
     List<HeartRatePoint>? heartRatePoints,
+    List<HeartRateDayRange>? heartRateRanges,
+    List<Spo2Point>? spo2Points,
+    List<BloodPressurePoint>? bpPoints,
+    List<TemperaturePoint>? tempPoints,
+    List<StressPoint>? stressPoints,
+    List<HrvPoint>? hrvPoints,
+    List<WSSportRecord>? sportRecords,
     LatestVitals? latestVitals,
     int? sportHeartRate,
     int? sportSteps,
@@ -299,6 +330,7 @@ class DemoUiState {
       sessions: sessions ?? this.sessions,
       currentSessionKey:
           clearCurrentSession ? null : (currentSessionKey ?? this.currentSessionKey),
+      activeCategory: activeCategory ?? this.activeCategory,
       capabilities: capabilities ?? (clearDeviceScoped ? null : this.capabilities),
       snackbar: clearSnackbar ? null : (snackbar ?? this.snackbar),
       forceBindPrompt: clearForceBind ? null : (forceBindPrompt ?? this.forceBindPrompt),
@@ -311,6 +343,7 @@ class DemoUiState {
       historyKind: historyKind ?? this.historyKind,
       historyRows: historyRows ?? this.historyRows,
       historyDays: historyDays ?? this.historyDays,
+      historyOffset: historyOffset ?? this.historyOffset,
       measures: measures ?? this.measures,
       measureStatusText: measureStatusText ?? this.measureStatusText,
       autoMeasures: autoMeasures ?? (clearDeviceScoped ? const [] : this.autoMeasures),
@@ -342,7 +375,15 @@ class DemoUiState {
       darkTheme: darkTheme ?? this.darkTheme,
       stepChart: stepChart ?? this.stepChart,
       sleepChart: clearSleepChart ? null : (sleepChart ?? this.sleepChart),
+      sleepDailyBars: sleepDailyBars ?? this.sleepDailyBars,
       heartRatePoints: heartRatePoints ?? this.heartRatePoints,
+      heartRateRanges: heartRateRanges ?? this.heartRateRanges,
+      spo2Points: spo2Points ?? this.spo2Points,
+      bpPoints: bpPoints ?? this.bpPoints,
+      tempPoints: tempPoints ?? this.tempPoints,
+      stressPoints: stressPoints ?? this.stressPoints,
+      hrvPoints: hrvPoints ?? this.hrvPoints,
+      sportRecords: sportRecords ?? this.sportRecords,
       latestVitals: latestVitals ?? this.latestVitals,
       sportHeartRate: sportHeartRate ?? this.sportHeartRate,
       sportSteps: sportSteps ?? this.sportSteps,

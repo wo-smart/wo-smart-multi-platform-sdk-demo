@@ -15,7 +15,7 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = 1
-        versionName = "1.2.3"
+        versionName = "1.2.6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -54,7 +54,7 @@ dependencies {
     if (useLocalAar) {
         implementation(files("${rootProject.projectDir}/../../libs/android/ws-ble-sdk-android.aar"))
     } else {
-        implementation("com.wosmart:ws-ble-sdk-android:1.2.3")
+        implementation("com.wosmart:ws-ble-sdk-android:1.2.6")
     }
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")

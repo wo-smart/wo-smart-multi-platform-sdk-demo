@@ -222,3 +222,99 @@ export const SPORT_NAMES = Object.freeze({
   220: { zh: "障碍赛", en: "Obstacle Race" },
   221: { zh: "呼吸训练", en: "Breathing Training" },
 });
+
+export const ALL_SPORT_CODES = Object.freeze(
+  Object.keys(SPORT_NAMES).map((k) => Number(k)).sort((a, b) => a - b),
+);
+
+/** 8 built-in sport categories matching Android V2 */
+export const SPORT_CATEGORIES = Object.freeze([
+  { id: 'all', zh: '全部', en: 'All', icon: '🏅' },
+  { id: 'runWalk', zh: '跑走', en: 'Run & Walk', icon: '🏃' },
+  { id: 'cycling', zh: '骑行', en: 'Cycling', icon: '🚴' },
+  { id: 'ball', zh: '球类', en: 'Ball', icon: '🏀' },
+  { id: 'fitness', zh: '健身', en: 'Fitness', icon: '🏋️' },
+  { id: 'water', zh: '水上', en: 'Water', icon: '🏊' },
+  { id: 'outdoor', zh: '户外', en: 'Outdoor', icon: '🏔️' },
+  { id: 'other', zh: '其他', en: 'Other', icon: '⚡' },
+]);
+
+export function getSportCategories(locale = 'zh') {
+  const en = locale === 'en';
+  return SPORT_CATEGORIES.map((c) => ({
+    id: c.id,
+    icon: c.icon,
+    label: en ? c.en : c.zh,
+  }));
+}
+
+export function sportCategoryAndIcon(code) {
+  const zh = SPORT_NAMES[code]?.zh || '';
+  if (
+    zh.includes('泳') || zh.includes('水') || zh.includes('冲浪') ||
+    zh.includes('划船') || zh.includes('皮划艇') || zh.includes('桨板') ||
+    zh.includes('帆船') || zh.includes('摩托艇') || zh.includes('潜水') ||
+    zh.includes('龙舟') || zh.includes('漂流')
+  ) {
+    return { category: 'water', icon: '🏊' };
+  }
+  if (zh.includes('骑行') || zh.includes('单车') || zh.includes('小轮车')) {
+    return { category: 'cycling', icon: '🚴' };
+  }
+  if (zh.includes('跑') || zh.includes('步') || zh.includes('走') || zh.includes('马拉松')) {
+    return { category: 'runWalk', icon: (zh.includes('走') || zh.includes('散步') || zh.includes('步行')) ? '🚶' : '🏃' };
+  }
+  if (zh.includes('羽毛球')) return { category: 'ball', icon: '🏸' };
+  if (zh.includes('篮球')) return { category: 'ball', icon: '🏀' };
+  if (zh.includes('足球')) return { category: 'ball', icon: '⚽' };
+  if (zh.includes('乒乓')) return { category: 'ball', icon: '🏓' };
+  if (zh.includes('网球')) return { category: 'ball', icon: '🎾' };
+  if (zh.includes('高尔夫')) return { category: 'ball', icon: '⛳' };
+  if (zh.includes('球')) return { category: 'ball', icon: '🏐' };
+  if (
+    zh.includes('登山') || zh.includes('徒步') || zh.includes('攀岩') ||
+    zh.includes('越野') || zh.includes('滑雪') || zh.includes('滑板') ||
+    zh.includes('轮滑') || zh.includes('跳伞') || zh.includes('蹦极') ||
+    zh.includes('铁人') || zh.includes('雪') || zh.includes('滑冰')
+  ) {
+    return { category: 'outdoor', icon: '🏔️' };
+  }
+  if (zh.includes('瑜伽') || zh.includes('普拉提')) return { category: 'fitness', icon: '🧘' };
+  if (zh.includes('跳绳')) return { category: 'fitness', icon: '🪢' };
+  if (zh.includes('拳击') || zh.includes('格斗') || zh.includes('跆拳道') || zh.includes('空手道') || zh.includes('搏击') || zh.includes('泰拳')) {
+    return { category: 'fitness', icon: '🥊' };
+  }
+  if (zh.includes('舞')) return { category: 'fitness', icon: '💃' };
+  if (
+    zh.includes('训练') || zh.includes('健身') || zh.includes('哑铃') ||
+    zh.includes('杠铃') || zh.includes('硬拉') || zh.includes('推举') ||
+    zh.includes('划船机') || zh.includes('椭圆机') || zh.includes('踏步') ||
+    zh.includes('爬楼') || zh.includes('平板') || zh.includes('拉伸') ||
+    zh.includes('操') || zh.includes('呼吸') || zh.includes('俯卧撑') ||
+    zh.includes('仰卧起坐') || zh.includes('举重')
+  ) {
+    return { category: 'fitness', icon: '🏋️' };
+  }
+  return { category: 'other', icon: '⚡' };
+}
+
+export function buildSportPickerItems(supportedSports = [], activeCategory = 'all', locale = 'zh') {
+  const en = locale === 'en';
+  const source = Array.isArray(supportedSports) && supportedSports.length > 0
+    ? supportedSports
+    : ALL_SPORT_CODES;
+  const items = [];
+  for (const code of source) {
+    const entry = SPORT_NAMES[code];
+    if (!entry && typeof code !== 'number') continue;
+    const { category, icon } = sportCategoryAndIcon(code);
+    if (activeCategory !== 'all' && category !== activeCategory) continue;
+    items.push({
+      type: code,
+      label: entry ? (en ? entry.en : entry.zh) : String(code),
+      category,
+      icon,
+    });
+  }
+  return items;
+}

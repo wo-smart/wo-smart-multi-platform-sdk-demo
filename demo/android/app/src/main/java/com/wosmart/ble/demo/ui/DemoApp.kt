@@ -1,5 +1,6 @@
 package com.wosmart.ble.demo.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -93,6 +94,21 @@ fun DemoApp(
         if (tab != DemoTab.Hub && !scanVisible) {
             vm.stopScan()
             vm.loadHealthDashboard()
+        }
+    }
+
+    BackHandler(enabled = scanVisible || detailWorkout != null || tab != DemoTab.Hub) {
+        when {
+            scanVisible -> {
+                vm.stopScan()
+                scanVisible = false
+            }
+            detailWorkout != null -> {
+                detailWorkout = null
+            }
+            tab != DemoTab.Hub -> {
+                tab = DemoTab.Hub
+            }
         }
     }
 
@@ -244,9 +260,9 @@ fun DemoApp(
         if (state.resetCursorConfirm) {
             AlertDialog(
                 onDismissRequest = { vm.resolveResetCursor(false) },
-                title = { Text(DisplayLabels.t("重置同步游标", "Reset Sync Cursor")) },
-                text = { Text(DisplayLabels.t("重置后下一次同步将重新全量拉取历史数据，是否继续？", "Resetting triggers a full historical pull next sync. Continue?")) },
-                confirmButton = { TextButton(onClick = { vm.resolveResetCursor(true) }) { Text(DisplayLabels.t("确认重置", "Confirm Reset")) } },
+                title = { Text(DisplayLabels.t("全量同步", "Full Sync")) },
+                text = { Text(DisplayLabels.t("将清除本地同步进度并立即重新拉取全部历史数据，是否继续？", "This will clear local sync progress and immediately re-pull all historical data. Continue?")) },
+                confirmButton = { TextButton(onClick = { vm.resolveResetCursor(true) }) { Text(DisplayLabels.t("开始全量同步", "Start Full Sync")) } },
                 dismissButton = { TextButton(onClick = { vm.resolveResetCursor(false) }) { Text(DisplayLabels.t("取消", "Cancel")) } },
             )
         }
@@ -383,7 +399,7 @@ private fun FloatingTwoTabNav(
             Column(Modifier.padding(start = 7.dp)) {
                 Text(DisplayLabels.t("设备", "Devices"), color = if (hubActive) Color.White else palette.text1, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
                 Text(
-                    DisplayLabels.t("4 类 · $onlineCount 在线", "4 Types · $onlineCount"),
+                    DisplayLabels.t("3 类 · $onlineCount 在线", "3 Types · $onlineCount"),
                     color = if (hubActive) Color.White.copy(alpha = 0.85f) else palette.text3,
                     fontSize = 10.sp,
                 )

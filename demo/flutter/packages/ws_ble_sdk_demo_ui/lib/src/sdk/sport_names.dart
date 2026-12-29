@@ -1,3 +1,5 @@
+import 'display_labels.dart';
+
 // Derived from SDK public docs: docs/{zh,en}/flutter/04-enums-and-errors.md (WSSportType)
 const Map<int, (String, String)> kSportNames = {
   1: ("GPS散步", "GPS Walking"),
@@ -222,3 +224,85 @@ const Map<int, (String, String)> kSportNames = {
   220: ("障碍赛", "Obstacle Race"),
   221: ("呼吸训练", "Breathing Training"),
 };
+
+enum SportCategory {
+  all('全部', 'All', '🏅'),
+  runWalk('跑走', 'Run & Walk', '🏃'),
+  cycling('骑行', 'Cycling', '🚴'),
+  ball('球类', 'Ball', '🏀'),
+  fitness('健身', 'Fitness', '🏋️'),
+  water('水上', 'Water', '🏊'),
+  outdoor('户外', 'Outdoor', '🏔️'),
+  other('其他', 'Other', '⚡');
+
+  const SportCategory(this.zh, this.en, this.icon);
+
+  final String zh;
+  final String en;
+  final String icon;
+
+  String label() => DisplayLabels.t(zh, en);
+}
+
+(SportCategory, String) sportCategoryAndIcon(int? code) {
+  final zh = code != null ? (kSportNames[code]?.$1 ?? '') : '';
+  if (zh.contains('泳') ||
+      zh.contains('水') ||
+      zh.contains('冲浪') ||
+      zh.contains('划船') ||
+      zh.contains('皮划艇') ||
+      zh.contains('桨板') ||
+      zh.contains('帆船') ||
+      zh.contains('摩托艇') ||
+      zh.contains('潜水')) {
+    return (SportCategory.water, '🏊');
+  }
+  if (zh.contains('骑行') || zh.contains('单车')) {
+    return (SportCategory.cycling, '🚴');
+  }
+  if (zh.contains('跑') || zh.contains('步') || zh.contains('走') || zh.contains('竞走')) {
+    return (SportCategory.runWalk, (zh.contains('走') || zh.contains('散步')) ? '🚶' : '🏃');
+  }
+  if (zh.contains('羽毛球')) return (SportCategory.ball, '🏸');
+  if (zh.contains('篮球')) return (SportCategory.ball, '🏀');
+  if (zh.contains('足球')) return (SportCategory.ball, '⚽');
+  if (zh.contains('乒乓')) return (SportCategory.ball, '🏓');
+  if (zh.contains('网球')) return (SportCategory.ball, '🎾');
+  if (zh.contains('高尔夫')) return (SportCategory.ball, '⛳');
+  if (zh.contains('球')) return (SportCategory.ball, '🏐');
+  if (zh.contains('登山') ||
+      zh.contains('徒步') ||
+      zh.contains('攀岩') ||
+      zh.contains('越野') ||
+      zh.contains('滑雪') ||
+      zh.contains('滑板') ||
+      zh.contains('轮滑') ||
+      zh.contains('跳伞') ||
+      zh.contains('蹦极') ||
+      zh.contains('铁人')) {
+    return (SportCategory.outdoor, '🏔️');
+  }
+  if (zh.contains('瑜伽') || zh.contains('普拉提')) return (SportCategory.fitness, '🧘');
+  if (zh.contains('跳绳')) return (SportCategory.fitness, '🪢');
+  if (zh.contains('拳击') || zh.contains('格斗') || zh.contains('跆拳道') || zh.contains('空手道')) {
+    return (SportCategory.fitness, '🥊');
+  }
+  if (zh.contains('舞')) return (SportCategory.fitness, '💃');
+  if (zh.contains('训练') ||
+      zh.contains('健身') ||
+      zh.contains('哑铃') ||
+      zh.contains('杠铃') ||
+      zh.contains('硬拉') ||
+      zh.contains('推举') ||
+      zh.contains('划船机') ||
+      zh.contains('椭圆机') ||
+      zh.contains('踏步') ||
+      zh.contains('爬楼') ||
+      zh.contains('平板') ||
+      zh.contains('拉伸') ||
+      zh.contains('操') ||
+      zh.contains('呼吸')) {
+    return (SportCategory.fitness, '🏋️');
+  }
+  return (SportCategory.other, '⚡');
+}

@@ -1,0 +1,102 @@
+<view class="page-root secondary-page {{theme === 'dark' ? 'dark' : ''}}">
+  <!-- Header -->
+  <view class="detail-header">
+    <view class="back-btn" bindtap="onBack">{{t.sportDetailBack}}</view>
+    <view class="detail-title">{{detail ? detail.sportName : t.navSportDetail}}</view>
+    <view wx:if="{{detail && detail.deviceName}}" class="pill pill-emerald">{{detail.deviceName}}</view>
+  </view>
+
+  <view wx:if="{{!detail}}" class="card">
+    <text class="hint-text">{{t.noDataSyncHint}}</text>
+  </view>
+
+  <block wx:else>
+    <!-- Dark Summary Hero -->
+    <view class="detail-hero">
+      <view class="detail-hero-meta">{{detail.startTimeText}} · {{detail.deviceName}}</view>
+      <view class="detail-hero-dur mono">{{detail.durationText}}</view>
+      <view class="detail-hero-stats">
+        <view class="detail-stat-box">
+          <view class="detail-stat-val mono">{{detail.distanceKm}} km</view>
+          <view class="detail-stat-lbl">{{t.sportDetailDist}}</view>
+        </view>
+        <view class="detail-stat-box">
+          <view class="detail-stat-val mono">{{detail.caloriesText}}</view>
+          <view class="detail-stat-lbl">{{t.sportDetailCal}}</view>
+        </view>
+        <view class="detail-stat-box">
+          <view class="detail-stat-val mono">{{detail.paceText}}</view>
+          <view class="detail-stat-lbl">{{t.sportDetailPace}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Workout Heart Rate Curve -->
+    <view class="card">
+      <view class="section-head">
+        <view>
+          <view class="section-title">{{t.sportDetailHrCurve}}</view>
+          <view class="section-sub">Avg {{detail.avgHr}} bpm · Max {{detail.maxHr}} bpm</view>
+        </view>
+        <view class="pill pill-rose">HR</view>
+      </view>
+
+      <!-- Fixed-height tooltip row (never jumps layout) -->
+      <view class="tooltip-fixed-row">
+        <text wx:if="{{activeHrText}}" class="tooltip-chip tooltip-rose">{{activeHrText}}</text>
+        <text wx:else class="tooltip-placeholder">Avg {{detail.avgHr}} / Max {{detail.maxHr}} bpm</text>
+      </view>
+
+      <view wx:if="{{detail.hrCurve.length === 0}}" class="hint-text">{{t.noDataSyncHint}}</view>
+      <ws-chart
+        wx:else
+        type="workoutHr"
+        chartData="{{detail}}"
+        theme="{{theme}}"
+        selectedIndex="{{activeHrIdx}}"
+        heightRpx="{{220}}"
+        bind:select="onTapHrPoint"
+      />
+    </view>
+
+    <!-- 5-Zone HR Distribution -->
+    <view class="card">
+      <view class="section-head">
+        <view class="section-title">{{t.sportDetailHrZones}}</view>
+        <view class="pill pill-blue">%</view>
+      </view>
+      <view class="zone-list">
+        <view wx:for="{{detail.hrZones}}" wx:key="key" class="zone-row">
+          <text class="zone-label">{{item.label}}</text>
+          <view class="zone-track">
+            <view class="zone-fill" style="width: {{item.pct}}%; background: {{item.color}};"></view>
+          </view>
+          <text class="zone-pct mono">{{item.pct}}%</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Workout Breakdown -->
+    <view class="card">
+      <view class="section-head">
+        <view class="section-title">{{t.sportDetailBreakdown}}</view>
+      </view>
+      <view class="kv-row">
+        <text class="kv-k">{{t.sportDetailSteps}}</text>
+        <text class="kv-v mono">{{detail.stepsText}}</text>
+      </view>
+      <view class="kv-row">
+        <text class="kv-k">{{t.sportDetailCadence}}</text>
+        <text class="kv-v mono">{{detail.cadenceText}}</text>
+      </view>
+      <view class="kv-row">
+        <text class="kv-k">{{t.sportDetailStride}}</text>
+        <text class="kv-v mono">{{detail.strideText}}</text>
+      </view>
+      <view class="kv-row kv-last">
+        <text class="kv-k">{{t.sportDetailSpeed}}</text>
+        <text class="kv-v mono">{{detail.speedText}}</text>
+      </view>
+    </view>
+  </block>
+</view>

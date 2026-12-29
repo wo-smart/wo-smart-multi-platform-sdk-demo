@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "运动详情",
+  "usingComponents": {
+    "ws-chart": "../../components/ws-chart/index"
+  }
+}

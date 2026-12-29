@@ -1,9 +1,9 @@
 {
   "pages": [
     "pages/device/index",
-    "pages/health/index",
-    "pages/measure/index",
-    "pages/settings/index"
+    "pages/workspace/index",
+    "pages/scan/index",
+    "pages/sport-detail/index"
   ],
   "window": {
     "backgroundTextStyle": "dark",
@@ -13,15 +13,14 @@
     "backgroundColor": "#F4F6FA"
   },
   "tabBar": {
+    "custom": true,
     "color": "#64748B",
     "selectedColor": "#2563EB",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "white",
     "list": [
       { "pagePath": "pages/device/index", "text": "设备" },
-      { "pagePath": "pages/health/index", "text": "健康" },
-      { "pagePath": "pages/measure/index", "text": "点测运动" },
-      { "pagePath": "pages/settings/index", "text": "设置交互" }
+      { "pagePath": "pages/workspace/index", "text": "工作区" }
     ]
   },
   "style": "v2",
