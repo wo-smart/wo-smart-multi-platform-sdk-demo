@@ -42,9 +42,9 @@ Try **FitKeep** directly on your phone without building from source (supports Sm
 
 All native Demo apps (`demo/android`, `demo/ios`, `demo/flutter`, `demo/mp`) follow the **Devices / Active Workspace / Me** 3-Tab multi-category architecture with **English / Simplified Chinese** localization, **Light / Dark** themes, multi-device switching, 8 interactive health metric charts with secondary detail views, bio-sensor spot measurement, grouped settings subpages, and a local profile that auto-syncs on device connection:
 
-| Device Hub | Health Data | Spot Measure | Settings | Me & Profile |
+| Device Hub | Health Data | Workouts | Settings | Me & Profile |
 | :---: | :---: | :---: | :---: | :---: |
-| <img src="assets/screenshots/tab-device-en.png" alt="Device Hub" width="175" /> | <img src="assets/screenshots/tab-health-en.png" alt="Health Data" width="175" /> | <img src="assets/screenshots/tab-measure-en.png" alt="Spot Measure" width="175" /> | <img src="assets/screenshots/tab-settings-en.png" alt="Settings" width="175" /> | <img src="assets/screenshots/tab-me-en.png" alt="Me & Profile" width="175" /> |
+| <img src="assets/screenshots/tab-device-en.png" alt="Device Hub" width="175" /> | <img src="assets/screenshots/tab-health-en.png" alt="Health Data" width="175" /> | <img src="assets/screenshots/tab-sport-en.png" alt="Workouts" width="175" /> | <img src="assets/screenshots/tab-settings-en.png" alt="Settings" width="175" /> | <img src="assets/screenshots/tab-me-en.png" alt="Me & Profile" width="175" /> |
 
 ---
 
