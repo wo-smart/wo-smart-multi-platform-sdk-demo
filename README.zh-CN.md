@@ -42,9 +42,9 @@
 
 全部原生 Demo 工程（`demo/android`、`demo/ios`、`demo/flutter`、`demo/mp`）均采用 **设备 / 当前设备 / 我的** 三 Tab 多品类独立架构，支持 **简体中文 / English** 双语、**浅色 / 深色** 主题、多设备并发切换、8 项健康趋势图与二级详情页、生物传感点测、分组二级设置以及本地个人档案（连接设备自动下发）：
 
-| 设备大厅 | 健康数据 | 点测监测 | 分组设置 | 我的档案 |
+| 设备大厅 | 健康数据 | 运动记录 | 分组设置 | 我的档案 |
 | :---: | :---: | :---: | :---: | :---: |
-| <img src="assets/screenshots/tab-device-zh.png" alt="设备大厅" width="175" /> | <img src="assets/screenshots/tab-health-zh.png" alt="健康数据" width="175" /> | <img src="assets/screenshots/tab-measure-zh.png" alt="点测监测" width="175" /> | <img src="assets/screenshots/tab-settings-zh.png" alt="分组设置" width="175" /> | <img src="assets/screenshots/tab-me-zh.png" alt="我的档案" width="175" /> |
+| <img src="assets/screenshots/tab-device-zh.png" alt="设备大厅" width="175" /> | <img src="assets/screenshots/tab-health-zh.png" alt="健康数据" width="175" /> | <img src="assets/screenshots/tab-sport-zh.png" alt="运动记录" width="175" /> | <img src="assets/screenshots/tab-settings-zh.png" alt="分组设置" width="175" /> | <img src="assets/screenshots/tab-me-zh.png" alt="我的档案" width="175" /> |
 
 ---
 
