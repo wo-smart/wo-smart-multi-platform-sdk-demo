@@ -2,6 +2,22 @@
 
 # Changelog
 
+## v1.3.1 (2026-12-30)
+
+### Added
+- **CS Protocol BLE Advertisement Detection & Post-Connect GATT Learning (Android / C99)**:
+  - Added transitional debug firmware advertisement rule (`Watch` + `0xFEE7` + `000001ff-3c17-d293-8e48-14fe2e4da212` + `0xFEC5` → `WSVendor.cs`) so CS Watch devices are accurately identified during both unfiltered and `vendors=[cs]` filtered scans without affecting legacy JW watches.
+  - Added post-connect GATT-verified vendor caching (`rememberVerifiedVariant`) in Android `TransportClient` / `ProtocolDetectorRegistry`.
+- **CS Protocol Capabilities & Sport Control Support (Android / Flutter Android)**:
+  - `CSDriver.readCapabilities()` now queries device `0x02/0x31` 16B feature bitmap first and falls back to the verified `fw=1.12.8` capability matrix (`language`, `displayFormat`, `units`, `screenDuration`, `brightness`, `sedentaryReminder`, `drinkWaterReminder`, `notifications`, and temporary `sport`/`controlDeviceSport = true`) when all-zero.
+  - Wired HoneyProtocol `0x11 / 0x60~0x68` sport control (`readSupportedSports`, `querySportState`, `startSport`, `pauseSport`, `resumeSport`, `stopSport`, and `0x63`/`0x64` live events).
+- **4-Protocol Documentation Alignment (All 5 Platforms)**:
+  - Updated `WSVendor` docs across `spec/api/enums.json`, generated bilingual API docs, and Demo `README*` to reflect all four supported families: **CM / CV / JW / CS**.
+
+### Fixed
+- **CS Interval Reminder Zero-Interval Fallback (Android)**:
+  - Default `intervalMinutes` to `60` in `CSDriver.setIntervalReminder()` when `enabled=true` and `intervalMinutes <= 0`, preventing firmware rejection on fresh factory state where `0x02/0x61` reads back `0`.
+
 ## v1.3.0 (2026-12-30)
 
 ### Added

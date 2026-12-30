@@ -2,7 +2,7 @@
 
 # Android (Kotlin) Quickstart Guide
 
-> **SDK Version**: `1.3.0` | **Target Platform**: Android (Kotlin)
+> **SDK Version**: `1.3.1` | **Target Platform**: Android (Kotlin)
 
 
 This guide is intended for Android developers integrating `ws-ble-sdk-android.aar`.

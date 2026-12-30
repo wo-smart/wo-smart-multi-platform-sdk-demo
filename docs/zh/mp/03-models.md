@@ -2,7 +2,7 @@
 
 # 数据模型与联合类型（小程序 / uni-app (JS / TypeScript)）
 
-> **SDK 版本**：`1.3.0` ｜ **目标平台**：小程序 / uni-app (JS / TypeScript)
+> **SDK 版本**：`1.3.1` ｜ **目标平台**：小程序 / uni-app (JS / TypeScript)
 
 
 ## 目录

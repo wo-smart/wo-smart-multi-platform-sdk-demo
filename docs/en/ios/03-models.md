@@ -2,7 +2,7 @@
 
 # Data Models & Union Types (iOS (Swift))
 
-> **SDK Version**: `1.3.0` | **Target Platform**: iOS (Swift)
+> **SDK Version**: `1.3.1` | **Target Platform**: iOS (Swift)
 
 
 ## Table of Contents

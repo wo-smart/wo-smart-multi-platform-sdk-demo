@@ -2,6 +2,22 @@
 
 # Changelog
 
+## v1.3.1 (2026-12-30)
+
+### 新增
+- **CS 协议 BLE 扫描识别与建链后 GATT 学习回写（Android / C99）**：
+  - 新增调试固件过渡广播识别规则（`Watch` + `0xFEE7` + `000001ff-3c17-d293-8e48-14fe2e4da212` + `0xFEC5` → `WSVendor.cs`），支持全量扫描与 `vendors=[cs]` 过滤扫描准确识别 CS 手表且不误判老 JW 手表；
+  - Android `TransportClient` / `ProtocolDetectorRegistry` 新增建链 GATT 服务确认后的学习回写缓存（`rememberVerifiedVariant`）。
+- **CS 协议能力位实读与运动控制接入（Android / Flutter Android）**：
+  - `CSDriver.readCapabilities()` 改为先向设备实读 `0x02/0x31` 16B 功能位图，在全 0 占位时回落至已实测能力矩阵（开放 `language` / `displayFormat` / `units` / `screenDuration` / `brightness` / `sedentaryReminder` / `drinkWaterReminder` / `notifications`，并暂开放 `sport` / `controlDeviceSport`）；
+  - 按 HoneyProtocol `0x11 / 0x60~0x68` 接入运动列表/状态查询、发起/暂停/恢复/结束运动及 `0x63`/`0x64` 实时运动事件解析。
+- **四协议文档对齐（全五端）**：
+  - 更新 `WSVendor` 中英文文档与 Demo `README*` 为 **CM / CV / JW / CS** 四类设备协议族说明。
+
+### 修复
+- **CS 间隔提醒出厂 0 间隔兜底（Android）**：
+  - 修复 CS 固件出厂 `0x02/0x61` 初始 `intervalMinutes=0` 时直接开启久坐/喝水提醒被固件拒收导致刷新回弹的问题：`CSDriver.setIntervalReminder()` 在 `enabled=true && intervalMinutes <= 0` 时自动兜底 `60` 分钟。
+
 ## v1.3.0 (2026-12-30)
 
 ### 新增

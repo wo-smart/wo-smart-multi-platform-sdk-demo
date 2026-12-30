@@ -2,7 +2,7 @@
 
 # Standard C99 SDK Quickstart Guide (macOS / Windows / Linux)
 
-> **SDK Version**: `1.3.0` | **Target Platform**: Standard C99 (macOS / Windows / Linux)
+> **SDK Version**: `1.3.1` | **Target Platform**: Standard C99 (macOS / Windows / Linux)
 
 
 This guide explains how to integrate the **Wo-Smart Unified BLE SDK (Standard C99 closed-source shared library)** into a **macOS / Windows / Linux** desktop or embedded C/C++ project for BLE scanning, session management, incremental health data sync, and real-time spot measurement.

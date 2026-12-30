@@ -2,7 +2,7 @@
 // ignore_for_file: constant_identifier_names, non_constant_identifier_names
 
 
-/// 设备协议类型标识（WS SDK 统一支持 CM、CV、JW 三种设备协议类型；手表、戒指等具体设备形态由 SDK 自动识别与适配）
+/// 设备协议类型标识（WS SDK 统一支持 CM、CV、JW、CS 四种设备协议类型；手表、戒指等具体设备形态由 SDK 自动识别与适配）
 enum WSVendor {
   jw('jw'),
   cv('cv'),
