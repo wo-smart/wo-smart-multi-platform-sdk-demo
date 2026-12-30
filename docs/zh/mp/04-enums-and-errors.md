@@ -2,7 +2,7 @@
 
 # 枚举与错误码（小程序 / uni-app (JS / TypeScript)）
 
-> **SDK 版本**：`1.2.6` ｜ **目标平台**：小程序 / uni-app (JS / TypeScript)
+> **SDK 版本**：`1.3.0` ｜ **目标平台**：小程序 / uni-app (JS / TypeScript)
 
 
 ## 一、统一错误码（`WSErrorCode`）
@@ -56,6 +56,7 @@
 | `jw` | JW 协议设备 |
 | `cv` | CV 协议设备 |
 | `cm` | CM 协议设备 |
+| `cs` | CS 协议设备（HoneyProtocol / RTL8773G） |
 
 ### WSBleAdapterState
 

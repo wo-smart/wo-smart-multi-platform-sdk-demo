@@ -707,6 +707,12 @@ class WSMappings {
     206: 188,
   };
 
+  static const Map<int, int> sportCSToWsCode = {
+  };
+
+  static const Map<int, int> sportWsCodeToCS = {
+  };
+
   static const Map<WSLanguage, int> languageWsToJW = {
     WSLanguage.zhHans: 1,
     WSLanguage.zhHant: 2,
@@ -908,11 +914,86 @@ class WSMappings {
     35: WSLanguage.koKp,
   };
 
+  static const Map<WSLanguage, int> languageWsToCS = {
+    WSLanguage.zhHans: 1,
+    WSLanguage.zhHant: 2,
+    WSLanguage.en: 0,
+    WSLanguage.ja: 65,
+    WSLanguage.ko: 29,
+    WSLanguage.de: 18,
+    WSLanguage.ru: 19,
+    WSLanguage.es: 87,
+    WSLanguage.it: 96,
+    WSLanguage.fr: 20,
+    WSLanguage.vi: 102,
+    WSLanguage.pt: 62,
+    WSLanguage.th: 81,
+    WSLanguage.pl: 13,
+    WSLanguage.sv: 66,
+    WSLanguage.tr: 82,
+    WSLanguage.nl: 31,
+    WSLanguage.cs: 35,
+    WSLanguage.ar: 4,
+    WSLanguage.hu: 92,
+    WSLanguage.el: 89,
+    WSLanguage.ro: 45,
+    WSLanguage.sk: 72,
+    WSLanguage.id: 99,
+    WSLanguage.ptBr: 62,
+    WSLanguage.hr: 38,
+    WSLanguage.lt: 43,
+    WSLanguage.uk: 85,
+    WSLanguage.hi: 98,
+    WSLanguage.he: 88,
+    WSLanguage.da: 17,
+    WSLanguage.fa: 15,
+    WSLanguage.fi: 22,
+    WSLanguage.ms: 50,
+    WSLanguage.koKp: 29,
+  };
+
+  static const Map<int, WSLanguage> languageCSToWs = {
+    1: WSLanguage.zhHans,
+    2: WSLanguage.zhHant,
+    0: WSLanguage.en,
+    65: WSLanguage.ja,
+    29: WSLanguage.ko,
+    18: WSLanguage.de,
+    19: WSLanguage.ru,
+    87: WSLanguage.es,
+    96: WSLanguage.it,
+    20: WSLanguage.fr,
+    102: WSLanguage.vi,
+    62: WSLanguage.pt,
+    81: WSLanguage.th,
+    13: WSLanguage.pl,
+    66: WSLanguage.sv,
+    82: WSLanguage.tr,
+    31: WSLanguage.nl,
+    35: WSLanguage.cs,
+    4: WSLanguage.ar,
+    92: WSLanguage.hu,
+    89: WSLanguage.el,
+    45: WSLanguage.ro,
+    72: WSLanguage.sk,
+    99: WSLanguage.id,
+    38: WSLanguage.hr,
+    43: WSLanguage.lt,
+    85: WSLanguage.uk,
+    98: WSLanguage.hi,
+    88: WSLanguage.he,
+    17: WSLanguage.da,
+    15: WSLanguage.fa,
+    22: WSLanguage.fi,
+    50: WSLanguage.ms,
+  };
+
   static WSSportType mapVendorSportToWS(WSVendor vendor, int rawCode) {
     final map = switch (vendor) {
       WSVendor.jw => sportJWToWsCode,
       WSVendor.cm => sportCMToWsCode,
       WSVendor.cv => sportCVToWsCode,
+      WSVendor.cs => sportCSToWsCode,
     };
     final wsCode = map[rawCode];
     if (wsCode == null) return WSSportType.unknown;
@@ -926,6 +1007,7 @@ class WSMappings {
       WSVendor.jw => sportWsCodeToJW,
       WSVendor.cm => sportWsCodeToCM,
       WSVendor.cv => sportWsCodeToCV,
+      WSVendor.cs => sportWsCodeToCS,
     };
     return map[wsCode];
   }
@@ -935,6 +1017,7 @@ class WSMappings {
       WSVendor.jw => languageWsToJW,
       WSVendor.cm => languageWsToCM,
       WSVendor.cv => languageWsToCV,
+      WSVendor.cs => languageWsToCS,
     };
     return map[language];
   }
@@ -944,6 +1027,7 @@ class WSMappings {
       WSVendor.jw => languageJWToWs,
       WSVendor.cm => languageCMToWs,
       WSVendor.cv => languageCVToWs,
+      WSVendor.cs => languageCSToWs,
     };
     return map[rawCode];
   }

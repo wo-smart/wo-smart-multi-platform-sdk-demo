@@ -2,7 +2,7 @@
 
 # Enums & Error Codes (Standard C99 (macOS / Windows / Linux))
 
-> **SDK Version**: `1.2.6` | **Target Platform**: Standard C99 (macOS / Windows / Linux)
+> **SDK Version**: `1.3.0` | **Target Platform**: Standard C99 (macOS / Windows / Linux)
 
 
 ## 1. Unified Error Codes (`WSErrorCode`)
@@ -56,6 +56,7 @@ Device protocol type identifier (WS SDK uniformly supports three device protocol
 | `jw` | JW protocol device |
 | `cv` | CV protocol device |
 | `cm` | CM protocol device |
+| `cs` | CS protocol device (HoneyProtocol / RTL8773G) |
 
 ### WSBleAdapterState
 

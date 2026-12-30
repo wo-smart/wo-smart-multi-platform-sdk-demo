@@ -620,6 +620,7 @@ public enum WSVendor : Swift::String, Swift::CaseIterable, Swift::Hashable, Swif
   case jw
   case cv
   case cm
+  case cs
   public var wireValue: Swift::String {
     get
   }
@@ -2127,12 +2128,16 @@ public enum WSMappings {
   public static let sportWsCodeToCM: [Swift::Int : Swift::Int]
   public static let sportCVToWsCode: [Swift::Int : Swift::Int]
   public static let sportWsCodeToCV: [Swift::Int : Swift::Int]
+  public static let sportCSToWsCode: [Swift::Int : Swift::Int]
+  public static let sportWsCodeToCS: [Swift::Int : Swift::Int]
   public static let languageWsToJW: [WSBleSDK::WSLanguage : Swift::Int]
   public static let languageJWToWs: [Swift::Int : WSBleSDK::WSLanguage]
   public static let languageWsToCM: [WSBleSDK::WSLanguage : Swift::Int]
   public static let languageCMToWs: [Swift::Int : WSBleSDK::WSLanguage]
   public static let languageWsToCV: [WSBleSDK::WSLanguage : Swift::Int]
   public static let languageCVToWs: [Swift::Int : WSBleSDK::WSLanguage]
+  public static let languageWsToCS: [WSBleSDK::WSLanguage : Swift::Int]
+  public static let languageCSToWs: [Swift::Int : WSBleSDK::WSLanguage]
   public static func mapVendorSportToWS(vendor: WSBleSDK::WSVendor, rawCode: Swift::Int) -> WSBleSDK::WSSportType
   public static func mapWSSportToVendor(vendor: WSBleSDK::WSVendor, wsType: WSBleSDK::WSSportType) -> Swift::Int?
   public static func mapWSLanguageToVendor(vendor: WSBleSDK::WSVendor, language: WSBleSDK::WSLanguage) -> Swift::Int?

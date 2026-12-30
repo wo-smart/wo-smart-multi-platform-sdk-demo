@@ -2,6 +2,22 @@
 
 # Changelog
 
+## v1.3.0 (2026-12-30)
+
+### Added
+- **CS Protocol Family (`WSVendor.cs`, HoneyProtocol / RTL8773G) Phase 1 Foundation (C99 / Android / Flutter Android)**:
+  - Added `WSVendor.cs` enum and language mapping in `spec/api/`, with `spec/vectors/cs/` golden test vectors verified across C99 and MP.
+  - Implemented CS L1/L2 codec and streaming framer in C99 `ws_codec`, plus Android `CSFramePipeline` and `CSDriver` Phase 1 (bind/login/unbind, core settings, battery, today summary, step sync, and HR/SpO2 spot measurement). Platforms without CS driver yet explicitly throw `SDK_NOT_IMPLEMENTED`.
+
+### Fixed
+- **Mini Program `session.data.resetSyncCursor()` Not Invoking Active Driver (MP)**:
+  - Fixed a bug in `WSSessionDomains.js` where `resetSyncCursor()` referenced `this._session._driver` instead of `this._session._activeDriver`, causing the underlying driver's `resetSyncCursor()` to be skipped silently (JW devices never received `05-FA` firmware pointer reset, leading to incomplete/zero records on full sync; CV devices never cleared `cv_origin_sync_cursor`).
+  - Added `CMDriver.resetSyncCursor()` in MP to clear `cm_ring_sync_cursor`.
+- **Cross-Platform Consistency & Stability Fixes (C99 / Android / iOS / Flutter / MP)**:
+  - C99: Reset active spot-measurement mutex on disconnect and device-initiated measure end/not-worn; explicitly return `WS_ERR_SDK_NOT_IMPLEMENTED` for `WS_VENDOR_CS` instead of falling back to CV; keep connection alive on `AUTH_REJECTED (3001)` for CM ring `forceBind`; align desktop bridge and protocol detector.
+  - iOS & MP: Prevent `CommandChannel` leak before throwing `SDK_NOT_IMPLEMENTED` for `WSVendor.cs` on iOS; unify `SDK_NOT_IMPLEMENTED` for `cs` on MP.
+  - Android: Harden `CSDriver.authenticate()` error propagation, preserve existing sleep goal in `CSDriver.setGoals()`, and route device info/battery/today summary decoding through C99 `ws_codec` JNI.
+
 ## v1.2.6 (2026-12-29)
 
 ### Fixed

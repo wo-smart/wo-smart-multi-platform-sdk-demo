@@ -299,6 +299,123 @@ size_t ws_codec_jw_encode_l1_raw(
     size_t max_out
 );
 
+/* ==================== CS (HoneyProtocol / RTL8773G) Codec ==================== */
+
+typedef struct ws_codec_cs_frame {
+    bool is_ack;
+    bool is_err;
+    bool ack_request;
+    uint16_t seq;
+    uint8_t command_id;
+    uint8_t l2_version;
+    uint8_t key;
+    const uint8_t *value;
+    size_t value_len;
+    const uint8_t *l2_raw;
+    size_t l2_len;
+} ws_codec_cs_frame_t;
+
+typedef struct ws_codec_cs_device_info {
+    uint16_t model_id;
+    uint8_t fw_major;
+    uint8_t fw_minor;
+    uint8_t fw_revision;
+    uint16_t build_number;
+    uint8_t protocol_version;
+    uint8_t hardware_version;
+    uint8_t platform_id;
+    uint8_t mac[6];
+    char serial[33];
+} ws_codec_cs_device_info_t;
+
+typedef struct ws_codec_cs_today {
+    uint32_t timestamp_sec;
+    uint32_t steps;
+    uint32_t distance_meters;
+    uint32_t calories_deci_kcal;
+    uint16_t active_minutes;
+    uint8_t last_hr;
+    uint32_t last_hr_ts;
+} ws_codec_cs_today_t;
+
+/** Encode CS L2 command: [cmdId, (version<<4)&0xF0, key, lenHi, lenLo, value...]. */
+size_t ws_codec_cs_encode_l2(
+    uint8_t command_id,
+    uint8_t l2_version,
+    uint8_t key,
+    const uint8_t *value,
+    size_t value_len,
+    uint8_t *out,
+    size_t max_out
+);
+
+/** Encode CS L1 frame: [0xAB, ctrl, lenHi, lenLo, crcHi, crcLo, seqHi, seqLo, l2...]. */
+size_t ws_codec_cs_encode_l1(
+    const uint8_t *l2,
+    size_t l2_len,
+    uint16_t seq,
+    uint8_t ctrl,
+    uint8_t *out,
+    size_t max_out
+);
+
+/** Decode complete CS L1 frame, verifying 0xAB magic and CRC-16/ARC. Returns 0 on success. */
+int ws_codec_cs_decode_l1(const uint8_t *buf, size_t len, ws_codec_cs_frame_t *out);
+
+/** Find a specific key's value slice inside CS L2 payload (full 16-bit BE length). */
+bool ws_codec_cs_find_l2_item(
+    const uint8_t *l2,
+    size_t l2_len,
+    uint8_t target_key,
+    const uint8_t **out_val,
+    size_t *out_len
+);
+
+/** Decode CS 0x02/0x30 device info L2 payload. Returns 0 on success. */
+int ws_codec_cs_decode_device_info(const uint8_t *l2, size_t l2_len, ws_codec_cs_device_info_t *out);
+
+/** Decode CS 0x04/0x51 battery L2 payload. Returns 0 on success. */
+int ws_codec_cs_decode_battery(const uint8_t *l2, size_t l2_len, uint8_t *out_percent, uint8_t *out_charging);
+
+/** Decode CS 0x05(v1)/0x61 23B today summary L2 payload. Returns 0 on success. */
+int ws_codec_cs_decode_today(const uint8_t *l2, size_t l2_len, ws_codec_cs_today_t *out);
+
+#define WS_CS_FRAMER_MAX_BUF 4096
+
+typedef struct ws_cs_framer {
+    uint8_t buf[WS_CS_FRAMER_MAX_BUF];
+    size_t len;
+    int expected_len;
+} ws_cs_framer_t;
+
+typedef struct ws_cs_rx_packet {
+    bool is_ack;
+    bool is_err;
+    bool ack_request;
+    uint16_t seq;
+    uint8_t raw[WS_CS_FRAMER_MAX_BUF];
+    size_t raw_len;
+    size_t l2_offset;
+    size_t l2_len;
+    uint8_t ack_bytes[8];
+    bool has_ack_bytes;
+} ws_cs_rx_packet_t;
+
+void ws_cs_framer_init(ws_cs_framer_t *f);
+void ws_cs_framer_reset(ws_cs_framer_t *f);
+
+/**
+ * Feed one BLE RX chunk (or chunk_len=0 to drain sticky frames) into the CS streaming framer.
+ * Only populates `ack_bytes` (`has_ack_bytes=true`) when `!is_ack && ack_request` (ctrl & 0x40).
+ * Returns: 1 = complete packet populated in `out_pkt`, 0 = need more chunks, <0 = error (CRC/format).
+ */
+int ws_cs_framer_feed(
+    ws_cs_framer_t *f,
+    const uint8_t *chunk,
+    size_t chunk_len,
+    ws_cs_rx_packet_t *out_pkt
+);
+
 #ifdef __cplusplus
 }
 #endif

@@ -6,7 +6,8 @@
 enum WSVendor {
   jw('jw'),
   cv('cv'),
-  cm('cm');
+  cm('cm'),
+  cs('cs');
 
   const WSVendor(this.wireValue);
   final String wireValue;

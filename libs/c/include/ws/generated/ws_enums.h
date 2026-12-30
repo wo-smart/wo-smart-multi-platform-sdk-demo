@@ -50,6 +50,7 @@ typedef enum ws_vendor {
     WS_VENDOR_JW = 0,
     WS_VENDOR_CV = 1,
     WS_VENDOR_CM = 2,
+    WS_VENDOR_CS = 3,
 } ws_vendor_t;
 
 typedef enum ws_ble_adapter_state {

@@ -2,6 +2,22 @@
 
 # Changelog
 
+## v1.3.0 (2026-12-30)
+
+### 新增
+- **新增 CS 协议族（HoneyProtocol / RTL8773G，`WSVendor.cs`）Phase 1 底座（C99 / Android / Flutter Android）**：
+  - `spec/api/` 新增 `WSVendor.cs` 枚举及语言映射表，新增 `spec/vectors/cs/` 双端黄金测试向量；
+  - C99 `ws_codec` 新增 CS L1/L2 编解码与流式分包器，Android 接入 `CSFramePipeline` 与 `CSDriver` Phase 1（绑定/登录/解绑、核心设置读写、电量、今日汇总、步数同步及 HR/SpO2 点测）；未实现 CS 驱动的平台显式返回 `SDK_NOT_IMPLEMENTED`。
+
+### 修复
+- **小程序端 `session.data.resetSyncCursor()` 未触发设备游标重置修复（MP）**：
+  - 修复 `WSSessionDomains.js` 中 `resetSyncCursor()` 误引用 `this._session._driver`（实际字段为 `this._session._activeDriver`）导致跳过底层驱动调用的问题；修复后 JW 设备正常下发 `05-FA` 重置固件同步指针、CV 设备清除 `cv_origin_sync_cursor`，解决小程序全量同步数据明显偏少或为 0 的问题；
+  - 补齐 MP 端 `CMDriver.resetSyncCursor()` 清除 `cm_ring_sync_cursor`。
+- **五端实现一致性审计与稳定性修复（C99 / Android / iOS / Flutter / MP）**：
+  - C99：补齐断连及设备主动上报点测结束/未佩戴时的点测互斥复位；`WS_VENDOR_CS` 改为显式返回 `WS_ERR_SDK_NOT_IMPLEMENTED`；`AUTH_REJECTED (3001)` 保留链路供 CM 戒指强绑；补齐桌面桥接与广播识别兼容；
+  - iOS / MP：修复 iOS 对 `WSVendor.cs` 抛 `SDK_NOT_IMPLEMENTED` 前提前分配 `CommandChannel` 的泄漏问题，统一 MP `cs` 错误码；
+  - Android：加固 `CSDriver.authenticate()` 异常传播、`setGoals()` 保留既有睡眠目标，并将设备信息/电量/今日汇总解码收口至 C99 `ws_codec` JNI。
+
 ## v1.2.6 (2026-12-29)
 
 ### 修复

@@ -8,7 +8,7 @@ import 'ws_errors.dart';
 import 'ws_models.dart';
 import '../../transport/generated/ws_transport.dart';
 
-const String wsSdkVersion = '1.2.6+20261229.181624';
+const String wsSdkVersion = '1.3.0+20261230.114122';
 
 /// 历史数据同步按数据类型分发的实时回调接口（各端均提供默认空实现，按需覆写；空列表不回调）
 abstract class WSSyncDataListener {
