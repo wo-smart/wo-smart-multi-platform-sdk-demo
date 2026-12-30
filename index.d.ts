@@ -24,8 +24,9 @@ export declare const WSVendor: Readonly<{
   readonly jw: "jw";
   readonly cv: "cv";
   readonly cm: "cm";
+  readonly cs: "cs";
 }>;
-export type WSVendor = "jw" | "cv" | "cm";
+export type WSVendor = "jw" | "cv" | "cm" | "cs";
 
 /** 宿主系统蓝牙适配器与权限状态 */
 export declare const WSBleAdapterState: Readonly<{
