@@ -92,6 +92,9 @@ fun DemoApp(
     var detailMetric by rememberSaveable { mutableStateOf<HealthMetricKind?>(null) }
     var settingsSubPage by rememberSaveable { mutableStateOf<DeviceSettingsPage?>(null) }
     var meSubPage by rememberSaveable { mutableStateOf<MeSubPage?>(null) }
+    var watchSubIndex by rememberSaveable { mutableStateOf(0) }
+    var ringSubIndex by rememberSaveable { mutableStateOf(0) }
+    var bandSubIndex by rememberSaveable { mutableStateOf(0) }
     DisplayLabels.isEnglish = isEnglish
     val snackbar = remember { SnackbarHostState() }
 
@@ -235,18 +238,33 @@ fun DemoApp(
                                         tab = DemoTab.Workspace
                                     },
                                 )
-                                DemoTab.Workspace -> CategoryWorkspaceScreen(
-                                    state = state,
-                                    vm = vm,
-                                    onOpenScan = {
-                                        if (!state.permissionsGranted) onRequestPermission()
-                                        else scanVisible = true
-                                    },
-                                    onOpenSportDetail = { record -> detailWorkout = record },
-                                    onOpenMetricDetail = { metric -> detailMetric = metric },
-                                    onOpenSettingsPage = { page -> settingsSubPage = page },
-                                    onOpenMeProfile = { meSubPage = MeSubPage.Profile },
-                                )
+                                DemoTab.Workspace -> {
+                                    val currentSubIndex = when (state.activeCategory) {
+                                        DeviceCategory.Watch -> watchSubIndex
+                                        DeviceCategory.Ring -> ringSubIndex
+                                        DeviceCategory.ScreenlessBand -> bandSubIndex
+                                    }
+                                    CategoryWorkspaceScreen(
+                                        state = state,
+                                        vm = vm,
+                                        subIndex = currentSubIndex,
+                                        onSubIndexChange = { nextIdx ->
+                                            when (state.activeCategory) {
+                                                DeviceCategory.Watch -> watchSubIndex = nextIdx
+                                                DeviceCategory.Ring -> ringSubIndex = nextIdx
+                                                DeviceCategory.ScreenlessBand -> bandSubIndex = nextIdx
+                                            }
+                                        },
+                                        onOpenScan = {
+                                            if (!state.permissionsGranted) onRequestPermission()
+                                            else scanVisible = true
+                                        },
+                                        onOpenSportDetail = { record -> detailWorkout = record },
+                                        onOpenMetricDetail = { metric -> detailMetric = metric },
+                                        onOpenSettingsPage = { page -> settingsSubPage = page },
+                                        onOpenMeProfile = { meSubPage = MeSubPage.Profile },
+                                    )
+                                }
                                 DemoTab.Me -> MeScreen(
                                     state = state,
                                     vm = vm,

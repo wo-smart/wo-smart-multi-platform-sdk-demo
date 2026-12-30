@@ -6,7 +6,7 @@
 当前版本：**`v1.3.0`**
 <!-- WS_SDK_VERSION:END -->
 
-本仓库为 **WoSmart 统一多端蓝牙 SDK（WS BLE SDK）** 的官方分发、开发文档与多端 Demo 仓库，面向 **Android、iOS、小程序（MP）、Flutter（移动端 + 桌面端）与标准 C99（macOS / Windows / Linux）** 提供统一 API 的闭源二进制库、完整中英文开发文档及可运行原生 Demo，统一支持 **CM / CV / JW** 三类设备接入。
+本仓库为 **WoSmart 统一多端蓝牙 SDK（WS BLE SDK）** 的官方分发、开发文档与多端 Demo 仓库，面向 **Android、iOS、小程序（MP）、Flutter（移动端 + 桌面端）与标准 C99（macOS / Windows / Linux）** 提供统一 API 的闭源二进制库、完整中英文开发文档及可运行原生 Demo，统一支持 **CM / CV / JW / CS** 四类设备接入。
 
 > 历史版本独立压缩包请前往 **GitHub Releases** 下载：
 > https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo/releases

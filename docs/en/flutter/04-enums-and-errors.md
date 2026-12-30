@@ -2,7 +2,7 @@
 
 # Enums & Error Codes (Flutter (Dart))
 
-> **SDK Version**: `1.3.0` | **Target Platform**: Flutter (Dart)
+> **SDK Version**: `1.3.0+20261230.155322` | **Target Platform**: Flutter (Dart)
 
 
 ## 1. Unified Error Codes (`WSErrorCode`)
@@ -49,7 +49,7 @@
 
 ### WSVendor
 
-Device protocol type identifier (WS SDK uniformly supports three device protocol types: CM, CV, and JW; specific form factors such as watches and rings are automatically detected and adapted by the SDK).
+Device protocol type identifier (WS SDK uniformly supports four device protocol types: CM, CV, JW, and CS; specific form factors such as watches and rings are automatically detected and adapted by the SDK).
 
 | Enum Value | Description |
 | :--- | :--- |

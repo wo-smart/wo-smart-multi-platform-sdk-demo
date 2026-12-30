@@ -1115,8 +1115,8 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                     session.settings.readIntervalReminder(WSReminderType.drinkWater)
                 }?.let { cfg -> _ui.update { it.copy(drinkWater = cfg) } }
             }
-            loadAlarms(notifyIfMissing)
-            loadNotifications(notifyIfMissing)
+            loadAlarms(notifyIfMissing = false)
+            loadNotifications(notifyIfMissing = false)
         }
     }
 
