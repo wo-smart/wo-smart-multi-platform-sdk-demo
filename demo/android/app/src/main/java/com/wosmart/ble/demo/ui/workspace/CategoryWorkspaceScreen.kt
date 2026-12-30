@@ -91,6 +91,8 @@ import java.util.Locale
 fun CategoryWorkspaceScreen(
     state: DemoUiState,
     vm: DemoViewModel,
+    subIndex: Int,
+    onSubIndexChange: (Int) -> Unit,
     onOpenScan: () -> Unit,
     onOpenSportDetail: (WSSportRecord) -> Unit,
     onOpenMetricDetail: (HealthMetricKind) -> Unit,
@@ -101,7 +103,6 @@ fun CategoryWorkspaceScreen(
     val catSessions = state.sessions.filter { DeviceCategory.fromDeviceType(it.snapshot.deviceType) == category }
     val activeSession = catSessions.firstOrNull { it.snapshot.sessionKey == state.currentSessionKey } ?: catSessions.firstOrNull()
 
-    var subIndex by rememberSaveable(category.name) { mutableIntStateOf(0) }
     var selectedMetricName by rememberSaveable(category.name) { mutableStateOf(WSMetricType.heartRate.name) }
     val selectedMetric = WSMetricType.entries.firstOrNull { it.name == selectedMetricName } ?: WSMetricType.heartRate
     var showSportPicker by remember { mutableStateOf(false) }
@@ -163,7 +164,7 @@ fun CategoryWorkspaceScreen(
         SegBar(
             options = subTabs,
             selected = safeSub,
-            onSelect = { subIndex = it },
+            onSelect = onSubIndexChange,
         )
 
         when (category) {
@@ -691,7 +692,9 @@ private fun CategorySportPane(
     val palette = LocalWsPalette.current
     val runState = state.sportState?.runState
     val running = runState == WSSportRunState.running || runState == WSSportRunState.paused
-    val sportCount = state.supportedSports.size.takeIf { it > 0 } ?: WSSportType.entries.size
+    val canControlSport = state.capabilities?.controlDeviceSport == true
+    val knownSportsCount = state.supportedSports.count { it != WSSportType.unknown }
+    val sportCount = if (knownSportsCount > 0) knownSportsCount else WSSportType.entries.count { it != WSSportType.unknown }
 
     Column(
         Modifier
@@ -702,8 +705,12 @@ private fun CategorySportPane(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            val title = state.selectedSport?.let { DisplayLabels.sport(it) } ?: DisplayLabels.t("支持 $sportCount 种运动", "$sportCount Sports Supported")
-            WsPill(title, PillTone.Emerald)
+            val title = when {
+                !canControlSport && state.capabilities != null -> DisplayLabels.t("不支持运动控制", "Sport Control Unsupported")
+                state.selectedSport != null -> DisplayLabels.sport(state.selectedSport)
+                else -> DisplayLabels.t("支持 $sportCount 种运动", "$sportCount Sports Supported")
+            }
+            WsPill(title, if (!canControlSport && state.capabilities != null) PillTone.Muted else PillTone.Emerald)
             Text(
                 when (runState) {
                     WSSportRunState.running -> DisplayLabels.t("运动中", "Running")
@@ -737,10 +744,15 @@ private fun CategorySportPane(
             }
         } else {
             WsButton(
-                DisplayLabels.t("开始运动", "Start Sport"),
+                if (!canControlSport && state.capabilities != null) {
+                    DisplayLabels.t("当前设备不支持运动控制", "Sport Control Unsupported")
+                } else {
+                    DisplayLabels.t("开始运动", "Start Sport")
+                },
                 onClick = onOpenPicker,
                 modifier = Modifier.fillMaxWidth(),
-                tone = WsButtonTone.Emerald,
+                tone = if (!canControlSport && state.capabilities != null) WsButtonTone.Subtle else WsButtonTone.Emerald,
+                enabled = canControlSport || state.capabilities == null,
             )
         }
     }
@@ -817,9 +829,13 @@ private fun SportPickerBottomSheet(
     onStartSport: (WSSportType) -> Unit,
 ) {
     val palette = LocalWsPalette.current
-    val allSports = remember(supportedSports) { supportedSports.ifEmpty { WSSportType.entries } }
+    val allSports = remember(supportedSports) {
+        supportedSports.filter { it != WSSportType.unknown }.ifEmpty {
+            WSSportType.entries.filter { it != WSSportType.unknown }
+        }
+    }
     var activeCat by remember { mutableStateOf(SportNames.SportCategory.All) }
-    var picked by remember { mutableStateOf(initialSelected ?: allSports.firstOrNull() ?: WSSportType.entries.first()) }
+    var picked by remember { mutableStateOf(initialSelected?.takeIf { it != WSSportType.unknown } ?: allSports.first()) }
 
     val filtered = remember(allSports, activeCat) {
         allSports.filter { sport ->

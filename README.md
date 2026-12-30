@@ -6,7 +6,7 @@
 Current Version: **`v1.3.0`**
 <!-- WS_SDK_VERSION:END -->
 
-This repository is the official distribution, documentation, and multi-platform UI Demo hub for the **WoSmart Unified Multi-Platform BLE SDK (WS BLE SDK)**. It provides closed-source binary libraries, complete bilingual developer documentation, and runnable native UI / CLI demos across **Android, iOS, Mini Program (MP), Flutter (Mobile + Desktop), and Standard C99 (macOS / Windows / Linux)**, supporting **CM / CV / JW** device families.
+This repository is the official distribution, documentation, and multi-platform UI Demo hub for the **WoSmart Unified Multi-Platform BLE SDK (WS BLE SDK)**. It provides closed-source binary libraries, complete bilingual developer documentation, and runnable native UI / CLI demos across **Android, iOS, Mini Program (MP), Flutter (Mobile + Desktop), and Standard C99 (macOS / Windows / Linux)**, supporting **CM / CV / JW / CS** device families.
 
 > For standalone archives of previous releases, visit **GitHub Releases**:
 > https://github.com/wo-smart/wo-smart-multi-platform-sdk-demo/releases
