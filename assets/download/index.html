@@ -280,17 +280,19 @@
     }
     .qr-stage {
       margin-top: 16px;
-      width: 204px;
-      height: 204px;
-      border-radius: 22px;
-      background: #FFFFFF;
-      padding: 12px;
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      width: 212px;
+      height: 212px;
+      border-radius: 50%;
+      background: transparent;
+      padding: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+    }
+    [data-theme="dark"] .qr-stage {
+      background: #FFFFFF;
+      padding: 10px;
     }
     .qr-stage img {
       width: 100%;
@@ -551,8 +553,12 @@
 
       document.getElementById('versionPill').textContent = CONFIG.version;
       const qr = document.getElementById('mpQrImg');
-      if (CONFIG.mpQrImageUrl) qr.src = CONFIG.mpQrImageUrl;
-      else onQrError();
+      if (CONFIG.mpQrImageUrl) {
+        const sep = CONFIG.mpQrImageUrl.includes('?') ? '&' : '?';
+        qr.src = `${CONFIG.mpQrImageUrl}${sep}t=${Math.floor(Date.now() / 60000)}`;
+      } else {
+        onQrError();
+      }
 
       if (CONFIG.mpUrlLink) {
         document.getElementById('btnMpLink').style.display = 'inline-flex';
