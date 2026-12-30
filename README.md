@@ -13,6 +13,6 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.wosmart:ws-ble-sdk-android:1.3.0'
+    implementation 'com.wosmart:ws-ble-sdk-android:1.3.1'
 }
 ```
