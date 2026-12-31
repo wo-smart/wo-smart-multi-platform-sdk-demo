@@ -14,29 +14,25 @@ This repository is the official distribution, documentation, and multi-platform 
 
 ---
 
-## Online Download & Instant Try (FitKeep)
+## Quick Scan Entry
 
-Try **FitKeep** directly on your phone without building from source (supports Smart Watch, Smart Ring, and Screenless Band):
+Scan directly on your phone — no need to copy links:
 
 <table>
   <tr>
-    <td align="center" width="210">
+    <td align="center" width="320">
+      <img src="assets/wo-smart-ble-sdk-qr-card.png" alt="WO-SMART BLE SDK Repository QR Card" width="240" />
+      <br/><br/>
+      <strong>SDK &amp; Demo Repository</strong><br/>
+      <sub>Scan to choose <strong>GitHub (Global)</strong> or <strong>Gitee (China Mirror)</strong></sub>
+    </td>
+    <td align="center" width="320">
       <a href="https://config.wo-smart.com/fitkeep/index.html">
-        <img src="assets/fitkeep-download-qr-en.png" alt="Scan to Download FitKeep" width="195" />
+        <img src="assets/fitkeep-download-qr-en.png" alt="Scan to Download FitKeep" width="240" />
       </a>
-      <br/><sub>Unified Download Page</sub>
-    </td>
-    <td align="center" width="210">
-      <img src="assets/fitkeep-mp-qr.png" alt="FitKeep WeChat Mini Program QR" width="185" />
-      <br/><sub>WeChat Mini Program (Live)</sub>
-    </td>
-    <td>
-      <ul>
-        <li><strong>Unified Mobile Download Page (Auto OS / WeChat Detection)</strong>:<br/><a href="https://config.wo-smart.com/fitkeep/index.html">https://config.wo-smart.com/fitkeep/index.html</a></li>
-        <li><strong>Android Signed APK (v1.3.1)</strong>:<br/><a href="https://config.wo-smart.com/fitkeep/FitKeep-android-v1.3.1.apk">https://config.wo-smart.com/fitkeep/FitKeep-android-v1.3.1.apk</a></li>
-        <li><strong>WeChat Mini Program (Live)</strong>: Scan the Mini Program code directly in WeChat for instant zero-install access</li>
-        <li><strong>iOS (App Store)</strong>: Under App Store review — the download page will link directly once published</li>
-      </ul>
+      <br/><br/>
+      <strong>FitKeep Official Demo App</strong><br/>
+      <sub>Scan to open the unified page for <strong>Android / iOS / WeChat Mini Program</strong></sub>
     </td>
   </tr>
 </table>
@@ -227,13 +223,3 @@ wo-smart-multi-platform-sdk-demo/
 ## Changelog
 
 See [`CHANGELOG.md`](CHANGELOG.md) for details.
-
----
-
-## Share QR Code
-
-Scan to choose between **GitHub (Global)** and **Gitee (China Mirror)**:
-
-<p align="left">
-  <img src="assets/wo-smart-ble-sdk-qr-card.png" alt="WO-SMART BLE SDK QR Card" width="260" />
-</p>
