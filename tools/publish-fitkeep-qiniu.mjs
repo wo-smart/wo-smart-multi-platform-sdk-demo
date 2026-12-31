@@ -171,6 +171,23 @@ async function main() {
     console.log(`     ✓ ${domain}/${iconKey}`);
   }
 
+  const mpQrPath = path.join(ROOT, 'assets/download/FitKeepMP-release.png');
+  if (fs.existsSync(mpQrPath)) {
+    for (const mpKey of [`${prefix}/FitKeepMP-release.png`, `${prefix}/FitKeepMP.png`]) {
+      console.log(`  -> Uploading ${mpKey}...`);
+      await uploadFile({
+        uploadHost,
+        ak,
+        sk,
+        bucket,
+        key: mpKey,
+        filePath: mpQrPath,
+        contentType: 'image/png',
+      });
+      console.log(`     ✓ ${domain}/${mpKey}`);
+    }
+  }
+
   const htmlKey = `${prefix}/index.html`;
   console.log(`  -> Uploading ${htmlKey}...`);
   await uploadFile({
