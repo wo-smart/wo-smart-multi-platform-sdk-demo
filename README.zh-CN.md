@@ -20,16 +20,21 @@
 
 <table>
   <tr>
-    <td align="center" width="240">
+    <td align="center" width="210">
       <a href="https://config.wo-smart.com/fitkeep/index.html">
-        <img src="assets/fitkeep-download-qr-zh.png" alt="扫码下载体验 FitKeep" width="220" />
+        <img src="assets/fitkeep-download-qr-zh.png" alt="扫码下载体验 FitKeep" width="195" />
       </a>
+      <br/><sub>扫码打开多端下载页</sub>
+    </td>
+    <td align="center" width="210">
+      <img src="assets/fitkeep-mp-qr.png" alt="FitKeep 正式版微信小程序码" width="185" />
+      <br/><sub>微信扫码直达正式版小程序</sub>
     </td>
     <td>
       <ul>
         <li><strong>在线下载汇总页（自动识别系统与微信环境）</strong>：<br/><a href="https://config.wo-smart.com/fitkeep/index.html">https://config.wo-smart.com/fitkeep/index.html</a></li>
-        <li><strong>Android 安装包直链（v1.3.0）</strong>：<br/><a href="https://config.wo-smart.com/fitkeep/FitKeep-android-v1.3.0.apk">https://config.wo-smart.com/fitkeep/FitKeep-android-v1.3.0.apk</a></li>
-        <li><strong>微信小程序</strong>：微信扫描左侧二维码，或直接打开 <a href="https://config.wo-smart.com/fitkeep/FitKeepMP.png">FitKeep 小程序码</a>（免安装即扫即用）</li>
+        <li><strong>Android 安装包直链（v1.3.1）</strong>：<br/><a href="https://config.wo-smart.com/fitkeep/FitKeep-android-v1.3.1.apk">https://config.wo-smart.com/fitkeep/FitKeep-android-v1.3.1.apk</a></li>
+        <li><strong>微信小程序（正式版）</strong>：微信直接扫描中间小程序码，免安装即扫即用</li>
         <li><strong>iOS（App Store）</strong>：审核上架中，过审后下载页将自动开放商店直达入口</li>
       </ul>
     </td>
