@@ -142,7 +142,10 @@ class SpotMeasurePane extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = controller.ui;
     final palette = WsThemeScope.of(context);
-    final metric = state.selectedMetric;
+    final visibleMetrics = WSBleDemoController.visibleSpotMetrics(state.capabilities);
+    final metric = visibleMetrics.contains(state.selectedMetric)
+        ? state.selectedMetric
+        : (visibleMetrics.isNotEmpty ? visibleMetrics.first : WSMetricType.heartRate);
     final measure = state.measures[metric] ?? MeasureUi(metric: metric);
     final supported = CapabilityGate.canSpotMeasure(state.capabilities, metric);
     final activeSession = state.sessions
@@ -157,7 +160,7 @@ class SpotMeasurePane extends StatelessWidget {
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
-              for (final item in WSBleDemoController.spotMetrics)
+              for (final item in visibleMetrics)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: Center(

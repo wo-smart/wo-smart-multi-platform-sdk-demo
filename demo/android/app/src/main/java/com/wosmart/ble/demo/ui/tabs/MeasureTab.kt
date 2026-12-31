@@ -117,11 +117,13 @@ internal fun SpotMeasurePane(
 ) {
     val palette = LocalWsPalette.current
     val capabilitiesReady = state.capabilities != null
-    val supported = !capabilitiesReady || CapabilityGate.canSpotMeasure(state.capabilities, metric)
+    val visibleMetrics = DemoViewModel.visibleSpotMetrics(state.capabilities)
+    val activeMetric = if (metric in visibleMetrics) metric else (visibleMetrics.firstOrNull() ?: WSMetricType.heartRate)
+    val supported = !capabilitiesReady || CapabilityGate.canSpotMeasure(state.capabilities, activeMetric)
     val isSyncing = state.syncing || state.sessions.firstOrNull { it.snapshot.sessionKey == state.currentSessionKey }?.snapshot?.state?.isSyncingHealth == true
-    val ui = state.measures[metric]
+    val ui = state.measures[activeMetric]
     val measuring = ui?.running == true
-    val accent = metricAccent(metric)
+    val accent = metricAccent(activeMetric)
     val dialState = when {
         measuring -> DialState.Measuring
         !ui?.errorText.isNullOrBlank() -> DialState.Failed
@@ -132,9 +134,9 @@ internal fun SpotMeasurePane(
         Modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        DemoViewModel.SPOT_METRICS.forEach { item ->
+        visibleMetrics.forEach { item ->
             val itemSupported = state.capabilities == null || CapabilityGate.canSpotMeasure(state.capabilities, item)
-            val active = item == metric
+            val active = item == activeMetric
             val itemAccent = metricAccent(item)
             Text(
                 DisplayLabels.metric(item) + if (!itemSupported) DisplayLabels.t(" (不支持)", " (N/A)") else "",

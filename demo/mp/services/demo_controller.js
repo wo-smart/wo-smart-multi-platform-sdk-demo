@@ -69,10 +69,10 @@ import {
 export const SPOT_METRICS = [
   WSMetricType.heartRate,
   WSMetricType.spO2,
-  WSMetricType.bloodPressure,
-  WSMetricType.temperature,
   WSMetricType.pressure,
   WSMetricType.hrv,
+  WSMetricType.temperature,
+  WSMetricType.bloodPressure,
   WSMetricType.bloodGlucose,
 ];
 
@@ -770,12 +770,19 @@ export class WSBleMpDemoController {
     const showFindDevice = !caps || Boolean(caps.findDevice);
     const showCamera = !caps || Boolean(caps.camera);
 
-    const spotMetrics = SPOT_METRICS.map((m) => ({
-      metric: m,
-      label: metricLabel(m, loc),
-      unit: metricUnit(m, loc),
-      supported: canSpotMeasure(caps, m),
-    }));
+    const spotMetrics = SPOT_METRICS
+      .filter((m) => {
+        if (m === WSMetricType.bloodPressure || m === WSMetricType.bloodGlucose) {
+          return canSpotMeasure(caps, m);
+        }
+        return true;
+      })
+      .map((m) => ({
+        metric: m,
+        label: metricLabel(m, loc),
+        unit: metricUnit(m, loc),
+        supported: canSpotMeasure(caps, m),
+      }));
 
     const days = this.state.historyDays;
     const offset = this.state.historyOffset;
@@ -796,7 +803,7 @@ export class WSBleMpDemoController {
     const vitals = buildLatestVitals(bucket);
 
     const capEnabled = (c) => Boolean(c && (c.enabled ?? c.supported));
-    const showBp = caps == null || capEnabled(caps.bloodPressure) || bpChart.hasData;
+    const showBp = (caps != null && capEnabled(caps.bloodPressure)) || bpChart.hasData;
     const showTemp = caps == null || capEnabled(caps.temperature) || tempChart.hasData;
     const showStress = caps == null || capEnabled(caps.pressure) || stressChart.hasData;
     const showHrv = cat !== DeviceCategory.watch || capEnabled(caps?.hrv) || hrvChart.hasData;

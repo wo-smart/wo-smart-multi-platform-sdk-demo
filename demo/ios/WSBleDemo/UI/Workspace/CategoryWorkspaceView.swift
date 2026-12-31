@@ -435,7 +435,7 @@ private struct CategoryHealthStream: View {
         .clipShape(RoundedRectangle(cornerRadius: 14))
 
         // Capability-filtered 8-chart stream (Ring puts Sleep first; Watch/Band put Steps first)
-        let showBp = caps == nil || caps?.bloodPressure.enabled == true || !controller.ui.bpPoints.isEmpty
+        let showBp = caps?.bloodPressure.enabled == true || !controller.ui.bpPoints.isEmpty
         let showTemp = caps == nil || caps?.temperature.enabled == true || !controller.ui.tempPoints.isEmpty
         let showStress = caps == nil || caps?.pressure.enabled == true || !controller.ui.stressPoints.isEmpty
         let showHrv = category != .watch || caps?.hrv.enabled == true || !controller.ui.hrvPoints.isEmpty

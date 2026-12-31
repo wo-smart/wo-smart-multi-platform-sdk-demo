@@ -224,12 +224,22 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         val SPOT_METRICS = listOf(
             WSMetricType.heartRate,
             WSMetricType.spO2,
-            WSMetricType.bloodPressure,
-            WSMetricType.temperature,
             WSMetricType.pressure,
             WSMetricType.hrv,
+            WSMetricType.temperature,
+            WSMetricType.bloodPressure,
             WSMetricType.bloodGlucose,
         )
+
+        /** 常规体征默认展示；血压/血糖仅在已连接设备明确声明支持该点测能力时才展示（并排在末尾）。 */
+        fun visibleSpotMetrics(capabilities: WSDeviceCapabilities?): List<WSMetricType> =
+            SPOT_METRICS.filter { metric ->
+                if (metric == WSMetricType.bloodPressure || metric == WSMetricType.bloodGlucose) {
+                    CapabilityGate.canSpotMeasure(capabilities, metric)
+                } else {
+                    true
+                }
+            }
 
         /** 保持已发现设备位置稳定（原地刷新 RSSI），仅将新发现设备按 RSSI 降序追加到末尾，防止扫描列表跳动误点。 */
         fun mergeStableScanDevices(
