@@ -441,10 +441,10 @@ class NotificationsSettingsPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       WsButton(
-                        DisplayLabels.t('发送测试通知', 'Send Test Notification'),
+                        DisplayLabels.t('发送消息', 'Send Message'),
                         tone: WsButtonTone.ghost,
                         expand: true,
-                        onPressed: controller.pushTestMessage,
+                        onPressed: () => _showPushMessageDialog(context),
                       ),
                     ],
                   ],
@@ -496,6 +496,52 @@ class NotificationsSettingsPage extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _showPushMessageDialog(BuildContext context) async {
+    final titleCtrl = TextEditingController(text: 'FitKeep');
+    final bodyCtrl = TextEditingController(
+      text: DisplayLabels.t('记得按时喝水，保持活力', 'Time to drink water and stay hydrated'),
+    );
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(DisplayLabels.t('消息推送', 'Message Push')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: titleCtrl,
+              decoration: InputDecoration(labelText: DisplayLabels.t('标题', 'Title')),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: bodyCtrl,
+              decoration: InputDecoration(labelText: DisplayLabels.t('消息内容', 'Message')),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(DisplayLabels.t('取消', 'Cancel')),
+          ),
+          TextButton(
+            onPressed: () {
+              final body = bodyCtrl.text.trim();
+              final title = titleCtrl.text.trim();
+              if (body.isNotEmpty) {
+                Navigator.of(dialogContext).pop();
+                controller.pushMessage(title: title.isEmpty ? 'FitKeep' : title, body: body);
+              }
+            },
+            child: Text(DisplayLabels.t('发送', 'Send')),
+          ),
+        ],
+      ),
+    );
+    titleCtrl.dispose();
+    bodyCtrl.dispose();
   }
 }
 

@@ -50,6 +50,129 @@
   margin-bottom: 20rpx;
 }
 
+.scan-search-box {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 14rpx 22rpx;
+  border-radius: 20rpx;
+  background: var(--card);
+  border: 1rpx solid var(--border);
+  margin-bottom: 16rpx;
+}
+
+.scan-search-icon {
+  font-size: 24rpx;
+  opacity: 0.65;
+}
+
+.scan-search-input {
+  flex: 1;
+  font-size: 26rpx;
+  color: var(--text1);
+  min-height: 36rpx;
+}
+
+.scan-search-placeholder {
+  color: var(--text3);
+}
+
+.scan-search-clear {
+  font-size: 24rpx;
+  color: var(--text2);
+  padding: 4rpx 10rpx;
+}
+
+.scan-type-scroll {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: 16rpx;
+}
+
+.scan-type-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 2rpx 0;
+}
+
+.scan-type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: var(--card);
+  border: 1rpx solid var(--border);
+  color: var(--text1);
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.scan-type-chip.is-active {
+  background: var(--primary);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+.scan-type-icon {
+  font-size: 22rpx;
+}
+
+.scan-type-count {
+  font-size: 20rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  background: var(--subtle);
+  color: var(--text2);
+}
+
+.scan-type-chip.is-active .scan-type-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+.scan-named-toggle {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 700;
+  color: var(--text2);
+  background: var(--subtle);
+}
+
+.scan-named-toggle.is-active {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.scan-reset-btn {
+  display: inline-block;
+  margin-top: 24rpx;
+  padding: 14rpx 32rpx;
+  border-radius: 999rpx;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.scan-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.scan-type-badge {
+  flex-shrink: 0;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 19rpx;
+  font-weight: 700;
+}
+
 .scan-status-text {
   flex: 1;
   font-size: 24rpx;

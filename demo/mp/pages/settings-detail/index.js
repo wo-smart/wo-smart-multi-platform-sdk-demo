@@ -164,7 +164,7 @@ Page({
   },
 
   onPushTestMessage() {
-    this._ctrl.pushTestMessage();
+    this._ctrl.promptAndPushMessage();
   },
 
   // Lifecycle

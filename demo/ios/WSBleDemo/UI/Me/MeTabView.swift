@@ -678,27 +678,31 @@ struct MeSubPageView: View {
             WSCard {
                 VStack(alignment: .leading, spacing: 10) {
                     SectionHead(
-                        DisplayLabels.t("本地数据隐私保护", "Local Data Privacy"),
-                        DisplayLabels.t("您的数据完全掌控在自己手中", "Your data stays under your control")
+                        DisplayLabels.t("FitKeep 隐私政策", "FitKeep Privacy Policy"),
+                        DisplayLabels.t("本地存储 · 无需账号 · 零云端上传", "Local-Only · No Account · Zero Cloud Upload")
                     )
                     HintText(DisplayLabels.t(
-                        "• FitKeep 无需注册账号，您的个人资料、头像照片以及从穿戴设备同步的健康与运动记录均仅存储在本机设备中。",
-                        "• FitKeep requires no cloud account. Your profile, avatar photo, and health/workout records synced from wearables are stored locally on your device only."
+                        "• 本地存储承诺：FitKeep 无需注册账号，您的个人资料（昵称、头像、性别、身高体重）、每日目标以及从穿戴设备同步的健康与运动记录均仅存储在本机设备中，不会上传至任何远程服务器，也不会出售或共享您的数据。",
+                        "• Local-Only Storage: FitKeep requires no cloud account. Your profile (nickname, avatar, gender, height, weight), daily goals, and synced wearable health/workout records stay strictly on your device and are never uploaded, sold, or shared."
                     ))
                     HintText(DisplayLabels.t(
-                        "• 蓝牙权限仅用于发现、连接附近的智能穿戴设备并同步健康与设置数据。",
-                        "• Bluetooth access is used solely to discover, connect, and sync health and settings data with nearby wearable devices."
+                        "• 权限说明：蓝牙权限仅用于发现、连接附近的智能穿戴设备并同步健康与设置数据；相册选择仅在您主动更换本地头像时通过系统照片选择器读取单张图片并保存在本机。",
+                        "• Permissions: Bluetooth is used solely to discover, connect, and sync nearby wearable devices; photo selection uses the system picker only when you choose a local avatar and never uploads images."
                     ))
                     HintText(DisplayLabels.t(
-                        "• 相册访问仅在您主动更换本地头像时触发，所选图片不会上传至任何服务器。",
-                        "• Photo selection is only triggered when you choose a local avatar and is never uploaded to any server."
+                        "• 无广告与追踪：本应用不接入任何第三方广告或跨应用追踪工具，不请求 IDFA。您可随时修改资料或通过卸载应用彻底删除全部本地数据。",
+                        "• No Ads or Tracking: FitKeep includes no third-party ads or cross-app tracking and never requests IDFA. You can edit your profile anytime or uninstall the app to permanently delete all local data."
+                    ))
+                    HintText(DisplayLabels.t(
+                        "• 联系我们：迦沃科技（深圳）有限公司 · https://next.wo-smart.com/index.html",
+                        "• Contact: Jiawo Technology (Shenzhen) Co., Ltd. · https://next.wo-smart.com/index.html"
                     ))
                 }
             }
 
             WSCard {
                 VStack(alignment: .leading, spacing: 10) {
-                    SectionHead(DisplayLabels.t("健康数据免责声明", "Health Data Disclaimer"))
+                    SectionHead(DisplayLabels.t("非医疗器械与健康免责声明", "Non-Medical Wellness Disclaimer"))
                     NonMedicalDisclaimerBanner()
                 }
             }

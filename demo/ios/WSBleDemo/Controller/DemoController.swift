@@ -1174,22 +1174,25 @@ final class DemoController: ObservableObject {
         ui.notificationConfig = next
     }
 
-    func pushTestMessage() async {
+    func pushMessage(channel: WSAppChannel? = nil, title: String = "FitKeep", body: String) async {
         guard let session = requireReadySession() else { return }
         if session.capabilities?.notifications != true {
             toast(DisplayLabels.t("当前设备不支持消息通知", "Notifications are not supported"))
             return
         }
-        let channel = ui.supportedChannels.first ?? .other
+        let resolvedChannel = channel ?? ui.supportedChannels.first ?? .other
+        let cleanTitle = DisplayLabels.sanitizeText(title) ?? "FitKeep"
+        let cleanBody = DisplayLabels.sanitizeText(body)
+            ?? DisplayLabels.t("您有一条新的设备提醒", "You have a new device reminder")
         let message = WSAppMessage(
             messageId: Int(Date().timeIntervalSince1970) % 0x7fffffff,
-            channel: channel,
-            title: "FitKeep",
-            body: DisplayLabels.t("这是一条测试通知", "This is a test notification"),
+            channel: resolvedChannel,
+            title: cleanTitle,
+            body: cleanBody,
             timestampSec: Int64(Date().timeIntervalSince1970)
         )
         if await logged("pushMessage", { try await session.interact.pushMessage(message: message) }) != nil {
-            toast(DisplayLabels.t("已推送测试通知", "Test notification sent"))
+            toast(DisplayLabels.t("消息已推送至手表", "Message sent to watch"))
         }
     }
 
@@ -1394,7 +1397,7 @@ final class DemoController: ObservableObject {
             .filter { !seen.contains($0.deviceId) }
             .sorted { $0.rssi > $1.rssi }
         result.append(contentsOf: newlyFound)
-        return Array(result.prefix(40))
+        return Array(result.prefix(120))
     }
 
     private func publishScan(_ devices: [WSScanDevice]) {

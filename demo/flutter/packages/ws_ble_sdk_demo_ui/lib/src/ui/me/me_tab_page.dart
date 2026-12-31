@@ -923,23 +923,26 @@ class PrivacyAndDisclaimerPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SectionHead(DisplayLabels.t('数据存储与隐私保护', 'Data Storage & Privacy')),
+                SectionHead(
+                  DisplayLabels.t('FitKeep 隐私政策', 'FitKeep Privacy Policy'),
+                  subtitle: DisplayLabels.t('本地存储 · 无需账号 · 零云端上传', 'Local-Only · No Account · Zero Cloud Upload'),
+                ),
                 HintText(
                   DisplayLabels.t(
-                    '1. FitKeep 遵循本地优先原则：您的个人档案、健康同步记录与运动数据均保存在本机设备中，不会在未经您授权的情况下上传至第三方服务器。',
-                    '1. FitKeep is local-first: your profile, synced health metrics, and workout history are stored on your device and are not uploaded to third-party servers without your consent.',
+                    '• 本地存储承诺：FitKeep 无需注册或登录云端账号。您的个人档案（昵称、头像、性别、身高体重）、每日目标以及穿戴设备同步的健康与运动记录均仅保存在本机设备中，不会上传至任何远程服务器，也不会出售或共享您的数据。',
+                    '• Local-Only Storage: FitKeep requires no account or cloud sign-in. Your profile (nickname, avatar, gender, height, weight), daily goals, and synced wearable health/workout records stay strictly on your device and are never uploaded, sold, or shared.',
                   ),
                 ),
                 HintText(
                   DisplayLabels.t(
-                    '2. 蓝牙权限仅用于扫描、连接您的智能手表、智能戒指或无屏手环，并同步时间、健康数据与提醒设置。',
-                    '2. Bluetooth permissions are used solely to discover, connect, and sync time, health records, and reminders with your wearable devices.',
+                    '• 权限与无追踪声明：蓝牙权限仅用于扫描、连接附近穿戴设备并同步时间、健康数据与提醒设置；相册选择仅在您更换本地头像时使用。本应用不含第三方广告或跨应用追踪。',
+                    '• Permissions & No Tracking: Bluetooth is used solely to discover, connect, and sync nearby wearable devices; photo selection is only used for choosing a local avatar. FitKeep contains no third-party ads or cross-app tracking.',
                   ),
                 ),
                 HintText(
                   DisplayLabels.t(
-                    '3. 您可随时在设备管理页面解除绑定或清除设备数据。',
-                    '3. You can unbind a device or clear device data at any time from Device Management.',
+                    '• 联系我们：迦沃科技（深圳）有限公司 · https://next.wo-smart.com/index.html',
+                    '• Contact: Jiawo Technology (Shenzhen) Co., Ltd. · https://next.wo-smart.com/index.html',
                   ),
                 ),
               ],

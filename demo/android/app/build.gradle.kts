@@ -43,8 +43,8 @@ android {
         applicationId = "com.wosmart.ble.demo"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.3.0"
+        versionCode = 3
+        versionName = "1.3.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -100,7 +100,7 @@ dependencies {
     if (useLocalAar) {
         implementation(files("${rootProject.projectDir}/../../libs/android/ws-ble-sdk-android.aar"))
     } else {
-        implementation("com.wosmart:ws-ble-sdk-android:1.2.6")
+        implementation("com.wosmart:ws-ble-sdk-android:1.3.1")
     }
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")

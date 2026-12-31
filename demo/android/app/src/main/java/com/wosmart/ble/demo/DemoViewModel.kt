@@ -254,7 +254,7 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
                 .filter { it.deviceId !in seen }
                 .sortedByDescending { it.rssi }
             result.addAll(newlyFound)
-            return result.take(40)
+            return result.take(120)
         }
     }
 
@@ -1349,19 +1349,30 @@ class DemoViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun pushTestMessage() {
+    fun pushMessage(
+        channel: WSAppChannel? = null,
+        title: String = "FitKeep",
+        body: String,
+    ) {
         viewModelScope.launch {
             val session = requireReadySession() ?: return@launch
-            val channel = _ui.value.supportedChannels.firstOrNull() ?: WSAppChannel.other
+            if (session.capabilities?.notifications != true) {
+                toast(DisplayLabels.t("当前设备不支持消息通知", "Notifications are not supported by this device"))
+                return@launch
+            }
+            val resolvedChannel = channel ?: _ui.value.supportedChannels.firstOrNull() ?: WSAppChannel.other
+            val cleanTitle = DisplayLabels.sanitizeText(title) ?: "FitKeep"
+            val cleanBody = DisplayLabels.sanitizeText(body)
+                ?: DisplayLabels.t("您有一条新的设备提醒", "You have a new device reminder")
             val message = WSAppMessage(
                 messageId = (System.currentTimeMillis() % Int.MAX_VALUE).toInt(),
-                channel = channel,
-                title = "FitKeep",
-                body = DisplayLabels.t("这是一条来自 FitKeep 的测试通知", "This is a test notification from FitKeep"),
+                channel = resolvedChannel,
+                title = cleanTitle,
+                body = cleanBody,
                 timestampSec = System.currentTimeMillis() / 1000,
             )
             if (logged("pushMessage") { session.interact.pushMessage(message) } != null) {
-                toast(DisplayLabels.t("已推送测试通知", "Test notification pushed"))
+                toast(DisplayLabels.t("消息已推送至手表", "Message sent to watch"))
             }
         }
     }

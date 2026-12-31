@@ -30,6 +30,18 @@ struct CategoryWorkspaceView: View {
             syncActiveSessionIfNeeded(activeSession)
         }
         .onAppear {
+            #if DEBUG
+            let args = ProcessInfo.processInfo.arguments
+            if let tabIdx = args.firstIndex(of: "-screenshotTab"), tabIdx + 1 < args.count {
+                switch args[tabIdx + 1].lowercased() {
+                case "health": subIndexByCategory[.watch] = 0
+                case "measure": subIndexByCategory[.watch] = 1
+                case "sport": subIndexByCategory[.watch] = 2
+                case "settings": subIndexByCategory[.watch] = 3
+                default: break
+                }
+            }
+            #endif
             syncActiveSessionIfNeeded(activeSession)
         }
         .sheet(isPresented: $showSportPicker) {

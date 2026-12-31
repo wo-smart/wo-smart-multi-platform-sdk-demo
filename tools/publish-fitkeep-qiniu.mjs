@@ -183,6 +183,22 @@ async function main() {
     contentType: 'text/html; charset=utf-8',
   });
   console.log(`     ✓ ${domain}/${htmlKey}`);
+
+  const privacyPath = path.join(ROOT, 'assets/download/privacy.html');
+  if (fs.existsSync(privacyPath)) {
+    const privacyKey = `${prefix}/privacy.html`;
+    console.log(`  -> Uploading ${privacyKey}...`);
+    await uploadFile({
+      uploadHost,
+      ak,
+      sk,
+      bucket,
+      key: privacyKey,
+      filePath: privacyPath,
+      contentType: 'text/html; charset=utf-8',
+    });
+    console.log(`     ✓ ${domain}/${privacyKey}`);
+  }
   console.log('\nDone! Share URL:', `${domain}/${htmlKey}`);
 }
 

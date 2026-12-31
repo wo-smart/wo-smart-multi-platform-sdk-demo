@@ -29,6 +29,8 @@ struct DeviceSettingsMenuContent: View {
     let onOpenSettingsPage: (DeviceSettingsSubPage) -> Void
     let onOpenProfilePage: () -> Void
 
+    @State private var showPushSheet = false
+
     var body: some View {
         let _ = controller.ui.isEnglish
         let caps = controller.ui.capabilities
@@ -86,7 +88,7 @@ struct DeviceSettingsMenuContent: View {
                             iconColor: palette.violet,
                             iconBackground: palette.violetSoft,
                             title: DisplayLabels.t("消息通知与交互", "Notifications & Interaction"),
-                            subtitle: DisplayLabels.t("应用提醒渠道开关与测试通知", "Notification channels & test alert"),
+                            subtitle: DisplayLabels.t("应用提醒渠道开关与消息推送", "Notification channels & message push"),
                             identifier: "settings_menu_notifications"
                         ) { onOpenSettingsPage(.notifications) }
                     }
@@ -125,6 +127,10 @@ struct DeviceSettingsMenuContent: View {
                 ))
             }
         }
+        .sheet(isPresented: $showPushSheet) {
+            MessagePushSheet(isPresented: $showPushSheet)
+                .environmentObject(controller)
+        }
     }
 
     @ViewBuilder
@@ -161,13 +167,13 @@ struct DeviceSettingsMenuContent: View {
                 ) { Task { await controller.setCameraMode(!controller.ui.cameraMode) } }
 
                 tile(
-                    DisplayLabels.t("消息推送", "Test Alert"),
+                    DisplayLabels.t("消息推送", "Message Push"),
                     caps?.notifications == true
-                        ? DisplayLabels.t("发送测试通知到手表", "Send test notification")
+                        ? DisplayLabels.t("向手表发送消息提醒", "Send a message alert to watch")
                         : DisplayLabels.t("当前设备不支持", "Unsupported"),
                     enabled: caps?.notifications == true,
                     identifier: "push_message_tile"
-                ) { Task { await controller.pushTestMessage() } }
+                ) { showPushSheet = true }
             }
 
         case .ring:
@@ -252,6 +258,7 @@ struct DeviceSettingsDetailView: View {
     let onBack: () -> Void
 
     @State private var showAlarmSheet = false
+    @State private var showPushSheet = false
     @State private var alarmTime = Calendar.current.date(bySettingHour: 8, minute: 30, second: 0, of: Date()) ?? Date()
     @State private var alarmRepeatMask = 0x3e
     @State private var alarmLabel = ""
@@ -286,6 +293,10 @@ struct DeviceSettingsDetailView: View {
         .background(palette.canvas.ignoresSafeArea())
         .sheet(isPresented: $showAlarmSheet) {
             addAlarmSheet
+        }
+        .sheet(isPresented: $showPushSheet) {
+            MessagePushSheet(isPresented: $showPushSheet)
+                .environmentObject(controller)
         }
         .task {
             switch page {
@@ -481,8 +492,10 @@ struct DeviceSettingsDetailView: View {
                     DisplayLabels.t("消息通知与交互", "Notifications"),
                     DisplayLabels.t("管理设备接收的应用提醒渠道", "Manage app notification channels")
                 ) {
-                    WSButton(DisplayLabels.t("测试通知", "Test"), tone: .soft, compact: true) {
-                        Task { await controller.pushTestMessage() }
+                    if controller.ui.capabilities?.notifications == true {
+                        WSButton(DisplayLabels.t("发送消息", "Send"), tone: .soft, compact: true, identifier: "notifications_send_message_button") {
+                            showPushSheet = true
+                        }
                     }
                 }
                 if controller.ui.capabilities?.notifications != true {
@@ -645,5 +658,102 @@ struct DeviceSettingsDetailView: View {
         return order.filter { (m & (1 << $0.0)) != 0 }
             .map(\.1)
             .joined(separator: DisplayLabels.isEnglish ? ", " : "、")
+    }
+}
+
+// MARK: - Message Push Composer Sheet
+
+private struct MessagePushSheet: View {
+    @EnvironmentObject private var controller: DemoController
+    @Binding var isPresented: Bool
+
+    @State private var selectedChannel: WSAppChannel = .other
+    @State private var title: String = "FitKeep"
+    @State private var bodyText: String = ""
+
+    private var availableChannels: [WSAppChannel] {
+        let sorted = Array(controller.ui.supportedChannels).sorted { $0.rawValue < $1.rawValue }
+        return sorted.isEmpty ? [.other] : sorted
+    }
+
+    private var quickTemplates: [String] {
+        [
+            DisplayLabels.t("记得按时喝水，保持活力", "Time to drink water and stay hydrated"),
+            DisplayLabels.t("日程提醒：会议即将开始", "Schedule reminder: meeting starts soon"),
+            DisplayLabels.t("久坐提醒：起身活动一下吧", "Stand up and stretch for a minute"),
+        ]
+    }
+
+    var body: some View {
+        let _ = controller.ui.isEnglish
+        NavigationView {
+            Form {
+                if availableChannels.count > 1 {
+                    Section(DisplayLabels.t("消息渠道", "Channel")) {
+                        Picker(DisplayLabels.t("应用渠道", "App Channel"), selection: $selectedChannel) {
+                            ForEach(availableChannels, id: \.self) { channel in
+                                Text(DisplayLabels.channel(channel)).tag(channel)
+                            }
+                        }
+                    }
+                }
+
+                Section(DisplayLabels.t("消息内容", "Message")) {
+                    TextField(DisplayLabels.t("标题（默认 FitKeep）", "Title (default FitKeep)"), text: $title)
+                        .accessibilityIdentifier("push_message_title_field")
+                    TextField(DisplayLabels.t("输入要推送到手表的提醒内容", "Enter message content for watch"), text: $bodyText)
+                        .accessibilityIdentifier("push_message_body_field")
+                }
+
+                Section(DisplayLabels.t("常用快捷提醒", "Quick Reminders")) {
+                    ForEach(quickTemplates, id: \.self) { template in
+                        Button {
+                            bodyText = template
+                        } label: {
+                            HStack {
+                                Text(template)
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.primary)
+                                Spacer()
+                                if bodyText == template {
+                                    Image(systemName: "checkmark")
+                                        .foregroundColor(.accentColor)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(DisplayLabels.t("消息推送", "Message Push"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(DisplayLabels.t("取消", "Cancel")) {
+                        isPresented = false
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(DisplayLabels.t("发送", "Send")) {
+                        let sendTitle = title
+                        let sendBody = bodyText
+                        let sendChannel = selectedChannel
+                        isPresented = false
+                        Task {
+                            await controller.pushMessage(channel: sendChannel, title: sendTitle, body: sendBody)
+                        }
+                    }
+                    .disabled(bodyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("push_message_send_button")
+                }
+            }
+            .onAppear {
+                if let first = availableChannels.first {
+                    selectedChannel = first
+                }
+                if bodyText.isEmpty {
+                    bodyText = quickTemplates.first ?? ""
+                }
+            }
+        }
     }
 }

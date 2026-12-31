@@ -1236,23 +1236,30 @@ class WSBleDemoController extends ChangeNotifier {
     _emit(_ui.copyWith(notificationConfig: next));
   }
 
-  Future<void> pushTestMessage() async {
+  Future<void> pushMessage({
+    WSAppChannel? channel,
+    String title = 'FitKeep',
+    required String body,
+  }) async {
     final session = _requireReadySession();
     if (session == null) return;
     if (session.capabilities?.notifications != true) {
-      toast('当前设备不支持消息通知');
+      toast(DisplayLabels.t('当前设备不支持消息通知', 'Notifications are not supported'));
       return;
     }
-    final channel = _ui.supportedChannels.isEmpty ? WSAppChannel.other : _ui.supportedChannels.first;
+    final resolvedChannel = channel ?? (_ui.supportedChannels.isEmpty ? WSAppChannel.other : _ui.supportedChannels.first);
+    final cleanTitle = DisplayLabels.sanitizeText(title) ?? 'FitKeep';
+    final cleanBody = DisplayLabels.sanitizeText(body) ??
+        DisplayLabels.t('您有一条新的设备提醒', 'You have a new device reminder');
     final message = WSAppMessage(
       messageId: DateTime.now().millisecondsSinceEpoch % 0x7fffffff,
-      channel: channel,
-      title: 'FitKeep',
-      body: DisplayLabels.t('这是一条 FitKeep 测试通知', 'This is a FitKeep test notification'),
+      channel: resolvedChannel,
+      title: cleanTitle,
+      body: cleanBody,
       timestampSec: DateTime.now().millisecondsSinceEpoch ~/ 1000,
     );
     if (await _logged('pushMessage', () => session.interact.pushMessage(message)) != null) {
-      toast('已推送测试通知');
+      toast(DisplayLabels.t('消息已推送至手表', 'Message sent to watch'));
     }
   }
 
@@ -1404,7 +1411,7 @@ class WSBleDemoController extends ChangeNotifier {
     final newlyFound = latestById.values.where((d) => !seen.contains(d.deviceId)).toList()
       ..sort((a, b) => b.rssi.compareTo(a.rssi));
     result.addAll(newlyFound);
-    return result.length > 40 ? result.sublist(0, 40) : result;
+    return result.length > 120 ? result.sublist(0, 120) : result;
   }
 
   void _publishScan(List<WSScanDevice> devices) {

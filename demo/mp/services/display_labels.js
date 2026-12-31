@@ -181,43 +181,56 @@ export function sportRunStateLabel(state, locale = 'zh') {
   }
 }
 
+const ERROR_MESSAGE_MAP = {
+  NOT_INITIALIZED: { zh: '蓝牙服务尚未准备就绪，请稍后重试或重新打开应用。', en: 'Bluetooth service is not ready yet. Please try again.' },
+  CLIENT_DISPOSED: { zh: '蓝牙服务已停止，请重新打开应用。', en: 'Bluetooth service has stopped. Please reopen the app.' },
+  SESSION_DISPOSED: { zh: '设备连接已关闭，请重新扫描并连接。', en: 'Device connection was closed. Please scan and reconnect.' },
+  SESSION_LIMIT_REACHED: { zh: '已达到同时连接设备数量上限，请先断开一台设备。', en: 'Maximum connected devices reached. Disconnect one first.' },
+  NOT_CONNECTED: { zh: '设备尚未连接，请先连接蓝牙设备。', en: 'Device is not connected. Please connect first.' },
+  NOT_READY: { zh: '设备正在准备中，请等待连接就绪后再试。', en: 'Device is still getting ready. Please wait a moment.' },
+  BLE_UNSUPPORTED: { zh: '当前手机不支持低功耗蓝牙。', en: 'This device does not support Bluetooth Low Energy.' },
+  BLE_POWERED_OFF: { zh: '系统蓝牙已关闭，请先开启蓝牙后再试。', en: 'Bluetooth is turned off. Please turn it on and retry.' },
+  BLUETOOTH_OFF: { zh: '系统蓝牙已关闭，请先开启蓝牙后再试。', en: 'Bluetooth is turned off. Please turn it on and retry.' },
+  BLE_UNAUTHORIZED: { zh: '缺少蓝牙权限，请在系统设置中开启授权后重试。', en: 'Bluetooth permission is required. Enable it in Settings.' },
+  BLUETOOTH_UNAUTHORIZED: { zh: '缺少蓝牙权限，请在系统设置中开启授权后重试。', en: 'Bluetooth permission is required. Enable it in Settings.' },
+  DEVICE_IN_USE: { zh: '设备正忙，请稍后重试。', en: 'The device is currently busy. Please try again shortly.' },
+  CONNECT_TIMEOUT: { zh: '连接超时，请靠近设备并确认电量充足后重试。', en: 'Connection timed out. Keep the device close and retry.' },
+  CONNECT_CANCELLED: { zh: '已取消连接。', en: 'Connection cancelled.' },
+  GATT_SETUP_FAILED: { zh: '设备蓝牙通信初始化失败，请重新连接。', en: 'Failed to set up device communication. Please reconnect.' },
+  TRANSPORT_DISCONNECTED: { zh: '设备蓝牙已断开，请重新连接后再试。', en: 'Bluetooth disconnected. Please reconnect your device.' },
+  AUTH_REJECTED: { zh: '设备配对验证未通过，请按提示确认绑定或检查连接密码。', en: 'Device verification failed. Confirm pairing or check passcode.' },
+  BIND_CONFIRM_TIMEOUT: { zh: '等待设备端确认超时，请在设备上点击确认后重试。', en: 'Timed out waiting for confirmation on the device.' },
+  CONFIRMATION_REQUIRED: { zh: '该操作需要二次确认后才能执行。', en: 'Please confirm this action before continuing.' },
+  INVALID_ARGUMENT: { zh: '输入内容格式有误或超出范围，请检查后重试。', en: 'Invalid input value. Please check and try again.' },
+  FEATURE_NOT_SUPPORTED: { zh: '当前设备不支持此功能。', en: 'This feature is not supported by the current device.' },
+  SDK_NOT_IMPLEMENTED: { zh: '当前版本暂不支持此功能，敬请期待后续更新。', en: 'This feature is not available in the current version yet.' },
+  QUEUE_FULL: { zh: '操作过于频繁，请稍后再试。', en: 'Too many requests at once. Please try again in a moment.' },
+  WRITE_FAILED: { zh: '指令发送失败，请靠近设备后重试。', en: 'Failed to send command. Keep the device close and retry.' },
+  L1_ACK_TIMEOUT: { zh: '设备响应超时，请靠近设备后重试。', en: 'Device did not respond in time. Please try again.' },
+  DEVICE_NACK_OR_BUSY: { zh: '设备当前忙碌（如充电中或运动中），请稍后重试。', en: 'Device is busy (e.g. charging or in a workout). Try later.' },
+  REPLY_TIMEOUT: { zh: '等待设备回应超时，请重试。', en: 'Timed out waiting for device response. Please try again.' },
+  TIMEOUT: { zh: '设备响应超时，请靠近设备后重试。', en: 'Device response timed out. Please try again.' },
+  COMMAND_TIMEOUT: { zh: '设备响应超时，请靠近设备后重试。', en: 'Device response timed out. Please try again.' },
+  PROTOCOL_DECODE_ERROR: { zh: '设备数据读取异常，请重试或重新连接。', en: 'Could not read device data properly. Please retry.' },
+  SYNC_BUSY: { zh: '正在同步健康数据，请等待同步完成后再操作。', en: 'Health data is currently syncing. Please wait.' },
+  MEASURE_NOT_WORN: { zh: '未检测到佩戴，请正确佩戴并贴合皮肤后重试。', en: 'Device not detected on skin. Wear it snugly and retry.' },
+  MEASURE_CANCELLED_BY_DEVICE: { zh: '设备已取消本次测量。', en: 'Measurement was cancelled on the device.' },
+  MEASURE_FAILED: { zh: '本次测量未能完成，请保持静止并确认佩戴后重试。', en: 'Measurement failed. Keep still, check fit, and retry.' },
+  MEASURE_TIMEOUT: { zh: '测量超时，请保持佩戴贴合后重试。', en: 'Measurement timed out. Please check fit and retry.' },
+  STORAGE_IO_ERROR: { zh: '本地健康数据保存失败，请检查存储空间后重试。', en: 'Failed to save local health data. Check storage and retry.' },
+  COMMIT_HOOK_FAILED: { zh: '本地数据保存未完成，请重新同步。', en: 'Local data could not be saved. Please sync again.' },
+};
+
 export function formatError(err, locale = 'zh') {
   const en = locale === 'en';
-  if (!err) return en ? 'Operation failed, please retry' : '操作失败，请重试';
-  const code = err.code ?? err.errorCode;
-  switch (code) {
-    case WSErrorCode.MEASURE_NOT_WORN:
-    case 'MEASURE_NOT_WORN':
-      return en ? 'Please wear the device properly and retry' : '请正确佩戴设备后重试测量';
-    case WSErrorCode.MEASURE_CANCELLED_BY_DEVICE:
-    case 'MEASURE_CANCELLED_BY_DEVICE':
-      return en ? 'Measurement stopped by device' : '设备已取消本次测量';
-    case WSErrorCode.NOT_READY:
-    case 'NOT_READY':
-      return en ? 'Device is not ready, check connection' : '设备尚未就绪，请检查连接状态';
-    case WSErrorCode.FEATURE_NOT_SUPPORTED:
-    case 'FEATURE_NOT_SUPPORTED':
-      return en ? 'Feature not supported by this device' : '当前设备不支持该能力';
-    case WSErrorCode.BLUETOOTH_OFF:
-    case 'BLUETOOTH_OFF':
-      return en ? 'Bluetooth is powered off' : '系统蓝牙未开启，请先打开蓝牙';
-    case WSErrorCode.BLUETOOTH_UNAUTHORIZED:
-    case 'BLUETOOTH_UNAUTHORIZED':
-      return en ? 'Bluetooth permission required' : '未授予小程序蓝牙权限，请在设置中开启';
-    case WSErrorCode.SYNC_BUSY:
-    case 'SYNC_BUSY':
-      return en ? 'Health sync in progress, please wait' : '健康数据同步进行中，请稍候再试';
-    case WSErrorCode.CONFIRMATION_REQUIRED:
-    case 'CONFIRMATION_REQUIRED':
-      return en ? 'User confirmation required' : '高危操作需要用户二次确认';
-    case WSErrorCode.TIMEOUT:
-    case WSErrorCode.COMMAND_TIMEOUT:
-    case 'TIMEOUT':
-    case 'COMMAND_TIMEOUT':
-      return en ? 'Device response timed out, please retry' : '设备响应超时，请靠近设备后重试';
-    default:
-      return sanitizeText(err.message) || (en ? `Failed (${code ?? 'UNKNOWN'})` : `操作失败 (${code ?? 'UNKNOWN'})`);
-  }
+  if (!err) return en ? 'Action could not be completed. Please retry.' : '操作未能完成，请稍后重试。';
+  const rawCode = err.codeName ?? err.code ?? err.errorCode;
+  const key = typeof rawCode === 'string'
+    ? rawCode
+    : Object.keys(WSErrorCode || {}).find((k) => WSErrorCode[k] === rawCode);
+  const hit = key ? ERROR_MESSAGE_MAP[key] : null;
+  if (hit) return en ? hit.en : hit.zh;
+  return en ? 'Action could not be completed. Please retry or reconnect.' : '操作未能完成，请重试或重新连接设备。';
 }
 
 export function formatTimeShort(tsSec) {
