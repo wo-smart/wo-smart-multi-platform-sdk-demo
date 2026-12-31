@@ -19,7 +19,7 @@ import QRCode from 'qrcode';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
-const TARGET_URL = 'https://config.wo-smart.com/fitkeep/index.html';
+const TARGET_URL = 'https://config.wo-smart.com/fitkeep/index.html?v=2';
 const ICON_PATH = path.join(ROOT, 'assets', 'fitkeep-icon.png');
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
