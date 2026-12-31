@@ -396,9 +396,48 @@ private fun NotificationsSettingsPage(state: DemoUiState, vm: DemoViewModel) {
         } else if (!caps.notifications) {
             HintText(DisplayLabels.t("当前设备不支持消息通知提醒。", "This device does not support message notifications."))
         } else {
+            var showPushDialog by remember { mutableStateOf(false) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 WsButton(DisplayLabels.t("刷新渠道", "Refresh"), { vm.loadNotifications() }, Modifier.weight(1f), WsButtonTone.Soft, compact = true)
-                WsButton(DisplayLabels.t("发送测试通知", "Test Push"), { vm.pushTestMessage() }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
+                WsButton(DisplayLabels.t("发送消息", "Send Message"), { showPushDialog = true }, Modifier.weight(1f), WsButtonTone.Subtle, compact = true)
+            }
+            if (showPushDialog) {
+                var pushTitle by remember { mutableStateOf("FitKeep") }
+                var pushBody by remember { mutableStateOf(DisplayLabels.t("记得按时喝水，保持活力", "Time to drink water and stay hydrated")) }
+                AlertDialog(
+                    onDismissRequest = { showPushDialog = false },
+                    title = { Text(DisplayLabels.t("消息推送", "Message Push")) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = pushTitle,
+                                onValueChange = { pushTitle = it },
+                                label = { Text(DisplayLabels.t("标题", "Title")) },
+                                singleLine = true,
+                            )
+                            OutlinedTextField(
+                                value = pushBody,
+                                onValueChange = { pushBody = it },
+                                label = { Text(DisplayLabels.t("消息内容", "Message")) },
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        WsButton(
+                            DisplayLabels.t("发送", "Send"),
+                            onClick = {
+                                if (pushBody.isNotBlank()) {
+                                    vm.pushMessage(title = pushTitle, body = pushBody)
+                                    showPushDialog = false
+                                }
+                            },
+                            compact = true,
+                        )
+                    },
+                    dismissButton = {
+                        WsButton(DisplayLabels.t("取消", "Cancel"), { showPushDialog = false }, tone = WsButtonTone.Subtle, compact = true)
+                    },
+                )
             }
             state.notificationConfig?.let { config ->
                 SettingToggleRow(

@@ -24,20 +24,30 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wosmart.ble.sdk.generated.WSDeviceType
 import com.wosmart.ble.demo.DemoUiState
 import com.wosmart.ble.demo.DemoViewModel
 import com.wosmart.ble.demo.HighRiskAction
@@ -275,6 +285,60 @@ private fun DeviceSessionCard(
     }
 }
 
+private enum class ScanDeviceTypeFilter {
+    ALL,
+    WATCH,
+    RING,
+    SCREENLESS_BAND,
+    GLASSES,
+    ;
+
+    fun icon(): String = when (this) {
+        ALL -> ""
+        WATCH -> "⌚"
+        RING -> "💍"
+        SCREENLESS_BAND -> "〰️"
+        GLASSES -> "👓"
+    }
+
+    fun title(): String = when (this) {
+        ALL -> DisplayLabels.t("全部", "All")
+        WATCH -> DisplayLabels.t("手表", "Watch")
+        RING -> DisplayLabels.t("戒指", "Ring")
+        SCREENLESS_BAND -> DisplayLabels.t("无屏手环", "Band")
+        GLASSES -> DisplayLabels.t("眼镜", "Glasses")
+    }
+
+    fun matches(type: WSDeviceType): Boolean = when (this) {
+        ALL -> true
+        WATCH -> type == WSDeviceType.watch || type == WSDeviceType.band
+        RING -> type == WSDeviceType.ring
+        SCREENLESS_BAND -> type == WSDeviceType.screenlessBand
+        GLASSES -> type == WSDeviceType.glasses
+    }
+}
+
+private fun filterScanDevices(
+    devices: List<WSScanDevice>,
+    typeFilter: ScanDeviceTypeFilter,
+    nameQuery: String,
+    hideUnnamed: Boolean,
+): List<WSScanDevice> {
+    val q = nameQuery.trim().lowercase()
+    return devices.filter { device ->
+        val cleanName = DisplayLabels.sanitizeText(device.name)
+        if (hideUnnamed && cleanName == null) return@filter false
+        if (!typeFilter.matches(device.deviceType)) return@filter false
+        if (q.isNotEmpty()) {
+            val nameHit = cleanName?.lowercase()?.contains(q) == true
+            val macHit = device.mac?.lowercase()?.contains(q) == true
+            val idHit = device.deviceId.lowercase().contains(q)
+            if (!nameHit && !macHit && !idHit) return@filter false
+        }
+        true
+    }
+}
+
 @Composable
 fun ScanDeviceList(
     devices: List<WSScanDevice>,
@@ -282,12 +346,119 @@ fun ScanDeviceList(
     onConnect: (WSScanDevice) -> Unit,
 ) {
     val palette = LocalWsPalette.current
+    var nameQuery by remember { mutableStateOf("") }
+    var typeFilter by remember { mutableStateOf(ScanDeviceTypeFilter.ALL) }
+    var hideUnnamed by remember { mutableStateOf(true) }
+
+    val visibleTypes = remember(devices, typeFilter) {
+        val hasGlasses = devices.any { it.deviceType == WSDeviceType.glasses }
+        if (hasGlasses || typeFilter == ScanDeviceTypeFilter.GLASSES) {
+            ScanDeviceTypeFilter.entries
+        } else {
+            listOf(
+                ScanDeviceTypeFilter.ALL,
+                ScanDeviceTypeFilter.WATCH,
+                ScanDeviceTypeFilter.RING,
+                ScanDeviceTypeFilter.SCREENLESS_BAND,
+            )
+        }
+    }
+    val filteredDevices = remember(devices, typeFilter, nameQuery, hideUnnamed) {
+        filterScanDevices(devices, typeFilter, nameQuery, hideUnnamed)
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            if (scanning) DisplayLabels.t("正在扫描…", "Scanning…") else DisplayLabels.t("扫描已停止", "Scan Stopped"),
-            color = palette.text2,
-            fontSize = 12.sp,
+        OutlinedTextField(
+            value = nameQuery,
+            onValueChange = { nameQuery = it },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            placeholder = {
+                Text(
+                    DisplayLabels.t("搜索设备名称或 MAC", "Filter by device name or MAC"),
+                    fontSize = 13.sp,
+                )
+            },
+            leadingIcon = {
+                Icon(Icons.Default.Search, contentDescription = null, tint = palette.text3, modifier = Modifier.size(18.dp))
+            },
+            trailingIcon = if (nameQuery.isNotEmpty()) {
+                {
+                    IconButton(onClick = { nameQuery = "" }) {
+                        Icon(Icons.Default.Close, contentDescription = null, tint = palette.text3, modifier = Modifier.size(18.dp))
+                    }
+                }
+            } else null,
         )
+
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(visibleTypes) { item ->
+                val selected = typeFilter == item
+                val count = filterScanDevices(devices, item, nameQuery, hideUnnamed).size
+                Row(
+                    Modifier
+                        .clip(CircleShape)
+                        .background(if (selected) palette.primary else palette.card)
+                        .border(1.dp, if (selected) Color.Transparent else palette.border, CircleShape)
+                        .clickable { typeFilter = item }
+                        .padding(horizontal = 11.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (item.icon().isNotEmpty()) {
+                        Text(item.icon(), fontSize = 12.sp)
+                    }
+                    Text(
+                        item.title(),
+                        color = if (selected) Color.White else palette.text1,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    if (count > 0) {
+                        Text(
+                            "$count",
+                            color = if (selected) Color.White else palette.text2,
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(if (selected) Color.White.copy(alpha = 0.22f) else palette.subtle)
+                                .padding(horizontal = 5.dp, vertical = 1.dp),
+                        )
+                    }
+                }
+            }
+        }
+
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                if (scanning) {
+                    DisplayLabels.t("正在扫描… 显示 ${filteredDevices.size}/${devices.size} 台", "Scanning… ${filteredDevices.size}/${devices.size} shown")
+                } else {
+                    DisplayLabels.t("已停止 · 显示 ${filteredDevices.size}/${devices.size} 台", "Stopped · ${filteredDevices.size}/${devices.size} shown")
+                },
+                color = palette.text2,
+                fontSize = 12.sp,
+            )
+            Text(
+                "${if (hideUnnamed) "✓ " else ""}${DisplayLabels.t("隐藏未命名", "Named Only")}",
+                color = if (hideUnnamed) palette.primary else palette.text2,
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(if (hideUnnamed) palette.primarySoft else palette.card)
+                    .border(1.dp, if (hideUnnamed) Color.Transparent else palette.border, CircleShape)
+                    .clickable { hideUnnamed = !hideUnnamed }
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+            )
+        }
+
         if (devices.isEmpty()) {
             HintText(
                 DisplayLabels.t(
@@ -295,12 +466,37 @@ fun ScanDeviceList(
                     "No devices found yet. Ensure your device is advertising nearby.",
                 ),
             )
+        } else if (filteredDevices.isEmpty()) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                HintText(
+                    DisplayLabels.t(
+                        "已发现 ${devices.size} 台附近设备，当前筛选条件下无匹配项。",
+                        "${devices.size} nearby device(s) found, none match current filters.",
+                    ),
+                )
+                WsButton(
+                    DisplayLabels.t("清除全部筛选", "Reset Filters"),
+                    onClick = {
+                        typeFilter = ScanDeviceTypeFilter.ALL
+                        nameQuery = ""
+                        hideUnnamed = false
+                    },
+                    tone = WsButtonTone.Soft,
+                    compact = true,
+                )
+            }
         } else {
             LazyColumn(
                 Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(devices, key = { it.deviceId }) { device ->
+                items(filteredDevices, key = { it.deviceId }) { device ->
                     val cat = DeviceCategory.fromDeviceType(device.deviceType)
                     Row(
                         Modifier
@@ -326,15 +522,30 @@ fun ScanDeviceList(
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Text(
+                                    DisplayLabels.displayText(device.name, DisplayLabels.t("未命名设备", "Unnamed Device")),
+                                    color = palette.text1,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp,
+                                )
+                                Text(
+                                    DisplayLabels.deviceType(device.deviceType),
+                                    color = palette.primary,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier
+                                        .clip(CircleShape)
+                                        .background(palette.primarySoft)
+                                        .padding(horizontal = 6.dp, vertical = 1.dp),
+                                )
+                            }
                             Text(
-                                DisplayLabels.displayText(device.name, DisplayLabels.t("未命名设备", "Unnamed Device")),
-                                color = palette.text1,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp,
-                            )
-                            Text(
-                                "${device.mac ?: device.deviceId} · ${device.rssi} dBm · ${DisplayLabels.vendor(device.vendor)} ${DisplayLabels.deviceType(device.deviceType)}",
+                                "${device.mac ?: device.deviceId} · ${device.rssi} dBm",
                                 color = palette.text2,
                                 fontSize = 11.5.sp,
                             )

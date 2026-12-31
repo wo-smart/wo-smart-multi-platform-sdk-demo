@@ -100,8 +100,8 @@ fun SettingsTab(state: DemoUiState, vm: DemoViewModel, scrollable: Boolean = tru
             ) { vm.setCameraMode(!state.cameraMode) }
             InteractTile(
                 "💬",
-                DisplayLabels.t("测试消息推送", "Test Push"),
-                DisplayLabels.t("向设备推送一条测试通知", "Send a test notification to device"),
+                DisplayLabels.t("消息推送", "Message Push"),
+                DisplayLabels.t("向设备发送消息提醒", "Send a message alert to device"),
                 false,
                 Modifier.weight(1f),
             ) {
@@ -110,7 +110,7 @@ fun SettingsTab(state: DemoUiState, vm: DemoViewModel, scrollable: Boolean = tru
                 } else if (caps?.notifications != true) {
                     vm.showHint(DisplayLabels.t("当前设备不支持消息通知", "Notifications are not supported by this device"))
                 } else {
-                    vm.pushTestMessage()
+                    vm.pushMessage(body = DisplayLabels.t("记得按时喝水，保持活力", "Time to drink water and stay hydrated"))
                 }
             }
         }

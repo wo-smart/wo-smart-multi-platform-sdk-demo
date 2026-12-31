@@ -1000,8 +1000,8 @@ private fun WatchSettingsPane(
         ) { vm.setCameraMode(!state.cameraMode) }
         QuickActionTile(
             icon = "💬",
-            title = DisplayLabels.t("测试消息推送", "Test Push"),
-            subtitle = DisplayLabels.t("推送一条测试通知", "Send test notification"),
+            title = DisplayLabels.t("消息推送", "Message Push"),
+            subtitle = DisplayLabels.t("向手表发送消息提醒", "Send a message to watch"),
             active = false,
             modifier = Modifier.weight(1f),
         ) {
@@ -1010,7 +1010,7 @@ private fun WatchSettingsPane(
             } else if (caps?.notifications != true) {
                 vm.showHint(DisplayLabels.t("当前设备不支持消息通知", "Notifications are not supported by this device"))
             } else {
-                vm.pushTestMessage()
+                onOpenSettingsPage(DeviceSettingsPage.Notifications)
             }
         }
     }

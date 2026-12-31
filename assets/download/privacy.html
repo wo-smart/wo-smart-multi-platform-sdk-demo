@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F3F6FB" id="metaThemeColor" />
+  <link rel="icon" type="image/png" href="https://config.wo-smart.com/fitkeep/fitkeep-icon.png" />
+  <link rel="apple-touch-icon" href="https://config.wo-smart.com/fitkeep/fitkeep-icon.png" />
+  <title>FitKeep - 隐私政策 / Privacy Policy</title>
+  <style>
+    :root,
+    [data-theme="light"] {
+      --bg: #F3F6FB;
+      --card: #FFFFFF;
+      --subtle: #F1F5F9;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text1: #0F172A;
+      --text2: #475569;
+      --text3: #94A3B8;
+      --primary: #2563EB;
+      --primary-soft: rgba(37, 99, 235, 0.10);
+      --emerald: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --shadow-card: 0 10px 28px rgba(15, 23, 42, 0.05);
+    }
+
+    [data-theme="dark"] {
+      --bg: #090E1A;
+      --card: #121B2F;
+      --subtle: #1A2540;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text1: #F8FAFC;
+      --text2: #CBD5E1;
+      --text3: #64748B;
+      --primary: #3B82F6;
+      --primary-soft: rgba(59, 130, 246, 0.20);
+      --emerald: #34D399;
+      --emerald-soft: rgba(52, 211, 153, 0.16);
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text1);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.7;
+    }
+
+    body {
+      padding: 18px 16px calc(44px + env(safe-area-inset-bottom));
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text1);
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .brand-mini img {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: block;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text1);
+      font-size: 12px;
+      font-weight: 700;
+      height: 32px;
+      min-width: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .meta {
+      font-size: 12.5px;
+      color: var(--text3);
+      margin-bottom: 12px;
+    }
+
+    .summary {
+      font-size: 14px;
+      color: var(--text2);
+      background: var(--subtle);
+      border-radius: 14px;
+      padding: 13px 15px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    section h2 {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text1);
+      margin-bottom: 8px;
+    }
+
+    section p {
+      font-size: 14px;
+      color: var(--text2);
+      margin-bottom: 8px;
+    }
+
+    section p:last-child {
+      margin-bottom: 0;
+    }
+
+    ul {
+      padding-left: 20px;
+      margin: 6px 0 8px;
+      color: var(--text2);
+      font-size: 14px;
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+
+    .highlight-box {
+      border-left: 3px solid var(--primary);
+      background: var(--primary-soft);
+      padding: 12px 14px;
+      border-radius: 0 12px 12px 0;
+      font-size: 13.5px;
+      color: var(--text1);
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text3);
+      padding-top: 6px;
+    }
+
+    [data-lang-block] { display: none; }
+    [data-lang-block].active { display: block; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <a class="brand-mini" href="./index.html">
+        <img src="https://config.wo-smart.com/fitkeep/fitkeep-icon.png" alt="FitKeep" />
+        <span>FitKeep</span>
+      </a>
+      <div class="top-actions">
+        <button class="tool-btn" id="btnLang" onclick="toggleLang()" aria-label="Switch Language">EN</button>
+        <button class="tool-btn" id="btnTheme" onclick="toggleTheme()" aria-label="Toggle Theme"></button>
+      </div>
+    </header>
+
+    <!-- ==================== 中文版本 ==================== -->
+    <div data-lang-block="zh" id="blockZh">
+      <article class="hero">
+        <span class="badge">本地存储 · 无需账号 · 零云端上传</span>
+        <h1>FitKeep 隐私政策</h1>
+        <p class="meta">生效日期：2026 年 12 月 31 日 ｜ 更新日期：2026 年 12 月 31 日</p>
+        <div class="summary">
+          欢迎使用 <strong>FitKeep</strong>（涵盖 iOS App、Android App 及微信小程序）。我们非常重视您的个人隐私与数据安全。本应用采用<strong>纯本地化架构</strong>，无需注册或登录账号，您的个人资料与穿戴设备健康数据均仅保存在您本机设备中，不会上传至任何远程服务器，也不包含第三方广告或跨应用追踪。
+        </div>
+      </article>
+
+      <div class="card" style="margin-top: 14px;">
+        <section>
+          <h2>一、我们处理的数据范围及存储方式</h2>
+          <p>为向您提供智能手表、智能戒指、无屏手环等穿戴设备的连接、健康展示与日常设置服务，FitKeep 仅在您本机处理并保存以下数据：</p>
+          <ul>
+            <li><strong>个人基础资料（您主动填写）：</strong>昵称、头像图片、性别、出生年份、身高、体重以及每日步数/睡眠/热量目标。上述信息仅存储于您手机本地（如 iOS <code>UserDefaults</code> 与应用沙盒目录），用于计算 BMI 及在同步设备时校准步幅与消耗估算。</li>
+            <li><strong>穿戴设备健康与运动数据（仅通过蓝牙本地同步）：</strong>步数、距离、卡路里、睡眠分期、心率、血氧、血压、体温、压力、HRV 及运动记录。上述数据仅存储在本机数据库中，供您在 App 内查看趋势与历史记录。</li>
+            <li><strong>设备连接标识与配置：</strong>已连接蓝牙设备的名称、硬件标识及闹钟、提醒、单位等设备偏好设置，用于快速回连与同步配置。</li>
+          </ul>
+          <div class="highlight-box">
+            <strong>核心承诺：</strong>FitKeep 不会将您的个人资料、头像照片、蓝牙设备信息或任何健康/运动数据上传至我们的服务器或任何第三方服务器，也不会出售、出租或共享您的数据。
+          </div>
+        </section>
+
+        <section>
+          <h2>二、系统权限使用说明</h2>
+          <p>FitKeep 仅在您使用对应功能时向操作系统申请必要权限，您可以随时在系统设置中撤回授权：</p>
+          <ul>
+            <li><strong>蓝牙权限（<code>NSBluetoothAlwaysUsageDescription</code>）：</strong>用于扫描、连接您附近的智能穿戴设备，并与设备进行时间同步、健康数据读取、消息提醒及设备设置交互。拒绝此权限将无法连接硬件，但您仍可预览应用界面。</li>
+            <li><strong>相册选择（系统安全照片选择器）：</strong>仅在您主动进入「我的 → 个人资料与头像」更换本地头像时触发系统照片选择器，应用仅读取您选中的单张图片并保存在本地应用目录，不会访问您的整个相册，也不会上传图片。</li>
+            <li><strong>定位权限（仅限部分旧版 Android 系统蓝牙扫描要求）：</strong>在 iOS 端我们不申请地理位置权限；在部分 Android 版本中，系统要求蓝牙扫描配合位置权限，该权限仅用于发现附近蓝牙设备，不会收集或记录您的 GPS 轨迹。</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>三、第三方服务、广告与追踪说明</h2>
+          <p>FitKeep <strong>不接入</strong>任何第三方广告 SDK、数据分析 SDK 或跨应用行为追踪工具，不会请求 IDFA（广告标识符），也不会在不同应用或网站之间追踪您。</p>
+        </section>
+
+        <section>
+          <h2>四、数据管理、导出与删除</h2>
+          <p>您对本机保存的所有数据拥有完全控制权：</p>
+          <ul>
+            <li>您可以随时在「我的 → 个人资料与头像」中修改或清空个人资料与头像。</li>
+            <li>您可以随时在「设备管理」中解除设备绑定、断开连接或重置设备。</li>
+            <li>当您从手机中卸载 FitKeep 时，应用沙盒内存储的全部本地健康记录、个人资料与缓存数据将被操作系统彻底清除。</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>五、非医疗器械与健康免责声明</h2>
+          <p>FitKeep 及所连接的智能穿戴设备所展示的心率、血氧、血压、体温、睡眠、压力、HRV 等健康与运动数据<strong>仅供参考与日常健康管理使用，不构成任何医疗诊断、治疗或预防疾病的依据</strong>。如您感到身体不适，请及时咨询专业医疗机构或医生。</p>
+        </section>
+
+        <section>
+          <h2>六、未成年人保护</h2>
+          <p>FitKeep 不面向 13 周岁以下儿童定向收集个人信息。由于本应用无需账号且数据仅存于本机，如监护人希望清除设备中的本地记录，直接卸载应用即可彻底删除全部数据。</p>
+        </section>
+
+        <section>
+          <h2>七、隐私政策的更新与联系我们</h2>
+          <p>我们可能随着产品功能调整适时更新本隐私政策，更新后的版本将在本页面发布并标注最新更新日期。</p>
+          <p>如果您对本隐私政策或 FitKeep 的隐私保护有任何疑问、建议或技术支持需求，请通过以下方式联系我们：</p>
+          <ul>
+            <li><strong>开发主体：</strong>迦沃科技（深圳）有限公司</li>
+            <li><strong>支持邮箱：</strong><a href="mailto:support@wo-smart.com">support@wo-smart.com</a></li>
+            <li><strong>官方网站：</strong><a href="https://next.wo-smart.com/index.html" target="_blank" rel="noopener">https://next.wo-smart.com/index.html</a></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==================== English Version ==================== -->
+    <div data-lang-block="en" id="blockEn">
+      <article class="hero">
+        <span class="badge">Local-Only Storage · No Account · Zero Cloud Upload</span>
+        <h1>FitKeep Privacy Policy</h1>
+        <p class="meta">Effective Date: December 31, 2026 ｜ Last Updated: December 31, 2026</p>
+        <div class="summary">
+          Thank you for using <strong>FitKeep</strong> (iOS App, Android App, and WeChat Mini Program). Your privacy matters to us. FitKeep is designed with a <strong>100% local-first architecture</strong>: no account registration is required, your profile and wearable health records stay strictly on your device, and we never upload your data to remote servers or use third-party advertising or cross-app tracking.
+        </div>
+      </article>
+
+      <div class="card" style="margin-top: 14px;">
+        <section>
+          <h2>1. Information We Process &amp; How It Is Stored</h2>
+          <p>To connect your smart watch, smart ring, or screenless band and display health and workout trends, FitKeep processes and stores the following information exclusively on your local device:</p>
+          <ul>
+            <li><strong>Profile Information (User-Provided):</strong> Nickname, optional avatar image, gender, birth year, height, weight, and daily step/sleep/calorie goals. Stored locally (e.g., iOS <code>UserDefaults</code> and the app sandbox) to calculate BMI and calibrate wearable stride/calorie estimates.</li>
+            <li><strong>Wearable Health &amp; Workout Data (Synced via Local Bluetooth):</strong> Steps, distance, calories, sleep stages, heart rate, SpO2, blood pressure, temperature, stress, HRV, and workout sessions. Stored solely in the on-device database for charts and history review.</li>
+            <li><strong>Device Identifiers &amp; Preferences:</strong> Paired wearable name, Bluetooth identifier, alarms, notification toggles, and display preferences for seamless reconnection and settings sync.</li>
+          </ul>
+          <div class="highlight-box">
+            <strong>Our Core Commitment:</strong> FitKeep does NOT upload your profile, avatar photo, Bluetooth device identifiers, or health/fitness records to our servers or any third party. We never sell, rent, or share your personal data.
+          </div>
+        </section>
+
+        <section>
+          <h2>2. System Permissions</h2>
+          <p>FitKeep requests only the minimal permissions needed for core features, and you can revoke any permission at any time in system settings:</p>
+          <ul>
+            <li><strong>Bluetooth (<code>NSBluetoothAlwaysUsageDescription</code>):</strong> Used strictly to scan for, connect to, and exchange health/settings data with nearby wearable devices. If declined, you can still browse the app preview without hardware connection.</li>
+            <li><strong>Photo Selection (System Photo Picker):</strong> Triggered only when you tap to choose a local profile avatar under <em>Me → Profile &amp; Avatar</em>. Using the system picker, FitKeep accesses only the single image you select and saves it locally inside the app container without uploading it.</li>
+            <li><strong>Location (Legacy Android BLE Requirement Only):</strong> FitKeep does not request location permission on iOS. On older Android versions where the OS requires location permission for BLE scanning, it is used solely to discover nearby Bluetooth peripherals and never to track or store your GPS location.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>3. Third-Party Services, Ads &amp; Tracking</h2>
+          <p>FitKeep does <strong>not</strong> integrate third-party advertising SDKs, analytics trackers, or cross-app tracking frameworks. We do not request IDFA and do not track you across apps or websites.</p>
+        </section>
+
+        <section>
+          <h2>4. Your Control &amp; Data Deletion</h2>
+          <p>You remain in full control of all locally stored data at all times:</p>
+          <ul>
+            <li>Edit or clear your profile details and avatar anytime in <em>Me → Profile &amp; Avatar</em>.</li>
+            <li>Disconnect, unbind, or factory-reset a paired wearable anytime in <em>Device Management</em>.</li>
+            <li>Uninstalling FitKeep from your device permanently deletes all locally stored health records, profile data, and app settings.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>5. Non-Medical Disclaimer</h2>
+          <p>Health and fitness metrics displayed by FitKeep and connected wearables (such as heart rate, SpO2, blood pressure, temperature, sleep, stress, and HRV) are intended for <strong>general wellness and fitness purposes only</strong>. They are not intended for medical diagnosis, treatment, cure, or prevention of any disease. Please consult a qualified healthcare professional if you have medical concerns.</p>
+        </section>
+
+        <section>
+          <h2>6. Children's Privacy</h2>
+          <p>FitKeep does not knowingly collect personal information from children under 13. Because no cloud account is used and all data remains local, parents or guardians can permanently remove all app data at any time by uninstalling the app.</p>
+        </section>
+
+        <section>
+          <h2>7. Updates &amp; Contact Us</h2>
+          <p>We may update this Privacy Policy from time to time to reflect product improvements. Any changes will be posted on this page with an updated revision date.</p>
+          <p>If you have any questions about this Privacy Policy or need technical support for FitKeep, please contact us:</p>
+          <ul>
+            <li><strong>Developer:</strong> Jiawo Technology (Shenzhen) Co., Ltd.</li>
+            <li><strong>Support Email:</strong> <a href="mailto:support@wo-smart.com">support@wo-smart.com</a></li>
+            <li><strong>Website:</strong> <a href="https://next.wo-smart.com/index.html" target="_blank" rel="noopener">https://next.wo-smart.com/index.html</a></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <footer class="footer">© 2026 Wo-Smart · FitKeep</footer>
+  </main>
+
+  <script>
+    const SUN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>';
+    const MOON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+    const params = new URLSearchParams(window.location.search);
+    const paramLang = (params.get('lang') || '').toLowerCase();
+    let lang = paramLang === 'en' || paramLang === 'zh'
+      ? paramLang
+      : ((navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+    let manualTheme = false;
+
+    const colorSchemeQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('metaThemeColor').setAttribute('content', theme === 'dark' ? '#090E1A' : '#F3F6FB');
+      document.getElementById('btnTheme').innerHTML = theme === 'dark' ? SUN_SVG : MOON_SVG;
+    }
+
+    function initTheme() {
+      setTheme(colorSchemeQuery && colorSchemeQuery.matches ? 'dark' : 'light');
+      if (colorSchemeQuery && colorSchemeQuery.addEventListener) {
+        colorSchemeQuery.addEventListener('change', (e) => {
+          if (!manualTheme) setTheme(e.matches ? 'dark' : 'light');
+        });
+      }
+    }
+
+    function toggleTheme() {
+      manualTheme = true;
+      setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    }
+
+    function applyLang() {
+      const isZh = lang === 'zh';
+      document.documentElement.lang = isZh ? 'zh-CN' : 'en';
+      document.title = isZh ? 'FitKeep 隐私政策' : 'FitKeep Privacy Policy';
+      document.getElementById('btnLang').textContent = isZh ? 'EN' : '中';
+      document.getElementById('blockZh').classList.toggle('active', isZh);
+      document.getElementById('blockEn').classList.toggle('active', !isZh);
+    }
+
+    function toggleLang() {
+      lang = lang === 'zh' ? 'en' : 'zh';
+      applyLang();
+    }
+
+    initTheme();
+    applyLang();
+  </script>
+</body>
+</html>

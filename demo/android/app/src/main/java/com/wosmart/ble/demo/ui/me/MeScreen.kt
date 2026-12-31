@@ -691,25 +691,37 @@ private fun MePreferencesPage(
 private fun MePrivacyPage() {
     WsCard {
         SectionHead(
-            title = DisplayLabels.t("本地隐私保护", "Local Privacy Protection"),
-            subtitle = DisplayLabels.t("您的数据完全保留在本地设备", "Your data stays on your device"),
+            title = DisplayLabels.t("FitKeep 隐私政策", "FitKeep Privacy Policy"),
+            subtitle = DisplayLabels.t("本地存储 · 无需账号 · 零云端上传", "Local-Only · No Account · Zero Cloud Upload"),
         )
         HintText(
             DisplayLabels.t(
-                "FitKeep 无需注册或登录云端账号。您的个人资料、头像图片、每日健康目标及穿戴设备同步的历史健康数据均仅保存在本机应用沙盒存储中，不会上传至任何第三方服务器。",
-                "FitKeep requires no cloud account or sign-in. Your profile, avatar image, daily goals, and synced wearable health history are stored strictly in local on-device storage and are never uploaded to third-party servers.",
+                "• 本地存储承诺：FitKeep 无需注册或登录云端账号。您的个人资料（昵称、头像、性别、身高体重）、每日目标以及穿戴设备同步的健康与运动记录均仅存储在本机应用沙盒中，不会上传至任何远程服务器，也不会出售或共享您的数据。",
+                "• Local-Only Storage: FitKeep requires no account or cloud sign-in. Your profile (nickname, avatar, gender, height, weight), daily goals, and synced wearable health/workout records stay strictly on your device and are never uploaded, sold, or shared.",
             ),
         )
         HintText(
             DisplayLabels.t(
-                "蓝牙权限仅用于发现、连接您的穿戴设备并同步健康与运动记录；相册权限仅在您主动更换本地头像时使用。",
-                "Bluetooth permission is used solely to discover, connect, and sync your wearable devices; photo access is used only when you choose a local avatar.",
+                "• 权限说明：蓝牙权限（及旧版系统蓝牙扫描所需位置权限）仅用于发现、连接附近穿戴设备并同步健康与设置数据，不记录 GPS 轨迹；相册权限仅在您主动更换本地头像时读取单张图片并保存在本机。",
+                "• Permissions: Bluetooth (and location where legacy Android requires it for BLE scan) is used solely to discover, connect, and sync nearby wearables without recording GPS tracks; photo access is triggered only when you choose a local avatar.",
+            ),
+        )
+        HintText(
+            DisplayLabels.t(
+                "• 无广告与追踪：本应用不接入任何第三方广告或跨应用追踪工具。您可随时在「我的」中修改或清空个人资料，或在卸载应用时彻底清除全部本地数据。",
+                "• No Ads or Tracking: FitKeep contains no third-party advertising or cross-app tracking. You can edit your profile anytime or permanently delete all local data by uninstalling the app.",
+            ),
+        )
+        HintText(
+            DisplayLabels.t(
+                "• 联系我们：迦沃科技（深圳）有限公司 · https://next.wo-smart.com/index.html",
+                "• Contact: Jiawo Technology (Shenzhen) Co., Ltd. · https://next.wo-smart.com/index.html",
             ),
         )
     }
     WsCard {
         SectionHead(
-            title = DisplayLabels.t("健康数据非医疗声明", "Non-Medical Wellness Disclaimer"),
+            title = DisplayLabels.t("非医疗器械与健康免责声明", "Non-Medical Wellness Disclaimer"),
         )
         NonMedicalDisclaimer()
     }
@@ -734,7 +746,7 @@ private fun MeAboutPage() {
                 Text("FK", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
             }
             Text("FitKeep", color = palette.text1, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-            WsPill("v1.2.6", PillTone.Primary)
+            WsPill("v1.3.1", PillTone.Primary)
             Text(
                 DisplayLabels.t("智能穿戴健康与运动伴侣", "Smart Wearable Health & Fitness Companion"),
                 color = palette.text2,

@@ -8,10 +8,45 @@
     </view>
   </view>
 
+  <!-- Name / MAC Search -->
+  <view class="scan-search-box">
+    <text class="scan-search-icon">🔍</text>
+    <input
+      class="scan-search-input"
+      value="{{nameQuery}}"
+      placeholder="{{locale === 'en' ? 'Filter by device name or MAC' : '搜索设备名称或 MAC'}}"
+      placeholder-class="scan-search-placeholder"
+      confirm-type="search"
+      bindinput="onSearchInput"
+    />
+    <view wx:if="{{nameQuery}}" class="scan-search-clear" bindtap="onClearSearch">✕</view>
+  </view>
+
+  <!-- Device Type Filter Chips -->
+  <scroll-view class="scan-type-scroll" scroll-x enable-flex>
+    <view class="scan-type-row">
+      <view
+        wx:for="{{typeFilterChips}}"
+        wx:key="key"
+        class="scan-type-chip {{typeFilter === item.key ? 'is-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onSelectTypeFilter"
+      >
+        <text wx:if="{{item.icon}}" class="scan-type-icon">{{item.icon}}</text>
+        <text>{{item.label}}</text>
+        <text wx:if="{{item.count > 0}}" class="scan-type-count">{{item.count}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
   <view class="scan-status-bar">
     <view class="dot {{scanning ? 'dot-emerald' : 'dot-muted'}}"></view>
-    <text class="scan-status-text">{{scanning ? t.scanRunning : t.scanStopped}}</text>
-    <text class="scan-count mono">{{scanDevices.length}}</text>
+    <text class="scan-status-text">
+      {{scanning ? t.scanRunning : t.scanStopped}} · {{filteredDevices.length}}/{{scanDevices.length}}
+    </text>
+    <view class="scan-named-toggle {{hideUnnamed ? 'is-active' : ''}}" bindtap="onToggleHideUnnamed">
+      {{hideUnnamed ? '✓ ' : ''}}{{locale === 'en' ? 'Named Only' : '隐藏未命名'}}
+    </view>
   </view>
 
   <view wx:if="{{toastMessage}}" class="toast-banner toast-{{toastTone}}">{{toastMessage}}</view>
@@ -20,9 +55,20 @@
     <text class="hint-text">{{t.scanEmpty}}</text>
   </view>
 
+  <view wx:elif="{{filteredDevices.length === 0}}" class="card scan-empty-card">
+    <text class="hint-text">
+      {{locale === 'en'
+        ? 'No matching devices found. Adjust filters to view all nearby devices.'
+        : '当前筛选条件下无匹配设备，可调整设备类型或搜索词。'}}
+    </text>
+    <view class="scan-reset-btn" bindtap="onResetFilters">
+      {{locale === 'en' ? 'Reset Filters' : '清除全部筛选'}}
+    </view>
+  </view>
+
   <view wx:else class="scan-list">
     <view
-      wx:for="{{scanDevices}}"
+      wx:for="{{filteredDevices}}"
       wx:key="deviceId"
       class="scan-item"
       data-index="{{index}}"
@@ -32,8 +78,11 @@
         <image class="scan-thumb-img" src="{{item.categoryImage}}" mode="aspectFit" />
       </view>
       <view class="scan-info">
-        <view class="scan-name">{{item.name}}</view>
-        <view class="scan-meta mono">{{item.mac}} · {{item.deviceTypeText}}</view>
+        <view class="scan-name-row">
+          <view class="scan-name">{{item.name}}</view>
+          <view class="scan-type-badge">{{item.deviceTypeText}}</view>
+        </view>
+        <view class="scan-meta mono">{{item.mac}}</view>
       </view>
       <view class="scan-right">
         <text class="scan-rssi mono">{{item.rssi}} dBm</text>

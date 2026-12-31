@@ -52,8 +52,8 @@ test('display_labels strips NUL and ASCII control characters safely', () => {
   assert.equal(sanitizeText('ET572\u0000\u0000'), 'ET572');
   assert.equal(displayText(' 0.18.6.0\u0000\u0007 '), '0.18.6.0');
   assert.equal(displayText('\u0000  \u0001'), '—');
-  assert.equal(formatError({ code: WSErrorCode.MEASURE_NOT_WORN }), '请正确佩戴设备后重试测量');
-  assert.equal(formatError({ code: WSErrorCode.FEATURE_NOT_SUPPORTED }), '当前设备不支持该能力');
+  assert.equal(formatError({ code: WSErrorCode.MEASURE_NOT_WORN }), '未检测到佩戴，请正确佩戴并贴合皮肤后重试。');
+  assert.equal(formatError({ code: WSErrorCode.FEATURE_NOT_SUPPORTED }), '当前设备不支持此功能。');
 });
 
 test('mergeStableScanDevices preserves discovered order while updating RSSI and appending newcomers', () => {

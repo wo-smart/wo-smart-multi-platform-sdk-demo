@@ -95,11 +95,13 @@ class _SettingsTabState extends State<SettingsTab> {
           _tile(
             palette,
             Icons.notifications_active_rounded,
-            DisplayLabels.t('测试通知', 'Test Alert'),
+            DisplayLabels.t('消息推送', 'Message Push'),
             caps?.notifications == true
-                ? DisplayLabels.t('发送一条测试通知', 'Send test notification')
+                ? DisplayLabels.t('向手表发送消息提醒', 'Send a message alert to watch')
                 : DisplayLabels.t('当前设备不支持', 'Not supported'),
-            controller.pushTestMessage,
+            () => controller.pushMessage(
+              body: DisplayLabels.t('记得按时喝水，保持活力', 'Time to drink water and stay hydrated'),
+            ),
             enabled: caps?.notifications == true,
           ),
         ],

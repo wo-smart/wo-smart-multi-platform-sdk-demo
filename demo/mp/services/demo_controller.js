@@ -914,7 +914,7 @@ export class WSBleMpDemoController {
     if (!incoming) return;
     this._pendingScanDevices = null;
     this._lastScanEmitMs = Date.now();
-    const merged = mergeStableScanDevices(this._rawScanDevices || [], incoming).slice(0, 40);
+    const merged = mergeStableScanDevices(this._rawScanDevices || [], incoming).slice(0, 120);
     this._rawScanDevices = merged;
     this._rawScanMap.clear();
     const loc = this.state.locale;
@@ -922,10 +922,12 @@ export class WSBleMpDemoController {
       this._rawScanMap.set(d.deviceId, d);
       const cat = categoryFromDeviceType(d.deviceType);
       const catMeta = getCategoryMeta(cat, loc);
+      const cleanName = sanitizeText(d.name);
       return {
         deviceId: d.deviceId,
         mac: displayText(d.mac, d.deviceId),
-        name: displayText(d.name, loc === 'en' ? 'Unnamed Device' : '未命名设备'),
+        name: cleanName || (loc === 'en' ? 'Unnamed Device' : '未命名设备'),
+        hasName: Boolean(cleanName),
         rssi: typeof d.rssi === 'number' ? d.rssi : -99,
         vendor: d.vendor,
         vendorText: vendorLabel(d.vendor, loc),
@@ -1643,20 +1645,45 @@ export class WSBleMpDemoController {
     }
   }
 
-  async pushTestMessage() {
+  async pushMessage(body, title = 'FitKeep') {
     const session = this.getCurrentSession();
     if (!session) return;
     const en = this.state.locale === 'en';
+    const cleanTitle = sanitizeText(title) || 'FitKeep';
+    const cleanBody = sanitizeText(body) || (en ? 'Time to drink water and stay hydrated' : '记得按时喝水，保持活力');
     try {
       await session.interact.pushMessage({
         channel: WSAppChannel.wechat,
-        title: 'FitKeep',
-        content: en ? 'Test notification from FitKeep' : '来自 FitKeep 的测试消息提醒',
+        title: cleanTitle,
+        content: cleanBody,
         timestampSec: Math.floor(Date.now() / 1000),
       });
-      this.showToast(en ? 'Message pushed' : '测试消息已推送', 'success');
+      this.showToast(en ? 'Message sent to watch' : '消息已推送至手表', 'success');
     } catch (err) {
       this.showToast(formatError(err, this.state.locale), 'error');
+    }
+  }
+
+  promptAndPushMessage() {
+    const en = this.state.locale === 'en';
+    const defaultBody = en ? 'Time to drink water and stay hydrated' : '记得按时喝水，保持活力';
+    if (typeof wx !== 'undefined' && typeof wx.showModal === 'function') {
+      wx.showModal({
+        title: en ? 'Message Push' : '消息推送',
+        editable: true,
+        content: defaultBody,
+        placeholderText: en ? 'Enter message for watch' : '输入要推送到手表的提醒内容',
+        confirmText: en ? 'Send' : '发送',
+        cancelText: en ? 'Cancel' : '取消',
+        success: (res) => {
+          if (res.confirm) {
+            const text = (res.content || '').trim() || defaultBody;
+            this.pushMessage(text);
+          }
+        },
+      });
+    } else {
+      this.pushMessage(defaultBody);
     }
   }
 
