@@ -56,12 +56,16 @@ void main() {
     expect(find.text('72'), findsOneWidget);
     expect(find.text('bpm'), findsOneWidget);
 
-    // Blood pressure slash readout
-    controller.selectMetric(WSMetricType.bloodPressure);
-    controller.applyMeasureCompleted(WSMetricType.bloodPressure, '120/80 mmHg');
+    // Blood pressure & glucose are hidden until a connected device declares capability
+    expect(find.text('血压'), findsNothing);
+    expect(find.text('血糖'), findsNothing);
+
+    // Temperature completed readout
+    controller.selectMetric(WSMetricType.temperature);
+    controller.applyMeasureCompleted(WSMetricType.temperature, '36.6 °C');
     await tester.pumpAndSettle();
-    expect(find.text('120/80'), findsOneWidget);
-    expect(find.text('mmHg'), findsOneWidget);
+    expect(find.text('36.6'), findsOneWidget);
+    expect(find.text('°C'), findsOneWidget);
 
     // Failed state + English bilingual check
     DisplayLabels.isEnglish = true;

@@ -8,15 +8,19 @@ struct SpotMeasurePane: View {
 
     var body: some View {
         let _ = controller.ui.isEnglish
-        let metric = controller.ui.selectedMetric
+        let caps = controller.currentSession()?.capabilities
+        let visibleMetrics = DemoController.visibleSpotMetrics(capabilities: caps)
+        let metric = visibleMetrics.contains(controller.ui.selectedMetric)
+            ? controller.ui.selectedMetric
+            : (visibleMetrics.first ?? .heartRate)
         let measure = controller.ui.measures[metric] ?? MeasureUi(metric: metric)
-        let supported = CapabilityGate.canSpotMeasure(controller.currentSession()?.capabilities, type: metric)
+        let supported = CapabilityGate.canSpotMeasure(caps, type: metric)
         let accent = Self.metricAccentColor(metric, fallback: palette.coral)
 
         VStack(spacing: 12) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(DemoController.spotMetrics, id: \.self) { item in
+                    ForEach(visibleMetrics, id: \.self) { item in
                         let itemAccent = Self.metricAccentColor(item, fallback: palette.primary)
                         let isSelected = metric == item
                         Button {

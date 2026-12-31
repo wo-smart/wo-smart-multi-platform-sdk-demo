@@ -222,7 +222,7 @@ class _CategoryWorkspaceScreenState extends State<CategoryWorkspaceScreen> {
       _ => const [Color(0xFF2563EB), Color(0xFF4F46E5)],
     };
 
-    final showBp = caps == null || caps.bloodPressure.enabled || state.bpPoints.isNotEmpty;
+    final showBp = caps?.bloodPressure.enabled == true || state.bpPoints.isNotEmpty;
     final showTemp = caps == null || caps.temperature.enabled || state.tempPoints.isNotEmpty;
     final showStress = caps == null || caps.pressure.enabled || state.stressPoints.isNotEmpty;
     final showHrv = category != DeviceCategory.watch || caps?.hrv.enabled == true || state.hrvPoints.isNotEmpty;

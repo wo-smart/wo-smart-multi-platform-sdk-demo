@@ -25,12 +25,22 @@ class WSBleDemoController extends ChangeNotifier {
   static const spotMetrics = [
     WSMetricType.heartRate,
     WSMetricType.spO2,
-    WSMetricType.bloodPressure,
-    WSMetricType.temperature,
     WSMetricType.pressure,
     WSMetricType.hrv,
+    WSMetricType.temperature,
+    WSMetricType.bloodPressure,
     WSMetricType.bloodGlucose,
   ];
+
+  /// 常规体征默认展示；血压/血糖仅在已连接设备明确声明支持该点测能力时才展示（并排在末尾）。
+  static List<WSMetricType> visibleSpotMetrics(WSDeviceCapabilities? capabilities) {
+    return spotMetrics.where((metric) {
+      if (metric == WSMetricType.bloodPressure || metric == WSMetricType.bloodGlucose) {
+        return CapabilityGate.canSpotMeasure(capabilities, metric);
+      }
+      return true;
+    }).toList();
+  }
 
   static WSBleClient? _sharedClient;
 

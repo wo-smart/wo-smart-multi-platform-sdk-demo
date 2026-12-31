@@ -452,7 +452,7 @@ private fun CategoryHealthStream(
     }
 
     // Ring puts Sleep first; Watch / Band put Steps first
-    val showBp = caps == null || caps.bloodPressure.enabled || state.bpPoints.isNotEmpty()
+    val showBp = caps?.bloodPressure?.enabled == true || state.bpPoints.isNotEmpty()
     val showTemp = caps == null || caps.temperature.enabled || state.tempPoints.isNotEmpty()
     val showStress = caps == null || caps.pressure.enabled || state.stressPoints.isNotEmpty()
     val showHrv = category != DeviceCategory.Watch || caps?.hrv?.enabled == true || state.hrvPoints.isNotEmpty()

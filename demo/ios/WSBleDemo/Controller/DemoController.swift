@@ -7,8 +7,18 @@ import WSBleSDK
 final class DemoController: ObservableObject {
     static let demoUserId = "demo_user"
     static let spotMetrics: [WSMetricType] = [
-        .heartRate, .spO2, .bloodPressure, .temperature, .pressure, .hrv, .bloodGlucose,
+        .heartRate, .spO2, .pressure, .hrv, .temperature, .bloodPressure, .bloodGlucose,
     ]
+
+    /// 常规体征默认展示；血压/血糖仅在已连接设备明确声明支持该点测能力时才展示（并排在末尾）。
+    static func visibleSpotMetrics(capabilities: WSDeviceCapabilities?) -> [WSMetricType] {
+        spotMetrics.filter { metric in
+            if metric == .bloodPressure || metric == .bloodGlucose {
+                return CapabilityGate.canSpotMeasure(capabilities, type: metric)
+            }
+            return true
+        }
+    }
 
     @Published var ui: DemoUiState
     @Published var selectedTab: DemoTab = .hub
