@@ -20,16 +20,21 @@ Try **FitKeep** directly on your phone without building from source (supports Sm
 
 <table>
   <tr>
-    <td align="center" width="240">
+    <td align="center" width="210">
       <a href="https://config.wo-smart.com/fitkeep/index.html">
-        <img src="assets/fitkeep-download-qr-en.png" alt="Scan to Download FitKeep" width="220" />
+        <img src="assets/fitkeep-download-qr-en.png" alt="Scan to Download FitKeep" width="195" />
       </a>
+      <br/><sub>Unified Download Page</sub>
+    </td>
+    <td align="center" width="210">
+      <img src="assets/fitkeep-mp-qr.png" alt="FitKeep WeChat Mini Program QR" width="185" />
+      <br/><sub>WeChat Mini Program (Live)</sub>
     </td>
     <td>
       <ul>
         <li><strong>Unified Mobile Download Page (Auto OS / WeChat Detection)</strong>:<br/><a href="https://config.wo-smart.com/fitkeep/index.html">https://config.wo-smart.com/fitkeep/index.html</a></li>
-        <li><strong>Android Signed APK (v1.3.0)</strong>:<br/><a href="https://config.wo-smart.com/fitkeep/FitKeep-android-v1.3.0.apk">https://config.wo-smart.com/fitkeep/FitKeep-android-v1.3.0.apk</a></li>
-        <li><strong>WeChat Mini Program</strong>: Scan the QR card in WeChat or open the <a href="https://config.wo-smart.com/fitkeep/FitKeepMP.png">FitKeep Mini Program QR</a> for instant zero-install access</li>
+        <li><strong>Android Signed APK (v1.3.1)</strong>:<br/><a href="https://config.wo-smart.com/fitkeep/FitKeep-android-v1.3.1.apk">https://config.wo-smart.com/fitkeep/FitKeep-android-v1.3.1.apk</a></li>
+        <li><strong>WeChat Mini Program (Live)</strong>: Scan the Mini Program code directly in WeChat for instant zero-install access</li>
         <li><strong>iOS (App Store)</strong>: Under App Store review — the download page will link directly once published</li>
       </ul>
     </td>
